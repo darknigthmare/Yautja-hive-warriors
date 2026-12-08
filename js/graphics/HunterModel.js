@@ -164,10 +164,11 @@ export function createHunterWeaponGeometry(id) {
 export function buildHunterModel(owner) {
   const root = new THREE.Group(); root.name = `hunter-${owner.data.id}`;
   const colors = owner.data.colors;
-  const primitive = ['alpha_predator', 'feral_predator'].includes(owner.data.id);
-  const samurai = owner.data.id === 'samurai_predator';
-  const heavy = owner.data.id === 'viking_predator';
-  const wolf = owner.data.id === 'wolf_predator';
+  const id = owner.data.id;
+  const primitive = ['alpha_predator', 'feral_predator', 'dek_predator'].includes(id);
+  const samurai = id === 'samurai_predator';
+  const heavy = id === 'viking_predator';
+  const wolf = id === 'wolf_predator';
   const skin = createSurfaceMaterial('skin', { color: colors.skin, roughness: 0.73, metalness: 0.02 });
   const armor = createSurfaceMaterial(primitive ? 'bone' : 'armor', { color: colors.armor, roughness: primitive ? 0.72 : 0.61, metalness: primitive ? 0.04 : 0.68 });
   const maskColor = owner.data.id === 'jungle_hunter' ? 0x9aa2a6 : colors.mask;
@@ -284,6 +285,32 @@ export function buildHunterModel(owner) {
       if (samurai || heavy) {
         add(head, taperedSweep([[side * 0.13, 0.19, -0.07], [side * 0.23, 0.31, -0.02], [side * 0.28, 0.43, 0.04]], [0.032, 0.023, 0.002], { longitudinal: 18, radial: 10 }), mask);
       }
+      if (id === 'tracker_predator') {
+        add(head, taperedSweep([[side * 0.12, -0.14, 0.16], [side * 0.20, -0.17, 0.27], [side * 0.15, -0.08, 0.36]], [0.030, 0.022, 0.003], { longitudinal: 16, radial: 9 }), bone);
+      }
+      if (id === 'celtic_predator') {
+        add(head, round(0.055, 0.14, 0.04, 0.012), metal, [side * 0.175, -0.09, 0.155], [1, 1, 1], [0, side * 0.28, 0]);
+      }
+    }
+    if (id === 'scar_predator') {
+      const scarMark = maskFront.point(0, 0.155, 0.005) || [0, 0.155, 0.175];
+      scarMark[2] += 0.025;
+      add(head, plateGeometry([[-0.018, 0.045], [0.02, 0.01], [0.003, 0.006], [0.016, -0.042], [-0.02, -0.004], [-0.003, 0]], 0.005, 0), metal, scarMark);
+    }
+    if (id === 'berserker_predator') {
+      add(head, fittedPlate([[-0.25, 0.11, 0.15], [-0.19, 0.15, 0.19], [-0.11, 0.13, 0.18]], { radial: 24, longitudinal: 8, arcLength: Math.PI * 0.82, thickness: 0.014 }), bone, [0, -0.03, 0.04]);
+      for (const toothX of [-0.06, -0.02, 0.02, 0.06]) {
+        add(head, new THREE.ConeGeometry(0.012, 0.045, 6), bone, [toothX, -0.135, 0.225]);
+      }
+    }
+    if (id === 'falconer_predator') {
+      add(head, plateGeometry([[-0.016, -0.04], [0.016, -0.04], [0.008, 0.14], [-0.008, 0.14]], 0.045, 0.006), metal, [0, 0.13, 0.14], [1, 1, 1], [-0.35, 0, 0]);
+    }
+    if (id === 'ahab_predator') {
+      add(head, round(0.085, 0.075, 0.018, 0.008), metal, [0.105, 0.03, 0.205], [1, 1, 1], [0, -0.22, -0.18]);
+    }
+    if (id === 'scarface_predator') {
+      tube(head, dark, [[-0.145, 0.095, 0.195], [-0.105, 0.025, 0.215], [-0.075, -0.055, 0.21]], 0.007, 8, 6);
     }
     maskFront.dispose();
   }
@@ -354,7 +381,7 @@ export function buildHunterModel(owner) {
     return arm;
   }
   owner.leftArm = buildArm(-1); owner.rightArm = buildArm(1);
-  if (owner.data.id === 'feral_predator') {
+  if (id === 'feral_predator' || id === 'dek_predator') {
     // Folded shield ribs: Prime1 MMPR-07DXS_a12 shows these on the left
     // gauntlet. Keep this separate from the handheld bolt-gun silhouette.
     // Local dimensions remain an interpretation, not a measured film prop.
@@ -366,6 +393,25 @@ export function buildHunterModel(owner) {
     add(launcher, round(.3, .19, .09, .035), armor, [0, -.13, .015]);
     batch(launcher); launcher.visible = false; owner.leftArm.add(launcher);
     owner._feralFoldedShield = launcher;
+  }
+  if (id === 'dek_predator') {
+    for (const spike of [-0.07, 0.02, 0.11]) {
+      add(owner.rightArm, taperedSweep([[0.12, spike, 0.04], [0.24, spike + 0.05, 0.07], [0.31, spike + 0.11, 0.09]], [0.022, 0.015, 0.002], { longitudinal: 10, radial: 7 }), bone);
+    }
+  }
+  if (id === 'chopper_predator') {
+    for (const side of [-1, 1]) {
+      add(root, taperedSweep([[side * 0.22, 3.25, -0.24], [side * 0.36, 3.62, -0.34], [side * 0.44, 3.96, -0.28]], [0.032, 0.024, 0.004], { longitudinal: 14, radial: 8 }), bone);
+    }
+  }
+  if (id === 'ahab_predator') {
+    add(root, fittedPlate([[2.85, 0.46, 0.28], [3.18, 0.52, 0.31], [3.46, 0.48, 0.27]], { radial: 20, longitudinal: 10, arcLength: Math.PI * 0.72, thickness: 0.014 }), leather, [0.16, 0, -0.05], [1, 1, 1], [0, Math.PI * 0.78, 0]);
+  }
+  if (id === 'falconer_predator') {
+    add(owner.leftArm, round(0.18, 0.06, 0.12, 0.015), metal, [-0.14, 0.08, 0.02]);
+  }
+  if (id === 'scarface_predator') {
+    add(owner.rightArm, round(0.11, 0.11, 0.05, 0.015), metal, [0.15, -0.02, 0.12]);
   }
   owner.shieldMesh = add(owner.leftArm, sculptLoft([[-0.04, 0.03, 0.03], [-0.025, 0.55, 0.55], [0.025, 0.56, 0.56], [0.06, 0.08, 0.08]], { radial: 64, longitudinal: 12 }), primitive ? bone : armor, [-0.08, -1.04, 0.26], [1, 1, 1], [Math.PI / 2, 0, 0]);
   owner.shieldMesh.visible = false;
@@ -405,7 +451,7 @@ export function buildHunterModel(owner) {
   }
 
   const cannonCount = wolf ? 2 : 1;
-  const cannonParent = owner.data.id === 'feral_predator' ? new THREE.Group() : root;
+  const cannonParent = (id === 'feral_predator' || id === 'dek_predator') ? new THREE.Group() : root;
   if (cannonParent !== root) { cannonParent.name = 'adapted-feral-plasma-caster'; root.add(cannonParent); owner._plasmaCasterVisual = cannonParent; }
   for (let cannon = 0; cannon < cannonCount; cannon++) {
     const side = cannon === 0 ? -1 : 1;

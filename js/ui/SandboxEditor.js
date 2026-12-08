@@ -1,6 +1,6 @@
 /* Custom Battle Arena Sandbox Editor */
 import { LEVELS_DATA } from '../data/levelsData.js';
-import { CHARACTERS_DATA } from '../data/charactersData.js';
+import { PLAYABLE_HUNTERS_DATA } from '../data/charactersData.js';
 import { BOSS_REGISTRY } from '../data/BossRegistry.js';
 
 export class SandboxEditor {
@@ -43,7 +43,7 @@ export class SandboxEditor {
       autoOpt.value = '';
       autoOpt.textContent = 'Chasseur actuellement sélectionné';
       hunterSelect.appendChild(autoOpt);
-      for (const char of CHARACTERS_DATA) {
+      for (const char of PLAYABLE_HUNTERS_DATA) {
         const opt = document.createElement('option');
         opt.value = char.id;
         opt.textContent = char.name;

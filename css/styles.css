@@ -4684,3 +4684,121 @@ body.reduced-flashes #critical-health-vignette {
   font-family: 'Rajdhani', sans-serif;
   font-size: 0.98rem;
 }
+
+/* Clan Hunt Challenges Modal & Equipable Boss Trophy Relics */
+.challenges-modal-card {
+  max-width: 960px;
+  width: 94vw;
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.challenges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.challenge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(7, 16, 22, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+}
+
+.challenge-card.completed {
+  border-color: rgba(52, 211, 153, 0.65);
+}
+
+.challenge-thumbs {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.challenge-hunter-thumb {
+  width: 74px;
+  height: 74px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.challenge-biome-thumb {
+  height: 74px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.challenge-hunter-thumb svg,
+.challenge-biome-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.challenge-constraints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.challenge-rule-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fde68a;
+}
+
+.trophy-relics-section {
+  margin: 14px 0 16px;
+}
+
+.trophy-relics-heading {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: #00e5ff;
+  margin: 0 0 8px;
+}
+
+.trophy-relics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.trophy-relic-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(8, 18, 24, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trophy-relic-btn.equipped {
+  border-color: #00e5ff;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+}
+
+.trophy-relic-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.trophy-relic-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}

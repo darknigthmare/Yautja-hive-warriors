@@ -9,10 +9,34 @@ const styles = {
   samurai_predator: ['duelist', 3, .04, .045, .8, .10, .08, .88, 1.03, 1.05, 4, 24, 16, 3, 1.02, false, 'Narrow active windows and costly crowd attacks.'],
   viking_predator: ['committed', 3, .12, .09, 1.22, .23, .12, 1.25, 1.12, 1.25, 5, 29, 13, 4, .9, true, 'Slow mobility, expensive finishers and long recovery.']
 };
-export const HUNTER_COMBAT_STYLES = Object.freeze(Object.fromEntries(Object.entries(styles).map(([id, x]) => [id, Object.freeze({
+const makeStyleMap = entries => Object.freeze(Object.fromEntries(Object.entries(entries).map(([id, x]) => [id, Object.freeze({
   id: x[0], lightChainLength: x[1], lightWindup: x[2], lightActive: x[3], lightRecovery: x[4],
   heavyWindup: x[5], heavyActive: x[6], heavyRecovery: x[7], reach: x[8], damage: x[9],
   lightCost: x[10], heavyCost: x[11], regeneration: x[12], crowdCooldown: x[13], mobility: x[14],
   heavyHyperarmor: x[15], weakness: x[16], status: 'original_gameplay_adaptation', fidelity1to1Verified: false
 })])));
-export const hunterCombatStyle = characterId => HUNTER_COMBAT_STYLES[characterId] ?? HUNTER_COMBAT_STYLES.jungle_hunter;
+
+export const HUNTER_COMBAT_STYLES = makeStyleMap(styles);
+
+const extendedStyles = {
+  scar_predator: ['blooded_rite', 5, .055, .060, .94, .15, .10, .96, 1.04, 1.03, 3.2, 17, 18, 2.3, 1.03, false, 'Balanced rite cadence; overextending shuriken throws leaves flanks open.'],
+  celtic_predator: ['brawler', 3, .085, .075, 1.08, .19, .11, 1.12, 1.05, 1.16, 4.4, 24, 15, 3.1, .94, true, 'Heavy grappling commitments trade agility for impact power.'],
+  chopper_predator: ['twin_scimitar', 4, .050, .055, .88, .14, .09, .92, 1.02, 1.06, 3.5, 19, 17, 2.5, 1.02, false, 'Aggressive twin-blade flurries demand tight stamina discipline.'],
+  berserker_predator: ['ruthless_apex', 3, .095, .080, 1.14, .21, .12, 1.18, 1.08, 1.22, 4.6, 26, 14, 3.4, .93, true, 'Brutal execution swings leave punishable recovery windows.'],
+  tracker_predator: ['flusher', 4, .060, .060, .96, .16, .10, 1.00, 1.06, 1.04, 3.4, 18, 18, 2.4, 1.01, false, 'Zone control and trap setup slow direct duel burst.'],
+  falconer_predator: ['aerial_scout', 4, .045, .050, .82, .12, .08, .86, .98, 1.00, 2.8, 16, 20, 2.1, 1.08, false, 'Fast skirmisher strikes carry lighter stagger per hit.'],
+  ahab_predator: ['elder_titan_slayer', 4, .075, .065, 1.02, .18, .10, 1.05, 1.10, 1.12, 4.0, 22, 16, 2.8, .97, false, 'Deliberate Engineer-hunter spear thrusts punish missed spacing.'],
+  scarface_predator: ['exile_enforcer', 4, .065, .065, .98, .17, .11, 1.04, 1.08, 1.15, 3.8, 22, 17, 2.6, 1.00, true, 'High-impact Neonopolis vengeance combos burn stamina rapidly.'],
+  dek_predator: ['badlands_initiate', 5, .048, .058, .86, .13, .09, .90, 1.00, 1.02, 2.9, 16, 20, 2.2, 1.07, false, 'No shoulder plasma caster in reference kit; relies on earned Badlands tools.']
+};
+
+export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);
+
+export const hunterCombatStyle = characterId =>
+  (typeof characterId === 'string' && Object.hasOwn(EXTENDED_HUNTER_COMBAT_STYLES, characterId)
+    ? EXTENDED_HUNTER_COMBAT_STYLES[characterId]
+    : null) ??
+  (typeof characterId === 'string' && Object.hasOwn(HUNTER_COMBAT_STYLES, characterId)
+    ? HUNTER_COMBAT_STYLES[characterId]
+    : null) ??
+  HUNTER_COMBAT_STYLES.jungle_hunter;

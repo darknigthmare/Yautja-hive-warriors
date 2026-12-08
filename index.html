@@ -164,6 +164,11 @@
             <span class="btn-text">CAMPAGNE</span>
           </button>
 
+          <button id="btn-open-challenges" class="btn-secondary">
+            <span class="btn-icon" data-tactical-icon="shuriken"></span>
+            <span class="btn-text">ÉPREUVES DU CLAN</span>
+          </button>
+
           <button id="btn-open-coop" class="btn-secondary">
             <span class="btn-icon" data-tactical-icon="combistick"></span>
             <span class="btn-text">COOP LOCALE <small>2 JOUEURS</small></span>
@@ -249,6 +254,7 @@
 
       <div class="operation-setup">
         <label>Déroulement<select id="mission-mode-select"><option value="hunt">Chasse : six secteurs, portes et boss final</option><option value="fronts">Guerre : trois fronts, réserves finies et ordres</option><option value="survival">Survie infinie : vagues sans victoire finale</option><option value="ascension">Ascension : la campagne de l’Unblooded, chasses de faune</option></select></label>
+        <label id="hunt-difficulty-label">Difficulté de chasse<select id="hunt-difficulty-select"><option value="initiate">Initié — dégâts subis ×0.75 · Honneur ×0.85</option><option value="standard" selected>Chasseur — Standard (×1.0)</option><option value="veteran">Élite Ensanglanté — dégâts subis ×1.3 · Honneur ×1.35</option><option value="apex">Ancien / Cauchemar — dégâts subis ×1.6 · Honneur ×1.75</option></select></label>
         <label id="ascension-world-label" class="hidden">Monde de chasse<select id="ascension-world-select"></select></label>
         <label id="operation-select-label" class="hidden">Opération originale<select id="operation-select"><option value="pilot">Trois fronts — terrain sélectionné</option></select></label>
         <label id="operation-difficulty-label" class="hidden">Style du commandement adverse<select id="operation-difficulty-select"><option value="cautious">Prudent — consolide et se replie</option><option value="standard" selected>Équilibré</option><option value="aggressive">Offensif — prend davantage de risques</option></select></label>
@@ -1748,6 +1754,18 @@
       </div>
     </div>
 
+    <!-- CLAN HUNT CHALLENGES MODAL (HW-DEC-36) -->
+    <div id="challenges-modal" class="ui-screen hidden">
+      <div class="glass-panel modal-card challenges-modal-card">
+        <div class="modal-header">
+          <h2>ÉPREUVES SOUS CONTRAINTES DU CLAN</h2>
+          <button aria-label="Fermer et revenir" id="btn-close-challenges" class="btn-close">✕</button>
+        </div>
+        <p id="challenges-progress-summary" class="codex-entry-context" style="margin:4px 0 12px;"></p>
+        <div id="challenges-grid-container" class="challenges-grid"></div>
+      </div>
+    </div>
+
     <!-- FORGE SHOP MODAL -->
     <div id="forge-modal" class="ui-screen hidden">
       <div class="glass-panel modal-card">
@@ -1802,6 +1820,11 @@
             <span class="stat-num" id="trophy-highest-combo">0</span>
             <span class="stat-name">Combo Maximal</span>
           </div>
+        </div>
+
+        <div class="trophy-relics-section">
+          <h3 class="trophy-relics-heading">RELIQUES DE BOSS ÉQUIPABLES (BONUS PASSIF DE CHASSE)</h3>
+          <div id="trophy-relics-grid" class="trophy-relics-grid"></div>
         </div>
 
         <div class="trophies-list" id="trophies-container"></div>

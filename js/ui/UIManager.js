@@ -4,10 +4,20 @@ import confetti from 'canvas-confetti';
 import { AccessibilityPreferences, drawAccessibleMarker } from './AccessibilityPreferences.js';
 import { readStored, readStoredNumber, writeStored } from './storage.js';
 import * as THREE from 'three';
-import { CHARACTERS_DATA } from '../data/charactersData.js';
+import { PLAYABLE_HUNTERS_DATA } from '../data/charactersData.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
 import { getHunterIllustration, getBiomeIllustration, getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
 import { computeYautjaStanding } from '../engine/YautjaRankProgression.js';
+import {
+  BOSS_TROPHY_RELICS,
+  HUNT_CHALLENGES,
+  HUNT_DIFFICULTY_TIERS,
+  describeChallengeConstraints,
+  isChallengeCompleted,
+  isRelicUnlocked,
+  readEquippedTrophyRelic,
+  saveEquippedTrophyRelic
+} from '../engine/HuntChallenges.js';
 import { hiveCoordinationFeedback } from './OperationPanel.js';
 import { debriefConsequences, combatReadabilityState } from './TacticalPresentation.js';
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
@@ -91,6 +101,7 @@ export class UIManager {
     this.levelSelectMenu = document.getElementById('level-select-menu');
     this.inGameHud = document.getElementById('in-game-hud');
     this.trophyModal = document.getElementById('trophy-modal');
+    this.challengesModal = document.getElementById('challenges-modal');
     this.optionsModal = document.getElementById('options-modal');
     this.gameOverScreen = document.getElementById('game-over-screen');
 
@@ -135,7 +146,7 @@ export class UIManager {
     this.minimapCtx = this.minimapCanvas ? this.minimapCanvas.getContext('2d') : null;
 
     // Selections
-    this.selectedChar = CHARACTERS_DATA[0];
+    this.selectedChar = PLAYABLE_HUNTERS_DATA[0];
     this.selectedLevel = LEVELS_DATA[0];
 
     // Trophy Data Persistent Storage
@@ -304,7 +315,7 @@ export class UIManager {
     if (!listContainer) return;
 
     listContainer.innerHTML = '';
-    CHARACTERS_DATA.forEach((char, index) => {
+    PLAYABLE_HUNTERS_DATA.forEach((char, index) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.hunterId = char.id;
@@ -330,7 +341,7 @@ export class UIManager {
       listContainer.appendChild(btn);
     });
 
-    this.selectCharacter(CHARACTERS_DATA[0]);
+    this.selectCharacter(PLAYABLE_HUNTERS_DATA[0]);
   }
 
   selectCharacter(char) {
@@ -372,10 +383,15 @@ export class UIManager {
       alpha_predator: 'alpha_sickle',
       samurai_predator: 'katana',
       viking_predator: 'viking_axe',
-      city_hunter: 'combistick'
+      city_hunter: 'combistick',
+      scar_predator: 'combistick',
+      ahab_predator: 'combistick',
+      scarface_predator: 'combistick',
+      dek_predator: 'combistick'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
+      dek_predator: 'crossbow',
       wolf_predator: 'dual_plasma'
     })[char.id] || 'plasma_cannon';
     const abilityId = ({
@@ -384,7 +400,16 @@ export class UIManager {
       wolf_predator: 'acid_solvent',
       samurai_predator: 'katana',
       viking_predator: 'viking_axe',
-      city_hunter: 'smart_disc'
+      city_hunter: 'smart_disc',
+      scar_predator: 'shuriken',
+      celtic_predator: 'netgun',
+      chopper_predator: 'shuriken',
+      berserker_predator: 'alpha_sickle',
+      tracker_predator: 'bear_trap',
+      falconer_predator: 'falcon_drone',
+      ahab_predator: 'compound_bow',
+      scarface_predator: 'smart_disc',
+      dek_predator: 'compound_bow'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');
@@ -705,6 +730,27 @@ export class UIManager {
     }
     if (player.fidelityMode === 'faithful' && this.selectedLevel?.id === 'prey_comanche_territory') {
       chips.push({ id: 'era1719', icon: 'period_1719', label: 'FIDÉLITÉ 1719', tone: 'earth' });
+    }
+    if (player.equippedTrophyRelic?.id && player.equippedTrophyRelic.id !== 'none') {
+      chips.push({ id: 'relic', icon: player.equippedTrophyRelic.iconId || 'honor_code', label: player.equippedTrophyRelic.shortLabel, tone: 'amber' });
+    }
+    const gameRef = globalThis.window?.game;
+    if (gameRef && !gameRef.battleSimulation && gameRef.activeHuntDifficulty?.id && gameRef.activeHuntDifficulty.id !== 'standard') {
+      chips.push({
+        id: 'difficulty',
+        icon: 'honor_code',
+        label: `RANG ${gameRef.activeHuntDifficulty.shortLabel}`,
+        tone: gameRef.activeHuntDifficulty.id === 'apex' ? 'crimson' : 'amber'
+      });
+    }
+    if (gameRef?.activeChallenge) {
+      const failed = Boolean(gameRef.challengeViolationReason);
+      chips.push({
+        id: 'challenge',
+        icon: 'shuriken',
+        label: failed ? 'ÉPREUVE ROMPUE' : 'ÉPREUVE ACTIVE',
+        tone: failed ? 'crimson' : 'cyan'
+      });
     }
 
     const key = chips.map(c => `${c.id}:${c.label}`).join('|');
@@ -1142,6 +1188,36 @@ export class UIManager {
       rankBanner.style.color = standing.color;
     }
 
+    const relicsGrid = document.getElementById('trophy-relics-grid');
+    const skullCount = this.trophyStats.skullsCollected ?? 0;
+    if (relicsGrid) {
+      const equippedId = readEquippedTrophyRelic(skullCount);
+      relicsGrid.innerHTML = '';
+      for (const relic of BOSS_TROPHY_RELICS) {
+        const unlocked = isRelicUnlocked(relic.id, skullCount);
+        const equipped = relic.id === equippedId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = !unlocked;
+        btn.dataset.relicId = relic.id;
+        btn.setAttribute('aria-pressed', String(equipped));
+        btn.className = `trophy-relic-btn tactical-square-slot${equipped ? ' equipped' : ''}`;
+        btn.innerHTML = `
+          <div class="slot-icon-container trophy-relic-icon">${getDedicatedTacticalIcon(relic.iconId)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:0.78rem;font-weight:800;color:${equipped ? '#00e5ff' : (unlocked ? '#e2e8f0' : '#64748b')};">${relic.name}</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">${unlocked ? relic.summary : `Requis : ${relic.requiredTrophies} crâne(s) d’élite (${skullCount}/${relic.requiredTrophies})`}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          if (!unlocked) return;
+          saveEquippedTrophyRelic(relic.id, skullCount);
+          this.updateTrophyRoom();
+        });
+        relicsGrid.appendChild(btn);
+      }
+    }
+
     const container = document.getElementById('trophies-container');
     if (!container) return;
 
@@ -1180,6 +1256,56 @@ export class UIManager {
       `;
       container.appendChild(item);
     });
+  }
+
+  renderChallengesModal(onStartChallenge, honorLedger = null) {
+    const grid = typeof document !== 'undefined' ? document.getElementById?.('challenges-grid-container') : null;
+    if (!grid) return;
+    const summaryEl = document.getElementById?.('challenges-progress-summary');
+    let completedCount = 0;
+    grid.innerHTML = '';
+
+    for (const challenge of HUNT_CHALLENGES) {
+      const done = isChallengeCompleted(challenge.id, honorLedger);
+      if (done) completedCount++;
+      const hunter = PLAYABLE_HUNTERS_DATA.find(c => c.id === challenge.characterId) ?? PLAYABLE_HUNTERS_DATA[0];
+      const level = LEVELS_DATA.find(l => l.id === challenge.levelId) ?? LEVELS_DATA[0];
+      const diff = HUNT_DIFFICULTY_TIERS[challenge.difficultyId] ?? HUNT_DIFFICULTY_TIERS.veteran;
+      const rules = describeChallengeConstraints(challenge);
+
+      const card = document.createElement('div');
+      card.className = `challenge-card tactical-square-slot${done ? ' completed' : ''}`;
+      card.dataset.challengeId = challenge.id;
+      card.innerHTML = `
+        <span class="slot-bracket-corner top-left"></span>
+        <span class="slot-bracket-corner bottom-right"></span>
+        <div class="challenge-thumbs">
+          <div class="challenge-hunter-thumb miniature-illustration-frame">${getHunterIllustration(hunter.id)}</div>
+          <div class="challenge-biome-thumb miniature-illustration-frame">${getBiomeIllustration(level.id)}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <h3 style="font-size:0.92rem;margin:0;color:${done ? '#34d399' : '#00e5ff'};">${challenge.title}</h3>
+          <span style="font-size:0.72rem;font-weight:800;color:${done ? '#34d399' : '#fbbf24'};">${done ? '✓ ACCOMPLIE' : `+${challenge.honorReward} HONNEUR`}</span>
+        </div>
+        <p style="font-size:0.78rem;color:#cbd5e1;margin:0;">${challenge.subtitle}</p>
+        <p style="font-size:0.73rem;color:#94a3b8;margin:0;"><strong>${hunter.name}</strong> · ${level.name} · Rang <strong>${diff.shortLabel}</strong></p>
+        <div class="challenge-constraints">
+          ${rules.map(r => `<span class="challenge-rule-chip">${r}</span>`).join('')}
+        </div>
+      `;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-primary full-width';
+      btn.style.marginTop = 'auto';
+      btn.textContent = done ? 'REJOUER L’ÉPREUVE' : 'RELEVER L’ÉPREUVE';
+      btn.addEventListener('click', () => onStartChallenge?.(challenge.id));
+      card.appendChild(btn);
+      grid.appendChild(card);
+    }
+
+    if (summaryEl) {
+      summaryEl.textContent = `PROGRESSION DES ÉPREUVES DU CLAN : ${completedCount} / ${HUNT_CHALLENGES.length} ACCOMPLIE(S) · La prime d’honneur unique est créditée à la première réussite sans rupture de contrainte.`;
+    }
   }
 
   renderPauseOverview(game) {

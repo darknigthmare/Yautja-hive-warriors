@@ -28,7 +28,25 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
     ['https://www.prime1studio.com/fp-feral-predator/MMPR-07DXS.html', 'https://store.necaonline.com/collections/pre-orders/products/prey-ultramate-feral-predator-7-inch-scale-action-figure'], { primary: 'wristblades', secondary: 'crossbow', gadgets: ['medicomp', 'feral_shield'] }),
   alpha_predator: profile('Predator: Hunting Grounds — game adaptation', ['wristblades', 'alpha_sickle', 'compound_bow', 'plasma_caster', 'smart_disc', 'combistick'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster', [PHG, 'https://blog.playstation.com/2020/07/17/july-free-update-comes-to-predator-hunting-grounds/'], { primary: 'alpha_sickle', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] }),
   samurai_predator: profile('Predator: Hunting Grounds — game adaptation', ['wristblades', 'katana', 'smart_disc', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster', [PHG, 'https://predator.illfonic.com/'], { primary: 'katana', secondary: 'smart_disc', gadgets: ['medicomp', 'bear_trap'] }),
-  viking_predator: profile('Predator: Hunting Grounds — game adaptation', ['wristblades', 'viking_axe', 'smart_disc', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster', [PHG, 'https://predator.illfonic.com/'], { primary: 'viking_axe', secondary: 'smart_disc', gadgets: ['medicomp', 'bear_trap'] })
+  viking_predator: profile('Predator: Hunting Grounds — game adaptation', ['wristblades', 'viking_axe', 'smart_disc', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster', [PHG, 'https://predator.illfonic.com/'], { primary: 'viking_axe', secondary: 'smart_disc', gadgets: ['medicomp', 'bear_trap'] }),
+  scar_predator: profile('Alien vs. Predator (2004) / Hunting Grounds', ['wristblades', 'combistick', 'shuriken', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://forum.predator.illfonic.com/t/hunting-party-dlc-pack-3/29879'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'nuke'] }),
+  celtic_predator: profile('Alien vs. Predator (2004) / Hunting Grounds', ['wristblades', 'combistick', 'smart_disc', 'netgun', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://forum.predator.illfonic.com/t/hunting-party-dlc-pack-3/29879'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'bear_trap'] }),
+  chopper_predator: profile('Alien vs. Predator (2004) / Hunting Grounds', ['wristblades', 'katana', 'shuriken', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://forum.predator.illfonic.com/t/hunting-party-dlc-pack-3/29879'], { primary: 'wristblades', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] }),
+  berserker_predator: profile('Predators (2010) / Hunting Grounds', ['wristblades', 'alpha_sickle', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://blog.playstation.com/2021/12/15/predator-hunting-grounds-introduces-the-hunting-party/'], { primary: 'wristblades', secondary: 'wristblades', gadgets: ['medicomp', 'mines'] }),
+  tracker_predator: profile('Predators (2010) — adaptation de chasse', ['wristblades', 'combistick', 'plasma_whip', 'plasma_caster'], ['bear_trap', 'mines', 'medicomp'], 'plasma_caster',
+    ['https://blog.playstation.com/2021/12/15/predator-hunting-grounds-introduces-the-hunting-party/'], { primary: 'wristblades', secondary: 'plasma_whip', gadgets: ['bear_trap', 'mines'] }),
+  falconer_predator: profile('Predators (2010) / Hunting Grounds', ['wristblades', 'katana', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://blog.playstation.com/2021/12/15/predator-hunting-grounds-introduces-the-hunting-party/'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  ahab_predator: profile('Fire and Stone — Dark Horse / NECA', ['wristblades', 'combistick', 'smart_disc', 'compound_bow', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/san-diego-comic-con/sdcc-feature-friday-4-exclusive-fire-and-stone-ahab-predator-action-figure'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  scarface_predator: profile('Predator: Concrete Jungle (2005) — adaptation', ['wristblades', 'combistick', 'smart_disc', 'shuriken', 'plasma_whip', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/behind-the-scenes/closer-look-video-game-appearance-ultimate-scarface-predator'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  dek_predator: profile('Predator: Badlands (2025) — adaptation', ['wristblades', 'combistick', 'compound_bow', 'crossbow', 'feral_shield'], ['medicomp', 'feral_shield', 'bear_trap'], 'crossbow',
+    ['https://thewaltdisneycompany.com/news/predator-badlands/'], { primary: 'combistick', secondary: 'compound_bow', gadgets: ['medicomp', 'feral_shield'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

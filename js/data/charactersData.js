@@ -141,19 +141,129 @@ const CHARACTER_PRESENTATIONS = [
 
 // UIManager keeps its public schema, while all four equipment fields now come
 // from the same reference kit that Player.applyLoadout resolves.
-export const CHARACTERS_DATA = CHARACTER_PRESENTATIONS.map(character => {
+const buildCharacterRecord = character => {
   const card = getHunterReferenceCard(character.id);
   if (!card) throw new Error(`Missing hunter reference card: ${character.id}`);
   const { weapons, ...reference } = card;
-  return { ...character, weapons: { ...weapons,
-    uniqueAbility: `${character.weapons.uniqueAbility} — adaptation de gameplay` }, reference };
-});
+  return {
+    ...character,
+    weapons: {
+      ...weapons,
+      uniqueAbility: `${character.weapons.uniqueAbility} — adaptation de gameplay`
+    },
+    reference
+  };
+};
+
+export const CHARACTERS_DATA = CHARACTER_PRESENTATIONS.map(buildCharacterRecord);
+
+const EXTENDED_CHARACTER_PRESENTATIONS = [
+  {
+    id: 'scar_predator',
+    name: 'SCAR PREDATOR (AVP 2004)',
+    classTag: 'INITIÉ ENSANGLANTÉ',
+    icon: 'hunter_scar_2004',
+    lore: 'Chasseur engagé dans le rite antarctique d’Alien vs. Predator (2004) ; désignation de repérage non prononcée dans le film. Combistick, shuriken déployable, canon plasma et marque rituelle frontale.',
+    stats: { hp: 1080, maxHp: 1080, moveSpeed: 17.5, meleeDamage: 138, plasmaDamage: 245, plasmaEnergyCost: 18 },
+    weapons: { uniqueAbility: 'Musou: Vortex de Shuriken' },
+    colors: { skin: 0x84765d, armor: 0x464e56, mask: 0x77818c, plasma: 0x33eeff, dreads: 0x111111 }
+  },
+  {
+    id: 'celtic_predator',
+    name: 'CELTIC PREDATOR (AVP 2004)',
+    classTag: 'LUTTEUR D’ASSAUT',
+    icon: 'hunter_celtic_2004',
+    lore: 'Chasseur massif du trio d’Alien vs. Predator (2004) ; désignation de production reprise dans Hunting Grounds. Lames de poignet longues, lance-filet, Smart-Disc et biomask gravé.',
+    stats: { hp: 1280, maxHp: 1280, moveSpeed: 15.2, meleeDamage: 162, plasmaDamage: 230, plasmaEnergyCost: 22 },
+    weapons: { uniqueAbility: 'Musou: Écrasement de Bouvetøya' },
+    colors: { skin: 0x7b6d56, armor: 0x3f474e, mask: 0x6c757d, plasma: 0x88ccdd, dreads: 0x0e0e0e }
+  },
+  {
+    id: 'chopper_predator',
+    name: 'CHOPPER PREDATOR (AVP 2004)',
+    classTag: 'EXÉCUTEUR AUX CIMETERRES',
+    icon: 'hunter_chopper_2004',
+    lore: 'Troisième chasseur du rite de Bouvetøya (Alien vs. Predator, 2004). Trophées dorsaux osseux, lames longues et shuriken déployable ; les mouvements restent une adaptation de jeu.',
+    stats: { hp: 1060, maxHp: 1060, moveSpeed: 17.2, meleeDamage: 148, plasmaDamage: 225, plasmaEnergyCost: 19 },
+    weapons: { uniqueAbility: 'Musou: Faucheuse Cérémonielle' },
+    colors: { skin: 0x837158, armor: 0x4d3f32, mask: 0x7a6a58, plasma: 0xffaa33, dreads: 0x15110e }
+  },
+  {
+    id: 'berserker_predator',
+    name: 'BERSERKER PREDATOR (PREDATORS 2010)',
+    classTag: 'TRAQUEUR DE LA RÉSERVE',
+    icon: 'hunter_berserker_2010',
+    lore: 'Chasseur au biomask orné d’une mâchoire osseuse dans Predators (2010) ; désignation de production également connue comme Mr. Black dans Hunting Grounds, sans sous-espèce scientifique établie.',
+    stats: { hp: 1320, maxHp: 1320, moveSpeed: 15.8, meleeDamage: 172, plasmaDamage: 270, plasmaEnergyCost: 22 },
+    weapons: { uniqueAbility: 'Musou: Carnage de la Réserve' },
+    colors: { skin: 0x4f2c24, armor: 0x1d1f22, mask: 0x2b2d30, plasma: 0xff2200, dreads: 0x090909 }
+  },
+  {
+    id: 'tracker_predator',
+    name: 'TRACKER PREDATOR (PREDATORS 2010)',
+    classTag: 'MAÎTRE DE TRAQUE',
+    icon: 'hunter_tracker_2010',
+    lore: 'Chasseur de la planète-réserve (Predators, 2010) reconnaissable aux défenses jumelles de son biomask. Ici adapté autour du rabattage par pièges, mines et fouet tactique.',
+    stats: { hp: 1160, maxHp: 1160, moveSpeed: 16.8, meleeDamage: 142, plasmaDamage: 255, plasmaEnergyCost: 18 },
+    weapons: { uniqueAbility: 'Musou: Traque Impitoyable' },
+    colors: { skin: 0x5c4738, armor: 0x2a241e, mask: 0x3b352e, plasma: 0xff5522, dreads: 0x120e0b }
+  },
+  {
+    id: 'falconer_predator',
+    name: 'FALCONER PREDATOR (PREDATORS 2010)',
+    classTag: 'ÉCLAIREUR DU CIEL',
+    icon: 'hunter_falconer_2010',
+    lore: 'Chasseur de Predators (2010) associé à un dispositif de reconnaissance volant et repris dans Hunting Grounds. Lame longue, Smart-Disc et mobilité d’escarmouche rapide.',
+    stats: { hp: 980, maxHp: 980, moveSpeed: 19.2, meleeDamage: 144, plasmaDamage: 215, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Piqué du Faucon' },
+    colors: { skin: 0x58614c, armor: 0x283028, mask: 0x4b564b, plasma: 0x66ffaa, dreads: 0x0d100d }
+  },
+  {
+    id: 'ahab_predator',
+    name: 'AHAB PREDATOR (FIRE AND STONE)',
+    classTag: 'ANCIEN CHASSEUR DE TITANS',
+    icon: 'hunter_ahab_elder',
+    lore: 'Vétéran borgne du cycle Fire and Stone (Dark Horse / déclinaison NECA), reconnaissable à sa cape d’épaule et à sa cicatrice optique droite. Spécialisé contre les cibles colossales.',
+    stats: { hp: 1240, maxHp: 1240, moveSpeed: 16.4, meleeDamage: 158, plasmaDamage: 265, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Harpon des Ingénieurs' },
+    colors: { skin: 0x8b7556, armor: 0x544530, mask: 0x9c8259, plasma: 0xeebb55, dreads: 0x241d16 }
+  },
+  {
+    id: 'scarface_predator',
+    name: 'SCARFACE (CONCRETE JUNGLE 2005)',
+    classTag: 'EXILÉ DE NEONOPOLIS',
+    icon: 'hunter_scarface_2005',
+    lore: 'Le chasseur exilé de Predator: Concrete Jungle (2005), revenu purger sa technologie dérobée à New Way City / Neonopolis. Combistick, Smart-Disc, shuriken et puissance de mêlée implacable.',
+    stats: { hp: 1260, maxHp: 1260, moveSpeed: 16.6, meleeDamage: 165, plasmaDamage: 260, plasmaEnergyCost: 18 },
+    weapons: { uniqueAbility: 'Musou: Vengeance de Neonopolis' },
+    colors: { skin: 0x766857, armor: 0x2c3542, mask: 0x637082, plasma: 0x44aaff, dreads: 0x101216 }
+  },
+  {
+    id: 'dek_predator',
+    name: 'DEK (PREDATOR: BADLANDS 2025)',
+    classTag: 'EXILÉ DE GENNA',
+    icon: 'hunter_dek_badlands',
+    lore: 'Jeune Yautja exclu de son clan dans Predator: Badlands (2025), engagé sur les terres hostiles de Genna où chaque arme se gagne par l’épreuve. Aucun canon plasma d’épaule en mode Référence.',
+    stats: { hp: 960, maxHp: 960, moveSpeed: 19.4, meleeDamage: 138, plasmaDamage: 195, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Épreuve des Badlands' },
+    colors: { skin: 0x7c634c, armor: 0x473425, mask: 0x694e38, plasma: 0xff7733, dreads: 0x18120d }
+  }
+];
+
+export const EXTENDED_HUNTERS_DATA = Object.freeze(EXTENDED_CHARACTER_PRESENTATIONS.map(buildCharacterRecord));
+export const PLAYABLE_HUNTERS_DATA = Object.freeze([...CHARACTERS_DATA, ...EXTENDED_HUNTERS_DATA]);
+
+export function findPlayableHunter(characterId) {
+  if (typeof characterId !== 'string') return PLAYABLE_HUNTERS_DATA[0];
+  return PLAYABLE_HUNTERS_DATA.find(c => c.id === characterId) || PLAYABLE_HUNTERS_DATA[0];
+}
 
 // Documentary identities accompany the current reference kits. They never
 // replace display labels, local save IDs, equipment permissions or statistics.
 for (const [group, collection, records] of [
   ['armory', 'hive-armory', ULTIMATE_YAUTJA_ARMORY],
-  ['characters', 'hive-characters', CHARACTERS_DATA]
+  ['characters', 'hive-characters', CHARACTERS_DATA],
+  ['characters', 'hive-characters', EXTENDED_HUNTERS_DATA]
 ]) {
   for (const record of records) {
     const identity = resolveAlienBaseIdentityV1(group, record.id);

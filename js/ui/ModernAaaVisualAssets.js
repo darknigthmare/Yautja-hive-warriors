@@ -408,6 +408,269 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <!-- Frame -->
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.4"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#00e5ff" text-anchor="middle" letter-spacing="3">VIKING · VALHALLA</text>
+  </svg>`,
+
+  scar_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Scar Predator AVP 2004">
+    <defs>
+      <radialGradient id="sc-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0d2230"/>
+        <stop offset="60%" stop-color="#06121a"/>
+        <stop offset="100%" stop-color="#020609"/>
+      </radialGradient>
+      <linearGradient id="sc-steel" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d5dee5"/>
+        <stop offset="45%" stop-color="#8796a3"/>
+        <stop offset="85%" stop-color="#3c4752"/>
+        <stop offset="100%" stop-color="#1b2229"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#sc-bg)" rx="12"/>
+    <polygon points="20,240 120,75 220,240" fill="#0b1a24" stroke="#1b3b4b" stroke-width="1.5" opacity="0.65"/>
+    <g fill="#15191d" stroke="#080a0c" stroke-width="1.4">
+      <path d="M68 94 C52 126 44 184 50 226 C55 226 60 198 66 162 C70 132 73 104 76 94 Z"/>
+      <path d="M172 94 C188 126 196 184 190 226 C185 226 180 198 174 162 C170 132 167 104 164 94 Z"/>
+    </g>
+    <polygon points="120,38 156,56 166,96 150,146 120,176 90,146 74,96 84,56" fill="url(#sc-steel)" stroke="#607d8b" stroke-width="2"/>
+    <!-- Blooded Clan Lightning Mark on Forehead -->
+    <polyline points="118,52 126,64 117,67 124,81" stroke="#33ff99" stroke-width="2.6" fill="none"/>
+    <polygon points="94,98 114,103 112,111 92,105" fill="#10171e" stroke="#33eeff" stroke-width="1"/>
+    <polygon points="146,98 126,103 128,111 148,105" fill="#10171e" stroke="#33eeff" stroke-width="1"/>
+    <polygon points="112,126 128,126 124,152 116,152" fill="#263238"/>
+    <!-- 6-Blade Shuriken Foreground -->
+    <g transform="translate(184, 174) scale(0.75)" stroke="#33eeff" stroke-width="1.2" fill="#cfd8dc">
+      <circle cx="0" cy="0" r="14" fill="#263238"/>
+      <polygon points="0,-36 7,-14 -7,-14"/>
+      <polygon points="31,-18 14,-2 8,-13"/>
+      <polygon points="31,18 8,13 14,2"/>
+      <polygon points="0,36 -7,14 7,14"/>
+      <polygon points="-31,18 -14,2 -8,13"/>
+      <polygon points="-31,-18 -8,-13 -14,-2"/>
+    </g>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#33eeff" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#33eeff" text-anchor="middle" letter-spacing="3">SCAR · AVP 2004</text>
+  </svg>`,
+
+  celtic_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Celtic Predator AVP 2004">
+    <defs>
+      <radialGradient id="ce-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#142329"/>
+        <stop offset="60%" stop-color="#0a1216"/>
+        <stop offset="100%" stop-color="#030709"/>
+      </radialGradient>
+      <linearGradient id="ce-iron" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#b8c4cc"/>
+        <stop offset="50%" stop-color="#62707a"/>
+        <stop offset="100%" stop-color="#222a30"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ce-bg)" rx="12"/>
+    <!-- Razor Net Grid Background -->
+    <path d="M20 40 L220 200 M60 20 L220 150 M20 90 L180 220 M220 40 L20 200 M180 20 L20 150" stroke="#88ccdd" stroke-width="0.8" opacity="0.22"/>
+    <g fill="#121518" stroke="#050708" stroke-width="1.5">
+      <path d="M64 92 C48 128 40 186 46 230 C52 230 58 198 64 162 Z"/>
+      <path d="M176 92 C192 128 200 186 194 230 C188 230 182 198 176 162 Z"/>
+    </g>
+    <!-- Heavy Fluted Celtic Bio-Mask -->
+    <polygon points="120,34 162,54 172,100 156,152 120,180 84,152 68,100 78,54" fill="url(#ce-iron)" stroke="#90a4ae" stroke-width="2.2"/>
+    <path d="M96 58 Q120 72 144 58 M92 72 Q120 86 148 72" stroke="#263238" stroke-width="2.6" fill="none"/>
+    <polygon points="90,98 114,104 111,113 87,107" fill="#0b1014" stroke="#88ccdd" stroke-width="1.2"/>
+    <polygon points="150,98 126,104 129,113 153,107" fill="#0b1014" stroke="#88ccdd" stroke-width="1.2"/>
+    <!-- Ribbed Cheek Plates -->
+    <rect x="82" y="122" width="18" height="26" rx="3" fill="#37474f" stroke="#90a4ae"/>
+    <rect x="140" y="122" width="18" height="26" rx="3" fill="#37474f" stroke="#90a4ae"/>
+    <rect x="110" y="126" width="20" height="30" rx="2" fill="#1e272c" stroke="#62707a"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#88ccdd" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#88ccdd" text-anchor="middle" letter-spacing="3">CELTIC · BRAWLER</text>
+  </svg>`,
+
+  chopper_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Chopper Predator AVP 2004">
+    <defs>
+      <radialGradient id="cp-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#291d12"/>
+        <stop offset="60%" stop-color="#140e08"/>
+        <stop offset="100%" stop-color="#060402"/>
+      </radialGradient>
+      <linearGradient id="cp-bronze" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#cbb28c"/>
+        <stop offset="50%" stop-color="#7c6648"/>
+        <stop offset="100%" stop-color="#2e2418"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#cp-bg)" rx="12"/>
+    <!-- Twin Dorsal Skull Spikes -->
+    <path d="M55 180 L30 35 L46 42 L72 175 Z" fill="#d7ccc8" stroke="#5d4037" opacity="0.75"/>
+    <path d="M185 180 L210 35 L194 42 L168 175 Z" fill="#d7ccc8" stroke="#5d4037" opacity="0.75"/>
+    <circle cx="38" cy="48" r="10" fill="#e6ccb2" stroke="#5d4037"/>
+    <circle cx="202" cy="48" r="10" fill="#e6ccb2" stroke="#5d4037"/>
+    <!-- Ribbed Gill Bio-Mask -->
+    <polygon points="120,40 156,58 166,98 148,150 120,176 92,150 74,98 84,58" fill="url(#cp-bronze)" stroke="#cbb28c" stroke-width="2"/>
+    <polygon points="92,98 114,104 112,112 90,106" fill="#120d08" stroke="#ffaa33" stroke-width="1.1"/>
+    <polygon points="148,98 126,104 128,112 150,106" fill="#120d08" stroke="#ffaa33" stroke-width="1.1"/>
+    <line x1="94" y1="128" x2="112" y2="138" stroke="#2e2418" stroke-width="2.5"/>
+    <line x1="94" y1="138" x2="112" y2="148" stroke="#2e2418" stroke-width="2.5"/>
+    <line x1="146" y1="128" x2="128" y2="138" stroke="#2e2418" stroke-width="2.5"/>
+    <line x1="146" y1="138" x2="128" y2="148" stroke="#2e2418" stroke-width="2.5"/>
+    <!-- Twin Long Scimitar Arm Blades -->
+    <path d="M22 215 Q52 165 82 155 Q58 182 34 224 Z" fill="#e0e0e0" stroke="#9e9e9e"/>
+    <path d="M218 215 Q188 165 158 155 Q182 182 206 224 Z" fill="#e0e0e0" stroke="#9e9e9e"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#ffaa33" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ffaa33" text-anchor="middle" letter-spacing="3">CHOPPER · SCIMITAR</text>
+  </svg>`,
+
+  tracker_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Tracker Predator 2010">
+    <defs>
+      <radialGradient id="tr-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2c1d11"/>
+        <stop offset="60%" stop-color="#160e08"/>
+        <stop offset="100%" stop-color="#070402"/>
+      </radialGradient>
+      <linearGradient id="tr-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#695c4e"/>
+        <stop offset="55%" stop-color="#383028"/>
+        <stop offset="100%" stop-color="#17130f"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#tr-bg)" rx="12"/>
+    <circle cx="185" cy="44" r="16" fill="#ff7733" opacity="0.28"/>
+    <g fill="#16110d" stroke="#080604" stroke-width="1.4">
+      <path d="M66 94 C50 128 42 186 48 232 C54 232 58 198 64 162 Z"/>
+      <path d="M174 94 C190 128 198 186 192 232 C186 232 182 198 176 162 Z"/>
+    </g>
+    <polygon points="120,36 160,56 170,100 152,150 120,178 88,150 70,100 80,56" fill="url(#tr-mask)" stroke="#8d6e63" stroke-width="2"/>
+    <polygon points="92,98 114,104 112,112 90,106" fill="#120b07" stroke="#ff6622" stroke-width="1.2"/>
+    <polygon points="148,98 126,104 128,112 150,106" fill="#120b07" stroke="#ff6622" stroke-width="1.2"/>
+    <!-- Twin Forward Boar Tusks -->
+    <path d="M94 138 Q62 156 54 192 Q74 176 102 154 Z" fill="#efe5d8" stroke="#8d6e63" stroke-width="1.5"/>
+    <path d="M146 138 Q178 156 186 192 Q166 176 138 154 Z" fill="#efe5d8" stroke="#8d6e63" stroke-width="1.5"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#cc8844" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ff9955" text-anchor="middle" letter-spacing="3">TRACKER 2010</text>
+  </svg>`,
+
+  falconer_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Falconer Predator 2010">
+    <defs>
+      <radialGradient id="fa-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#11291e"/>
+        <stop offset="60%" stop-color="#08150f"/>
+        <stop offset="100%" stop-color="#020705"/>
+      </radialGradient>
+      <linearGradient id="fa-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#8da192"/>
+        <stop offset="50%" stop-color="#47574c"/>
+        <stop offset="100%" stop-color="#1b241e"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#fa-bg)" rx="12"/>
+    <!-- Recon Falcon Drone Silhouette -->
+    <polygon points="182,36 216,24 198,42 222,50 186,48 172,60 176,44" fill="#66ffaa" opacity="0.65"/>
+    <g fill="#101612" stroke="#050806" stroke-width="1.4">
+      <path d="M68 94 C52 128 44 186 50 230 C56 230 60 198 66 162 Z"/>
+      <path d="M172 94 C188 128 196 186 190 230 C184 230 180 198 174 162 Z"/>
+    </g>
+    <!-- Aerodynamic Beaked Falconer Mask -->
+    <polygon points="120,32 156,56 164,98 146,152 120,184 94,152 76,98 84,56" fill="url(#fa-mask)" stroke="#66ffaa" stroke-width="1.6"/>
+    <polygon points="120,34 126,118 120,168 114,118" fill="#2b362e" opacity="0.8"/>
+    <polygon points="92,98 114,106 111,114 89,106" fill="#0a120d" stroke="#66ffaa" stroke-width="1.2"/>
+    <polygon points="148,98 126,106 129,114 151,106" fill="#0a120d" stroke="#66ffaa" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#66ffaa" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#66ffaa" text-anchor="middle" letter-spacing="3">FALCONER 2010</text>
+  </svg>`,
+
+  ahab_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Ahab Predator Fire and Stone">
+    <defs>
+      <radialGradient id="ah-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2e2314"/>
+        <stop offset="60%" stop-color="#171109"/>
+        <stop offset="100%" stop-color="#070502"/>
+      </radialGradient>
+      <linearGradient id="ah-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ecd09c"/>
+        <stop offset="50%" stop-color="#9e7f4c"/>
+        <stop offset="100%" stop-color="#3d2f1a"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ah-bg)" rx="12"/>
+    <!-- Red Elder Shoulder Cape Drape -->
+    <path d="M40 240 Q70 165 190 175 L225 240 Z" fill="#6b1d1d" opacity="0.72"/>
+    <g fill="#221b14" stroke="#0d0a07" stroke-width="1.4">
+      <path d="M68 94 C52 128 44 186 50 228 C56 228 60 198 66 162 Z"/>
+      <path d="M172 94 C188 128 196 186 190 228 C184 228 180 198 174 162 Z"/>
+    </g>
+    <polygon points="120,38 158,56 166,98 150,148 120,176 90,148 74,98 82,56" fill="url(#ah-gold)" stroke="#eebb55" stroke-width="2"/>
+    <!-- Left Working Optic + Right Scarred Blinded Optic Plate -->
+    <polygon points="92,98 114,104 112,112 90,106" fill="#eebb55" stroke="#ffffff" stroke-width="1"/>
+    <rect x="126" y="92" width="26" height="22" rx="3" fill="#3a2e1f" stroke="#1b140c" stroke-width="1.5"/>
+    <line x1="128" y1="86" x2="150" y2="122" stroke="#140e08" stroke-width="3"/>
+    <!-- Harpoon Spear Foreground -->
+    <line x1="204" y1="24" x2="168" y2="200" stroke="#d7ccc8" stroke-width="3.5"/>
+    <polygon points="204,24 214,8 196,18" fill="#eebb55"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#eebb55" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#eebb55" text-anchor="middle" letter-spacing="3">AHAB · ELDER</text>
+  </svg>`,
+
+  scarface_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Scarface Concrete Jungle 2005">
+    <defs>
+      <radialGradient id="sf-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#102138"/>
+        <stop offset="55%" stop-color="#08111e"/>
+        <stop offset="100%" stop-color="#03060b"/>
+      </radialGradient>
+      <linearGradient id="sf-steel" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#c3d0dc"/>
+        <stop offset="50%" stop-color="#5d6e7e"/>
+        <stop offset="100%" stop-color="#1e2730"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#sf-bg)" rx="12"/>
+    <!-- Neonopolis Skyline Grid -->
+    <rect x="18" y="118" width="24" height="122" fill="#0d1a2d" stroke="#44aaff" stroke-width="0.7" opacity="0.55"/>
+    <rect x="198" y="106" width="24" height="134" fill="#0d1a2d" stroke="#ff33aa" stroke-width="0.7" opacity="0.5"/>
+    <g fill="#11151c" stroke="#06080c" stroke-width="1.4">
+      <path d="M68 94 C52 128 44 186 50 230 C56 230 60 198 66 162 Z"/>
+      <path d="M172 94 C188 128 196 186 190 230 C184 230 180 198 174 162 Z"/>
+    </g>
+    <polygon points="120,38 158,56 166,98 150,148 120,176 90,148 74,98 82,56" fill="url(#sf-steel)" stroke="#44aaff" stroke-width="1.8"/>
+    <!-- Deep Left-Optic Diagonal Gouge Scar -->
+    <line x1="86" y1="74" x2="116" y2="132" stroke="#0a0e14" stroke-width="4"/>
+    <line x1="88" y1="74" x2="118" y2="132" stroke="#ff3355" stroke-width="1.2"/>
+    <polygon points="92,98 114,104 112,112 90,106" fill="#182028" stroke="#5d6e7e" stroke-width="1"/>
+    <polygon points="148,98 126,104 128,112 150,106" fill="#44aaff" stroke="#ffffff" stroke-width="1.2"/>
+    <!-- Glaive Blade Accent -->
+    <path d="M28 206 L208 48 L196 68 L42 214 Z" fill="#cfd8dc" opacity="0.35"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#44aaff" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#44aaff" text-anchor="middle" letter-spacing="3">SCARFACE 2005</text>
+  </svg>`,
+
+  dek_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Dek Predator Badlands 2025">
+    <defs>
+      <radialGradient id="dk-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#381f12"/>
+        <stop offset="60%" stop-color="#1c0f09"/>
+        <stop offset="100%" stop-color="#080402"/>
+      </radialGradient>
+      <linearGradient id="dk-carapace" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#c9a27e"/>
+        <stop offset="50%" stop-color="#7d593d"/>
+        <stop offset="100%" stop-color="#362316"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#dk-bg)" rx="12"/>
+    <!-- Genna Badlands Red Mesa & Thorn Vines -->
+    <polygon points="0,200 45,150 92,188 165,142 240,192 240,240 0,240" fill="#23120b" opacity="0.75"/>
+    <path d="M14 235 Q36 170 22 115" stroke="#5a3220" stroke-width="3" fill="none"/>
+    <!-- Swept Crown Dreadlocks -->
+    <g fill="#1a120d" stroke="#080503" stroke-width="1.4">
+      <path d="M74 84 C50 112 40 174 48 226 C55 226 60 190 68 152 Z"/>
+      <path d="M166 84 C190 112 200 174 192 226 C185 226 180 190 172 152 Z"/>
+    </g>
+    <!-- Earned Badlands Bone-Plated Mask -->
+    <polygon points="120,40 156,58 164,98 146,146 120,172 94,146 76,98 84,58" fill="url(#dk-carapace)" stroke="#ff7733" stroke-width="1.8"/>
+    <polygon points="94,98 114,104 112,111 92,105" fill="#170d08" stroke="#ff7733" stroke-width="1.2"/>
+    <polygon points="146,98 126,104 128,111 148,105" fill="#170d08" stroke="#ff7733" stroke-width="1.2"/>
+    <!-- Compound Bow Arc Foreground -->
+    <path d="M188 42 Q222 120 188 198" stroke="#e6ccb2" stroke-width="3.5" fill="none"/>
+    <line x1="188" y1="42" x2="188" y2="198" stroke="#ff7733" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#ff7733" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ff9966" text-anchor="middle" letter-spacing="3">DEK · BADLANDS</text>
   </svg>`
 };
 

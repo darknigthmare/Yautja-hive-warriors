@@ -1780,7 +1780,7 @@ export class Player {
     }
     const actions = { smart_disc: 'throwSmartDisc', shuriken: 'throwShuriken', compound_bow: 'fireCompoundBow', crossbow: 'fireRangedShot' };
     const actionMethod = actions[this.activeWeapon] ?? 'lightAttack';
-    const bolt = this.activeWeapon === 'crossbow' || (this.fidelityMode === 'faithful' && this.data.id === 'feral_predator');
+    const bolt = this.activeWeapon === 'crossbow' || (this.fidelityMode === 'faithful' && (this.data.id === 'feral_predator' || this.data.id === 'dek_predator'));
     const projectile = actionMethod !== 'lightAttack';
     const cooldowns = { smart_disc: this.smartDiscCooldown, shuriken: this.shurikenCooldown, compound_bow: this.compoundBowCooldown, crossbow: this.feralBoltCooldown };
     return { id: this.activeWeapon, fidelityMode: this.fidelityMode, action: actionMethod === 'lightAttack' ? 'melee' : 'projectile', actionMethod,
@@ -1799,9 +1799,9 @@ export class Player {
   }
 
   _syncArsenalVisuals() {
-    const referenceFeral = this.data.id === 'feral_predator' && this.fidelityMode === 'faithful';
-    if (this._plasmaCasterVisual) this._plasmaCasterVisual.visible = !referenceFeral;
-    if (this._feralFoldedShield) this._feralFoldedShield.visible = referenceFeral && this.loadout.gadgets.includes('feral_shield') && !this.isBlocking;
+    const referenceNoShoulderCaster = (this.data.id === 'feral_predator' || this.data.id === 'dek_predator') && this.fidelityMode === 'faithful';
+    if (this._plasmaCasterVisual) this._plasmaCasterVisual.visible = !referenceNoShoulderCaster;
+    if (this._feralFoldedShield) this._feralFoldedShield.visible = referenceNoShoulderCaster && this.loadout.gadgets.includes('feral_shield') && !this.isBlocking;
     if (this.shieldMesh && this.fidelityMode === 'faithful') this.shieldMesh.visible = this.isBlocking && this.loadout.gadgets.includes('feral_shield');
     this._syncPreyWeaponVisuals();
   }
@@ -1883,7 +1883,7 @@ export class Player {
   }
 
   fireRangedShot(isCharged = false) {
-    const bolt = (this.data.id === 'feral_predator' && this.fidelityMode === 'faithful') || this.activeWeapon === 'crossbow';
+    const bolt = ((this.data.id === 'feral_predator' || this.data.id === 'dek_predator') && this.fidelityMode === 'faithful') || this.activeWeapon === 'crossbow';
     if (!bolt) return this.firePlasmaShot(isCharged);
     if (this._disposed || this.hp <= 0 || this.isFacehuggerLatched || this.feralBoltAmmo <= 0 || this.feralBoltCooldown > 0 || !this.canUseArsenalEquipment('crossbow')) return null;
     // The ranged shortcut also selects the visible physical tool, so state,
@@ -2277,6 +2277,9 @@ export class Player {
     if (this.hasDlexTargetingHUD) {
       energyCost = Math.round(energyCost * 0.75); // 25% energy reduction
     }
+    if (Number.isFinite(this.relicPlasmaCostMult) && this.relicPlasmaCostMult > 0) {
+      energyCost = Math.max(1, Math.round(energyCost * this.relicPlasmaCostMult));
+    }
     if (this.plasmaEnergy < energyCost || this.isFacehuggerLatched) return null;
     this.plasmaEnergy -= energyCost;
     this.stealthRevealTimer = Math.max(this.stealthRevealTimer, 3);
@@ -2351,6 +2354,7 @@ export class Player {
     if (this.executionProtectionTimer > 0) return this.hp;
     this.stealthRevealTimer = Math.max(this.stealthRevealTimer, 3);
     if(attacker?.battleUnitId)amount=battleCoordinationDamage(attacker,amount);
+    else if (Number.isFinite(this.huntEnemyDamageMult) && this.huntEnemyDamageMult !== 1) amount *= this.huntEnemyDamageMult;
     if (!attackContext || typeof attackContext !== 'object') attackContext = {};
     // Chantier 4 & Lucas QA (v51.0): Dedicated Active Wristblade Parry Deflection [F]
     const parryable = !isAcid && attackContext.parryable === true;
@@ -2633,7 +2637,8 @@ export class Player {
     this.feralBoltCooldown = Math.max(0, this.feralBoltCooldown - delta);
     this.crowdAttackCooldown = Math.max(0, this.crowdAttackCooldown - delta);
     const idleTime = this.isAttacking ? Math.max(0, delta - Math.max(0, this.attackTimer)) : delta;
-    if (!this.isBlocking && this.hp > 0) this.stamina = Math.min(this.maxStamina, this.stamina + this.combatStyle.regeneration * idleTime);
+    const regenMult = Number.isFinite(this.relicStaminaRegenMult) ? this.relicStaminaRegenMult : 1;
+    if (!this.isBlocking && this.hp > 0) this.stamina = Math.min(this.maxStamina, this.stamina + this.combatStyle.regeneration * regenMult * idleTime);
     if (this.attackWindow && !['cancelled', 'complete'].includes(this.attackWindow.phase)) {
       const window = this.attackWindow; window.elapsed += delta;
       window.phase = window.elapsed < window.windup - 1e-9 ? 'windup' : window.elapsed < window.windup + window.active - 1e-9 ? 'active' : window.elapsed < window.duration - 1e-9 ? 'recovery' : 'complete';

@@ -21,7 +21,26 @@ export const HUNTER_MUSOU_PROFILES = Object.freeze({
   viking_predator: profile('Fureur boréale', 'nova', 34, 1500, 1600, { launchVelY: 36, knockback: 24, color: 0x88bbff })
 });
 
-export const hunterMusouProfile = characterId => HUNTER_MUSOU_PROFILES[characterId] ?? HUNTER_MUSOU_PROFILES.jungle_hunter;
+export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
+  scar_predator: profile('Vortex de Shuriken', 'nova', 38, 1380, 1620, { knockback: 22, color: 0x33eeff }),
+  celtic_predator: profile('Écrasement de Bouvetøya', 'nova', 32, 1580, 1750, { launchVelY: 34, knockback: 28, color: 0x88ccdd }),
+  chopper_predator: profile('Faucheuse Cérémonielle', 'cone', 34, 1520, 1680, { halfAngleDegrees: 55, color: 0xffaa33, launchVelY: 20 }),
+  berserker_predator: profile('Carnage de la Réserve', 'cone', 38, 1720, 1900, { halfAngleDegrees: 48, color: 0xff2200, launchVelY: 24, knockback: 26 }),
+  tracker_predator: profile('Traque Impitoyable', 'line', 40, 1460, 1640, { width: 7, knockback: 25, color: 0xcc8844 }),
+  falconer_predator: profile('Piqué du Faucon', 'line', 42, 1420, 1660, { width: 5.5, knockback: 22, color: 0x66ffaa }),
+  ahab_predator: profile('Harpon des Ingénieurs', 'cone', 44, 1600, 1950, { halfAngleDegrees: 32, color: 0xeebb55, launchVelY: 22 }),
+  scarface_predator: profile('Vengeance de Neonopolis', 'nova', 40, 1650, 1850, { launchVelY: 30, knockback: 27, color: 0x44aaff }),
+  dek_predator: profile('Épreuve des Badlands', 'line', 38, 1500, 1720, { width: 6.5, knockback: 28, color: 0xff7733 })
+});
+
+export const hunterMusouProfile = characterId =>
+  (typeof characterId === 'string' && Object.hasOwn(EXTENDED_HUNTER_MUSOU_PROFILES, characterId)
+    ? EXTENDED_HUNTER_MUSOU_PROFILES[characterId]
+    : null) ??
+  (typeof characterId === 'string' && Object.hasOwn(HUNTER_MUSOU_PROFILES, characterId)
+    ? HUNTER_MUSOU_PROFILES[characterId]
+    : null) ??
+  HUNTER_MUSOU_PROFILES.jungle_hunter;
 
 /** Whether a target on the ground plane lies inside the Musou shape.
  * origin, facing and target are {x, z}; facing need not be normalised. */

@@ -124,8 +124,28 @@ const FROZEN_REVIEW_ISSUES = deepFreeze(structuredClone(YAUTJA_BASE_REVIEW_ISSUE
 const FROZEN_UNRESOLVED_HW = deepFreeze(structuredClone(YAUTJA_BASE_UNRESOLVED_HIVE_WARRIORS_V1));
 const UNRESOLVED_BY_KEY = new Map(FROZEN_UNRESOLVED_HW.map(entry => [`${entry.collection}:${entry.local_id}`, entry]));
 
+const EXTENDED_HIVE_CHARACTER_BINDINGS = Object.freeze({
+  scar_predator: ['yautja-film-scar', 'yautja-game-phg-class-scar'],
+  celtic_predator: ['yautja-film-celtic', 'yautja-game-phg-class-celtic'],
+  chopper_predator: ['yautja-film-chopper', 'yautja-game-phg-class-chopper'],
+  berserker_predator: ['yautja-film-berserker', 'yautja-game-phg-class-mr-black'],
+  tracker_predator: ['yautja-film-tracker'],
+  falconer_predator: ['yautja-film-falconer', 'yautja-game-phg-class-falconer'],
+  ahab_predator: ['yautja-print-ahab'],
+  scarface_predator: ['yautja-game-concrete-scarface'],
+  dek_predator: ['yautja-film-dek']
+});
+
 export function resolveYautjaBaseLocal(localId, collection) {
-  return YAUTJA_BASE_REGISTRY.resolveLocal(YAUTJA_BASE_CONSUMER, localId, collection);
+  const direct = YAUTJA_BASE_REGISTRY.resolveLocal(YAUTJA_BASE_CONSUMER, localId, collection);
+  if (direct.length > 0) return direct;
+  if (!isSafeString(localId)) return EMPTY_LIST;
+  if (collection !== undefined && collection !== 'hive-characters') return EMPTY_LIST;
+  if (!Object.hasOwn(EXTENDED_HIVE_CHARACTER_BINDINGS, localId)) return EMPTY_LIST;
+  const entities = EXTENDED_HIVE_CHARACTER_BINDINGS[localId]
+    .map(id => YAUTJA_BASE_REGISTRY.get(id))
+    .filter(Boolean);
+  return entities.length ? Object.freeze(entities) : EMPTY_LIST;
 }
 
 export function resolveYautjaBaseExternal(externalId, namespace = 'alien_base') {

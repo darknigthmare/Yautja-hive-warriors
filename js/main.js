@@ -66,7 +66,18 @@ import { APCVehicle } from './entities/APCVehicle.js';
 import { SentryGun } from './entities/SentryGun.js';
 import { FalconDrone } from './entities/FalconDrone.js';
 import { EnvironmentManager } from './entities/Environment.js';
-import { CHARACTERS_DATA } from './data/charactersData.js';
+import { CHARACTERS_DATA, PLAYABLE_HUNTERS_DATA, findPlayableHunter } from './data/charactersData.js';
+import {
+  applyTrophyRelicToPlayer,
+  completeHuntChallenge,
+  describeChallengeConstraints,
+  evaluateChallengeViolation,
+  getHuntChallenge,
+  readEquippedTrophyRelic,
+  readStoredHuntDifficulty,
+  resolveHuntDifficulty,
+  saveStoredHuntDifficulty
+} from './engine/HuntChallenges.js';
 import { LEVELS_DATA } from './data/levelsData.js';
 import { disposeObject } from './engine/SceneResources.js';
 import { createPreyArrowMesh } from './graphics/PreyEquipment.js';
@@ -265,8 +276,8 @@ class GameApp {
     this.cinematic = new CinematicDirector({ audio: this.audio });
     this.ambient = new AmbientSoundscape(this.audio);
     this.ambientLife = new AmbientLife(this.renderer.scene);
-    this.menuBackdrop = new MenuBackdrop({ renderer: this.renderer, host: this.ui.mainMenu, hunterCount: CHARACTERS_DATA.length,
-      createHunter: (scene, index) => new Player(scene, CHARACTERS_DATA[index % CHARACTERS_DATA.length], this.audio, false, null),
+    this.menuBackdrop = new MenuBackdrop({ renderer: this.renderer, host: this.ui.mainMenu, hunterCount: PLAYABLE_HUNTERS_DATA.length,
+      createHunter: (scene, index) => new Player(scene, PLAYABLE_HUNTERS_DATA[index % PLAYABLE_HUNTERS_DATA.length], this.audio, false, null),
       reducedMotion: () => document.body.classList.contains('reduced-motion') });
     this._backdropNeedsRotation = true;
     // Audio can only start after a user gesture; the first one also starts the pending cue.
@@ -411,6 +422,11 @@ class GameApp {
   setupOperationSelection() {
     mountSourceCatalogue(this.ui.levelSelectMenu);
     const mode = document.getElementById('mission-mode-select');
+    const huntDiffSelect = document.getElementById('hunt-difficulty-select');
+    if (huntDiffSelect) {
+      huntDiffSelect.value = readStoredHuntDifficulty();
+      huntDiffSelect.addEventListener('change', () => saveStoredHuntDifficulty(huntDiffSelect.value));
+    }
     const select = document.getElementById('operation-select');
     const casteOption = document.getElementById('extinction-variant-enabled');
     const casteUpgraded = document.getElementById('extinction-variant-upgraded');
@@ -421,6 +437,7 @@ class GameApp {
       option.disabled = operation.requiresHumanController; select.append(option);
     }
     const update = () => {
+      document.getElementById('hunt-difficulty-label')?.classList.toggle('hidden', mode.value === 'fronts');
       document.getElementById('operation-select-label').classList.toggle('hidden', mode.value !== 'fronts');
       document.getElementById('operation-difficulty-label').classList.toggle('hidden',mode.value!=='fronts');
       document.getElementById('operation-layout-label').classList.toggle('hidden',mode.value!=='fronts');
@@ -460,7 +477,7 @@ class GameApp {
         if(saved?.version!==1 || !LEVELS_DATA.some(level=>level.id===saved.levelId)) throw new Error('invalid');
         this.missionMode='fronts';this.operationId=saved.operationId;this.isCoOp=saved.players===2;
         this.renderer.setSplitScreen(this.isCoOp);this.ui.selectedLevel=LEVELS_DATA.find(level=>level.id===saved.levelId);
-        this.ui.selectedChar=CHARACTERS_DATA.find(character=>character.id===saved.characterId)??CHARACTERS_DATA[0];
+        this.ui.selectedChar=findPlayableHunter(saved.characterId);
         this.activeLoadout=saved.loadout;document.getElementById('fidelity-mode-select').value=saved.loadout?.fidelityMode??'adapted';this.startMission({resumeOperation:saved});
       } catch { this.isPlaying=false;this.isPaused=false;this.clearMissionState();this.ui.showScreen(this.ui.levelSelectMenu);this.ui.showAnnouncement('Sauvegarde indisponible ou incompatible. Une nouvelle opération peut être lancée.'); }
     });
@@ -709,6 +726,7 @@ class GameApp {
     document.getElementById('btn-start-game').addEventListener('click', () => {
       this.audio.init();
       this.missionMode = 'hunt';
+      this.activeChallenge = null;
       this.campaign.reset?.();
       this.isCoOp = false;
       this.renderer.setSplitScreen(false);
@@ -727,6 +745,7 @@ class GameApp {
     document.getElementById('btn-open-story').addEventListener('click', () => {
       this.audio.init();
       this.missionMode = 'campaign';
+      this.activeChallenge = null;
       this.operationBriefing.render(null);
       this.isCoOp = false;
       this.renderer.setSplitScreen(false);
@@ -740,6 +759,7 @@ class GameApp {
     document.getElementById('btn-open-coop').addEventListener('click', () => {
       this.audio.init();
       this.missionMode = 'hunt';
+      this.activeChallenge = null;
       this.campaign.reset?.();
       this.isCoOp = true;
       this.renderer.setSplitScreen(true);
@@ -771,8 +791,19 @@ class GameApp {
       this.ui.showScreen(document.getElementById('loadout-prep-screen'));
     });
 
+    document.getElementById('btn-open-challenges')?.addEventListener('click', () => {
+      this.audio.init();
+      this.ui.renderChallengesModal(challengeId => this.startChallengeMission(challengeId), this.forge.honorLedger);
+      this.ui.showScreen(this.ui.challengesModal);
+    });
+
+    document.getElementById('btn-close-challenges')?.addEventListener('click', () => {
+      this.ui.showScreen(this.ui.mainMenu);
+    });
+
     document.getElementById('btn-open-sandbox').addEventListener('click', () => {
       this.missionMode = 'sandbox';
+      this.activeChallenge = null;
       this.campaign.reset?.();
       this.ui.showScreen(document.getElementById('sandbox-modal'));
     });
@@ -816,6 +847,10 @@ class GameApp {
       if (['ascension', 'ascension_rite'].includes(this.missionMode)) { this.missionMode = 'ascension_hub'; this.ui.selectedLevel = SHIP_LEVEL; }
       if (this.missionMode === 'sandbox') {
         this.ui.showScreen(document.getElementById('sandbox-modal'));
+        return;
+      }
+      if (this.activeChallenge) {
+        this.startChallengeMission(this.activeChallenge.id);
         return;
       }
       this.ui.showScreen(document.getElementById('loadout-prep-screen'));
@@ -1264,11 +1299,17 @@ class GameApp {
       if (e.code === 'KeyZ' && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
-          this.player.toggleSniperPlasmaMode(this.renderer.camera, this.audio, this.ui);
+          if (this.activeChallenge?.constraints?.forbidPlasmaCaster) {
+            this.ui.showAnnouncement('ÉPREUVE DU CLAN : ARTILLERIE PLASMA INTERDITE !');
+          } else {
+            this.player.toggleSniperPlasmaMode(this.renderer.camera, this.audio, this.ui);
+          }
+        } else if (this.activeChallenge?.constraints?.forbidMedicomp) {
+          this.ui.showAnnouncement('ÉPREUVE DU CLAN : INJECTION DE MÉDICOMP INTERDITE !');
         } else if (this.player.useMedicomp()) {
           this.particles.emitMedicompSteam(this.player.position, 24);
           this.ui.showAnnouncement('💉 MEDICOMP CAUTÉRISATION VISCÉRALE: SOIN 450 HP & BIO-VAPEUR ANTISEPTIQUE !');
-        } else {
+        } else if (!this.activeChallenge?.constraints?.forbidPlasmaCaster) {
           this.player.toggleSniperPlasmaMode(this.renderer.camera, this.audio, this.ui);
         }
       }
@@ -1280,6 +1321,8 @@ class GameApp {
           this.ui.showAnnouncement('Le mode survie se choisit avant le déploiement, dans la sélection du terrain.');
         } else if (this.keys['AltLeft'] || this.keys['AltRight']) {
           this.player.triggerHybridMetamorphosis();
+        } else if (this.activeChallenge?.constraints?.forbidOrbital) {
+          this.ui.showAnnouncement('ÉPREUVE DU CLAN : APPUI ORBITAL INTERDIT !');
         } else {
           this.player.triggerScoutShipBeam(this.ui);
         }
@@ -1289,11 +1332,15 @@ class GameApp {
       if (e.code === 'KeyP' && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
-          const fired = this.player.firePlasmaPistol(this.horde, this.bosses, this.particles, this.env);
-          if (fired) {
-            this.ui.showAnnouncement('⚡ RAFALE PISTOLET PLASMA TRIPLETTE (AVP-R) : 3x95 DÉGÂTS D\'ÉNERGIE PURE !');
+          if (this.activeChallenge?.constraints?.forbidPlasmaCaster) {
+            this.ui.showAnnouncement('ÉPREUVE DU CLAN : PISTOLET PLASMA INTERDIT !');
           } else {
-            this.ui.showAnnouncement('⚠️ ÉNERGIE PLASMA INSUFFISANTE (12 REQUIS) OU RECHARGE EN COURS');
+            const fired = this.player.firePlasmaPistol(this.horde, this.bosses, this.particles, this.env);
+            if (fired) {
+              this.ui.showAnnouncement('⚡ RAFALE PISTOLET PLASMA TRIPLETTE (AVP-R) : 3x95 DÉGÂTS D\'ÉNERGIE PURE !');
+            } else {
+              this.ui.showAnnouncement('⚠️ ÉNERGIE PLASMA INSUFFISANTE (12 REQUIS) OU RECHARGE EN COURS');
+            }
           }
         } else {
           this.throwCombiStick();
@@ -2192,7 +2239,13 @@ class GameApp {
     this.ui.selectedLevel ??= LEVELS_DATA[0];
     this.isEndlessMode = this.missionMode === 'survival';
     this.totalWaves = this.missionMode === 'sandbox' ? 1 : this.ui.selectedLevel.waves;
-    const fidelityMode = document.getElementById('fidelity-mode-select')?.value ?? 'adapted';
+    if (!options.challengeId) this.activeChallenge = null;
+    this.challengeMinHpRatio = 1.0;
+    this.challengeViolationReason = null;
+    const rawFidelityMode = document.getElementById('fidelity-mode-select')?.value ?? 'adapted';
+    const fidelityMode = this.activeChallenge?.constraints?.forceFaithful ? 'faithful' : rawFidelityMode;
+    const chosenDiffId = this.activeChallenge?.difficultyId ?? document.getElementById('hunt-difficulty-select')?.value ?? readStoredHuntDifficulty();
+    this.activeHuntDifficulty = resolveHuntDifficulty(chosenDiffId, { isBattleSimulation: this.missionMode === 'fronts' });
     this.activeLoadout = { ...(this.activeLoadout ?? {primary:'wristblades',secondary:'smart_disc',gadgets:['medicomp','bear_trap']}), fidelityMode };
 
     this.citadel.hide();
@@ -2236,6 +2289,10 @@ class GameApp {
     }
     this.player.applyLoadout?.(this.activeLoadout);
     this.forge.applyStatsToPlayer(this.player);
+    this.player.huntEnemyDamageMult = this.activeHuntDifficulty?.enemyDamageMult ?? 1.0;
+    const skullCount = this.ui.trophyStats?.skullsCollected ?? 0;
+    const equippedRelicId = readEquippedTrophyRelic(skullCount);
+    applyTrophyRelicToPlayer(this.player, equippedRelicId, { trophyCount: skullCount, isBattleSimulation: this.missionMode === 'fronts' });
     this.player.position.y=this.env.getPlacementElevationAt?.(this.player.position.x,this.player.position.z)??this.env.getElevationAt?.(this.player.position.x,this.player.position.z)??0;
     this.env.resolveMovement(this.player.position,this.player.radius??.6,this.player.getCollisionHeight?.()??2.4);
     this.player.mesh.position.copy(this.player.position);
@@ -2244,9 +2301,11 @@ class GameApp {
     this.ui.showAnnouncement(`🎒 LOADOUT ARMURERIE ACTIVÉ : [${primName}] + [${secName}]`);
 
     if (this.isCoOp) {
-      this.player2 = new Player(this.renderer.scene, CHARACTERS_DATA.find(character => character.id !== this.ui.selectedChar.id), this.audio, true, this.particles);
+      this.player2 = new Player(this.renderer.scene, PLAYABLE_HUNTERS_DATA.find(character => character.id !== this.ui.selectedChar.id), this.audio, true, this.particles);
       this.player2.applyLoadout?.(this.activeLoadout ?? {});
       this.forge.applyStatsToPlayer(this.player2);
+      this.player2.huntEnemyDamageMult = this.activeHuntDifficulty?.enemyDamageMult ?? 1.0;
+      applyTrophyRelicToPlayer(this.player2, equippedRelicId, { trophyCount: skullCount, isBattleSimulation: this.missionMode === 'fronts' });
       this.player2.position.y=this.env.getPlacementElevationAt?.(this.player2.position.x,this.player2.position.z)??this.player.position.y;
       this.env.resolveMovement(this.player2.position,this.player2.radius??.6,this.player2.getCollisionHeight?.()??2.4);
       this.player2.mesh.position.copy(this.player2.position);
@@ -2500,7 +2559,7 @@ class GameApp {
       if (chosenLevel) this.ui.selectedLevel = chosenLevel;
     }
     if (config.characterId) {
-      const chosenChar = CHARACTERS_DATA.find(c => c.id === config.characterId);
+      const chosenChar = PLAYABLE_HUNTERS_DATA.find(c => c.id === config.characterId);
       if (chosenChar) this.ui.selectCharacter?.(chosenChar);
     }
     const enemyCount = Math.max(1, Math.min(150, Math.round(Number(config.enemyCount) || 60)));
@@ -2520,6 +2579,36 @@ class GameApp {
     } else {
       this.ui.showAnnouncement(`ARÈNE SANDBOX : ${enemyCount} ENNEMIS EN HORDE PURE. ÉLIMINEZ TOUTES LES CIBLES.`);
     }
+  }
+
+  startChallengeMission(challengeId) {
+    const challenge = getHuntChallenge(challengeId);
+    if (!challenge) return false;
+    this.audio.init();
+    this.missionMode = 'hunt';
+    this.isCoOp = false;
+    this.renderer.setSplitScreen(false);
+    this.campaign.reset?.();
+    const chosenChar = findPlayableHunter(challenge.characterId);
+    const chosenLevel = LEVELS_DATA.find(l => l.id === challenge.levelId) ?? LEVELS_DATA[0];
+    this.ui.selectCharacter?.(chosenChar);
+    this.ui.selectedLevel = chosenLevel;
+    this.activeChallenge = challenge;
+    const fidelitySelect = document.getElementById('fidelity-mode-select');
+    if (fidelitySelect && challenge.constraints.forceFaithful) fidelitySelect.value = 'faithful';
+    const gadgets = challenge.constraints.forbidMedicomp ? ['bear_trap', 'feral_shield'] : ['medicomp', 'bear_trap'];
+    this.activeLoadout = {
+      fidelityMode: challenge.constraints.forceFaithful ? 'faithful' : (fidelitySelect?.value ?? 'adapted'),
+      primary: 'wristblades',
+      secondary: 'smart_disc',
+      gadgets
+    };
+    const started = this.startMission({ challengeId: challenge.id });
+    if (started !== false) {
+      const rules = describeChallengeConstraints(challenge).join(' · ');
+      this.ui.showAnnouncement(`ÉPREUVE DU CLAN : ${challenge.title} — ${rules}`);
+    }
+    return started;
   }
 
   scheduleAttackImpact(owner, attack, resolve) {
@@ -2769,6 +2858,11 @@ class GameApp {
   firePlasmaCannon(isCharged = false, player = this.player) {
     if (!player) return false;
     if (player.kitLocks?.shoulderCannon) { this.ui.showAnnouncement('CANON D’ÉPAULE RÉSERVÉ AUX BLOODED'); return false; }
+    const isBoltKit = player.activeWeapon === 'crossbow' || (player.fidelityMode === 'faithful' && (player.data?.id === 'feral_predator' || player.data?.id === 'dek_predator'));
+    if (this.activeChallenge?.constraints?.forbidPlasmaCaster && !isBoltKit) {
+      this.ui.showAnnouncement('ÉPREUVE DU CLAN : CANON PLASMA INTERDIT !');
+      return false;
+    }
     const projData = player.fireRangedShot(isCharged);
     if (!projData) {
       if (player.plasmaEnergy < (isCharged ? 35 : 20)) {
@@ -3630,8 +3724,13 @@ class GameApp {
     this._sessionDefeats = (this._sessionDefeats ?? 0) + 1;
     this.score += event.scoreValue ?? 150;
     this.comboHits++; this.comboTimer = 2.5;
-    this.forge.honorLedger?.earn({ ...reward, amount: event.honorValue ?? 100, kind: 'combat', trophy: event.trophyName });
-    if (this.player) this.player.musouEnergy = Math.min(this.player.maxMusouEnergy, this.player.musouEnergy + 6);
+    const honorMult = this.battleSimulation ? 1 : (this.activeHuntDifficulty?.honorMult ?? 1);
+    const earnedHonor = Math.max(1, Math.round((event.honorValue ?? 100) * honorMult));
+    this.forge.honorLedger?.earn({ ...reward, amount: earnedHonor, kind: 'combat', trophy: event.trophyName });
+    if (this.player) {
+      const musouGain = Math.round(6 * (this.player.relicMusouGainMult ?? 1));
+      this.player.musouEnergy = Math.min(this.player.maxMusouEnergy, this.player.musouEnergy + musouGain);
+    }
     this.ui.showCombo(this.comboHits);
     this.checkAnnouncerMilestones();
   }
@@ -3650,7 +3749,8 @@ class GameApp {
         this.comboHits++;
         this.comboTimer = 2.5;
         this.score += 25;
-        this.player.musouEnergy = Math.min(this.player.maxMusouEnergy, this.player.musouEnergy + 2);
+        const hitMusouGain = Math.round(2 * (this.player.relicMusouGainMult ?? 1));
+        this.player.musouEnergy = Math.min(this.player.maxMusouEnergy, this.player.musouEnergy + hitMusouGain);
       }
 
       // QA Audit #3 (Karim): Diegetic Yautja targeting computer hitmarker feedback
@@ -5339,6 +5439,16 @@ class GameApp {
       }
     }
 
+    if (this.activeChallenge && this.player && this.player.maxHp > 0) {
+      const ratio = Math.max(0, this.player.hp) / this.player.maxHp;
+      this.challengeMinHpRatio = Math.min(this.challengeMinHpRatio ?? 1, ratio);
+      const violation = evaluateChallengeViolation(this.activeChallenge, { hpRatio: this.challengeMinHpRatio });
+      if (violation && !this.challengeViolationReason) {
+        this.challengeViolationReason = violation;
+        this.ui.showAnnouncement(`ÉPREUVE DU CLAN ROMPUE : ${violation.toUpperCase()}`);
+      }
+    }
+
     if (this.player.hp <= 0 && (!this.isCoOp || !this.player2 || this.player2.hp <= 0)) {
       this.endGame(false);
       return;
@@ -5719,6 +5829,21 @@ class GameApp {
     if (operationResult) subtitle = debrief?.reason ?? (isVictory ? 'Les objectifs ont été accomplis.' : 'Les chasseurs ont été vaincus.');
     if (this.missionMode === 'ascension' && isVictory && this.ascensionTally) subtitle = `${ascensionWorld(this.ascensionWorldId)?.victory ?? subtitle} ${this.ascensionTally}`;
     let replayLabel = ['ascension', 'ascension_rite'].includes(this.missionMode) ? 'RETOUR À LA LAME PATIENTE' : 'REJOUER LA MISSION';
+    if (this.activeChallenge) {
+      const finalRatio = Math.min(this.challengeMinHpRatio ?? 1, this.player ? Math.max(0, this.player.hp) / Math.max(1, this.player.maxHp) : 0);
+      const violation = this.challengeViolationReason ?? evaluateChallengeViolation(this.activeChallenge, { hpRatio: finalRatio });
+      replayLabel = 'REJOUER L’ÉPREUVE';
+      if (isVictory && !violation) {
+        const result = completeHuntChallenge(this.activeChallenge.id, this.forge.honorLedger);
+        title = 'ÉPREUVE DU CLAN ACCOMPLIE !';
+        subtitle = result.firstTimeReward > 0
+          ? `${this.activeChallenge.title} validée sans rupture de contrainte. Prime d’honneur créditée : +${result.firstTimeReward.toLocaleString('fr-FR')} PTS.`
+          : `${this.activeChallenge.title} réussie à nouveau dans le respect des contraintes du clan.`;
+      } else if (isVictory && violation) {
+        title = 'CHASSE GAGNÉE · ÉPREUVE NON VALIDÉE';
+        subtitle = `Victoire tactique obtenue, mais contrainte d’épreuve rompue : ${violation}.`;
+      }
+    }
     if (isVictory && this.missionMode === 'campaign') {
       const progress = this.campaign.completeChapter();
       if (progress.nextChapter) {
@@ -5952,6 +6077,10 @@ class GameApp {
   }
 
   callPlanetaryOrbitalBarrage() {
+    if (this.activeChallenge?.constraints?.forbidOrbital) {
+      this.ui?.showAnnouncement?.('ÉPREUVE DU CLAN : BARRAGE ORBITAL INTERDIT !');
+      return false;
+    }
     if (!this.forge.ensureHonorReady()) return false;
     const cost = 4000;
     if (!this.player || this.forge.getBalance() < cost) {

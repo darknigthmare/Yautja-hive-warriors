@@ -537,6 +537,15 @@ export class LoreCodexManager {
       'yautja-game-phg-class-alpha',
       'yautja-game-phg-class-samurai',
       'yautja-game-phg-class-viking',
+      'yautja-film-scar',
+      'yautja-film-celtic',
+      'yautja-film-chopper',
+      'yautja-film-berserker',
+      'yautja-film-tracker',
+      'yautja-film-falconer',
+      'yautja-print-ahab',
+      'yautja-game-concrete-scarface',
+      'yautja-film-dek',
       'yautja-film-initiation-avp',
       'yautja-film-lex-recognition',
       'yautja-film-earned-equipment',
@@ -693,7 +702,7 @@ export class LoreCodexManager {
 
       const ybRefs = item.yautjaBaseRefs ?? [];
       const ybLabel = ybRefs.length
-        ? `Yautja_Base : ${ybRefs[0].canonicalName} (${ybRefs[0].verification})`
+        ? `Yautja_Base : ${ybRefs[0].name ?? ybRefs[0].canonicalName} (${ybRefs[0].verification})`
         : `Statut Yautja_Base : ${item.yautjaBaseStatus ?? 'suivi'}`;
       const context = document.createElement('p');
       context.className = 'codex-entry-context';

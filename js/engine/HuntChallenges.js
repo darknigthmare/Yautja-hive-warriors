@@ -1,0 +1,378 @@
+/* Constrained Hunt Challenges (HW-DEC-36), Hunt Combat Difficulty Tiers (HW-DEC-36),
+ * and Equipable Boss Trophy Relics (HW-DEC-34).
+ *
+ * Contract #3 (AGENTS.md): Hunt Combat Difficulty NEVER applies to strategic
+ * BattleSimulation operations, whose tactical difficulty only adjusts AI
+ * decisions and delays without changing allocations, identities, HP or damage. */
+import { readStored, readStoredObject, writeStored } from '../ui/storage.js';
+
+const COMPLETED_CHALLENGES_KEY = 'yautja_completed_challenges_v1';
+const EQUIPPED_RELIC_KEY = 'yautja_equipped_relic_v1';
+const HUNT_DIFFICULTY_KEY = 'yautja_hunt_difficulty_v1';
+
+const deepFreeze = value => {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const key of Object.keys(value)) deepFreeze(value[key]);
+  return value;
+};
+
+export const HUNT_DIFFICULTY_TIERS = deepFreeze({
+  initiate: {
+    id: 'initiate',
+    label: 'INITIÉ (Dégâts subis ×0.75 · Honneur ×0.85)',
+    shortLabel: 'INITIÉ',
+    enemyDamageMult: 0.75,
+    enemySpeedMult: 0.92,
+    honorMult: 0.85
+  },
+  standard: {
+    id: 'standard',
+    label: 'CHASSEUR — STANDARD (Équilibré ×1.0)',
+    shortLabel: 'CHASSEUR',
+    enemyDamageMult: 1.0,
+    enemySpeedMult: 1.0,
+    honorMult: 1.0
+  },
+  veteran: {
+    id: 'veteran',
+    label: 'ÉLITE ENSANGLANTÉ (Dégâts subis ×1.3 · Honneur ×1.35)',
+    shortLabel: 'ÉLITE',
+    enemyDamageMult: 1.30,
+    enemySpeedMult: 1.08,
+    honorMult: 1.35
+  },
+  apex: {
+    id: 'apex',
+    label: 'ANCIEN — CAUCHEMAR (Dégâts subis ×1.6 · Honneur ×1.75)',
+    shortLabel: 'ANCIEN',
+    enemyDamageMult: 1.60,
+    enemySpeedMult: 1.15,
+    honorMult: 1.75
+  }
+});
+
+export function resolveHuntDifficulty(difficultyId, { isBattleSimulation = false } = {}) {
+  if (isBattleSimulation) return HUNT_DIFFICULTY_TIERS.standard;
+  if (typeof difficultyId === 'string' && Object.hasOwn(HUNT_DIFFICULTY_TIERS, difficultyId)) {
+    return HUNT_DIFFICULTY_TIERS[difficultyId];
+  }
+  return HUNT_DIFFICULTY_TIERS.standard;
+}
+
+export function readStoredHuntDifficulty() {
+  const saved = readStored(HUNT_DIFFICULTY_KEY, 'standard');
+  return Object.hasOwn(HUNT_DIFFICULTY_TIERS, saved) ? saved : 'standard';
+}
+
+export function saveStoredHuntDifficulty(difficultyId) {
+  const valid = typeof difficultyId === 'string' && Object.hasOwn(HUNT_DIFFICULTY_TIERS, difficultyId)
+    ? difficultyId
+    : 'standard';
+  writeStored(HUNT_DIFFICULTY_KEY, valid);
+  return valid;
+}
+
+export const BOSS_TROPHY_RELICS = deepFreeze([
+  {
+    id: 'none',
+    name: 'AUCUNE RELIQUE ÉQUIPÉE',
+    shortLabel: 'SANS RELIQUE',
+    iconId: 'wristblades',
+    requiredTrophies: 0,
+    summary: 'Kit standard sans bonus passif de salle des trophées.',
+    bonuses: {}
+  },
+  {
+    id: 'queen_crest',
+    name: 'ÉCUSSON CHITINEUX DE REINE',
+    shortLabel: 'ÉCUSSON REINE',
+    iconId: 'acid_solvent',
+    requiredTrophies: 1,
+    summary: '+20% résistance aux projections d’acide xénomorphe.',
+    bonuses: { acidResistanceBonus: 0.20 }
+  },
+  {
+    id: 'praetorian_fang',
+    name: 'CROC DE PRÉTORIEN GRAVÉ',
+    shortLabel: 'CROC PRÉTORIEN',
+    iconId: 'alpha_sickle',
+    requiredTrophies: 3,
+    summary: '+12% dégâts d’armes de mêlée Yautja.',
+    bonuses: { meleeDamageMult: 1.12 }
+  },
+  {
+    id: 'bad_blood_mandible',
+    name: 'MANDIBULE PURGÉE DE RENÉGAT',
+    shortLabel: 'MANDIBULE RENÉGAT',
+    iconId: 'shuriken',
+    requiredTrophies: 6,
+    summary: '+25% génération de furie Musou par élimination.',
+    bonuses: { musouGainMult: 1.25 }
+  },
+  {
+    id: 'engineer_oculus',
+    name: 'OCULUS FOSSILISÉ D’INGÉNIEUR',
+    shortLabel: 'OCULUS INGÉNIEUR',
+    iconId: 'plasma_caster',
+    requiredTrophies: 10,
+    summary: '-15% coût énergétique des tirs plasma.',
+    bonuses: { plasmaCostMult: 0.85 }
+  },
+  {
+    id: 'empress_crown',
+    name: 'COURONNE D’IMPÉRATRICE MATRIARCHE',
+    shortLabel: 'COURONNE MATRIARCHE',
+    iconId: 'combistick',
+    requiredTrophies: 15,
+    summary: '+150 PV maximum et +15% régénération d’endurance.',
+    bonuses: { maxHpBonus: 150, staminaRegenMult: 1.15 }
+  }
+]);
+
+export function getTrophyRelic(relicId) {
+  if (typeof relicId !== 'string') return BOSS_TROPHY_RELICS[0];
+  return BOSS_TROPHY_RELICS.find(r => r.id === relicId) ?? BOSS_TROPHY_RELICS[0];
+}
+
+export function isRelicUnlocked(relicId, trophyCount = 0) {
+  const relic = getTrophyRelic(relicId);
+  const count = Number.isFinite(Number(trophyCount)) ? Math.max(0, Math.floor(Number(trophyCount))) : 0;
+  return count >= relic.requiredTrophies;
+}
+
+export function readEquippedTrophyRelic(trophyCount = 0) {
+  const saved = readStored(EQUIPPED_RELIC_KEY, 'none');
+  return isRelicUnlocked(saved, trophyCount) ? getTrophyRelic(saved).id : 'none';
+}
+
+export function saveEquippedTrophyRelic(relicId, trophyCount = 0) {
+  const target = getTrophyRelic(relicId);
+  if (!isRelicUnlocked(target.id, trophyCount)) return 'none';
+  writeStored(EQUIPPED_RELIC_KEY, target.id);
+  return target.id;
+}
+
+export function applyTrophyRelicToPlayer(player, relicId, { trophyCount = 0, isBattleSimulation = false } = {}) {
+  if (!player || isBattleSimulation) return BOSS_TROPHY_RELICS[0];
+  const relic = isRelicUnlocked(relicId, trophyCount) ? getTrophyRelic(relicId) : BOSS_TROPHY_RELICS[0];
+  player.equippedTrophyRelic = relic;
+  if (relic.id === 'none') return relic;
+  const b = relic.bonuses;
+  if (b.acidResistanceBonus) {
+    player.acidResistance = Math.min(0.85, (player.acidResistance || 0) + b.acidResistanceBonus);
+  }
+  if (b.meleeDamageMult) {
+    player.meleeDamage = Math.round(player.meleeDamage * b.meleeDamageMult);
+    if (Number.isFinite(player.baseMeleeDamage)) {
+      player.baseMeleeDamage = Math.round(player.baseMeleeDamage * b.meleeDamageMult);
+    }
+  }
+  if (b.musouGainMult) {
+    player.relicMusouGainMult = b.musouGainMult;
+  }
+  if (b.plasmaCostMult && player.data?.stats?.plasmaEnergyCost) {
+    player.relicPlasmaCostMult = b.plasmaCostMult;
+  }
+  if (b.maxHpBonus) {
+    player.maxHp += b.maxHpBonus;
+    player.hp = Math.min(player.maxHp, player.hp + b.maxHpBonus);
+  }
+  if (b.staminaRegenMult) {
+    player.relicStaminaRegenMult = b.staminaRegenMult;
+  }
+  return relic;
+}
+
+export const HUNT_CHALLENGES = deepFreeze([
+  {
+    id: 'val_verde_purist',
+    title: 'PURISTE DE VAL VERDE (1987)',
+    subtitle: 'Chasse aux lames sans artillerie plasma ni frappe orbitale',
+    characterId: 'jungle_hunter',
+    levelId: 'val_verde_jungle',
+    difficultyId: 'veteran',
+    honorReward: 2500,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'comanche_rite_1719',
+    title: 'SERMENT DES GRANDES PLAINES (1719)',
+    subtitle: 'Kit archaïque strict de 1719 sans technologie anachronique',
+    characterId: 'feral_predator',
+    levelId: 'prey_comanche_territory',
+    difficultyId: 'veteran',
+    honorReward: 3000,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'bouvetoya_initiation',
+    title: 'RITE ANTARCTIQUE DE BOUVETØYA',
+    subtitle: 'Survivre à la pyramide enfouie sans injection de Médicomp',
+    characterId: 'scar_predator',
+    levelId: 'bouvetoya_whaling_station',
+    difficultyId: 'veteran',
+    honorReward: 3500,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'slaughterhouse_duel',
+    title: 'ABATTOIR DE LOS ANGELES (1997)',
+    subtitle: 'Purger l’abattoir au corps-à-corps en gardant au moins 35% de PV',
+    characterId: 'city_hunter',
+    levelId: 'la_slaughterhouse_subway',
+    difficultyId: 'veteran',
+    honorReward: 3500,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.35
+    }
+  },
+  {
+    id: 'neonopolis_vengeance',
+    title: 'VENGEANCE DE NEONOPOLIS (2030)',
+    subtitle: 'Reprendre la technologie volée sans appui orbital (PV ≥ 40%)',
+    characterId: 'scarface_predator',
+    levelId: 'new_way_city_neonopolis',
+    difficultyId: 'veteran',
+    honorReward: 4000,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.40
+    }
+  },
+  {
+    id: 'genna_earned_hunt',
+    title: 'ÉPREUVE DES TERRES DE GENNA',
+    subtitle: 'Kit Badlands strict sans canon plasma ni Médicomp en rang Ancien',
+    characterId: 'dek_predator',
+    levelId: 'genna_badlands',
+    difficultyId: 'apex',
+    honorReward: 5000,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'derelict_titan_slayer',
+    title: 'TRAQUEUR D’INGÉNIEURS (LV-426)',
+    subtitle: 'Triompher dans l’épave du Derelict en rang Ancien (PV ≥ 30%)',
+    characterId: 'ahab_predator',
+    levelId: 'lv426_derelict',
+    difficultyId: 'apex',
+    honorReward: 5000,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'yautja_prime_crucible',
+    title: 'CREUSET DES ANCIENS (YAUTJA PRIME)',
+    subtitle: 'Sans Médicomp ni frappe orbitale, maintenir au moins 50% de PV',
+    characterId: 'wolf_predator',
+    levelId: 'yautja_prime_arena',
+    difficultyId: 'apex',
+    honorReward: 6000,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: false,
+      minHpRatio: 0.50
+    }
+  }
+]);
+
+export function getHuntChallenge(challengeId) {
+  if (typeof challengeId !== 'string') return null;
+  return HUNT_CHALLENGES.find(c => c.id === challengeId) ?? null;
+}
+
+export function describeChallengeConstraints(challenge) {
+  if (!challenge?.constraints) return [];
+  const rules = [];
+  const c = challenge.constraints;
+  if (c.forceFaithful) rules.push('Kit Référence imposé');
+  if (c.forbidPlasmaCaster) rules.push('Canon plasma interdit');
+  if (c.forbidMedicomp) rules.push('Médicomp interdit');
+  if (c.forbidOrbital) rules.push('Frappe orbitale interdite');
+  if (c.minHpRatio > 0) rules.push(`PV minimum ≥ ${Math.round(c.minHpRatio * 100)}%`);
+  return rules;
+}
+
+export function evaluateChallengeViolation(challenge, { usedPlasma = false, usedMedicomp = false, usedOrbital = false, hpRatio = 1 } = {}) {
+  if (!challenge?.constraints) return null;
+  const c = challenge.constraints;
+  if (c.forbidPlasmaCaster && usedPlasma) return 'Canon plasma interdit par cette épreuve';
+  if (c.forbidMedicomp && usedMedicomp) return 'Médicomp interdit par cette épreuve';
+  if (c.forbidOrbital && usedOrbital) return 'Frappe orbitale interdite par cette épreuve';
+  if (c.minHpRatio > 0 && Number.isFinite(hpRatio) && hpRatio < c.minHpRatio) {
+    return `Seuil vital rompu (${Math.floor(hpRatio * 100)}% < ${Math.round(c.minHpRatio * 100)}%)`;
+  }
+  return null;
+}
+
+export function readCompletedChallenges() {
+  return readStoredObject(COMPLETED_CHALLENGES_KEY, {});
+}
+
+export function isChallengeCompleted(challengeId, honorLedger = null) {
+  if (typeof challengeId !== 'string') return false;
+  if (honorLedger?.hasTransaction?.(`challenge:${challengeId}`)) return true;
+  const completed = readCompletedChallenges();
+  return Object.hasOwn(completed, challengeId) && completed[challengeId] === true;
+}
+
+export function completeHuntChallenge(challengeId, honorLedger = null) {
+  const challenge = getHuntChallenge(challengeId);
+  if (!challenge) return { completed: false, firstTimeReward: 0 };
+  const alreadyDone = isChallengeCompleted(challenge.id, honorLedger);
+  const completed = readCompletedChallenges();
+  completed[challenge.id] = true;
+  writeStored(COMPLETED_CHALLENGES_KEY, JSON.stringify(completed));
+  let rewarded = 0;
+  if (!alreadyDone && honorLedger?.earn) {
+    const ok = honorLedger.earn({
+      id: `challenge:${challenge.id}`,
+      amount: challenge.honorReward,
+      kind: 'challenge',
+      trophy: `ÉPREUVE: ${challenge.title}`
+    });
+    if (ok || honorLedger.hasPendingReward?.(`challenge:${challenge.id}`)) {
+      rewarded = challenge.honorReward;
+    }
+  }
+  return { completed: true, firstTimeReward: rewarded, challenge };
+}

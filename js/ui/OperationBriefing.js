@@ -1,5 +1,5 @@
 import { drawAccessibleMarker } from './AccessibilityPreferences.js';
-import { CHARACTERS_DATA } from '../data/charactersData.js';
+import { PLAYABLE_HUNTERS_DATA } from '../data/charactersData.js';
 import { CARRIER_CARGO_RULES } from '../battlefield/ExtinctionCarrierCargo.js';
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
 
@@ -27,7 +27,7 @@ export class OperationBriefing {
   if(layout.mapSeed)line('Disposition alternative : les mêmes fronts disposent de distances et de passages différents.');
   if(config.objectives.defeatWindow)line(`Front essentiel perdu : ${Math.ceil(config.objectives.defeatGraceSeconds)} s au minimum pour revenir et le reprendre, selon les voies ouvertes.`);
   if(config.detailedBudgetNotice)line(config.detailedBudgetNotice);
-  if(scene.characterBriefing){const character=CHARACTERS_DATA.find(item=>item.id===scene.characterBriefing.characterId);line('Chasseur déployé : '+(character?.name??scene.characterBriefing.characterId??'non sélectionné')+' · '+scene.characterBriefing.role+'.');line(scene.characterBriefing.scopeNote);line(scene.characterBriefing.recognition.label+' · '+scene.characterBriefing.recognition.completedMissions+' mission(s) confirmée(s) pour ce chasseur · statut narratif inchangé.');if(scene.characterBriefing.recognition.commendations?.length)line('Services confirmés : '+scene.characterBriefing.recognition.commendations.map(item=>item.label).join(' ; '));if(scene.characterBriefing.relevantNamedConsequences.length)line('Pertes nommées déjà confirmées : '+scene.characterBriefing.relevantNamedConsequences.map(item=>item.uniqueId).join(', '));}
+  if(scene.characterBriefing){const character=PLAYABLE_HUNTERS_DATA.find(item=>item.id===scene.characterBriefing.characterId);line('Chasseur déployé : '+(character?.name??scene.characterBriefing.characterId??'non sélectionné')+' · '+scene.characterBriefing.role+'.');line(scene.characterBriefing.scopeNote);line(scene.characterBriefing.recognition.label+' · '+scene.characterBriefing.recognition.completedMissions+' mission(s) confirmée(s) pour ce chasseur · statut narratif inchangé.');if(scene.characterBriefing.recognition.commendations?.length)line('Services confirmés : '+scene.characterBriefing.recognition.commendations.map(item=>item.label).join(' ; '));if(scene.characterBriefing.relevantNamedConsequences.length)line('Pertes nommées déjà confirmées : '+scene.characterBriefing.relevantNamedConsequences.map(item=>item.uniqueId).join(', '));}
   if(config.hiveConflict?.briefing)line(config.hiveConflict.briefing);
   if(scene.encounterProvenance?.note)line(scene.encounterProvenance.note);
   const variantBriefing=extinctionVariantBriefing(config);if(variantBriefing)line(variantBriefing);
