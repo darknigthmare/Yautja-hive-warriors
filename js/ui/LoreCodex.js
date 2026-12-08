@@ -8,6 +8,10 @@ import {
   getYautjaBaseDossierSummary,
   getYautjaBaseReviewIssues
 } from '../data/YautjaBaseRegistry.js';
+import { BOSS_REGISTRY } from '../data/BossRegistry.js';
+import { ULTIMATE_YAUTJA_ARMORY } from '../data/charactersData.js';
+import { LEVELS_DATA } from '../data/levelsData.js';
+import { getBiomeIllustration, getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
 
 export const LORE_SOURCES = Object.freeze({
   "X-S01": {
@@ -464,6 +468,18 @@ export class LoreCodexManager {
       this.renderYautjaBaseTab();
       return;
     }
+    if (this.activeTab === 'bosses') {
+      this.renderBossesTab();
+      return;
+    }
+    if (this.activeTab === 'armory') {
+      this.renderArmoryTab();
+      return;
+    }
+    if (this.activeTab === 'atlas') {
+      this.renderAtlasTab();
+      return;
+    }
 
     const list = LORE_ENTRIES[this.activeTab] || [];
     list.forEach(item => {
@@ -619,6 +635,105 @@ export class LoreCodexManager {
       const desc = document.createElement('p');
       desc.innerText = `${issue.observation} Règle : ${issue.resolution_rule}`;
       card.appendChild(desc);
+      this.contentBox.appendChild(card);
+    }
+  }
+
+  renderBossesTab() {
+    const speciesLabels = {
+      xenomorph: 'XÉNOMORPHE',
+      hybrid: 'HYBRIDE',
+      neomorph: 'NÉOMORPHE',
+      engineer: 'INGÉNIEUR',
+      organism: 'MACRO-ORGANISME',
+      yautja: 'YAUTJA',
+      fauna: 'GRANDE PROIE (ASCENSION)'
+    };
+    for (const boss of Object.values(BOSS_REGISTRY)) {
+      const card = document.createElement('div');
+      card.className = 'codex-entry-card tactical-square-slot';
+      const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';
+      const cBR = document.createElement('span'); cBR.className = 'slot-bracket-corner bottom-right';
+      card.appendChild(cTL); card.appendChild(cBR);
+
+      const title = document.createElement('h3');
+      title.innerText = `${(boss.label ?? boss.id).toUpperCase()} — ${boss.hp} PV`;
+      card.appendChild(title);
+
+      const context = document.createElement('p');
+      context.className = 'codex-entry-context';
+      context.textContent = `${speciesLabels[boss.species] ?? boss.species.toUpperCase()} · Gabarit ${boss.height} u · Attaques : ${(boss.attacks ?? []).join(', ')} · Modèle non certifié 1:1`;
+      card.appendChild(context);
+
+      const desc = document.createElement('p');
+      const arenas = (boss.levels ?? []).length ? `Terrains associés : ${boss.levels.join(', ')}.` : (boss.ascension ? 'Rencontre finale dédiée du mode Ascension.' : 'Rencontre d’arène ou de survie.');
+      desc.innerText = `Provenance : ${boss.source}. ${arenas}`;
+      card.appendChild(desc);
+
+      this.contentBox.appendChild(card);
+    }
+  }
+
+  renderArmoryTab() {
+    for (const item of ULTIMATE_YAUTJA_ARMORY) {
+      const card = document.createElement('div');
+      card.className = 'codex-entry-card tactical-square-slot codex-armory-card';
+      const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';
+      const cBR = document.createElement('span'); cBR.className = 'slot-bracket-corner bottom-right';
+      card.appendChild(cTL); card.appendChild(cBR);
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'slot-icon-container codex-armory-icon';
+      iconWrap.innerHTML = getDedicatedTacticalIcon(item.id);
+      card.appendChild(iconWrap);
+
+      const title = document.createElement('h3');
+      title.innerText = `${item.name.toUpperCase()} [${item.id}]`;
+      card.appendChild(title);
+
+      const ybRefs = item.yautjaBaseRefs ?? [];
+      const ybLabel = ybRefs.length
+        ? `Yautja_Base : ${ybRefs[0].canonicalName} (${ybRefs[0].verification})`
+        : `Statut Yautja_Base : ${item.yautjaBaseStatus ?? 'suivi'}`;
+      const context = document.createElement('p');
+      context.className = 'codex-entry-context';
+      context.textContent = `Origine documentée : ${item.origin} · ${ybLabel}`;
+      card.appendChild(context);
+
+      const desc = document.createElement('p');
+      desc.innerText = ybRefs[0]?.summary ?? 'Équipement répertorié dans l’index cross-média du jeu ; ses dégâts et temps de recharge constituent une adaptation de gameplay.';
+      card.appendChild(desc);
+
+      this.contentBox.appendChild(card);
+    }
+  }
+
+  renderAtlasTab() {
+    for (const lvl of LEVELS_DATA) {
+      const card = document.createElement('div');
+      card.className = 'codex-entry-card tactical-square-slot codex-atlas-card';
+      const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';
+      const cBR = document.createElement('span'); cBR.className = 'slot-bracket-corner bottom-right';
+      card.appendChild(cTL); card.appendChild(cBR);
+
+      const preview = document.createElement('div');
+      preview.className = 'codex-atlas-preview miniature-illustration-frame';
+      preview.innerHTML = getBiomeIllustration(lvl.id);
+      card.appendChild(preview);
+
+      const title = document.createElement('h3');
+      title.innerText = lvl.name;
+      card.appendChild(title);
+
+      const context = document.createElement('p');
+      context.className = 'codex-entry-context';
+      context.textContent = `${lvl.sourceWork ?? 'Création'} · Époque : ${lvl.era ?? 'n/d'} · Continuité : ${lvl.continuity ?? 'adaptation'} · Boss : ${lvl.bossType}`;
+      card.appendChild(context);
+
+      const desc = document.createElement('p');
+      desc.innerText = lvl.description ?? lvl.desc ?? '';
+      card.appendChild(desc);
+
       this.contentBox.appendChild(card);
     }
   }

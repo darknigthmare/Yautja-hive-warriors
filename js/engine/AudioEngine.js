@@ -10667,4 +10667,19 @@ export class AudioEngine {
       osc.start(t); osc.stop(t + 0.055);
     });
   }
+
+  playM41aGrenadeLaunch() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const thump = this.ctx.createOscillator();
+    const tGain = this.ctx.createGain();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(210, now);
+    thump.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+    tGain.gain.setValueAtTime(0.55, now);
+    tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    thump.connect(tGain); tGain.connect(this.getOut());
+    thump.start(now); thump.stop(now + 0.19);
+    this._emitWhiteNoiseBurst(0.14, 'bandpass', 780, 0.24);
+  }
 }

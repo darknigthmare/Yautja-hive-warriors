@@ -1692,6 +1692,9 @@
           <button class="codex-tab-btn" data-tab="code">Chasse et honneur</button>
           <button class="codex-tab-btn" data-tab="xenomorphs">Cycle Alien</button>
           <button class="codex-tab-btn" data-tab="engineers">Organismes et technologies</button>
+          <button class="codex-tab-btn" data-tab="bosses">Grands Adversaires</button>
+          <button class="codex-tab-btn" data-tab="armory">Arsenal (36)</button>
+          <button class="codex-tab-btn" data-tab="atlas">Atlas des Terrains</button>
           <button class="codex-tab-btn" data-tab="yautja_base">Référentiel Yautja_Base</button>
         </div>
         <div class="codex-body" id="codex-content-container">
@@ -1703,10 +1706,10 @@
     <!-- PHOTO MODE HUD -->
     <div id="photo-mode-hud" class="ui-screen hidden">
       <div class="photo-hud-banner glass-panel">
-        <h3>📸 MODE PHOTO</h3>
+        <h3>MODE PHOTO OPTIQUE</h3>
         <p class="photo-controls-help">Glisser : tourner · Molette : zoom · Clic droit : déplacer</p>
         <div class="photo-actions">
-          <button id="btn-snap-photo" class="btn-primary">📸 EXPORTER PNG</button>
+          <button id="btn-snap-photo" class="btn-primary">EXPORTER PNG</button>
           <button id="btn-exit-photo" class="btn-secondary">✕ REVENIR AU JEU</button>
         </div>
       </div>
@@ -1716,13 +1719,29 @@
     <div id="sandbox-modal" class="ui-screen hidden">
       <div class="glass-panel modal-card">
         <div class="modal-header">
-          <h2>🛠️ ÉDITEUR DE BATAILLE SANDBOX</h2>
+          <h2>ÉDITEUR DE BATAILLE SANDBOX</h2>
           <button aria-label="Fermer et revenir" id="btn-close-sandbox" class="btn-close">✕</button>
         </div>
         <div class="sandbox-body">
           <div class="sandbox-row">
+            <label for="select-sandbox-level">Terrain d'affrontement</label>
+            <select id="select-sandbox-level"></select>
+          </div>
+          <div class="sandbox-row">
+            <label for="select-sandbox-hunter">Chasseur déployé</label>
+            <select id="select-sandbox-hunter"></select>
+          </div>
+          <div class="sandbox-row">
+            <label for="select-sandbox-boss">Adversaire final (Boss)</label>
+            <select id="select-sandbox-boss"></select>
+          </div>
+          <div class="sandbox-row">
             <label for="slider-sandbox-count">Nombre de Xenomorphes Simultanés: <strong id="val-sandbox-count">60</strong></label>
-            <input type="range" id="slider-sandbox-count" min="10" max="200" value="60">
+            <input type="range" id="slider-sandbox-count" min="10" max="150" value="60">
+          </div>
+          <div class="sandbox-row">
+            <label for="slider-sandbox-speed">Cadence d'assaut de la horde: <strong id="val-sandbox-speed">100%</strong></label>
+            <input type="range" id="slider-sandbox-speed" min="0.75" max="1.5" step="0.05" value="1">
           </div>
           <button id="btn-launch-sandbox" class="btn-primary full-width" style="margin-top:20px;">LANCER L'ARÈNE SUR MESURE</button>
         </div>
@@ -1733,7 +1752,7 @@
     <div id="forge-modal" class="ui-screen hidden">
       <div class="glass-panel modal-card">
         <div class="modal-header">
-          <h2>🛡️ LA FORGE & ARMURERIE</h2>
+          <h2>LA FORGE &amp; ARMURERIE</h2>
           <button aria-label="Fermer et revenir" id="btn-close-forge" class="btn-close">✕</button>
         </div>
         <div class="forge-shop-body">
@@ -1769,6 +1788,7 @@
           <button aria-label="Fermer et revenir" id="btn-close-trophies" class="btn-close">✕</button>
         </div>
 
+        <p id="trophy-rank-standing" class="codex-entry-context" style="margin:6px 0 12px;text-align:center;font-weight:700;"></p>
         <div class="trophy-stats-grid">
           <div class="trophy-stat-card">
             <span class="stat-num" id="trophy-total-kos">0</span>

@@ -2490,16 +2490,36 @@ class GameApp {
     this.humanWeaponCaches = [];
   }
 
-  startSandboxMission(config) {
+  startSandboxMission(config = {}) {
     this.audio.init();
     this.missionMode = 'sandbox';
     this.isCoOp = false;
     this.renderer.setSplitScreen(false);
+    if (config.levelId) {
+      const chosenLevel = LEVELS_DATA.find(l => l.id === config.levelId);
+      if (chosenLevel) this.ui.selectedLevel = chosenLevel;
+    }
+    if (config.characterId) {
+      const chosenChar = CHARACTERS_DATA.find(c => c.id === config.characterId);
+      if (chosenChar) this.ui.selectCharacter?.(chosenChar);
+    }
     const enemyCount = Math.max(1, Math.min(150, Math.round(Number(config.enemyCount) || 60)));
-    if(this.startMission({ enemyCount,bossType:config.bossType??'xenomorph_queen' })===false)return false;
+    const noBoss = config.bossType === 'none';
+    const rawBoss = !noBoss && config.bossType && config.bossType !== 'queen' ? config.bossType : 'xenomorph_queen';
+    if (this.startMission({ enemyCount, bossType: rawBoss }) === false) return false;
+    const speedScale = Math.max(0.5, Math.min(2.0, Number(config.enemySpeed) || 1.0));
+    if (speedScale !== 1.0 && this.horde?.aliens) {
+      for (const alien of this.horde.aliens) {
+        if (Number.isFinite(alien.speed)) alien.speed *= speedScale;
+      }
+    }
     this.bossSpawned = true;
-    this.bosses.spawnBoss(config.bossType || 'xenomorph_queen', this.player.position.clone().add(new THREE.Vector3(0, 0, -30)),this.preparedBossEncounter);
-    this.ui.showAnnouncement(`ARÈNE SANDBOX : ${enemyCount} ENNEMIS ET UN BOSS. ÉLIMINEZ TOUTES LES CIBLES.`);
+    if (!noBoss) {
+      this.bosses.spawnBoss(rawBoss, this.player.position.clone().add(new THREE.Vector3(0, 0, -30)), this.preparedBossEncounter);
+      this.ui.showAnnouncement(`ARÈNE SANDBOX : ${enemyCount} ENNEMIS ET UN BOSS. ÉLIMINEZ TOUTES LES CIBLES.`);
+    } else {
+      this.ui.showAnnouncement(`ARÈNE SANDBOX : ${enemyCount} ENNEMIS EN HORDE PURE. ÉLIMINEZ TOUTES LES CIBLES.`);
+    }
   }
 
   scheduleAttackImpact(owner, attack, resolve) {

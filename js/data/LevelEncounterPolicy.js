@@ -1,7 +1,7 @@
 // Campaign hunts use only support compatible with their location. Catalogue
 // operations own their explicit crossover rosters; this never rewrites them.
 const FUTURE_SUPPORT = new Set(['xenomorph_prime', 'romulus_station', 'charon_rogue_base', 'hadleys_hope_colony']);
-const INDUSTRIAL_SITES = new Set(['romulus_station', 'charon_rogue_base', 'stargazer_facility', 'hadleys_hope_colony', 'fiorina_161_foundry', 'nostromo_refinery', 'sevastopol_station']);
+const INDUSTRIAL_SITES = new Set(['romulus_station', 'charon_rogue_base', 'stargazer_facility', 'hadleys_hope_colony', 'fiorina_161_foundry', 'nostromo_refinery', 'sevastopol_station', 'la_slaughterhouse_subway', 'new_way_city_neonopolis']);
 const NAMED_HUNTERS = Object.freeze({
   jungle_hunter_boss: 'jungle_hunter', city_hunter_boss: 'city_hunter',
   feral_predator_boss: 'feral_predator'
@@ -12,7 +12,8 @@ const NAMED_HUNTERS = Object.freeze({
 const SYNTHETIC_SECURITY = Object.freeze({
   sevastopol_station: Object.freeze({ count: 3, profile: 'working_joe' }),
   gateway_station_labs: Object.freeze({ count: 2, profile: 'weyland_combat' }),
-  bg386_freya_prospect: Object.freeze({ count: 2, profile: 'weyland_combat' })
+  bg386_freya_prospect: Object.freeze({ count: 2, profile: 'weyland_combat' }),
+  new_way_city_neonopolis: Object.freeze({ count: 2, profile: 'weyland_combat' })
 });
 
 export function sectorSupportPlan(levelId, sectorIndex) {

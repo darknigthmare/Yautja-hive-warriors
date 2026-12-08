@@ -54,7 +54,19 @@ const PALETTES = {
   // Ryushi desert outpost: dust-swept amber horizon over colonial ranch corrals (adaptation).
   ryushi_desert: { horizon: 0xb88655, zenith: 0x3d2415, key: 0xffe0b2, ground: 0x5c4028, accent: 0xf5a623, clouds: .38, stars: .2, exposure: 1.12 },
   // BG-386 Freya's Prospect: humid night storm over Weyland-Yutani jungle pyramid dig (adaptation).
-  bg386_colony: { horizon: 0x3d5449, zenith: 0x0c1a17, key: 0xc2dfd4, ground: 0x223029, accent: 0x4be3a8, clouds: .76, stars: .1, exposure: 1.07 }
+  bg386_colony: { horizon: 0x3d5449, zenith: 0x0c1a17, key: 0xc2dfd4, ground: 0x223029, accent: 0x4be3a8, clouds: .76, stars: .1, exposure: 1.07 },
+  // Bouvetøya Razorback Point: Antarctic blizzard slate over thermal drill bore glow (adaptation).
+  bouvetoya_whaling: { horizon: 0x7c97ad, zenith: 0x1b2d3c, key: 0xe2f1ff, ground: 0x4c5c68, accent: 0x38bdf8, clouds: .88, stars: .05, exposure: 1.09 },
+  // Los Angeles slaughterhouse & Metro: cryogenic mist and sodium subway glare (adaptation).
+  la_slaughterhouse: { horizon: 0x243b42, zenith: 0x0a171c, key: 0xbbe2ee, ground: 0x1c2529, accent: 0x22d3ee, clouds: .6, stars: 0, exposure: 1.06 },
+  // Genna Badlands: alien dusk violet-crimson sky over bioluminescent razor-flora (adaptation).
+  genna_badlands: { horizon: 0x6e3148, zenith: 0x2b1421, key: 0xffc8d6, ground: 0x341c28, accent: 0xf43f5e, clouds: .66, stars: .42, exposure: 1.1 },
+  // Scandinavian Viking Fjord 841: sub-arctic aurora sky over snow-swept coastline (adaptation).
+  kok_viking_fjord: { horizon: 0x5c7d91, zenith: 0x0f2536, key: 0xd4ecff, ground: 0x3f4e59, accent: 0x34d399, clouds: .58, stars: .5, exposure: 1.1 },
+  // Feudal Japan 1609: indigo moonlit rain over castle eaves and vermilion torii (adaptation).
+  kok_feudal_japan: { horizon: 0x383457, zenith: 0x131126, key: 0xded9ff, ground: 0x222030, accent: 0xef4444, clouds: .64, stars: .35, exposure: 1.08 },
+  // New Way City / Neonopolis 2030: cybernetic magenta-cyan corporate smog (adaptation).
+  new_way_city: { horizon: 0x4a2159, zenith: 0x1a0926, key: 0xe9d5ff, ground: 0x1d1629, accent: 0xe879f9, clouds: .74, stars: .12, exposure: 1.12 }
 };
 
 export class EngineRenderer {

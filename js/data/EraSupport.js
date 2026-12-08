@@ -42,7 +42,13 @@ const ERA_SUPPORT = Object.freeze({
   lv426_derelict: NONE('2122: commercial Nostromo survey party; no military command'),
   yautja_prime_arena: NONE('Yautja homeworld arena: no human command'),
   ryushi_desert_outpost: NONE('civilian Chigusa ranching outpost on Ryushi; no USCM command'),
-  bg386_freya_prospect: NONE('Weyland-Yutani BG-386 excavation; company security synthetics, no USCM air wing')
+  bg386_freya_prospect: NONE('Weyland-Yutani BG-386 excavation; company security synthetics, no USCM air wing'),
+  bouvetoya_whaling_station: NONE('2004: civilian Weyland expedition at Razorback Point; no military air wing'),
+  la_slaughterhouse_subway: NONE('1997: enclosed slaughterhouse and subway tunnels; no air support'),
+  genna_badlands: NONE('extra-solar deathworld Genna; no human command'),
+  kok_viking_fjord: NONE('841 Scandinavia: historical era, no modern support'),
+  kok_feudal_japan: NONE('1609 feudal Japan: historical era, no modern support'),
+  new_way_city_neonopolis: NONE('2030 Borgia corporate metropolis; private security, no USCM')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

@@ -15,7 +15,7 @@ const define = (id, species, source, hp, height, attacks, levels = [], extra = {
 });
 export const BOSS_REGISTRY = Object.freeze({
   // 7 500 PV (author, 23 Nov 2026): at 3 000 the queen fell in 14.5 s, against 37-50 s for the other APEX finals.
-  xenomorph_queen: define('xenomorph_queen', 'xenomorph', 'Aliens (1986) / Alien vs. Predator (2004)', 7500, 6.2, ['tail', 'spit', 'melee'], ['antarctic_pyramid', 'hadleys_hope_colony', 'usm_auriga_labs', 'ryushi_desert_outpost'], { importedModel: 'boss_xenomorph_queen' }),
+  xenomorph_queen: define('xenomorph_queen', 'xenomorph', 'Aliens (1986) / Alien vs. Predator (2004)', 7500, 6.2, ['tail', 'spit', 'melee'], ['antarctic_pyramid', 'hadleys_hope_colony', 'usm_auriga_labs', 'ryushi_desert_outpost', 'bouvetoya_whaling_station'], { importedModel: 'boss_xenomorph_queen' }),
   praetorian: define('praetorian', 'xenomorph', 'Praetorian game caste; encounter adaptation', 3000, 5.2, ['tail', 'spit', 'melee'], ['gateway_station_labs']),
   predalien: define('predalien', 'xenomorph', 'Alien vs. Predator game hybrid', 3000, 5.4, ['tail', 'spit', 'leap', 'melee']),
   predalien_queen: define('predalien_queen', 'xenomorph', 'AVP: Requiem (2007), gameplay adaptation of the Predalien; queen title is not a film caste', 5000, 5.8, ['tail', 'embryos', 'melee'], ['gunnison_forest', 'gunnison_town']),
@@ -30,13 +30,13 @@ export const BOSS_REGISTRY = Object.freeze({
   paradise_neomorph: define('paradise_neomorph', 'neomorph', 'Alien: Covenant (2017), a neomorph of Planet 4; enlarged boss scale and spore clouds are gameplay adaptations', 7200, 4.6, ['leap', 'melee'], ['paradise_covenant'], { adaptedFrom: 'neomorph creature model', importedModel: 'boss_paradise_neomorph' }),
   hold_predalien: define('hold_predalien', 'xenomorph', 'Hive Warriors creation: a predalien born in an infested Yautja clan ship, after the AVP hybrid; its deck-splitting lanes are a gameplay creation', 8200, 5.3, ['leap', 'melee'], ['yautja_clan_ship'], { creation: true, adaptedFrom: 'predalien creature model' }),
   awakened_engineer: define('awakened_engineer', 'engineer', 'Prometheus (2012), original shield/vortex encounter mechanics', 8500, 5.8, ['vortex', 'slam', 'melee'], ['lv223_engineer_structures'], { adaptedArsenal: ['phase-shield', 'gravity-vortex'] }),
-  trilobite_prime: define('trilobite_prime', 'organism', 'Prometheus (2012), enlarged project encounter', 7000, 4.7, ['constrict', 'leap', 'melee']),
-  berserker_super_predator: define('berserker_super_predator', 'yautja', 'Predators (2010), Berserker / Mr. Black', 8800, 5.2, ['plasma', 'charge', 'melee'], ['game_preserve_planet']),
-  ultimate_upgrade_predator: define('ultimate_upgrade_predator', 'yautja', 'The Predator (2018), Upgrade Predator', 9200, 6.2, ['charge', 'slam', 'melee'], ['stargazer_facility']),
+  trilobite_prime: define('trilobite_prime', 'organism', 'Prometheus (2012), enlarged project encounter', 7000, 4.7, ['constrict', 'leap', 'melee'], ['genna_badlands']),
+  berserker_super_predator: define('berserker_super_predator', 'yautja', 'Predators (2010), Berserker / Mr. Black', 8800, 5.2, ['plasma', 'charge', 'melee'], ['game_preserve_planet', 'kok_viking_fjord']),
+  ultimate_upgrade_predator: define('ultimate_upgrade_predator', 'yautja', 'The Predator (2018), Upgrade Predator', 9200, 6.2, ['charge', 'slam', 'melee'], ['stargazer_facility', 'new_way_city_neonopolis']),
   feral_predator_boss: define('feral_predator_boss', 'yautja', 'Prey (2022), Feral', 8600, 4.6, ['bolt', 'leap', 'melee'], ['prey_comanche_territory'], { shield: true, maskGuidedBolts: true }),
   apex_gladiator_predator: define('apex_gladiator_predator', 'yautja', 'Predator: Killer of Killers (2025), project gladiator encounter', 9000, 5.8, ['charge', 'leap', 'melee'], ['killer_of_killers_arena']),
-  jungle_hunter_boss: define('jungle_hunter_boss', 'yautja', 'Predator (1987), Jungle Hunter', 7500, 4.6, ['plasma', 'leap', 'melee'], ['val_verde_jungle'], { hunterProfile: 'jungle_hunter' }),
-  city_hunter_boss: define('city_hunter_boss', 'yautja', 'Predator 2 (1990), City Hunter', 7600, 4.6, ['plasma', 'disc', 'melee'], ['la_rooftops'], { hunterProfile: 'city_hunter' }),
+  jungle_hunter_boss: define('jungle_hunter_boss', 'yautja', 'Predator (1987), Jungle Hunter', 7500, 4.6, ['plasma', 'leap', 'melee'], ['val_verde_jungle', 'kok_feudal_japan'], { hunterProfile: 'jungle_hunter' }),
+  city_hunter_boss: define('city_hunter_boss', 'yautja', 'Predator 2 (1990), City Hunter', 7600, 4.6, ['plasma', 'disc', 'melee'], ['la_rooftops', 'la_slaughterhouse_subway'], { hunterProfile: 'city_hunter' }),
   // Great prey of the Ascension mode (HW-DEC-106): Bible V6 fauna where it exists, otherwise creations.
   vara_kesh_reaper: define('vara_kesh_reaper', 'fauna', 'Bible V6 FAU-21 (Yautja : La Longue Chasse)', 2500, 3.4, ['leap', 'melee'], [], { ascension: true, faunaLook: { color: 0x3a4a20, size: 2.8 } }),
   eshra_hydra: define('eshra_hydra', 'fauna', 'Création Hive Warriors (Eshra)', 3000, 3.6, ['melee'], [], { ascension: true, creation: true, faunaLook: { color: 0x2e3326, size: 3 } }),

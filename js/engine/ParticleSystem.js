@@ -23,6 +23,7 @@ export class ParticleSystem {
     this.acidSmokeMat = new THREE.MeshBasicMaterial({ color: 0x84cc16, transparent: true, opacity: 0.55 });
     this.explosionMat = new THREE.MeshBasicMaterial({ color: 0xff6a00 });
     this.sporeMat = new THREE.MeshBasicMaterial({ color: 0xcbd5c0, transparent: true, opacity: 0.6 });
+    this.smokeMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 });
     this.sparkMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
     this.goldMat = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
     this.steamMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
@@ -202,6 +203,40 @@ export class ParticleSystem {
         velocity: new THREE.Vector3((Math.random() - 0.5) * 3.5, 1.2 + Math.random() * 1.8, (Math.random() - 0.5) * 3.5),
         life: 1.1,
         maxLife: 1.1,
+        noGravity: true
+      });
+    }
+  }
+
+  emitSmoke(pos, count = 6) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const mesh = new THREE.Mesh(this.bloodGeo, this.smokeMat);
+      mesh.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.9, 0.2 + Math.random() * 0.6, (Math.random() - 0.5) * 0.9));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3((Math.random() - 0.5) * 2.2, 1.8 + Math.random() * 2.4, (Math.random() - 0.5) * 2.2),
+        life: 0.9,
+        maxLife: 0.9,
+        noGravity: true
+      });
+    }
+  }
+
+  emitAcidSmoke(pos, count = 14) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const mesh = new THREE.Mesh(this.bloodGeo, this.acidSmokeMat);
+      mesh.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 1.1, 0.2 + Math.random() * 0.7, (Math.random() - 0.5) * 1.1));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3((Math.random() - 0.5) * 2.8, 2.2 + Math.random() * 2.6, (Math.random() - 0.5) * 2.8),
+        life: 0.95,
+        maxLife: 0.95,
         noGravity: true
       });
     }

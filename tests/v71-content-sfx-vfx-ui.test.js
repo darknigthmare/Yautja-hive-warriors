@@ -12,6 +12,9 @@ import { CHARACTERS_DATA } from '../js/data/charactersData.js';
 import { LEVELS_DATA } from '../js/data/levelsData.js';
 import { UIManager } from '../js/ui/UIManager.js';
 import { WeaponWheel } from '../js/ui/WeaponWheel.js';
+import { LoreCodexManager } from '../js/ui/LoreCodex.js';
+import { SandboxEditor } from '../js/ui/SandboxEditor.js';
+import { YAUTJA_SEVEN_RANKS, computeYautjaStanding } from '../js/engine/YautjaRankProgression.js';
 import {
   HUNTER_MINIATURE_ILLUSTRATIONS,
   BIOME_MINIATURE_ILLUSTRATIONS,
@@ -78,7 +81,8 @@ test('AudioEngine implements all 18 newly wired procedural Web Audio synthesizer
     'playSentrySpinUp',
     'playWarhornBlast',
     'playWristbladeClash',
-    'playWristComputerBeep'
+    'playWristComputerBeep',
+    'playM41aGrenadeLaunch'
   ];
 
   for (const name of methods) {
@@ -111,7 +115,9 @@ test('ParticleSystem emits distinct four-faction visceral fluids, explosions, an
   ps.emitYautjaPhosphorBlood(origin, 10);
   ps.emitExplosion(origin, 0xff5500, 18);
   ps.emitSporeCloud(origin, 10);
-  assert.ok(ps.particles.some(p => p.noGravity === true), 'Spore cloud particles must drift without downward gravity');
+  ps.emitSmoke(origin, 6);
+  ps.emitAcidSmoke(origin, 10);
+  assert.ok(ps.particles.some(p => p.noGravity === true), 'Spore and smoke particles must drift without downward gravity');
   assert.ok(ps.particles.length <= ps.maxParticles, 'Particle pool must stay bounded');
 
   ps.update(0.05);
@@ -200,7 +206,7 @@ test('ModernAaaVisualAssets provides 8 unique hunter portraits, 26 unique panora
     assert.ok(svg.startsWith('<svg') && svg.includes('viewBox="0 0 240 240"'));
   }
 
-  assert.equal(LEVELS_DATA.length, 26);
+  assert.equal(LEVELS_DATA.length, 32);
   const levelSvgs = new Set();
   const emojiRegex = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
 
@@ -212,7 +218,7 @@ test('ModernAaaVisualAssets provides 8 unique hunter portraits, 26 unique panora
     assert.equal(levelSvgs.has(svg), false, `Duplicate panoramic SVG miniature on level ${lvl.id}`);
     levelSvgs.add(svg);
   }
-  assert.equal(levelSvgs.size, 26);
+  assert.equal(levelSvgs.size, 32);
 
   for (const char of CHARACTERS_DATA) {
     assert.equal(emojiRegex.test(char.icon), false, `Character ${char.id} icon must be emoji-free`);
@@ -292,5 +298,57 @@ test('WeaponWheel enforces 1719 period lock (AUD-123) and Diegetic Biomask Activ
   } finally {
     globalThis.document = prevDoc;
     globalThis.window = prevWin;
+  }
+});
+
+test('YautjaRankProgression, 8-tab LoreCodex encyclopedia, and SandboxEditor cover all 7 ranks, 36 armory items, and 32 terrains', () => {
+  assert.equal(YAUTJA_SEVEN_RANKS.length, 7);
+  assert.deepEqual(YAUTJA_SEVEN_RANKS.map(r => r.id), ['youngling', 'unblooded', 'young_blood', 'blooded', 'elite', 'elder', 'ancient']);
+  assert.equal(computeYautjaStanding({ totalKos: 0, skullsCollected: 0 }).rankId, 'youngling');
+  assert.equal(computeYautjaStanding({ totalKos: 5, skullsCollected: 0, ascensionBlooded: true }).rankId, 'blooded');
+  assert.equal(computeYautjaStanding({ totalKos: 2500, skullsCollected: 40, highestCombo: 120 }).rankId, 'ancient');
+
+  const prevDoc = globalThis.document;
+  try {
+    const mkSelect = () => ({ options: [], appendChild(o) { this.options.push(o); }, addEventListener() {} });
+    const selects = {
+      'select-sandbox-level': mkSelect(),
+      'select-sandbox-hunter': mkSelect(),
+      'select-sandbox-boss': mkSelect()
+    };
+    globalThis.document = {
+      getElementById: id => selects[id] ?? null,
+      createElement: tag => ({ tag, className: '', innerText: '', textContent: '', innerHTML: '', children: [], options: [], appendChild(c) { this.children.push(c); }, addEventListener() {} }),
+      createTextNode: text => ({ text })
+    };
+
+    const sandbox = new SandboxEditor(() => {});
+    assert.equal(sandbox.config.bossType, 'xenomorph_queen');
+    assert.equal(selects['select-sandbox-level'].options.length, 33); // 1 default + 32 maps
+    assert.equal(selects['select-sandbox-hunter'].options.length, 8); // 1 default + 7 hunters
+    assert.ok(selects['select-sandbox-boss'].options.some(o => o.value === 'trilobite_prime'));
+    assert.ok(selects['select-sandbox-boss'].options.some(o => o.value === 'none'));
+
+    const codex = Object.create(LoreCodexManager.prototype);
+    codex.contentBox = {
+      children: [],
+      set innerHTML(v) { this._html = v; this.children = []; },
+      get innerHTML() { return this._html ?? ''; },
+      appendChild(c) { this.children.push(c); }
+    };
+
+    codex.activeTab = 'bosses';
+    codex.renderTabContent();
+    assert.equal(codex.contentBox.children.length, 30);
+
+    codex.activeTab = 'armory';
+    codex.renderTabContent();
+    assert.equal(codex.contentBox.children.length, 36);
+
+    codex.activeTab = 'atlas';
+    codex.renderTabContent();
+    assert.equal(codex.contentBox.children.length, 32);
+  } finally {
+    globalThis.document = prevDoc;
   }
 });

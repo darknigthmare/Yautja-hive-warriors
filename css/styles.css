@@ -4640,3 +4640,47 @@ body.reduced-flashes #critical-health-vignette {
   font-size: 0.68rem;
   color: #e0f2fe;
 }
+
+
+/* Codex Encyclopedia (Bosses, Armory 36, Atlas 32) & Sandbox Selectors */
+.codex-nav-tabs {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.codex-armory-card {
+  padding-left: 64px;
+}
+
+.codex-armory-icon {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  width: 38px;
+  height: 38px;
+}
+
+.codex-atlas-preview {
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 10px;
+}
+
+.sandbox-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.sandbox-row select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(8, 18, 24, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: #e2e8f0;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.98rem;
+}

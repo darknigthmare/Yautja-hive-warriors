@@ -47,7 +47,19 @@ const PROFILE_DEFINITIONS = {
   // Dark Horse AVP (1989): Ryushi desert ranching outpost transformers, fuel/barrels, cover barricades and hive breach.
   ryushi_desert_outpost: ['buildElectricalTransformers', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
   // AVP (2010): BG-386 Weyland-Yutani excavation above the ancient pyramid: modular slabs, specimen tanks, catwalks, blast doors and power grid.
-  bg386_freya_prospect: ['buildModularPyramidWalls', 'buildSpecimenStasisTanks', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildElectricalTransformers']
+  bg386_freya_prospect: ['buildModularPyramidWalls', 'buildSpecimenStasisTanks', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildElectricalTransformers'],
+  // AVP (2004): Razorback Point surface whaling station above the thermal laser ice-bore shaft.
+  bouvetoya_whaling_station: ['buildBouvetoyaWhalingProps', 'buildIndustrialCatwalks', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Predator 2 (1990): OWLF cryogenic meatpacking slaughterhouse and LA Metro subway car.
+  la_slaughterhouse_subway: ['buildLASlaughterhouseSubwayProps', 'buildLiquidNitrogenTanks', 'buildIndustrialCatwalks', 'buildSteamConduits', 'buildElectricalTransformers'],
+  // Predator: Badlands (2025): Genna deathworld razor-flora spires and Yautja skiff crash site.
+  genna_badlands: ['buildGennaBadlandsProps', 'buildAcidTrenches', 'buildPressurizedAcidGeysers', 'buildTacticalCoverObstacles'],
+  // Predator: Killer of Killers (2025): 841 Scandinavian fjord, beached Drakkar shield-wall and runestones.
+  kok_viking_fjord: ['buildKokVikingFjordProps', 'buildTacticalCoverObstacles'],
+  // Predator: Killer of Killers (2025): 1609 feudal Japan castle grounds, vermilion Torii and stone lanterns.
+  kok_feudal_japan: ['buildKokFeudalJapanProps', 'buildFloodedPuddles', 'buildTacticalCoverObstacles'],
+  // Predator: Concrete Jungle (2005): Borgia Industries New Way City / Neonopolis cyber-cathedral spires.
+  new_way_city_neonopolis: ['buildNewWayCityNeonopolisProps', 'buildIndustrialCatwalks', 'buildElectricFloorGrids', 'buildElectricalTransformers', 'buildPlasmaRechargeTerminals']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

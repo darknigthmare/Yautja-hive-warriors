@@ -81,6 +81,24 @@ export const LOADING_LORE = Object.freeze({
   bg386_freya_prospect: { tag: 'BG-386 · FREYA’S PROSPECT · ADAPTATION', lines: [
     'Les synthétiques de Weyland-Yutani gardent l’excavation de la pyramide. L’Abomination rôde sous la jungle.',
     'Source : le jeu de 2010. La disposition des fouilles et le combat final sont adaptés.'] },
+  bouvetoya_whaling_station: { tag: 'BOUVETØYA · 2004 · ADAPTATION', lines: [
+    'Le blizzard fouette les hangars baleiniers de Razorback Point. Le puits thermique plonge droit vers la pyramide.',
+    'Les combats en surface autour du forage sont une adaptation jouable inspirée du film de 2004.'] },
+  la_slaughterhouse_subway: { tag: 'LOS ANGELES · 1997 · ADAPTATION', lines: [
+    'Brouillard cryogénique sous les rails de l’abattoir, étincelles dans le métro : la traque se referme sous terre.',
+    'Les six secteurs relient abattoir et tunnel de métro sous forme d’adaptation libre.'] },
+  genna_badlands: { tag: 'GENNA · TERRES HOSTILES · ADAPTATION', lines: [
+    'Sur Genna, même la flore tranche l’armure. Aucun clan ne vient secourir celui qui faiblit ici.',
+    'Le terrain et le macro-organisme final sont une adaptation libre inspirée de Predator: Badlands (2025).'] },
+  kok_viking_fjord: { tag: 'SCANDINAVIE · 841 · ADAPTATION', lines: [
+    'Un drakkar échoué dans la glace, des boucliers fendus et une ombre tombée des étoiles sous l’aurore.',
+    'Adaptation libre du récit nordique de 2025 ; la horde croisée et le boss relèvent du mode chroniques.'] },
+  kok_feudal_japan: { tag: 'JAPON FÉODAL · 1609 · ADAPTATION', lines: [
+    'La pluie ruisselle sur le torii vermillon et les tuiles du donjon. Le chasseur observe depuis les faîtes.',
+    'Adaptation libre du récit féodal de 2025 ; les vagues et le duel final sont propres au jeu.'] },
+  new_way_city_neonopolis: { tag: 'NEONOPOLIS · 2030 · ADAPTATION', lines: [
+    'Les néons de Borgia Industries éclairent une métropole bâtie sur une technologie volée au clan.',
+    'Source : Concrete Jungle (2005). Les six secteurs urbains et le boss sont adaptés à Hive Warriors.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

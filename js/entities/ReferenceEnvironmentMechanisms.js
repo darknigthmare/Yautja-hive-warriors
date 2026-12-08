@@ -16726,4 +16726,247 @@ export class ReferenceEnvironmentMechanisms {
     }
     this.addReferenceObject(group);
   }
+
+  buildBouvetoyaWhalingProps() {
+    // AVP (2004): Razorback Point abandoned whaling shed, harpoon winch & thermal laser ice-bore shaft.
+    const group = new THREE.Group();
+    group.name = 'bouvetoya-whaling-landmarks';
+    const rustMat = new THREE.MeshStandardMaterial({ color: 0x4a352a, roughness: 0.85, metalness: 0.45 });
+    const timberMat = new THREE.MeshStandardMaterial({ color: 0x3b2f28, roughness: 0.9 });
+    const iceRimMat = new THREE.MeshStandardMaterial({ color: 0x8ecae6, roughness: 0.3, metalness: 0.1 });
+    const thermalGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    // Thermal 30-degree ice-bore shaft collar at (22, 0, -40)
+    const shaftGroup = new THREE.Group();
+    shaftGroup.position.set(22, 0, -40);
+    const iceCollar = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.55, 10, 20), iceRimMat);
+    iceCollar.rotation.x = Math.PI / 2;
+    iceCollar.position.y = 0.35;
+    const shaftAbyss = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 1.9, 0.3, 18), new THREE.MeshBasicMaterial({ color: 0x050b14 }));
+    shaftAbyss.position.y = 0.12;
+    const laserRing = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.08, 8, 20), thermalGlowMat);
+    laserRing.rotation.x = Math.PI / 2;
+    laserRing.position.y = 0.42;
+    shaftGroup.add(iceCollar, shaftAbyss, laserRing);
+    group.add(shaftGroup);
+
+    // Rusted whaling harpoon winch & timber shack wall at (-22, 0, 38)
+    const winchGroup = new THREE.Group();
+    winchGroup.position.set(-22, 0, 38);
+    const shackBase = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.6, 2.8), timberMat);
+    shackBase.position.y = 1.3;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.8, 1.2, 4), rustMat);
+    roof.position.y = 3.1;
+    roof.rotation.y = Math.PI / 4;
+    const harpoonDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.6, 12), rustMat);
+    harpoonDrum.rotation.z = Math.PI / 2;
+    harpoonDrum.position.set(0, 0.8, -1.9);
+    winchGroup.add(shackBase, roof, harpoonDrum);
+    group.add(winchGroup);
+    this.addBoxCollider(-22, 38, 2.0, 1.6, 3.2);
+
+    this.addReferenceObject(group);
+  }
+
+  buildLASlaughterhouseSubwayProps() {
+    // Predator 2 (1990): OWLF cryogenic meatpacking carcass rail & derailed LA Metro subway car.
+    const group = new THREE.Group();
+    group.name = 'la-slaughterhouse-subway-landmarks';
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.42, metalness: 0.72 });
+    const cryoMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45 });
+    const meatMat = new THREE.MeshStandardMaterial({ color: 0x5c2323, roughness: 0.75 });
+
+    // Overhead meatpacking rail & cryo sprayer at (21, 0, -39)
+    const railGroup = new THREE.Group();
+    railGroup.position.set(21, 0, -39);
+    for (const dx of [-2.2, 2.2]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 4.2, 8), steelMat);
+      post.position.set(dx, 2.1, 0);
+      railGroup.add(post);
+    }
+    const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.22, 0.28), steelMat);
+    crossBeam.position.y = 4.1;
+    railGroup.add(crossBeam);
+    for (const dx of [-1.1, 0, 1.1]) {
+      const slab = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 1.35, 6, 10), meatMat);
+      slab.position.set(dx, 2.45, 0);
+      const cryoNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.35, 8), cryoMat);
+      cryoNozzle.position.set(dx, 3.85, 0);
+      railGroup.add(slab, cryoNozzle);
+    }
+    group.add(railGroup);
+    this.addBoxCollider(21, -39, 2.3, 1.0, 4.2);
+
+    // Derailed LA Metro aluminum car section at (-22, 0, 39)
+    const carGroup = new THREE.Group();
+    carGroup.position.set(-22, 0, 39);
+    carGroup.rotation.y = 0.28;
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.7, 2.5), steelMat);
+    hull.position.y = 1.45;
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.44, 0.28, 2.54), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 }));
+    stripe.position.y = 1.55;
+    carGroup.add(hull, stripe);
+    group.add(carGroup);
+    this.addBoxCollider(-22, 39, 2.3, 1.5, 2.8, 0.28);
+
+    this.addReferenceObject(group);
+  }
+
+  buildGennaBadlandsProps() {
+    // Predator: Badlands (2025): Genna deathworld razor-flora clusters, bone-thorn monolith & Yautja skiff wreck.
+    const group = new THREE.Group();
+    group.name = 'genna-badlands-landmarks';
+    const thornMat = new THREE.MeshStandardMaterial({ color: 0x3f2436, roughness: 0.65, metalness: 0.2 });
+    const biolumMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.55 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x7c5a38, roughness: 0.45, metalness: 0.68 });
+
+    // Giant bone-thorn razor flora spire at (22, 0, -40)
+    const floraGroup = new THREE.Group();
+    floraGroup.position.set(22, 0, -40);
+    const mainSpire = new THREE.Mesh(new THREE.ConeGeometry(1.4, 5.2, 7), thornMat);
+    mainSpire.position.y = 2.6;
+    const corePod = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), biolumMat);
+    corePod.position.y = 2.1;
+    floraGroup.add(mainSpire, corePod);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 2.2, 5), thornMat);
+      blade.position.set(Math.cos(a) * 1.25, 1.1, Math.sin(a) * 1.25);
+      blade.rotation.z = -Math.cos(a) * 0.48;
+      blade.rotation.x = Math.sin(a) * 0.48;
+      floraGroup.add(blade);
+    }
+    group.add(floraGroup);
+    this.addBoxCollider(22, -40, 1.8, 1.8, 5.0);
+
+    // Crashed Yautja desert skiff prow at (-21, 0, 38)
+    const skiff = new THREE.Group();
+    skiff.position.set(-21, 0, 38);
+    const prow = new THREE.Mesh(new THREE.ConeGeometry(1.6, 4.4, 6), bronzeMat);
+    prow.rotation.z = -Math.PI / 2.6;
+    prow.position.y = 1.3;
+    skiff.add(prow);
+    group.add(skiff);
+    this.addBoxCollider(-21, 38, 2.0, 1.6, 2.6);
+
+    this.addReferenceObject(group);
+  }
+
+  buildKokVikingFjordProps() {
+    // Predator: Killer of Killers (2025) — 841 Scandinavia: Beached Viking Drakkar prow & Nordic shield-wall cairn.
+    const group = new THREE.Group();
+    group.name = 'kok-viking-fjord-landmarks';
+    const oakMat = new THREE.MeshStandardMaterial({ color: 0x4a2f1d, roughness: 0.86 });
+    const shieldMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.65 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4, metalness: 0.75 });
+
+    // Beached Drakkar dragon-prow longship section at (22, 0, -39)
+    const drakkar = new THREE.Group();
+    drakkar.position.set(22, 0, -39);
+    const keel = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.1, 1.9), oakMat);
+    keel.position.y = 0.6;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 3.6, 8), oakMat);
+    stem.position.set(1.9, 2.1, 0);
+    stem.rotation.z = -0.32;
+    drakkar.add(keel, stem);
+    for (const dx of [-1.2, 0, 1.2]) {
+      for (const side of [-1, 1]) {
+        const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.08, 14), shieldMat);
+        shield.rotation.x = Math.PI / 2;
+        shield.position.set(dx, 0.85, side * 1.02);
+        const boss = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), ironMat);
+        boss.position.set(dx, 0.85, side * 1.07);
+        drakkar.add(shield, boss);
+      }
+    }
+    group.add(drakkar);
+    this.addBoxCollider(22, -39, 2.2, 1.3, 3.2);
+
+    // Runestone monolith at (-21, 0, 39)
+    const runeStone = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.6, 0.8), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 }));
+    runeStone.position.set(-21, 1.8, 39);
+    group.add(runeStone);
+    this.addBoxCollider(-21, 39, 1.1, 0.8, 3.6);
+
+    this.addReferenceObject(group);
+  }
+
+  buildKokFeudalJapanProps() {
+    // Predator: Killer of Killers (2025) — 1609 Feudal Japan: Vermilion Torii gate & stone lantern shrine.
+    const group = new THREE.Group();
+    group.name = 'kok-feudal-japan-landmarks';
+    const lacquerMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.48 });
+    const darkRoofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88 });
+    const lanternGlow = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+
+    // Vermilion Torii Gate at (22, 0, -39)
+    const torii = new THREE.Group();
+    torii.position.set(22, 0, -39);
+    for (const dx of [-1.6, 1.6]) {
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 4.2, 10), lacquerMat);
+      pillar.position.set(dx, 2.1, 0);
+      torii.add(pillar);
+    }
+    const kasagi = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.28, 0.42), darkRoofMat);
+    kasagi.position.y = 4.25;
+    const nuki = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.2, 0.24), lacquerMat);
+    nuki.position.y = 3.45;
+    torii.add(kasagi, nuki);
+    group.add(torii);
+
+    // Edo Tori-Toro Stone Lantern at (-21, 0, 38)
+    const lantern = new THREE.Group();
+    lantern.position.set(-21, 0, 38);
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 1.6, 8), stoneMat);
+    pedestal.position.y = 0.8;
+    const fireBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), lanternGlow);
+    fireBox.position.y = 1.85;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.45, 6), stoneMat);
+    cap.position.y = 2.35;
+    lantern.add(pedestal, fireBox, cap);
+    group.add(lantern);
+    this.addBoxCollider(-21, 38, 0.9, 0.9, 2.5);
+
+    this.addReferenceObject(group);
+  }
+
+  buildNewWayCityNeonopolisProps() {
+    // Predator: Concrete Jungle (2005): Borgia Industries Neonopolis cyber-obelisk & Mother Machine holo-pylon.
+    const group = new THREE.Group();
+    group.name = 'new-way-city-neonopolis-landmarks';
+    const obsidianMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.32, metalness: 0.82 });
+    const neonMagenta = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
+    const neonCyan = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+
+    // Borgia Industries cyber-gothic spire pylon at (22, 0, -40)
+    const borgiaPylon = new THREE.Group();
+    borgiaPylon.position.set(22, 0, -40);
+    const monolith = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.4, 2.4), obsidianMat);
+    monolith.position.y = 2.7;
+    const neonStripL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.8, 2.46), neonMagenta);
+    neonStripL.position.set(-0.9, 2.7, 0);
+    const neonStripR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.8, 2.46), neonCyan);
+    neonStripR.position.set(0.9, 2.7, 0);
+    const holoHalo = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.08, 8, 24), neonCyan);
+    holoHalo.rotation.x = Math.PI / 2;
+    holoHalo.position.y = 4.6;
+    borgiaPylon.add(monolith, neonStripL, neonStripR, holoHalo);
+    group.add(borgiaPylon);
+    this.addBoxCollider(22, -40, 1.5, 1.5, 5.4);
+
+    // Mother Machine data conduit kiosk at (-21, 0, 39)
+    const kiosk = new THREE.Group();
+    kiosk.position.set(-21, 0, 39);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.05, 3.0, 10), obsidianMat);
+    core.position.y = 1.5;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.07, 8, 18), neonMagenta);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 2.2;
+    kiosk.add(core, ring);
+    group.add(kiosk);
+    this.addBoxCollider(-21, 39, 1.2, 1.2, 3.0);
+
+    this.addReferenceObject(group);
+  }
 }

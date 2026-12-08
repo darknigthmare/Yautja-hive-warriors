@@ -1108,6 +1108,128 @@ export const BIOME_MINIATURE_ILLUSTRATIONS = {
     <path d="M0 146 Q90 138 160 148 T320 144 L320 180 L0 180 Z" fill="#04100b"/>
     <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#10b981" stroke-width="1" opacity="0.4"/>
     <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#6ee7b7" letter-spacing="2">BG-386 // FREYA&apos;S PROSPECT &amp; PYRAMID</text>
+  </svg>`,
+
+  bouvetoya_whaling_station: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Bouvetoya Whaling Station & Laser Bore AVP 2004">
+    <defs>
+      <linearGradient id="bws-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0f2336"/>
+        <stop offset="55%" stop-color="#1e3a52"/>
+        <stop offset="100%" stop-color="#0b1622"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#bws-sky)"/>
+    <!-- Antarctic Glacier Ridge & Abandoned Whaling Sheds -->
+    <polygon points="0,144 48,88 112,126 184,96 262,130 320,84 320,180 0,180" fill="#1e293b"/>
+    <polygon points="44,142 44,108 74,94 104,108 104,142" fill="#3b2f28" stroke="#94a3b8" stroke-width="1.2"/>
+    <!-- 30-Degree Orbital Thermal Laser Ice-Bore Beam & Glowing Rim -->
+    <line x1="252" y1="0" x2="188" y2="146" stroke="#38bdf8" stroke-width="4" opacity="0.72"/>
+    <ellipse cx="188" cy="146" rx="22" ry="6" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#7dd3fc" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#bae6fd" letter-spacing="2">BOUVETØYA // WHALING STATION &amp; BORE</text>
+  </svg>`,
+
+  la_slaughterhouse_subway: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="LA Meatpacking Slaughterhouse & Subway 1997">
+    <defs>
+      <linearGradient id="lass-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#07171d"/>
+        <stop offset="55%" stop-color="#102a33"/>
+        <stop offset="100%" stop-color="#050c10"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#lass-bg)"/>
+    <!-- Overhead Slaughterhouse Rail & Suspended Carcasses in Cryo Fog -->
+    <line x1="18" y1="46" x2="176" y2="46" stroke="#64748b" stroke-width="3"/>
+    <rect x="44" y="48" width="14" height="52" rx="6" fill="#4c1d24" stroke="#94a3b8" stroke-width="0.9"/>
+    <rect x="86" y="48" width="14" height="56" rx="6" fill="#4c1d24" stroke="#94a3b8" stroke-width="0.9"/>
+    <rect x="128" y="48" width="14" height="50" rx="6" fill="#4c1d24" stroke="#94a3b8" stroke-width="0.9"/>
+    <!-- Derailed LA Metro Car Right & Cryo Nitrogen Mist -->
+    <rect x="196" y="86" width="98" height="54" rx="6" fill="#334155" stroke="#cbd5e1" stroke-width="1.4"/>
+    <line x1="196" y1="112" x2="294" y2="112" stroke="#ef4444" stroke-width="4"/>
+    <ellipse cx="110" cy="148" rx="95" ry="14" fill="#38bdf8" opacity="0.22"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#22d3ee" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#67e8f9" letter-spacing="2">LOS ANGELES // ABATTOIR &amp; METRO 1997</text>
+  </svg>`,
+
+  genna_badlands: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Genna Deathworld Predator Badlands 2025">
+    <defs>
+      <linearGradient id="gen-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#311026"/>
+        <stop offset="55%" stop-color="#581c3c"/>
+        <stop offset="100%" stop-color="#170711"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#gen-bg)"/>
+    <!-- Eclipse Horizon & Giant Razor-Flora Thorns of Genna -->
+    <circle cx="236" cy="56" r="24" fill="#1f0918" stroke="#fb7185" stroke-width="2.5"/>
+    <polygon points="56,150 76,54 96,150" fill="#2e1527" stroke="#f43f5e" stroke-width="1.2"/>
+    <polygon points="88,150 112,72 128,150" fill="#2e1527" stroke="#fb7185" stroke-width="1"/>
+    <polygon points="188,150 214,64 234,150" fill="#2e1527" stroke="#f43f5e" stroke-width="1.2"/>
+    <circle cx="76" cy="86" r="5" fill="#fb7185"/><circle cx="214" cy="92" r="5" fill="#fb7185"/>
+    <path d="M0 148 Q110 138 220 150 T320 146 L320 180 L0 180 Z" fill="#13060d"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f43f5e" stroke-width="1" opacity="0.42"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fda4af" letter-spacing="2">GENNA // DEATHWORLD BADLANDS 2025</text>
+  </svg>`,
+
+  kok_viking_fjord: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Scandinavian Viking Fjord 841 Killer of Killers">
+    <defs>
+      <linearGradient id="kvf-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#071e2e"/>
+        <stop offset="55%" stop-color="#12384f"/>
+        <stop offset="100%" stop-color="#061119"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#kvf-bg)"/>
+    <!-- Boreal Aurora Ribbon & Fjord Cliffs -->
+    <path d="M16 48 Q96 22 178 46 T304 34" fill="none" stroke="#34d399" stroke-width="4" opacity="0.45"/>
+    <polygon points="0,146 62,74 128,146" fill="#1e293b"/>
+    <polygon points="204,146 268,68 320,146" fill="#1e293b"/>
+    <!-- Beached Viking Drakkar Dragon Prow & Crimson Shields -->
+    <path d="M98 144 Q148 152 198 134 L214 96 Q198 118 178 132 Z" fill="#451a03" stroke="#d97706" stroke-width="1.3"/>
+    <circle cx="128" cy="140" r="6" fill="#991b1b" stroke="#fde68a"/><circle cx="148" cy="139" r="6" fill="#991b1b" stroke="#fde68a"/><circle cx="168" cy="136" r="6" fill="#991b1b" stroke="#fde68a"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#34d399" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#6ee7b7" letter-spacing="2">FJORD 841 // SHIELD-WALL &amp; DRAKKAR</text>
+  </svg>`,
+
+  kok_feudal_japan: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Feudal Japan 1609 Castle & Torii Killer of Killers">
+    <defs>
+      <linearGradient id="kfj-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0f0c24"/>
+        <stop offset="55%" stop-color="#1f1b3d"/>
+        <stop offset="100%" stop-color="#090714"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#kfj-bg)"/>
+    <!-- Full Moon, Sengoku Tenshu Keep & Vermilion Torii Gate -->
+    <circle cx="238" cy="54" r="24" fill="#fef08a" opacity="0.32"/>
+    <polygon points="74,98 134,98 124,84 84,84" fill="#1e293b" stroke="#94a3b8"/>
+    <polygon points="62,126 146,126 134,110 74,110" fill="#1e293b" stroke="#94a3b8"/>
+    <rect x="78" y="126" width="52" height="24" fill="#334155"/>
+    <!-- Vermilion Torii Foreground -->
+    <rect x="196" y="78" width="66" height="6" fill="#dc2626"/>
+    <rect x="204" y="90" width="50" height="4" fill="#b91c1c"/>
+    <rect x="208" y="84" width="6" height="66" fill="#dc2626"/><rect x="244" y="84" width="6" height="66" fill="#dc2626"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#ef4444" stroke-width="1" opacity="0.42"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fca5a5" letter-spacing="2">SENGOKU 1609 // NIGHT CASTLE &amp; TORII</text>
+  </svg>`,
+
+  new_way_city_neonopolis: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="New Way City Neonopolis Concrete Jungle 2005">
+    <defs>
+      <linearGradient id="nwc-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#190826"/>
+        <stop offset="55%" stop-color="#2e1042"/>
+        <stop offset="100%" stop-color="#090410"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#nwc-bg)"/>
+    <!-- Borgia Industries Cyber-Gothic Spire & Neonopolis Monorail -->
+    <rect x="44" y="54" width="36" height="98" fill="#0f172a" stroke="#22d3ee" stroke-width="1.2"/>
+    <polygon points="134,152 146,28 160,18 174,28 186,152" fill="#111827" stroke="#e879f9" stroke-width="1.5"/>
+    <rect x="236" y="48" width="40" height="104" fill="#0f172a" stroke="#22d3ee" stroke-width="1.2"/>
+    <line x1="0" y1="118" x2="320" y2="118" stroke="#22d3ee" stroke-width="2.5" opacity="0.8"/>
+    <circle cx="160" cy="64" r="9" fill="none" stroke="#22d3ee" stroke-width="2"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#e879f9" stroke-width="1" opacity="0.45"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#f0abfc" letter-spacing="2">NEONOPOLIS 2030 // BORGIA MOTHER CORE</text>
   </svg>`
 };
 

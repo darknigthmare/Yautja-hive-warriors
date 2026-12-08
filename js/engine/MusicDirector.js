@@ -42,7 +42,8 @@ export const WORLD_VARIATIONS = Object.freeze({
   sevastopol_station: { transpose: -10, accents: [0, 2, 7, 10, 14] }, gateway_station_labs: { transpose: 6, accents: [0, 4, 7, 11] },
   paradise_covenant: { transpose: -11, accents: [0, 3, 8, 10, 15] },
   gunnison_town: { transpose: -1, accents: [0, 4, 6, 9, 13] }, prodigy_city_maginot: { transpose: 7, accents: [0, 2, 5, 9, 14] }, yautja_clan_ship: { transpose: -12, accents: [0, 5, 6, 11] },
-  lv426_derelict: { transpose: -13, accents: [0, 3, 6, 11] }, yautja_prime_arena: { transpose: 8, accents: [0, 2, 7, 10, 14] }, ryushi_desert_outpost: { transpose: 9, accents: [0, 3, 5, 9, 12] }, bg386_freya_prospect: { transpose: -14, accents: [0, 4, 7, 11, 14] }
+  lv426_derelict: { transpose: -13, accents: [0, 3, 6, 11] }, yautja_prime_arena: { transpose: 8, accents: [0, 2, 7, 10, 14] }, ryushi_desert_outpost: { transpose: 9, accents: [0, 3, 5, 9, 12] }, bg386_freya_prospect: { transpose: -14, accents: [0, 4, 7, 11, 14] },
+  bouvetoya_whaling_station: { transpose: -3, accents: [0, 2, 8, 12] }, la_slaughterhouse_subway: { transpose: 2, accents: [0, 4, 6, 11, 13] }, genna_badlands: { transpose: 10, accents: [0, 3, 7, 9, 14] }, kok_viking_fjord: { transpose: -6, accents: [0, 4, 8, 12] }, kok_feudal_japan: { transpose: 5, accents: [0, 2, 7, 9, 14] }, new_way_city_neonopolis: { transpose: 11, accents: [0, 3, 6, 8, 13] }
 });
 const DEFAULT_VARIATION = Object.freeze({ transpose: 0, accents: [0, 3, 6, 10, 12] });
 

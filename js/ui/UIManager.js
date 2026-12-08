@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { CHARACTERS_DATA } from '../data/charactersData.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
 import { getHunterIllustration, getBiomeIllustration, getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
+import { computeYautjaStanding } from '../engine/YautjaRankProgression.js';
 import { hiveCoordinationFeedback } from './OperationPanel.js';
 import { debriefConsequences, combatReadabilityState } from './TacticalPresentation.js';
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
@@ -480,6 +481,15 @@ export class UIManager {
     const secondary=document.getElementById('hud-secondary-combat-state'),second=factions.secondaryPlayer;
     if(secondary){secondary.classList.toggle('hidden',!second);if(second){const state=combatReadabilityState(second.getCombatState?.(),second.getWeaponState?.()),text=`P2 · ${state.costs} · ${state.status}`;if(secondary.textContent!==text)secondary.textContent=text;secondary.classList.toggle('is-impaired',state.impaired);}else secondary.textContent='';}
     document.getElementById('wrist-ecg-holoscan')?.classList.toggle('is-critical',Boolean(player.isChestbursterImplanted||player.isFacehuggerLatched));
+    const rankBadge = document.getElementById('wrist-blooded-badge');
+    if (rankBadge) {
+      const standing = this.getHunterStanding(player);
+      if (rankBadge.textContent !== standing.badgeText) {
+        rankBadge.textContent = standing.badgeText;
+        rankBadge.style.color = standing.color;
+        rankBadge.style.borderColor = standing.color;
+      }
+    }
     const activeWeapon=document.getElementById('hud-active-weapon');if(activeWeapon)activeWeapon.textContent=({wristblades:'LAMES DE POIGNET',combistick:'COMBISTICK',smart_disc:'SMART-DISC',crossbow:'LANCE-BOULONS',shuriken:'SHURIKEN',compound_bow:'ARC COMPOSÉ',taabe_bow:'ARC DE TAABE',naru_axe:'HACHE DE NARU',katana:'KATANA',viking_axe:'HACHE',alpha_sickle:'FAUCILLE'})[weapon?.id]??'ARME PRINCIPALE';
     const supportStatus=document.getElementById('hud-support-status');
     supportStatus?.classList.toggle('hidden',!factions.supports);
@@ -1107,6 +1117,17 @@ export class UIManager {
     }, 200);
   }
 
+  getHunterStanding(player = null) {
+    const sessionKos = Number(globalThis.window?.game?._sessionDefeats ?? 0) || 0;
+    const sessionSkulls = Number(globalThis.window?.game?.sessionSkulls ?? 0) || 0;
+    return computeYautjaStanding({
+      totalKos: (this.trophyStats?.totalKos ?? 0) + sessionKos,
+      skullsCollected: (this.trophyStats?.skullsCollected ?? 0) + sessionSkulls,
+      highestCombo: this.trophyStats?.highestCombo ?? 0,
+      ascensionBlooded: Boolean(this.legendaryChronicles || player?.isBloodedWarrior)
+    });
+  }
+
   updateTrophyRoom() {
     const totalEl = document.getElementById('trophy-total-kos');
     const skullsEl = document.getElementById('trophy-skulls-collected');
@@ -1114,6 +1135,12 @@ export class UIManager {
     if (totalEl) totalEl.innerText = this.trophyStats.totalKos;
     if (skullsEl) skullsEl.innerText = this.trophyStats.skullsCollected;
     if (comboEl) comboEl.innerText = this.trophyStats.highestCombo;
+    const rankBanner = document.getElementById('trophy-rank-standing');
+    if (rankBanner) {
+      const standing = this.getHunterStanding();
+      rankBanner.textContent = `RANG DU CLAN : ${standing.rankLabel} (${standing.rankFrLabel}) · NIVEAU ${standing.hunterLevel} · ${standing.xp} XP${standing.nextRankLabel ? ` · PROCHAIN RANG : ${standing.nextRankLabel} (${standing.nextProgressPct}%)` : ' · SOMMET ATTEINT'}`;
+      rankBanner.style.color = standing.color;
+    }
 
     const container = document.getElementById('trophies-container');
     if (!container) return;
@@ -1161,11 +1188,12 @@ export class UIManager {
     const charId = game.player.data?.id || this.selectedChar?.id || 'jungle_hunter';
     const biomeId = this.selectedLevel?.id || 'gunnison_forest';
     const weaponId = game.player.getWeaponState?.()?.id || game.player.activeWeapon || 'wristblades';
+    const standing = this.getHunterStanding(game.player);
     overview.innerHTML = `
       <div class="pause-intel-grid">
         <div class="pause-portrait-box miniature-illustration-frame" aria-label="Chasseur Déployé">
           ${getHunterIllustration(charId)}
-          <div class="pause-portrait-label">${game.player.data?.name || this.selectedChar?.name || 'GUERRIER YAUTJA'}</div>
+          <div class="pause-portrait-label">${game.player.data?.name || this.selectedChar?.name || 'GUERRIER YAUTJA'} · ${standing.badgeText}</div>
         </div>
         <div class="pause-biome-box miniature-illustration-frame" aria-label="Secteur de Chasse">
           ${getBiomeIllustration(biomeId)}
