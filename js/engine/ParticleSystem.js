@@ -18,6 +18,11 @@ export class ParticleSystem {
     this.acidMat = new THREE.MeshBasicMaterial({ color: 0x39ff14 });
     // Luminescent neon phosphorescent bio-fluid with high emission
     this.yautjaBloodMat = new THREE.MeshBasicMaterial({ color: 0x1aff00 });
+    this.syntheticFluidMat = new THREE.MeshBasicMaterial({ color: 0xf5f5fa });
+    this.humanBloodMat = new THREE.MeshBasicMaterial({ color: 0x8a0303 });
+    this.acidSmokeMat = new THREE.MeshBasicMaterial({ color: 0x84cc16, transparent: true, opacity: 0.55 });
+    this.explosionMat = new THREE.MeshBasicMaterial({ color: 0xff6a00 });
+    this.sporeMat = new THREE.MeshBasicMaterial({ color: 0xcbd5c0, transparent: true, opacity: 0.6 });
     this.sparkMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
     this.goldMat = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
     this.steamMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
@@ -90,6 +95,116 @@ export class ParticleSystem {
     this.scene.add(stain);
 
     this.addDecal([stain], 8, 1.7);
+  }
+
+  emitAlienBloodSpurt(pos, count = 18) {
+    if (!pos) return;
+    this.emitBlood(pos, count, true);
+    const smokeCount = Math.min(6, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < smokeCount; i++) {
+      const puff = new THREE.Mesh(this.bloodGeo, this.acidSmokeMat);
+      puff.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.7, 0.4 + Math.random() * 0.5, (Math.random() - 0.5) * 0.7));
+      this.scene.add(puff);
+      this.particles.push({
+        mesh: puff,
+        velocity: new THREE.Vector3((Math.random() - 0.5) * 2.2, 2.5 + Math.random() * 2.5, (Math.random() - 0.5) * 2.2),
+        life: 0.75,
+        maxLife: 0.75,
+        noGravity: true
+      });
+    }
+    const puddleGeo = new THREE.CircleGeometry(0.45 + Math.random() * 0.35, 10);
+    puddleGeo.rotateX(-Math.PI / 2);
+    const puddleMat = new THREE.MeshBasicMaterial({ color: 0x39ff14, transparent: true, opacity: 0.8 });
+    const puddle = new THREE.Mesh(puddleGeo, puddleMat);
+    puddle.position.set(pos.x + (Math.random() - 0.5) * 0.6, 0.028, pos.z + (Math.random() - 0.5) * 0.6);
+    this.scene.add(puddle);
+    this.addDecal([puddle], 6, 1.8);
+  }
+
+  emitSyntheticFluid(pos, count = 14) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const mat = i % 4 === 0 ? this.sparkMat : this.syntheticFluidMat;
+      const mesh = new THREE.Mesh(this.bloodGeo, mat);
+      mesh.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.1 + (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3((Math.random() - 0.5) * 11, Math.random() * 6 + 2, (Math.random() - 0.5) * 11),
+        life: 0.65,
+        maxLife: 0.65
+      });
+    }
+    const stainGeo = new THREE.CircleGeometry(0.38 + Math.random() * 0.25, 8);
+    stainGeo.rotateX(-Math.PI / 2);
+    const stainMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.82 });
+    const stain = new THREE.Mesh(stainGeo, stainMat);
+    stain.position.set(pos.x + (Math.random() - 0.5) * 0.6, 0.026, pos.z + (Math.random() - 0.5) * 0.6);
+    this.scene.add(stain);
+    this.addDecal([stain], 7, 1.8);
+  }
+
+  emitHumanBlood(pos, count = 14) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const mesh = new THREE.Mesh(this.bloodGeo, this.humanBloodMat);
+      mesh.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.1 + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.6));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3((Math.random() - 0.5) * 10, Math.random() * 5.5 + 2, (Math.random() - 0.5) * 10),
+        life: 0.65,
+        maxLife: 0.65
+      });
+    }
+    const stainGeo = new THREE.CircleGeometry(0.4 + Math.random() * 0.28, 8);
+    stainGeo.rotateX(-Math.PI / 2);
+    const stainMat = new THREE.MeshBasicMaterial({ color: 0x6b0505, transparent: true, opacity: 0.85 });
+    const stain = new THREE.Mesh(stainGeo, stainMat);
+    stain.position.set(pos.x + (Math.random() - 0.5) * 0.6, 0.025, pos.z + (Math.random() - 0.5) * 0.6);
+    this.scene.add(stain);
+    this.addDecal([stain], 7, 1.8);
+  }
+
+  emitExplosion(pos, colorOrCount = 24, maybeCount = undefined) {
+    if (!pos) return;
+    const customColor = maybeCount !== undefined && Number.isFinite(colorOrCount) ? colorOrCount : null;
+    const rawCount = maybeCount !== undefined ? maybeCount : colorOrCount;
+    const mat = customColor !== null ? new THREE.MeshBasicMaterial({ color: customColor }) : this.explosionMat;
+    const budget = Math.min(Math.max(1, Number(rawCount) || 24), Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const mesh = new THREE.Mesh(this.bloodGeo, i % 3 === 0 ? this.goldMat : mat);
+      mesh.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 1.2, 0.4 + Math.random() * 1.0, (Math.random() - 0.5) * 1.2));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        ownedMat: customColor !== null && i % 3 !== 0 ? mat : null,
+        velocity: new THREE.Vector3((Math.random() - 0.5) * 20, Math.random() * 14 + 4, (Math.random() - 0.5) * 20),
+        life: 0.55,
+        maxLife: 0.55
+      });
+    }
+    this.spawnPlasmaScorch(pos);
+  }
+
+  emitSporeCloud(pos, count = 18) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const mesh = new THREE.Mesh(this.bloodGeo, this.sporeMat);
+      mesh.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 1.6, 0.5 + Math.random() * 1.2, (Math.random() - 0.5) * 1.6));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3((Math.random() - 0.5) * 3.5, 1.2 + Math.random() * 1.8, (Math.random() - 0.5) * 3.5),
+        life: 1.1,
+        maxLife: 1.1,
+        noGravity: true
+      });
+    }
   }
 
   emitSparks(pos, count = 10) {
@@ -271,8 +386,8 @@ export class ParticleSystem {
         continue;
       }
 
-      // Apply Gravity
-      p.velocity.y -= 25 * delta;
+      // Apply Gravity unless buoyant gas/spore
+      if (!p.noGravity) p.velocity.y -= 25 * delta;
       p.mesh.position.addScaledVector(p.velocity, delta);
       const scale = p.life / p.maxLife;
       p.mesh.scale.set(scale, scale, scale);

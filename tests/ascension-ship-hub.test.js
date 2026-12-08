@@ -57,3 +57,35 @@ test('the tribute display hangs a shared clone of each verified mask, and nothin
   assert.ok(Math.abs(placed.max.y - placed.min.y - .7) < 1e-6); assert.ok(Math.abs(placed.min.y - .75) < 1e-6, 'rests on the display');
   assert.equal(attachTributeMask(new THREE.Group(), 'missing', new THREE.Vector3(), { entry: null }), null);
 });
+
+test('La Lame Patiente hull suppresses outer station towers beyond ±25m and worlds 5-8 build 3D Xenomorph traces', async () => {
+  const { EnvironmentManager } = await import('../js/entities/Environment.js');
+  const { SHIP_LEVEL } = await import('../js/engine/AscensionShipHub.js');
+  const { ascensionLevel } = await import('../js/data/AscensionWorlds.js');
+  const { LEVELS_DATA } = await import('../js/data/levelsData.js');
+
+  const shipScene = new THREE.Scene();
+  const shipEnv = new EnvironmentManager(shipScene);
+  shipEnv.buildLevelEnvironment(SHIP_LEVEL);
+  let outsideHull = 0;
+  shipEnv.root.traverse(obj => {
+    if (obj.isMesh && (Math.abs(obj.position.x) > 26 || Math.abs(obj.position.z) > 26)) outsideHull++;
+  });
+  assert.equal(outsideHull, 0, 'no station towers, labs or cryo pods leak outside La Lame Patiente');
+
+  const hub = new AscensionShipHub(shipScene, new AscensionProgress(memory())).build();
+  assert.ok(hub.group.getObjectByName('lame-patiente-hull'));
+  assert.ok(hub.group.getObjectByName('kaedh')?.getObjectByName('kaedh-elite-regalia'));
+  hub.dispose();
+  shipEnv.dispose?.();
+
+  for (const worldId of ['nereth', 'oshara', 'rukh_tal', 'dharos']) {
+    const env = new EnvironmentManager(new THREE.Scene());
+    env.buildLevelEnvironment(ascensionLevel(worldId, LEVELS_DATA));
+    let foundTrace = false;
+    env.root.traverse(obj => {
+      if (obj.name === `ascension-trace-${worldId}`) foundTrace = true;
+    });
+    assert.equal(foundTrace, true, `world ${worldId} must materialize its 3D Xenomorph trace`);
+  }
+});

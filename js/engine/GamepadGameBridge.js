@@ -12,6 +12,7 @@ export class GamepadGameBridge {
   this.hints=document.createElement('p');this.hints.id='gamepad-hints';this.hints.className='gamepad-hints';document.body.append(this.hints);
  }
  player(index){return index?this.game.player2:this.game.player;}
+ triggerHapticPulse(options = {}, playerIndex = 0){if(globalThis.document?.body?.classList?.contains?.('reduced-motion'))return false;return this.controls?.triggerHaptic?.(playerIndex,options)??false;}
  setInputMode(mode){this.inputMode=mode;document.body.classList.toggle('gamepad-input',mode==='gamepad');}
  context(){const game=this.game;if(game.weaponWheel?.isOpen)return'radial';if(game._tacticalModal||visibleRoot(game.commandMap?.root))return game.isPaused?'paused':'menu';if(!game.isPlaying||game.isPaused||game.photoMode?.isActive)return game.isPaused?'paused':'menu';const dialog=globalThis.document?.querySelector?.('[role="dialog"][aria-modal="true"]:not(.hidden):not([aria-hidden="true"])');return visibleRoot(dialog)?'menu':'gameplay';}
  uiRoot(){

@@ -9,8 +9,11 @@ const NAMED_HUNTERS = Object.freeze({
 
 // Hostile synthetic security by maker: Seegson Working Joes on Sevastopol (Alien: Isolation),
 // Weyland-Yutani combat synthetics guarding Gateway's laboratory. Neither is USCM.
-const SYNTHETIC_SECURITY = Object.freeze({ sevastopol_station: Object.freeze({ count: 3, profile: 'working_joe' }),
-  gateway_station_labs: Object.freeze({ count: 2, profile: 'weyland_combat' }) });
+const SYNTHETIC_SECURITY = Object.freeze({
+  sevastopol_station: Object.freeze({ count: 3, profile: 'working_joe' }),
+  gateway_station_labs: Object.freeze({ count: 2, profile: 'weyland_combat' }),
+  bg386_freya_prospect: Object.freeze({ count: 2, profile: 'weyland_combat' })
+});
 
 export function sectorSupportPlan(levelId, sectorIndex) {
   const active = Number.isInteger(sectorIndex) && sectorIndex > 0;

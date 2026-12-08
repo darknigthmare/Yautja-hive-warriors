@@ -150,6 +150,7 @@ export class ColonialMarinesManager {
   update(delta, player, horde) {
     if (!Number.isFinite(delta) || delta <= 0) return;
     this.time = (this.time ?? 0) + delta;
+    if (this._calloutCooldown > 0) this._calloutCooldown = Math.max(0, this._calloutCooldown - delta);
     updateNPCShots(this, delta);
     this.updateSpecialistMissiles(delta);
     if (this.distressBeacon) { this.distressBeacon.life -= delta; if (this.distressBeacon.life <= 0) { disposeObject(this.distressBeacon.mesh); this.distressBeacon = null; } }
@@ -285,8 +286,24 @@ export class ColonialMarinesManager {
         : m.sourceVisualKind === 'medic' ? this.audioEngine?.playPistolShot
         : m.sourceVisualKind === 'commtech' ? this.audioEngine?.playSMGBurst
         : null;
-      if (m.type === 'flametrooper') (this.audioEngine?.playFlamethrowerBurn ?? this.audioEngine?.playAcidSizzle)?.call(this.audioEngine);
+      if (m.type === 'flametrooper') (this.audioEngine?.playFlamethrowerBurn ?? this.audioEngine?.playFlamethrowerRoar ?? this.audioEngine?.playAcidSizzle)?.call(this.audioEngine);
       else (shotSound ?? this.audioEngine?.playPulseRifleBurst ?? this.audioEngine?.playPlasmaShot)?.call(this.audioEngine);
+      if ((this._calloutCooldown ?? 0) <= 0 && this.ui?.showAnnouncement) {
+        const isGuard = m.affiliation === 'us_national_guard';
+        const lines = isGuard
+          ? [
+              'GARDE NATIONALE : « Contact visuel dans le secteur ! Ouvrez le feu ! »',
+              'GARDE NATIONALE : « Tenez le périmètre — repli civil en cours ! »'
+            ]
+          : [
+              'ESCADRON USCM : « Signal sur le détecteur de mouvement ! Feu de couverture ! »',
+              'ESCADRON USCM : « Contacts multiples ! Tenez le couloir en binôme ! »',
+              'ESCADRON USCM : « Courtes rafales contrôlées — couvrez les flancs ! »'
+            ];
+        this._calloutIdx = ((this._calloutIdx ?? -1) + 1) % lines.length;
+        this._calloutCooldown = 15;
+        this.ui.showAnnouncement(lines[this._calloutIdx]);
+      }
       if (targetsPlayer) targetPlayer.takeDamage(specialist?.playerDamage ?? (m.type === 'flametrooper' ? 12 : 9),
         m.type === 'flametrooper', m, { attackKind: m.type === 'flametrooper' ? 'fire' : 'ballistic', blockable: false, parryable: false });
       else if (target.isBattleNPC) target.takeDamage(specialist?.damage ?? m.damage);
@@ -422,6 +439,7 @@ export class ColonialMarinesManager {
 
   defeatCombatant(actor, details = {}) {
     if (!actor) return null;
+    if (actor.mesh?.position) this.particles?.emitHumanBlood?.(actor.mesh.position, 14);
     const event = recordCombatDeath(this, actor, { kind: actor.type ?? 'marine', ...details });
     actor.hp = 0; releaseHostileAttack(this, actor); const index = this.marines.indexOf(actor); if (index >= 0) this.marines.splice(index, 1);
     if (!actor._combatDisposed) { disposeObject(actor.mesh, this.sharedResources); actor._combatDisposed = true; } if (event) this.onDefeated?.(event); return event;

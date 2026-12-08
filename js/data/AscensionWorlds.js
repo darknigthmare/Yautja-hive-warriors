@@ -384,10 +384,10 @@ export const ASCENSION_TERRAINS = Object.freeze({
   eshra: terrain('val_verde_jungle', 'rain_forest', 'humid_mist', 0x56645a, 0x2c3329, 0x3a3f33, 0x8fb7a6, 0.02),
   kharuun: terrain('prey_comanche_territory', 'comanche_territory', 'dust', 0xb39a72, 0x9c7f55, 0x7d6243, 0xf0c98a, 0.009),
   terek_va: terrain('antarctic_pyramid', 'hive_world', 'toxic_spores', 0x4a2f2a, 0x2e2220, 0x3d2a26, 0xff8a5c, 0.016, ['buildSubterraneanVents']),
-  nereth: terrain('antarctic_pyramid', 'pyramid', 'snow', 0xc9d6e0, 0xe4ecf2, 0x9fb2c2, 0xbfe6ff, 0.018),
-  oshara: terrain('gunnison_forest', 'rain_forest', 'rain', 0x4f6e7a, 0x3a4c4f, 0x2f4248, 0x8fd3e8, 0.014),
-  rukh_tal: terrain('antarctic_pyramid', 'temple', 'dust', 0x5a3428, 0x231c1a, 0x3a2622, 0xff7040, 0.015, ['buildSubterraneanVents']),
-  dharos: terrain('la_rooftops', 'la_rooftops', 'autumn_gale', 0x6a6a72, 0x4a4a4e, 0x55555c, 0xd6c7a1, 0.012)
+  nereth: terrain('antarctic_pyramid', 'pyramid', 'snow', 0xc9d6e0, 0xe4ecf2, 0x9fb2c2, 0xbfe6ff, 0.018, ['buildAscensionNerethTrace']),
+  oshara: terrain('gunnison_forest', 'rain_forest', 'rain', 0x4f6e7a, 0x3a4c4f, 0x2f4248, 0x8fd3e8, 0.014, ['buildAscensionOsharaTrace']),
+  rukh_tal: terrain('antarctic_pyramid', 'temple', 'dust', 0x5a3428, 0x231c1a, 0x3a2622, 0xff7040, 0.015, ['buildSubterraneanVents', 'buildAscensionRukhTalTrace']),
+  dharos: terrain('la_rooftops', 'la_rooftops', 'autumn_gale', 0x6a6a72, 0x4a4a4e, 0x55555c, 0xd6c7a1, 0.012, ['buildAscensionDharosTrace'])
 });
 export const ASCENSION_BASE_LEVELS = Object.freeze(Object.fromEntries(Object.entries(ASCENSION_TERRAINS).map(([id, value]) => [id, value.baseLevelId])));
 export const ascensionMapId = worldId => `ASC-${worldId}`;

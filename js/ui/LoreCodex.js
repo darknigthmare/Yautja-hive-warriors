@@ -1,6 +1,13 @@
-/* Codex scoped to the works recorded in the preserved 27 October audit.
+/* Codex scoped to the works recorded in the preserved 27 October audit and
+ * aligned with darknigthmare/Yautja_Base @ d12b87a (PR #7, 7 Dec 2026).
  * Licensed products, creator accounts and project adaptations are explicit.
  * A reference here does not certify a rendered asset or a universal taxonomy. */
+import {
+  YAUTJA_BASE_AUTHORITY,
+  YAUTJA_BASE_REGISTRY,
+  getYautjaBaseDossierSummary,
+  getYautjaBaseReviewIssues
+} from '../data/YautjaBaseRegistry.js';
 
 export const LORE_SOURCES = Object.freeze({
   "X-S01": {
@@ -199,9 +206,38 @@ export const LORE_ENTRIES = {
         "UR-S01"
       ],
       "provenance": "reference"
+    },
+    {
+      "id": "seven_ranks_tradition",
+      "title": "LES SEPT RANGS DU PROJET — DISTINCTION RANGS, FONCTIONS ET STATUT",
+      "desc": "Pour la cohérence avec Yautja : La Longue Chasse, le projet distingue sept rangs ordonnés (Youngling, Unblooded, Young Blood, Blooded, Elite, Elder, Ancient), des fonctions situées (Adjutant, Enforcer, Mentor) et le statut de renégat (Bad Blood). Dans Yautja_Base (yautja-culture-ranks, statut to_verify), aucune échelle universelle inter-œuvres n’est établie.",
+      "scope": "Convention éditoriale du projet (HW-CAN-02) · Yautja_Base to_verify",
+      "provenance": "adaptation",
+      "sourceIds": []
     }
   ],
   "code": [
+    {
+      "id": "situated_traditions",
+      "title": "TRADITIONS SITUÉES — AUCUN CODE UNIVERSEL CERTIFIÉ",
+      "desc": "Les chroniques rapportent des règles d’engagement situées : lire la capacité de riposte de la proie, épargner un non-combattant désarmé, respecter l’épreuve d’initiation. Conformément à Yautja_Base (yautja-culture-honor-code, statut to_verify), ces pratiques sont documentées œuvre par œuvre sans affirmer une loi biologique universelle.",
+      "scope": "Tradition des chroniques (HW-CAN-03) · Yautja_Base to_verify",
+      "provenance": "reference-and-adaptation",
+      "sourceIds": [
+        "Y-S01",
+        "Y-S05"
+      ]
+    },
+    {
+      "id": "lex_and_cantrell",
+      "title": "RECONNAISSANCE DE COMBATTANTE (LEX WOODS) ET PROIE ÉPARGNÉE (LEONA CANTRELL)",
+      "desc": "Dans Alien vs. Predator (2004), Alexa « Lex » Woods reçoit une lance d’un Ancien en reconnaissance de son parcours de combattante face à la Reine (yautja-film-lex-recognition), et non pour grossesse. Le cas d’une adversaire épargnée parce qu’elle porte un enfant appartient à Leona Cantrell dans Predator 2 (1990).",
+      "scope": "AVP (2004) et Predator 2 (1990) · distinction factuelle (HW-CAN-12)",
+      "provenance": "reference",
+      "sourceIds": [
+        "Y-S10"
+      ]
+    },
     {
       "id": "jungle_hunt",
       "title": "LA CHASSE — JUNGLE HUNTER",
@@ -424,10 +460,22 @@ export class LoreCodexManager {
     if (!this.contentBox) return;
     this.contentBox.innerHTML = '';
 
+    if (this.activeTab === 'yautja_base') {
+      this.renderYautjaBaseTab();
+      return;
+    }
+
     const list = LORE_ENTRIES[this.activeTab] || [];
     list.forEach(item => {
       const card = document.createElement('div');
-      card.className = 'codex-entry-card';
+      card.className = 'codex-entry-card tactical-square-slot';
+
+      const cornerTL = document.createElement('span');
+      cornerTL.className = 'slot-bracket-corner top-left';
+      const cornerBR = document.createElement('span');
+      cornerBR.className = 'slot-bracket-corner bottom-right';
+      card.appendChild(cornerTL);
+      card.appendChild(cornerBR);
 
       const title = document.createElement('h3');
       title.innerText = item.title;
@@ -462,5 +510,116 @@ export class LoreCodexManager {
 
       this.contentBox.appendChild(card);
     });
+  }
+
+  renderYautjaBaseTab() {
+    const featuredIds = [
+      'yautja-film-jungle-hunter',
+      'yautja-film-city-hunter',
+      'yautja-film-wolf',
+      'yautja-film-feral',
+      'yautja-game-phg-class-alpha',
+      'yautja-game-phg-class-samurai',
+      'yautja-game-phg-class-viking',
+      'yautja-film-initiation-avp',
+      'yautja-film-lex-recognition',
+      'yautja-film-earned-equipment',
+      'yautja-culture-honor-code',
+      'yautja-culture-ranks'
+    ];
+    const verificationLabels = {
+      verified: 'VERIFIED · Borné aux sources citées',
+      partial: 'PARTIAL · En cours d’instruction',
+      to_verify: 'TO_VERIFY · Lacune documentaire suivie'
+    };
+
+    const banner = document.createElement('div');
+    banner.className = 'codex-entry-card tactical-square-slot';
+    const bTL = document.createElement('span'); bTL.className = 'slot-bracket-corner top-left';
+    const bBR = document.createElement('span'); bBR.className = 'slot-bracket-corner bottom-right';
+    banner.appendChild(bTL); banner.appendChild(bBR);
+    const bTitle = document.createElement('h3');
+    bTitle.innerText = `PONT HORS LIGNE YAUTJA_BASE v${YAUTJA_BASE_AUTHORITY.version} (${YAUTJA_BASE_REGISTRY.size} FICHES)`;
+    banner.appendChild(bTitle);
+    const bCtx = document.createElement('p');
+    bCtx.className = 'codex-entry-context';
+    bCtx.textContent = `Commit épinglé ${YAUTJA_BASE_AUTHORITY.commit.slice(0, 7)} · ${YAUTJA_BASE_REGISTRY.bindingsCount} liaisons locales · Fidélité visuelle 1:1 : non certifiée`;
+    banner.appendChild(bCtx);
+    const bDesc = document.createElement('p');
+    bDesc.innerText = 'Ce référentiel hors ligne relie les identifiants du jeu aux notices documentées par œuvre sans écraser les statistiques, sauvegardes ou adaptations de gameplay.';
+    banner.appendChild(bDesc);
+    this.contentBox.appendChild(banner);
+
+    for (const id of featuredIds) {
+      const dossier = getYautjaBaseDossierSummary(id);
+      if (!dossier) continue;
+      const card = document.createElement('div');
+      card.className = 'codex-entry-card tactical-square-slot';
+      const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';
+      const cBR = document.createElement('span'); cBR.className = 'slot-bracket-corner bottom-right';
+      card.appendChild(cTL); card.appendChild(cBR);
+
+      const title = document.createElement('h3');
+      title.innerText = `${dossier.name.toUpperCase()} [${dossier.id}]`;
+      card.appendChild(title);
+
+      const context = document.createElement('p');
+      context.className = 'codex-entry-context';
+      const workTitles = dossier.works.map(w => w.title).join(' · ') || dossier.continuity;
+      context.textContent = `${verificationLabels[dossier.verification] ?? dossier.verification} · ${workTitles}`;
+      card.appendChild(context);
+
+      const desc = document.createElement('p');
+      desc.innerText = dossier.notes ? `${dossier.summary} ${dossier.notes}` : dossier.summary;
+      card.appendChild(desc);
+
+      if (dossier.sources.length) {
+        const references = document.createElement('p');
+        references.className = 'codex-entry-sources';
+        references.appendChild(document.createTextNode('Sources Yautja_Base : '));
+        dossier.sources.forEach((source, index) => {
+          if (index) references.appendChild(document.createTextNode(' · '));
+          if (source.url) {
+            const link = document.createElement('a');
+            link.href = source.url;
+            link.textContent = source.title;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            references.appendChild(link);
+          } else {
+            references.appendChild(document.createTextNode(source.title));
+          }
+        });
+        card.appendChild(references);
+      }
+
+      this.contentBox.appendChild(card);
+    }
+
+    const caveats = [
+      ...getYautjaBaseReviewIssues({ collection: 'hive-characters' }),
+      ...getYautjaBaseReviewIssues({ collection: 'hive-armory' })
+    ];
+    const seenIssues = new Set();
+    for (const issue of caveats) {
+      if (seenIssues.has(issue.id)) continue;
+      seenIssues.add(issue.id);
+      const card = document.createElement('div');
+      card.className = 'codex-entry-card tactical-square-slot';
+      const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';
+      const cBR = document.createElement('span'); cBR.className = 'slot-bracket-corner bottom-right';
+      card.appendChild(cTL); card.appendChild(cBR);
+      const title = document.createElement('h3');
+      title.innerText = `RÉSERVE DOCUMENTAIRE — ${issue.id.toUpperCase()}`;
+      card.appendChild(title);
+      const context = document.createElement('p');
+      context.className = 'codex-entry-context';
+      context.textContent = `Audit Yautja_Base · Collections : ${(issue.collections ?? []).join(', ')}`;
+      card.appendChild(context);
+      const desc = document.createElement('p');
+      desc.innerText = `${issue.observation} Règle : ${issue.resolution_rule}`;
+      card.appendChild(desc);
+      this.contentBox.appendChild(card);
+    }
   }
 }

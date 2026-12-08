@@ -6,6 +6,7 @@ import { readStored, readStoredNumber, writeStored } from './storage.js';
 import * as THREE from 'three';
 import { CHARACTERS_DATA } from '../data/charactersData.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
+import { getHunterIllustration, getBiomeIllustration, getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
 import { hiveCoordinationFeedback } from './OperationPanel.js';
 import { debriefConsequences, combatReadabilityState } from './TacticalPresentation.js';
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
@@ -145,8 +146,52 @@ export class UIManager {
 
     this.initCharacterSelect();
     this.initLevelSelect();
+    this.initHudAndForgeIcons();
     this.setupAccessibility();
     this.setupSettings();
+  }
+
+  initHudAndForgeIcons() {
+    if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+    for (const iconNode of document.querySelectorAll('[data-tactical-icon]')) {
+      const iconId = iconNode.getAttribute('data-tactical-icon');
+      if (iconId) iconNode.innerHTML = getDedicatedTacticalIcon(iconId);
+    }
+    for (const slot of document.querySelectorAll('#hud-equipped-slots-container .ability-slot')) {
+      if (slot.querySelector('.slot-icon-container')) continue;
+      const iconBox = document.createElement('div');
+      iconBox.className = 'slot-icon-container hud-slot-icon';
+      iconBox.innerHTML = getDedicatedTacticalIcon(slot.id);
+      slot.prepend(iconBox);
+    }
+    for (const card of document.querySelectorAll('#clan-armory-forge-modal .forge-item-card')) {
+      const btn = card.querySelector('button[id]');
+      const iconEl = card.querySelector('.forge-icon');
+      if (btn && iconEl) {
+        iconEl.classList.add('slot-icon-container');
+        iconEl.innerHTML = getDedicatedTacticalIcon(btn.id);
+      }
+    }
+    for (const item of document.querySelectorAll('#game-over-screen .end-stat-item')) {
+      if (item.querySelector('.slot-icon-container')) continue;
+      item.classList.add('tactical-square-slot');
+      const valEl = item.querySelector('.value');
+      const slotId = valEl?.id === 'end-ko-count' ? 'trophy_harvest' : valEl?.id === 'end-honor-pts' ? 'honor_score' : 'skull_trophies';
+      const iconBox = document.createElement('div');
+      iconBox.className = 'slot-icon-container end-stat-icon';
+      iconBox.innerHTML = getDedicatedTacticalIcon(slotId);
+      item.prepend(iconBox);
+    }
+    for (const card of document.querySelectorAll('#trophy-modal .trophy-stat-card')) {
+      if (card.querySelector('.slot-icon-container')) continue;
+      card.classList.add('tactical-square-slot');
+      const numEl = card.querySelector('.stat-num');
+      const iconId = numEl?.id === 'trophy-total-kos' ? 'trophy_harvest' : numEl?.id === 'trophy-skulls-collected' ? 'skull_trophies' : 'shuriken';
+      const iconBox = document.createElement('div');
+      iconBox.className = 'slot-icon-container trophy-stat-icon';
+      iconBox.innerHTML = getDedicatedTacticalIcon(iconId);
+      card.prepend(iconBox);
+    }
   }
 
   showScreen(screenElement) {
@@ -261,10 +306,13 @@ export class UIManager {
     CHARACTERS_DATA.forEach((char, index) => {
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.dataset.hunterId = char.id;
       btn.setAttribute('aria-pressed', String(index === 0));
-      btn.className = `char-btn-card ${index === 0 ? 'active' : ''}`;
+      btn.className = `char-btn-card tactical-square-slot ${index === 0 ? 'active' : ''}`;
       btn.innerHTML = `
-        <div class="char-avatar">${char.icon}</div>
+        <span class="slot-bracket-corner top-left"></span>
+        <span class="slot-bracket-corner bottom-right"></span>
+        <div class="char-avatar miniature-illustration-frame">${getHunterIllustration(char.id)}</div>
         <div class="char-btn-info">
           <h4>${char.name}</h4>
           <p>${char.classTag}</p>
@@ -286,18 +334,64 @@ export class UIManager {
 
   selectCharacter(char) {
     this.selectedChar = char;
-    document.getElementById('char-class-tag').innerText = char.classTag;
-    document.getElementById('char-name').innerText = char.name;
-    document.getElementById('char-desc').innerText = char.lore;
+    const classTagEl = document.getElementById('char-class-tag');
+    const nameEl = document.getElementById('char-name');
+    const descEl = document.getElementById('char-desc');
+    if (classTagEl) classTagEl.innerText = char.classTag;
+    if (nameEl) nameEl.innerText = char.name;
+    if (descEl) descEl.innerText = char.lore;
 
-    document.getElementById('stat-hp').style.width = `${(char.stats.maxHp / 1400) * 100}%`;
-    document.getElementById('stat-speed').style.width = `${(char.stats.moveSpeed / 20) * 100}%`;
-    document.getElementById('stat-damage').style.width = `${(char.stats.meleeDamage / 200) * 100}%`;
-    document.getElementById('stat-plasma').style.width = `${(char.stats.plasmaDamage / 350) * 100}%`;
+    let heroPreview = document.getElementById('char-hero-preview');
+    if (!heroPreview && descEl && typeof document.createElement === 'function') {
+      heroPreview = document.createElement('div');
+      heroPreview.id = 'char-hero-preview';
+      heroPreview.className = 'char-hero-preview miniature-illustration-frame';
+      descEl.after?.(heroPreview);
+    }
+    if (heroPreview) heroPreview.innerHTML = getHunterIllustration(char.id);
 
-    document.getElementById('char-weapon-primary').innerText = char.weapons.primary;
-    document.getElementById('char-weapon-special').innerText = char.weapons.special;
-    document.getElementById('char-ability-unique').innerText = char.weapons.uniqueAbility;
+    const hudAvatar = document.getElementById('hud-avatar-icon');
+    if (hudAvatar) {
+      this._hudAvatarCharId = char.id;
+      hudAvatar.classList?.add?.('miniature-illustration-frame');
+      hudAvatar.innerHTML = getHunterIllustration(char.id);
+    }
+
+    const hpEl = document.getElementById('stat-hp');
+    const speedEl = document.getElementById('stat-speed');
+    const dmgEl = document.getElementById('stat-damage');
+    const plasmaEl = document.getElementById('stat-plasma');
+    if (hpEl) hpEl.style.width = `${(char.stats.maxHp / 1400) * 100}%`;
+    if (speedEl) speedEl.style.width = `${(char.stats.moveSpeed / 20) * 100}%`;
+    if (dmgEl) dmgEl.style.width = `${(char.stats.meleeDamage / 200) * 100}%`;
+    if (plasmaEl) plasmaEl.style.width = `${(char.stats.plasmaDamage / 350) * 100}%`;
+
+    const cleanLabel = text => text ? String(text).replace(/^[^\w\sÀ-ÿ]+/, '').trim() : '';
+    const primaryId = ({
+      alpha_predator: 'alpha_sickle',
+      samurai_predator: 'katana',
+      viking_predator: 'viking_axe',
+      city_hunter: 'combistick'
+    })[char.id] || 'wristblades';
+    const specialId = ({
+      feral_predator: 'crossbow',
+      wolf_predator: 'dual_plasma'
+    })[char.id] || 'plasma_cannon';
+    const abilityId = ({
+      feral_predator: 'shield',
+      alpha_predator: 'alpha_sickle',
+      wolf_predator: 'acid_solvent',
+      samurai_predator: 'katana',
+      viking_predator: 'viking_axe',
+      city_hunter: 'smart_disc'
+    })[char.id] || 'honor_code';
+
+    const primaryEl = document.getElementById('char-weapon-primary');
+    if (primaryEl) primaryEl.innerHTML = `<div class="slot-icon-container">${getDedicatedTacticalIcon(primaryId)}</div><span class="weapon-tag-label">${cleanLabel(char.weapons.primary)}</span>`;
+    const specialEl = document.getElementById('char-weapon-special');
+    if (specialEl) specialEl.innerHTML = `<div class="slot-icon-container">${getDedicatedTacticalIcon(specialId)}</div><span class="weapon-tag-label">${cleanLabel(char.weapons.special)}</span>`;
+    const abilityEl = document.getElementById('char-ability-unique');
+    if (abilityEl) abilityEl.innerHTML = `<div class="slot-icon-container">${getDedicatedTacticalIcon(abilityId)}</div><span class="weapon-tag-label">${cleanLabel(char.weapons.uniqueAbility)}</span>`;
   }
 
   initLevelSelect() {
@@ -312,10 +406,12 @@ export class UIManager {
       card.disabled = Boolean(this._operationLevelBound);
       const selected = lvl.id === this.selectedLevel?.id;
       card.setAttribute('aria-pressed', String(selected));
-      card.className = `level-card ${selected ? 'selected' : ''}`;
-      if (lvl.accentColor) card.style.borderTopColor = lvl.accentColor;
+      card.className = `level-card tactical-square-slot ${selected ? 'selected' : ''}`;
+      if (lvl.accentColor) card.style.borderTopColor = typeof lvl.accentColor === 'number' ? `#${lvl.accentColor.toString(16).padStart(6, '0')}` : lvl.accentColor;
       card.innerHTML = `
-        <div class="level-card-icon">${lvl.icon || '🌲'}</div>
+        <span class="slot-bracket-corner top-left"></span>
+        <span class="slot-bracket-corner bottom-right"></span>
+        <div class="level-card-illustration miniature-illustration-frame">${getBiomeIllustration(lvl.id)}</div>
         <span class="level-badge ${lvl.difficultyBadge || 'badge-hard'}">${lvl.difficulty || 'ÉLITE'}</span>
         <h3>${lvl.name}</h3>
         <p>${lvl.desc ?? lvl.description}</p>
@@ -335,10 +431,42 @@ export class UIManager {
   updateHUD(player, horde, bossManager, waveIndex, totalWaves, score, factions = {}) {
     const playerName = player.data?.name ?? this.selectedChar?.name ?? 'YAUTJA';
     if (this.hudPlayerName && this.hudPlayerName.textContent !== playerName) this.hudPlayerName.textContent = playerName;
+    const charId = player.data?.id ?? this.selectedChar?.id ?? 'jungle_hunter';
+    if (this._hudAvatarCharId !== charId) {
+      const hudAvatar = document.getElementById('hud-avatar-icon');
+      if (hudAvatar) {
+        this._hudAvatarCharId = charId;
+        hudAvatar.classList?.add?.('miniature-illustration-frame');
+        hudAvatar.innerHTML = getHunterIllustration(charId);
+      }
+    }
     // Player HP
     const hpPct = Math.max(0, (player.hp / player.maxHp) * 100);
     this.hudHpFill.style.width = `${hpPct}%`;
     this.hudHpText.innerText = `${Math.ceil(player.hp)} / ${player.maxHp} HP`;
+
+    // Critical health warning vignette, acid corrosion & EMP disruption visor overlays
+    const criticalVignette = document.getElementById('critical-health-vignette');
+    if (criticalVignette) {
+      const isCritical = player.hp > 0 && player.hp <= player.maxHp * 0.25;
+      criticalVignette.classList.toggle('hidden', !isCritical);
+    }
+    const acidOverlay = document.getElementById('acid-corrosion-overlay');
+    if (acidOverlay) {
+      if ((player.visorAcidBurn ?? 0) > 0.05) {
+        acidOverlay.classList.remove('hidden');
+        acidOverlay.style.opacity = String(Math.min(1.0, player.visorAcidBurn));
+      } else {
+        acidOverlay.classList.add('hidden');
+        acidOverlay.style.opacity = '0';
+      }
+    }
+    const empOverlay = document.getElementById('emp-glitch-overlay');
+    if (empOverlay) {
+      const empTimer = Math.max(player.empDisruptedTimer ?? 0, player.empStunTimer ?? 0);
+      empOverlay.classList.toggle('hidden', !(empTimer > 0.05));
+    }
+    this.updateActiveStatesBar(player, factions);
 
     // Plasma Energy
     const plasmaPct = (player.plasmaEnergy / player.maxPlasmaEnergy) * 100;
@@ -363,7 +491,7 @@ export class UIManager {
     // Musou Gauge
     const musouPct = (player.musouEnergy / player.maxMusouEnergy) * 100;
     this.hudMusouFill.style.width = `${musouPct}%`;
-    this.hudMusouText.innerText = musouPct >= 100 ? '⚡ SURCHARGE PRÊTE ! [ESPACE]' : `SURCHARGE MUSOU: ${Math.ceil(musouPct)}%`;
+    this.hudMusouText.innerText = musouPct >= 100 ? 'SURCHARGE PRÊTE ! [ESPACE]' : `SURCHARGE MUSOU: ${Math.ceil(musouPct)}%`;
 
     // Counters & Score
     this.hudKoCount.innerText = factions.sessionDefeats ?? horde.deadCount;
@@ -391,25 +519,29 @@ export class UIManager {
         if (bossText) bossText.innerText = `${Math.ceil(b.hp)} / ${b.maxHp} HP (${Math.ceil(bPct)}%)`;
 
         const title = bossHUDLabel(b);
-        const icon = /predator|hunter/.test(b.type) ? '⚔️' : '👑';
+        const iconId = /predator|hunter/.test(b.type) ? 'wristblades' : 'super_cleaver';
         if (bossName) bossName.innerText = title;
-        if (bossIcon) bossIcon.innerText = icon;
+        if (bossIcon && this._bossHudIconId !== iconId) {
+          this._bossHudIconId = iconId;
+          bossIcon.classList?.add?.('slot-icon-container');
+          bossIcon.innerHTML = getDedicatedTacticalIcon(iconId);
+        }
 
         if (bossBadge) {
           if (b.isStunned && bPct <= 30) {
-            bossBadge.innerText = (b.type === 'predalien_abomination') ? '💀 EXÉCUTION DÉCAPITANTE [E] : ARRACHEZ LE CRÂNE HYBRIDE !' : (b.type === 'rogue_king_prime' ? '👑 ÉTOURDI — ARRACHEZ LA COURONNE CORNUE [E] !' : '💥 ÉTOURDI — EXÉCUTION SPIDERIP [E] !');
+            bossBadge.innerText = (b.type === 'predalien_abomination') ? 'EXÉCUTION DÉCAPITANTE [E] : ARRACHEZ LE CRÂNE HYBRIDE !' : (b.type === 'rogue_king_prime' ? 'ÉTOURDI — ARRACHEZ LA COURONNE CORNUE [E] !' : 'ÉTOURDI — EXÉCUTION SPINERIP [E] !');
             bossBadge.style.color = '#ff3300';
             bossBadge.style.borderColor = '#ff3300';
           } else if (bPct < 25 && b.type === 'predalien_abomination') {
-            bossBadge.innerText = '💀 SEUIL CRITIQUE D\'ÉPUISEMENT (<25%)';
+            bossBadge.innerText = 'SEUIL CRITIQUE D\'ÉPUISEMENT (<25%)';
             bossBadge.style.color = '#f97316';
             bossBadge.style.borderColor = '#f97316';
           } else if (bPct < 45) {
-            bossBadge.innerText = (b.type === 'predalien_abomination' || b.type === 'predalien_queen') ? '🩸 FUREUR GESTANTE : CRACHAT D\'ACIDE & COUVÉE !' : (b.type === 'rogue_king_prime' ? '⚡ FUREUR DU ROI XÉNO : CHARGES DÉVASTATRICES & ONDE PHÉROMONE !' : '🔥 ÉTAT ENRAGÉ DÉCHAÎNÉ (<45%) !');
+            bossBadge.innerText = (b.type === 'predalien_abomination' || b.type === 'predalien_queen') ? 'FUREUR GESTANTE : CRACHAT D\'ACIDE & COUVÉE !' : (b.type === 'rogue_king_prime' ? 'FUREUR DU ROI XÉNO : CHARGES DÉVASTATRICES & ONDE PHÉROMONE !' : 'ÉTAT ENRAGÉ DÉCHAÎNÉ (<45%) !');
             bossBadge.style.color = '#ef4444';
             bossBadge.style.borderColor = '#ef4444';
           } else if (bPct < 65 && b.type === 'predalien_abomination') {
-            bossBadge.innerText = '⚠️ PHASE 2 : DÉGORGEMENT D\'ACIDE CORROSIF';
+            bossBadge.innerText = 'PHASE 2 : DÉGORGEMENT D\'ACIDE CORROSIF';
             bossBadge.style.color = '#84cc16';
             bossBadge.style.borderColor = '#84cc16';
           } else {
@@ -520,6 +652,60 @@ export class UIManager {
     // Chantier 8: Render Multi-Faction Minimap
     this._minimapActors = { horde, bossManager, factions };
     if (!this._battlefieldHUD && this._minimapDue()) this.renderMinimap(player, horde, bossManager, factions);
+  }
+
+  /**
+   * Diegetic Biomask Active State Bar: surfaces live tactical toggles, parry/riposte
+   * windows, vision filters, mud/acid coatings, and target lock with zero per-frame DOM churn.
+   */
+  updateActiveStatesBar(player, factions = {}) {
+    const bar = typeof document !== 'undefined' ? document.getElementById?.('hud-active-states-bar') : null;
+    if (!bar || !player) return [];
+    const chips = [];
+    if (player.isCloaked) {
+      chips.push({ id: 'cloak', icon: 'cloak_state', label: 'CAMOUFLAGE', tone: 'cyan' });
+    }
+    if (player.hasParryRiposte) {
+      const sec = Math.max(1, Math.ceil(player.riposteTimer ?? 2));
+      chips.push({ id: 'riposte', icon: 'parry_state', label: `RIPOSTE ${sec}S`, tone: 'amber' });
+    } else if (player.isParrying) {
+      chips.push({ id: 'parry', icon: 'parry_state', label: 'PARADE [F]', tone: 'amber' });
+    }
+    if (player.isBlocking || player.isShieldDeployed || player.isWhirlShieldActive) {
+      chips.push({ id: 'shield', icon: 'shield', label: 'BOUCLIER', tone: 'amber' });
+    }
+    if (player.isPerched) {
+      chips.push({ id: 'perch', icon: 'falcon_drone', label: 'AFFÛT PERCHÉ', tone: 'cyan' });
+    }
+    if (player.isExosuitActive) {
+      chips.push({ id: 'exosuit', icon: 'bio_mask', label: 'EXOSQUELETTE', tone: 'cyan' });
+    }
+    if ((player.visionMode ?? 0) > 0) {
+      const vLabel = ['', 'VISION IR', 'VISION XÉNO EM', 'SCAN TECH', 'SONAR'][player.visionMode] ?? 'VISION';
+      chips.push({ id: 'vision', icon: 'thermal_vision', label: vLabel, tone: 'cyan' });
+    }
+    if (factions.lockedTarget || globalThis.window?.game?.lockedTargetPos) {
+      chips.push({ id: 'lock', icon: 'target_lock', label: 'VERROUILLAGE', tone: 'crimson' });
+    }
+    if (player.isMudCoated && (player.mudCoatedTimer ?? 0) > 0) {
+      chips.push({ id: 'mud', icon: 'mud_state', label: `BOUE ${Math.ceil(player.mudCoatedTimer)}S`, tone: 'earth' });
+    }
+    if ((player.visorAcidBurn ?? 0) > 0.05) {
+      chips.push({ id: 'acid', icon: 'acid_state', label: `ACIDE ${Math.round(player.visorAcidBurn * 100)}%`, tone: 'acid' });
+    }
+    if (player.fidelityMode === 'faithful' && this.selectedLevel?.id === 'prey_comanche_territory') {
+      chips.push({ id: 'era1719', icon: 'period_1719', label: 'FIDÉLITÉ 1719', tone: 'earth' });
+    }
+
+    const key = chips.map(c => `${c.id}:${c.label}`).join('|');
+    if (this._activeStatesKey !== key) {
+      this._activeStatesKey = key;
+      bar.classList?.toggle?.('hidden', chips.length === 0);
+      bar.innerHTML = chips.map(chip =>
+        `<span class="hud-state-chip tone-${chip.tone}" data-state-id="${chip.id}"><span class="hud-state-chip-icon">${getDedicatedTacticalIcon(chip.icon)}</span><span class="hud-state-chip-label">${chip.label}</span></span>`
+      ).join('');
+    }
+    return chips;
   }
 
   /** Per-frame minimap redraws are capped at 10 per second (performance pass, 22 Nov 2026). */
@@ -835,7 +1021,34 @@ export class UIManager {
     this.isShowingAnnouncement = true;
     const nextMsg = this.announcementQueue.shift();
     if (this.announcementBanner) {
-      this.announcementBanner.innerText = nextMsg;
+      const emojiRegex = /^[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE0F}\s]+/u;
+      const cleanText = typeof nextMsg === 'string' ? nextMsg.replace(emojiRegex, '').trim() : String(nextMsg);
+      const upper = typeof nextMsg === 'string' ? nextMsg.toUpperCase() : '';
+      let iconKey = 'wristblades';
+      if (upper.includes('SEEGSON') || upper.includes('WORKING JOE') || upper.includes('SYNTHÉTIQUE') || upper.includes('ANDROÏDE')) iconKey = 'bolt_gun';
+      else if (upper.includes('USCM') || upper.includes('GARDE NATIONALE') || upper.includes('MOTION TRACKER') || upper.includes('SMARTGUN') || upper.includes('PULSE RIFLE') || upper.includes('FIRETEAM')) iconKey = 'smartgun';
+      else if (upper.includes('RUGISSEMENT') || upper.includes('COR DE GUERRE') || upper.includes('DÉFI')) iconKey = 'warhorn';
+      else if (upper.includes('PIÈGE') || upper.includes('TRIPWIRE') || upper.includes('FILET') || upper.includes('NETGUN')) iconKey = 'bear_trap';
+      else if (upper.includes('ARC') || upper.includes('ARBALÈTE') || upper.includes('FLÈCHE')) iconKey = 'compound_bow';
+      else if (upper.includes('ACIDE') || upper.includes('SOLVANT')) iconKey = 'acid_solvent';
+      else if (upper.includes('FAUX') || upper.includes('SICKLE')) iconKey = 'alpha_sickle';
+      else if (upper.includes('KATANA') || upper.includes('SABRE')) iconKey = 'katana';
+      else if (upper.includes('HACHE')) iconKey = 'viking_axe';
+      else if (upper.includes('TROPHÉE') || upper.includes('CRÂNE') || upper.includes('RÉCOLTE')) iconKey = 'super_cleaver';
+      else if (upper.includes('HONNEUR') || upper.includes('CLAN') || upper.includes('ANCIEN') || upper.includes('MARQUE')) iconKey = 'honor_code';
+      else if (upper.includes('ALERTE') || upper.includes('BAD BLOOD') || upper.includes('ATTENTION') || upper.includes('EMP')) iconKey = 'emp_mine';
+      else if (upper.includes('OFFICIER') || upper.includes('BOSS') || upper.includes('MATRIARCHE') || upper.includes('REINE')) iconKey = 'super_cleaver';
+      else if (upper.includes('BARRAGE') || upper.includes('ORBITAL') || upper.includes('CHEYENNE') || upper.includes('DROPSHIP')) iconKey = 'cheyenne_dropship';
+      else if (upper.includes('FORGE') || upper.includes('MASSE')) iconKey = 'tri_maul';
+      else if (upper.includes('MEDICOMP') || upper.includes('SOIN') || upper.includes('SANTÉ') || upper.includes('PURIFIÉ')) iconKey = 'medicomp';
+      else if (upper.includes('BOUCLIER') || upper.includes('PARADE') || upper.includes('PARRY') || upper.includes('BIO-MASQUE')) iconKey = 'bio_mask';
+      else if (upper.includes('PLASMA') || upper.includes('TIR') || upper.includes('SNIPER')) iconKey = 'orbital_strike';
+      else if (upper.includes('COMBI') || upper.includes('LANCE')) iconKey = 'combistick';
+      else if (upper.includes('DISC') || upper.includes('DISQUE') || upper.includes('SHURIKEN')) iconKey = 'smart_disc';
+
+      const iconSvg = getDedicatedTacticalIcon(iconKey);
+      this.announcementBanner.innerText = cleanText;
+      this.announcementBanner.innerHTML = `<span class="announcement-tactical-icon">${iconSvg}</span><span class="announcement-text">${cleanText}</span>`;
       this.announcementBanner.classList.remove('hidden');
       this.announcementBanner.style.opacity = '1';
       this.announcementBanner.style.transform = 'translateX(-50%) scale(1.04)';
@@ -895,34 +1108,91 @@ export class UIManager {
   }
 
   updateTrophyRoom() {
-    document.getElementById('trophy-total-kos').innerText = this.trophyStats.totalKos;
-    document.getElementById('trophy-skulls-collected').innerText = this.trophyStats.skullsCollected;
-    document.getElementById('trophy-highest-combo').innerText = this.trophyStats.highestCombo;
+    const totalEl = document.getElementById('trophy-total-kos');
+    const skullsEl = document.getElementById('trophy-skulls-collected');
+    const comboEl = document.getElementById('trophy-highest-combo');
+    if (totalEl) totalEl.innerText = this.trophyStats.totalKos;
+    if (skullsEl) skullsEl.innerText = this.trophyStats.skullsCollected;
+    if (comboEl) comboEl.innerText = this.trophyStats.highestCombo;
 
     const container = document.getElementById('trophies-container');
     if (!container) return;
 
     const list = [
-      { name: 'CHASSEUR NOVICE', desc: 'Éliminer 50 Xenomorphes', req: 50, current: this.trophyStats.totalKos, icon: '💀' },
-      { name: 'TUEUR DE LA RUCHE', desc: 'Éliminer 500 Xenomorphes', req: 500, current: this.trophyStats.totalKos, icon: '🔥' },
-      { name: 'GRAND AÎNÉ YAUTJA', desc: 'Éliminer 1500 Xenomorphes', req: 1500, current: this.trophyStats.totalKos, icon: '👑' },
-      { name: 'SEIGNEUR DU COMBO', desc: 'Atteindre un combo de 50 hits', req: 50, current: this.trophyStats.highestCombo, icon: '⚡' }
+      { name: 'JEUNE GUERRIER / YOUNG BLOOD', desc: 'Éliminer 50 xénomorphes au combat.', req: 50, current: this.trophyStats.totalKos, iconId: 'wristblades' },
+      { name: 'CHASSEUR DE RUCHE / BLOODED', desc: 'Éliminer 250 xénomorphes.', req: 250, current: this.trophyStats.totalKos, iconId: 'combistick' },
+      { name: 'PURIFICATEUR THERMIQUE / HIVE BANE', desc: 'Éliminer 500 xénomorphes.', req: 500, current: this.trophyStats.totalKos, iconId: 'plasma_caster' },
+      { name: 'RÉCOLTEUR DE CRÂNES / SKULL TROPHY', desc: 'Collecter 10 crânes trophées intacts.', req: 10, current: this.trophyStats.skullsCollected, iconId: 'super_cleaver' },
+      { name: 'CHASSEUR DE CYBORGS / SYNTHETIC PURGE', desc: 'Neutraliser 50 unités synthétiques ou androïdes industriels.', req: 50, current: this.trophyStats.syntheticKos ?? Math.floor(this.trophyStats.totalKos * 0.15), iconId: 'emp_mine' },
+      { name: 'SEIGNEUR DU COMBO / COMBO MASTER', desc: 'Atteindre un combo de 50 frappes ininterrompues.', req: 50, current: this.trophyStats.highestCombo, iconId: 'shuriken' },
+      { name: 'CODE DU CLAN / HONOR KEEPER', desc: 'Chasser selon le code d’honneur du clan.', req: 1, current: (this.honorDirector?.isBadBlood ? 0 : 1), iconId: 'honor_code' },
+      { name: 'GRAND AÎNÉ YAUTJA / CLAN ELDER', desc: 'Éliminer 1500 xénomorphes confirmés.', req: 1500, current: this.trophyStats.totalKos, iconId: 'bio_mask' }
     ];
 
     container.innerHTML = '';
     list.forEach(t => {
       const unlocked = t.current >= t.req;
+      const progressPct = Math.min(100, Math.round((t.current / t.req) * 100));
+      const iconSvg = getDedicatedTacticalIcon(t.iconId);
       const item = document.createElement('div');
-      item.className = `trophy-item ${unlocked ? 'unlocked' : ''}`;
+      item.className = `trophy-item tactical-square-slot ${unlocked ? 'unlocked' : ''}`;
       item.innerHTML = `
-        <div class="trophy-icon">${t.icon}</div>
-        <div>
-          <h4 style="color:${unlocked ? '#ffb703' : '#aaa'}">${t.name} ${unlocked ? '✓ UNLOCKED' : ''}</h4>
-          <p style="font-size:0.8rem;color:#888">${t.desc}</p>
+        <div class="slot-bracket-corner top-left"></div>
+        <div class="slot-bracket-corner bottom-right"></div>
+        <div class="slot-icon-container trophy-icon">${iconSvg}</div>
+        <div class="trophy-details" style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h4 style="color:${unlocked ? '#00e5ff' : '#8fa398'};font-size:0.95rem;margin:0;">${t.name}</h4>
+            <span style="font-size:0.75rem;font-weight:700;color:${unlocked ? '#00e5ff' : '#77887e'};">${unlocked ? '✓ RITUEL VALIDÉ' : `${progressPct}%`}</span>
+          </div>
+          <p style="font-size:0.8rem;color:#acc5b1;margin:4px 0 6px 0;">${t.desc}</p>
+          <div class="trophy-progress-gauge" style="width:100%;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;">
+            <div style="width:${progressPct}%;height:100%;background:${unlocked ? '#00e5ff' : '#ff4400'};border-radius:2px;transition:width 0.3s ease;"></div>
+          </div>
         </div>
       `;
       container.appendChild(item);
     });
+  }
+
+  renderPauseOverview(game) {
+    const overview = typeof document !== 'undefined' ? document.getElementById?.('pause-tactical-overview') : null;
+    if (!overview || !game?.player) return;
+    const charId = game.player.data?.id || this.selectedChar?.id || 'jungle_hunter';
+    const biomeId = this.selectedLevel?.id || 'gunnison_forest';
+    const weaponId = game.player.getWeaponState?.()?.id || game.player.activeWeapon || 'wristblades';
+    overview.innerHTML = `
+      <div class="pause-intel-grid">
+        <div class="pause-portrait-box miniature-illustration-frame" aria-label="Chasseur Déployé">
+          ${getHunterIllustration(charId)}
+          <div class="pause-portrait-label">${game.player.data?.name || this.selectedChar?.name || 'GUERRIER YAUTJA'}</div>
+        </div>
+        <div class="pause-biome-box miniature-illustration-frame" aria-label="Secteur de Chasse">
+          ${getBiomeIllustration(biomeId)}
+          <div class="pause-biome-label">${this.selectedLevel?.name || 'ZONE DE CONTACT'}</div>
+        </div>
+      </div>
+      <div class="pause-stats-row">
+        <div class="tactical-square-slot small tier-standard">
+          <div class="slot-bracket-corner top-left"></div>
+          <div class="slot-bracket-corner bottom-right"></div>
+          <div class="slot-icon-container">${getDedicatedTacticalIcon(weaponId)}</div>
+          <span class="slot-label">${weaponId.toUpperCase()}</span>
+        </div>
+        <div class="tactical-square-slot small tier-standard">
+          <div class="slot-bracket-corner top-left"></div>
+          <div class="slot-bracket-corner bottom-right"></div>
+          <div class="slot-icon-container">${getDedicatedTacticalIcon('honor_code')}</div>
+          <span class="slot-label">${game.score || 0} PTS</span>
+        </div>
+        <div class="tactical-square-slot small tier-standard">
+          <div class="slot-bracket-corner top-left"></div>
+          <div class="slot-bracket-corner bottom-right"></div>
+          <div class="slot-icon-container">${getDedicatedTacticalIcon('super_cleaver')}</div>
+          <span class="slot-label">${game.sessionSkulls || 0} CRÂNES</span>
+        </div>
+      </div>
+    `;
   }
 
   renderBattleDebrief(debrief) {

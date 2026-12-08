@@ -2,6 +2,7 @@
  * Existing GameApp callers remain valid; tests/embedders may inject getContext. */
 import { HUNTER_WEAPON_PROFILES, ADAPTED_GADGETS, getHunterLoadoutOptions,
   resolveHunterLoadout, hunterEquipmentLabel } from '../data/hunterArsenal.js';
+import { getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
 
 function defaultLoadoutContext() {
   const game = globalThis.window?.gameInstance ?? globalThis.window?.game;
@@ -77,7 +78,12 @@ export class LoadoutScreen {
           parent.append(button);
         }
         button.type = 'button';
-        button.textContent = hunterEquipmentLabel(id);
+        button.classList?.add?.('tactical-square-slot');
+        if ('innerHTML' in button) {
+          button.innerHTML = `<span class="slot-icon-container loadout-slot-icon" aria-hidden="true">${getDedicatedTacticalIcon(id)}</span><span class="loadout-slot-label">${hunterEquipmentLabel(id)}</span>`;
+        } else {
+          button.textContent = hunterEquipmentLabel(id);
+        }
       }
     }
   }

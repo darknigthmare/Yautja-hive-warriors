@@ -38,7 +38,11 @@ const ERA_SUPPORT = Object.freeze({
   paradise_covenant: NONE('2104: colony ship crew, no military command'),
   gunnison_town: Object.freeze({ ground: null, air: 'blackhawk', reason: '2007: Colorado National Guard and US Army' }),
   prodigy_city_maginot: NONE('2120: Prodigy corporate city; no USCM'),
-  yautja_clan_ship: NONE('Yautja clan ship: no human command')
+  yautja_clan_ship: NONE('Yautja clan ship: no human command'),
+  lv426_derelict: NONE('2122: commercial Nostromo survey party; no military command'),
+  yautja_prime_arena: NONE('Yautja homeworld arena: no human command'),
+  ryushi_desert_outpost: NONE('civilian Chigusa ranching outpost on Ryushi; no USCM command'),
+  bg386_freya_prospect: NONE('Weyland-Yutani BG-386 excavation; company security synthetics, no USCM air wing')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

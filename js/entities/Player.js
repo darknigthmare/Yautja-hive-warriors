@@ -2362,11 +2362,14 @@ export class Player {
       this.isCounterRiposteReady = true;
       this.riposteTimer = (this.forgeUpgrades && this.forgeUpgrades.masterWristblades) ? 4.5 : 3.2;
 
-      if (this.audioEngine && this.audioEngine.playParryClang) {
+      if (this.audioEngine && this.audioEngine.playWristbladeClash) {
+        this.audioEngine.playWristbladeClash();
+      } else if (this.audioEngine && this.audioEngine.playParryClang) {
         this.audioEngine.playParryClang();
       } else if (this.audioEngine && this.audioEngine.playShieldBlock) {
         this.audioEngine.playShieldBlock();
       }
+      this.gameContext?.gamepadBridge?.triggerHapticPulse?.({ duration: 145, strongMagnitude: 0.75, weakMagnitude: 0.5 });
 
       if (this.particles) {
         this.particles.emitSparks(this.position.clone().add(new THREE.Vector3(0, 1.6, 0)), 36);
@@ -2394,11 +2397,14 @@ export class Player {
         this.hasParryRiposte = true;
         this.riposteTimer = 2.2; // 2.2s window to unleash lethal riposte
 
-        if (this.audioEngine && this.audioEngine.playParryClang) {
+        if (this.audioEngine && this.audioEngine.playWristbladeClash) {
+          this.audioEngine.playWristbladeClash();
+        } else if (this.audioEngine && this.audioEngine.playParryClang) {
           this.audioEngine.playParryClang();
         } else {
           this.audioEngine.playShieldBlock();
         }
+        this.gameContext?.gamepadBridge?.triggerHapticPulse?.({ duration: 140, strongMagnitude: 0.72, weakMagnitude: 0.48 });
 
         if (this.particles) {
           this.particles.emitSparks(this.position.clone().add(new THREE.Vector3(0, 1.6, 0)), 32);
@@ -2488,6 +2494,14 @@ export class Player {
     if (this.particles && amount > 2) {
       this.particles.emitYautjaPhosphorBlood(this.position, Math.min(20, Math.floor(amount * 0.4)));
     }
+    if (amount >= 8) {
+      const intensity = Math.min(1, 0.3 + amount / 75);
+      this.gameContext?.gamepadBridge?.triggerHapticPulse?.({
+        duration: Math.round(90 + intensity * 130),
+        strongMagnitude: intensity,
+        weakMagnitude: Math.min(1, intensity * 0.65)
+      });
+    }
 
     return this.hp;
   }
@@ -2506,11 +2520,14 @@ export class Player {
     this.hasParryRiposte = false;
     this.riposteTimer = 0;
 
-    if (this.audioEngine && this.audioEngine.playIaijutsuSlice) {
+    if (this.audioEngine && this.audioEngine.playGuanThweiRiposte) {
+      this.audioEngine.playGuanThweiRiposte();
+    } else if (this.audioEngine && this.audioEngine.playIaijutsuSlice) {
       this.audioEngine.playIaijutsuSlice();
     } else {
       this.audioEngine.playSlash();
     }
+    this.gameContext?.gamepadBridge?.triggerHapticPulse?.({ duration: 185, strongMagnitude: 0.88, weakMagnitude: 0.58 });
 
     // 360° Amber/Golden crescent shockwave
     const waveGeo = new THREE.RingGeometry(1.2, 6.5, 24);

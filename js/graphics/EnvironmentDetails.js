@@ -183,6 +183,7 @@ function addHiveDetails(environment) {
 }
 
 function addIndustrialDetails(environment, station) {
+  if (station && environment.halfSize <= 25) return;
   const metal = environment.material('brushed-metal-detail', { color: station ? 0x85969c : 0x6d7a80, roughness: 0.46, metalness: 0.8, surface: 'metal', repeat: [1, 2] });
   const dark = environment.material('vent-recess-detail', { color: 0x202b30, roughness: 0.75, metalness: 0.55, surface: 'metal' });
   const yellow = environment.material('warning-detail', { color: 0xc7a254, roughness: 0.65, metalness: 0.3, surface: 'armor' });

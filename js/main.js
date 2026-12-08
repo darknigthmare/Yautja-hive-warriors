@@ -125,6 +125,8 @@ class GameApp {
     for (const manager of [this.horde, this.bosses, this.marines, this.synthetics, this.badBlood, this.allies]) {
       manager.combatDirector = this.combatDirector;
       manager.environment = this.env;
+      manager.ui = this.ui;
+      manager.particles = this.particles;
     }
     this.combatEvents = new CombatEvents({ runId: 'idle' });
     this._processedHitRecords = new WeakSet();
@@ -1491,6 +1493,7 @@ class GameApp {
     this.keys = {};
     this.weaponWheel.close();
     if (paused && this.photoMode.isActive) this.photoMode.toggle(this.player.position);
+    if (paused) this.ui.renderPauseOverview?.(this);
     this.ui.showScreen(paused ? document.getElementById('pause-menu') : this.ui.inGameHud);
     this.renderer.requestRender();
     this.lastTime = performance.now();
@@ -1611,10 +1614,11 @@ class GameApp {
     this.player2 = null;
     if (this.rewardSessionId && !this._suspendOperation) this.forge.honorLedger?.closeSession(this.rewardSessionId);
     this.rewardSessionId=null;this._suspendOperation=false;
-    ['thermal-overlay', 'em-overlay', 'tech-overlay', 'uv-overlay', 'cloak-overlay',
+    ['thermal-overlay', 'em-overlay', 'tech-overlay', 'uv-overlay', 'sonar-overlay', 'cloak-overlay',
       'first-person-mask-overlay', 'nuke-countdown-overlay', 'true-musou-banner',
-      'acid-corrosion-overlay', 'berserker-rage-overlay', 'facehugger-qte-prompt',
+      'acid-corrosion-overlay', 'emp-glitch-overlay', 'critical-health-vignette', 'berserker-rage-overlay', 'facehugger-qte-prompt',
       'hud-tri-target-lock', 'execution-prompt', 'hallucination-overlay', 'clan-honor-vault-modal', 'clan-armory-forge-modal', 'mothership-bridge-modal', 'sacred-blood-ritual-overlay', 'honor-duel-qte-overlay', 'command-map-modal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    this.renderer.setVisionMode?.('normal');
     this.renderer.requestRender?.();
   }
 
@@ -1973,28 +1977,28 @@ class GameApp {
 
     if (mode === 1) {
       if (thermal) thermal.classList.remove('hidden');
-      tag.innerText = 'VISION : THERMIQUE IR';
-      tag.style.color = '#ff4d4d';
+      if (tag) { tag.innerText = 'VISION : THERMIQUE IR'; tag.style.color = '#ff4d4d'; }
+      this.renderer.setVisionMode?.('thermal');
       this.audio.startThermalHum();
     } else if (mode === 2) {
       if (em) em.classList.remove('hidden');
-      tag.innerText = 'VISION : ÉLECTROMAGNÉTIQUE XENO';
-      tag.style.color = '#00d2ff';
+      if (tag) { tag.innerText = 'VISION : ÉLECTROMAGNÉTIQUE XENO'; tag.style.color = '#00d2ff'; }
+      this.renderer.setVisionMode?.('tech');
       this.audio.stopThermalHum();
     } else if (mode === 3) {
       if (tech) tech.classList.remove('hidden');
-      tag.innerText = 'VISION : TECH WIREFRAME SCAN';
-      tag.style.color = '#39ff14';
+      if (tag) { tag.innerText = 'VISION : TECH WIREFRAME SCAN'; tag.style.color = '#39ff14'; }
+      this.renderer.setVisionMode?.('neuro');
       this.audio.stopThermalHum();
     } else if (mode === 4) {
       if (sonar) sonar.classList.remove('hidden');
-      tag.innerText = 'VISION : RÉSONANCE ACOUSTIQUE SONAR';
-      tag.style.color = '#38bdf8';
+      if (tag) { tag.innerText = 'VISION : RÉSONANCE ACOUSTIQUE SONAR'; tag.style.color = '#38bdf8'; }
+      this.renderer.setVisionMode?.('tech');
       this.audio.stopThermalHum();
     } else {
       if (uv) uv.classList.remove('hidden');
-      tag.innerText = 'VISION : NATURELLE ULTRAVIOLETTE';
-      tag.style.color = '#ffaa00';
+      if (tag) { tag.innerText = 'VISION : NATURELLE ULTRAVIOLETTE'; tag.style.color = '#ffaa00'; }
+      this.renderer.setVisionMode?.('normal');
       this.audio.stopThermalHum();
     }
   }
@@ -3180,7 +3184,18 @@ class GameApp {
     const from=impactOrigin.clone().add(new THREE.Vector3(0,impactOrigin===origin?1.2:0,0));
     const to=boss.mesh.position.clone().add(new THREE.Vector3(0,1.5,0));
     if(this.env.hasLineOfSight?.(from,to)===false)return null;
-    return this.bosses.takeDamage(damage,this.horde,{origin:origin.clone(),attackKind,killerFaction:this.battleSimulation?.config.playerFaction??'player_clan'});
+    const event=this.bosses.takeDamage(damage,this.horde,{origin:origin.clone(),attackKind,killerFaction:this.battleSimulation?.config.playerFaction??'player_clan'});
+    const species=boss.definition?.species??boss.species??'xenomorph';
+    if(this.particles&&to){
+      if(species==='yautja')this.particles.emitYautjaPhosphorBlood?.(to,event?28:14);
+      else if(species==='neomorph')this.particles.emitSporeCloud?.(to,event?22:10);
+      else if(species==='synthetic')this.particles.emitSyntheticFluid?.(to,event?22:12);
+      else if(species==='human')this.particles.emitHumanBlood?.(to,event?18:10);
+      else if(this.particles.emitAlienBloodSpurt)this.particles.emitAlienBloodSpurt(to,event?26:12);
+      else this.particles.emitBlood?.(to,10,true);
+    }
+    this.gamepadBridge?.triggerHapticPulse?.(event?{duration:260,strongMagnitude:0.95,weakMagnitude:0.75}:{duration:85,strongMagnitude:0.45,weakMagnitude:0.3});
+    return event;
   }
 
   advancePreyArrow(projectile,delta) {
@@ -3644,9 +3659,26 @@ class GameApp {
       }
 
       if (h.pos) {
-        this.particles.emitBlood(h.pos, 8, true);
+        if (h.faction === 'synthetic' && this.particles.emitSyntheticFluid) {
+          this.particles.emitSyntheticFluid(h.pos, h.killed ? 18 : 9);
+        } else if (h.faction === 'human' && this.particles.emitHumanBlood) {
+          this.particles.emitHumanBlood(h.pos, h.killed ? 16 : 8);
+        } else if (h.faction === 'yautja' && this.particles.emitYautjaPhosphorBlood) {
+          this.particles.emitYautjaPhosphorBlood(h.pos, h.killed ? 18 : 9);
+        } else if (h.killed && this.particles.emitAlienBloodSpurt) {
+          this.particles.emitAlienBloodSpurt(h.pos, h.isOfficer ? 22 : 12);
+        } else {
+          this.particles.emitBlood(h.pos, 8, true);
+        }
         this.particles.spawnDamagePopup(h.pos, h.damage, h.killed);
       }
+      this.gamepadBridge?.triggerHapticPulse?.(
+        h.isOfficer && h.killed
+          ? { duration: 220, strongMagnitude: 0.9, weakMagnitude: 0.65 }
+          : h.killed
+            ? { duration: 120, strongMagnitude: 0.55, weakMagnitude: 0.35 }
+            : { duration: 55, strongMagnitude: 0.25, weakMagnitude: 0.2 }
+      );
     });
 
     this.ui.showCombo(this.comboHits);
@@ -5632,6 +5664,10 @@ class GameApp {
 
   endGame(isVictory) {
     if (!this.isPlaying) return;
+    if (this.player) this.player.visionMode = 0;
+    this.audio?.stopThermalHum?.();
+    this.renderer?.setVisionMode?.('normal');
+    ['thermal-overlay', 'em-overlay', 'tech-overlay', 'uv-overlay', 'sonar-overlay', 'acid-corrosion-overlay', 'emp-glitch-overlay', 'critical-health-vignette'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
     this.music?.play(isVictory ? 'victory' : 'defeat', { fade: .8 }); this.ambient?.stop();
     if (this.missionMode === 'ascension_rite' && isVictory && this.ascensionProgress.completeRite() && (this.syncAscensionToCloud?.(), true))
     { this.ui.showAnnouncement(`LA MARQUE EST À TOI. ${this.ascensionProgress.triad().join(' et ')} et toi êtes Blooded : le canon d'épaule est désormais le tien.`); this.ui.legendaryChronicles = true; this.ui.initLevelSelect?.(); }

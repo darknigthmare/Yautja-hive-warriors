@@ -69,6 +69,18 @@ export const LOADING_LORE = Object.freeze({
   yautja_clan_ship: { tag: 'VAISSEAU DE CLAN · CRÉATION', lines: [
     'La cale de trophées est devenue une ruche. Un hybride né d’un des vôtres règne sur le pont.',
     'Ce vaisseau et son Predalien sont des créations de Hive Warriors.'] },
+  lv426_derelict: { tag: 'ÉPAVE LV-426 · 2122 · ADAPTATION', lines: [
+    'Le pilote fossilisé veille encore sous sa lunette. Plus bas, une brume laser bleue couvre des milliers d’œufs.',
+    'Le film ne montre aucun Yautja ni ruche active dans l’épave : cette chasse est une adaptation.'] },
+  yautja_prime_arena: { tag: 'YAUTJA PRIME · ARÈNE RITUELLE · ADAPTATION', lines: [
+    'Deux soleils brûlent les gradins de pierre. Une Reine captive attend au centre de l’épreuve.',
+    'Cette arène du monde natal est une interprétation libre inspirée de l’univers étendu.'] },
+  ryushi_desert_outpost: { tag: 'RYUSHI · 1989 · ADAPTATION', lines: [
+    'Le vent du désert balaie les enclos de la colonie. La première chasse croisée a mal tourné.',
+    'Source : la bande dessinée de 1989. La topologie des six secteurs est propre au jeu.'] },
+  bg386_freya_prospect: { tag: 'BG-386 · FREYA’S PROSPECT · ADAPTATION', lines: [
+    'Les synthétiques de Weyland-Yutani gardent l’excavation de la pyramide. L’Abomination rôde sous la jungle.',
+    'Source : le jeu de 2010. La disposition des fouilles et le combat final sont adaptés.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

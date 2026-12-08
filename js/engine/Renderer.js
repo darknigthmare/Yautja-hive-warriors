@@ -46,7 +46,15 @@ const PALETTES = {
   // Prodigy City: neon-blue skyline in rain (adaptation).
   prodigy_city: { horizon: 0x283050, zenith: 0x06070d, key: 0xc9d6ff, ground: 0x1f2126, accent: 0x66d4ff, clouds: .8, stars: 0, exposure: 1.1 },
   // Yautja clan ship: amber bone light, cyan plasma conduits (creation).
-  yautja_ship: { horizon: 0x2e2620, zenith: 0x020202, key: 0xd6b88a, ground: 0x1e1c1a, accent: 0x4fd1ff, clouds: 0, stars: .9, exposure: 1.04 }
+  yautja_ship: { horizon: 0x2e2620, zenith: 0x020202, key: 0xd6b88a, ground: 0x1e1c1a, accent: 0x4fd1ff, clouds: 0, stars: .9, exposure: 1.04 },
+  // LV-426 Derelict: Giger biomechanical obsidian ribs and blue photosensitive egg-hold laser mist (adaptation).
+  lv426_derelict: { horizon: 0x1d2b3a, zenith: 0x050c17, key: 0x8fbce6, ground: 0x161f29, accent: 0x00e5ff, clouds: .65, stars: .35, exposure: 1.04 },
+  // Yautja Prime ritual coliseum: twin blazing suns over carved red-ochre sandstone (adaptation).
+  yautja_prime: { horizon: 0x7a3b1e, zenith: 0x1c0b07, key: 0xffc68a, ground: 0x331c12, accent: 0xff8c38, clouds: .52, stars: .55, exposure: 1.11 },
+  // Ryushi desert outpost: dust-swept amber horizon over colonial ranch corrals (adaptation).
+  ryushi_desert: { horizon: 0xb88655, zenith: 0x3d2415, key: 0xffe0b2, ground: 0x5c4028, accent: 0xf5a623, clouds: .38, stars: .2, exposure: 1.12 },
+  // BG-386 Freya's Prospect: humid night storm over Weyland-Yutani jungle pyramid dig (adaptation).
+  bg386_colony: { horizon: 0x3d5449, zenith: 0x0c1a17, key: 0xc2dfd4, ground: 0x223029, accent: 0x4be3a8, clouds: .76, stars: .1, exposure: 1.07 }
 };
 
 export class EngineRenderer {

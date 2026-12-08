@@ -704,9 +704,11 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       route.name = `detail-world-tiled-${name}`;
       route.castShadow = false;
     }
-    this.groundRing(24.5, 7, this.pathMat, 0.027);
+    if (this.halfSize > 34) {
+      this.groundRing(24.5, 7, this.pathMat, 0.027);
+    }
     this.groundRing(9.4, 0.2, this.trimMat, 0.04);
-    if (!this.organic) {
+    if (!this.organic && this.halfSize > 34) {
       this.groundRing(24.5, 0.12, this.trimMat, 0.045);
       this.groundRing(31.4, 0.1, this.trimMat, 0.045);
     }
@@ -721,11 +723,13 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
         strip.castShadow = false;
       }
       // Distinctive paired navigation posts at the four entrances to the outer route.
-      for (const side of [-1, 1]) {
-        const x = Math.sin(angle) * 46 + Math.cos(angle) * side * 6.3;
-        const z = Math.cos(angle) * 46 - Math.sin(angle) * side * 6.3;
-        this.box(this.wallMat, [x, 1.3, z], [0.65, 2.6, 0.65]);
-        this.box(this.trimMat, [x, 2.45, z], [0.72, 0.18, 0.72]);
+      if (this.halfSize > 50) {
+        for (const side of [-1, 1]) {
+          const x = Math.sin(angle) * 46 + Math.cos(angle) * side * 6.3;
+          const z = Math.cos(angle) * 46 - Math.sin(angle) * side * 6.3;
+          this.box(this.wallMat, [x, 1.3, z], [0.65, 2.6, 0.65]);
+          this.box(this.trimMat, [x, 2.45, z], [0.72, 0.18, 0.72]);
+        }
       }
     }
     // A low compass landing pad marks the spawn without creating a collision.
@@ -806,6 +810,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     for (let side = 0; side < 4; side++) {
       const angle = side * Math.PI / 2;
       for (let coordinate = -56; coordinate <= 56; coordinate += 16) {
+        if (Math.abs(coordinate) > this.halfSize - 6) continue;
         const x = Math.sin(angle) * extent + Math.cos(angle) * coordinate;
         const z = Math.cos(angle) * extent - Math.sin(angle) * coordinate;
         this.box(this.wallMat, [x, height / 2 + 0.3, z], [2.2, height + 0.6, 2.2]);
@@ -940,31 +945,37 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
   buildStation() {
     const shell = this.material('station-shell', { color: 0x758894, roughness: 0.55, metalness: 0.65 });
     const glass = this.material('lab-glass', { color: 0x1f6684, emissive: 0x10425b, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.6 });
-    for (let quadrant = 0; quadrant < 4; quadrant++) {
-      const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
-      const x = sx * 38, z = sz * 38;
-      this.box(shell, [x, 1.5, z], [9, 3, 8]);
-      this.box(this.darkMat, [x, 3.05, z], [9.5, 0.18, 8.5]);
-      this.box(glass, [x, 1.8, z + (sz < 0 ? 4.05 : -4.05)], [7.8, 1.4, 0.08]);
-      this.box(this.trimMat, [x, 3.15, z], [9.4, 0.12, 0.16]);
-      this.addBoxCollider(x, z, 4.75, 4.25, 3.3);
-      for (let i = 0; i < 3; i++) {
-        const cx = sx * (50 + i * 3.2), cz = sz * 19;
-        this.mesh(this.geometry('cryo', () => new THREE.CapsuleGeometry(0.9, 1.2, 8, 20)), shell, [cx, 1.5, cz]);
-        this.box(this.trimMat, [cx, 1.7, cz - sz * 0.92], [0.35, 1.4, 0.12]);
-        this.addCollider(cx, cz, 1.0, 3);
+    const compactHull = this.halfSize <= 25;
+    if (!compactHull) {
+      for (let quadrant = 0; quadrant < 4; quadrant++) {
+        const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
+        const x = sx * 38, z = sz * 38;
+        this.box(shell, [x, 1.5, z], [9, 3, 8]);
+        this.box(this.darkMat, [x, 3.05, z], [9.5, 0.18, 8.5]);
+        this.box(glass, [x, 1.8, z + (sz < 0 ? 4.05 : -4.05)], [7.8, 1.4, 0.08]);
+        this.box(this.trimMat, [x, 3.15, z], [9.4, 0.12, 0.16]);
+        this.addBoxCollider(x, z, 4.75, 4.25, 3.3);
+        for (let i = 0; i < 3; i++) {
+          const cx = sx * (50 + i * 3.2), cz = sz * 19;
+          this.mesh(this.geometry('cryo', () => new THREE.CapsuleGeometry(0.9, 1.2, 8, 20)), shell, [cx, 1.5, cz]);
+          this.box(this.trimMat, [cx, 1.7, cz - sz * 0.92], [0.35, 1.4, 0.12]);
+          this.addCollider(cx, cz, 1.0, 3);
+        }
       }
-    }
-    for (const x of [-21, 21]) {
-      for (const z of [-60, 60]) {
-        this.box(shell, [x, 4, z], [2, 8, 3]);
-        this.box(this.trimMat, [x, 5.7, z + (z < 0 ? 1.55 : -1.55)], [0.35, 3.8, 0.1]);
+      for (const x of [-21, 21]) {
+        for (const z of [-60, 60]) {
+          this.box(shell, [x, 4, z], [2, 8, 3]);
+          this.box(this.trimMat, [x, 5.7, z + (z < 0 ? 1.55 : -1.55)], [0.35, 3.8, 0.1]);
+        }
       }
     }
     // Floor seams read as panels rather than a featureless plane.
-    for (let offset = -60; offset <= 60; offset += 12) {
-      this.box(this.darkMat, [offset, 0.025, 0], [0.06, 0.025, 126]);
-      this.box(this.darkMat, [0, 0.027, offset], [126, 0.025, 0.06]);
+    const seamSpan = compactHull ? Math.max(12, (this.halfSize - 2) * 2) : 126;
+    const seamLimit = compactHull ? Math.floor((this.halfSize - 4) / 6) * 6 : 60;
+    const seamStep = compactHull ? 6 : 12;
+    for (let offset = -seamLimit; offset <= seamLimit; offset += seamStep) {
+      this.box(this.darkMat, [offset, 0.025, 0], [0.06, 0.025, seamSpan]);
+      this.box(this.darkMat, [0, 0.027, offset], [seamSpan, 0.025, 0.06]);
     }
   }
 

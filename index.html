@@ -32,12 +32,14 @@
 
   <div id="cloak-overlay" class="hidden"></div>
   <div id="acid-corrosion-overlay" class="hidden"></div>
+  <div id="emp-glitch-overlay" class="hidden"></div>
+  <div id="critical-health-vignette" class="hidden"></div>
   <div id="berserker-rage-overlay" class="hidden"></div>
   <!-- Chantier 10: Marvel Alpha Eldritch Hallucination Pulse Overlay -->
   <div id="hallucination-overlay" class="hallucination-vignette hidden">
     <div class="hallucination-title">LA FEMME DANS L'OBSCURITÉ (THE WOMAN IN THE DARK)</div>
     <div class="hallucination-sub">PULSE TÉLÉPATHIQUE DE L'ALPHA MARVEL • HALLUCINATION ELDRITCH</div>
-    <div class="hallucination-eyes">👁️ 👁️ 👁️</div>
+    <div class="hallucination-eyes">◈ ◈ ◈</div>
   </div>
   <div id="screen-flash"></div>
 
@@ -143,47 +145,47 @@
 
         <div class="menu-actions">
           <button id="btn-start-game" class="btn-primary">
-            <span class="btn-icon">⚔️</span>
+            <span class="btn-icon" data-tactical-icon="wristblades"></span>
             <span class="btn-text">CHASSE LIBRE <small>JOUER EN SOLO →</small></span>
           </button>
 
           <button id="btn-open-citadel" class="btn-secondary">
-            <span class="btn-icon">🏰</span>
+            <span class="btn-icon" data-tactical-icon="bio_mask"></span>
             <span class="btn-text">CITADELLE</span>
           </button>
 
           <button id="btn-open-codex" class="btn-secondary">
-            <span class="btn-icon">📜</span>
+            <span class="btn-icon" data-tactical-icon="neuro_scan"></span>
             <span class="btn-text">CODEX DU CLAN</span>
           </button>
 
           <button id="btn-open-story" class="btn-secondary">
-            <span class="btn-icon">📖</span>
+            <span class="btn-icon" data-tactical-icon="honor_code"></span>
             <span class="btn-text">CAMPAGNE</span>
           </button>
 
           <button id="btn-open-coop" class="btn-secondary">
-            <span class="btn-icon">👥</span>
+            <span class="btn-icon" data-tactical-icon="combistick"></span>
             <span class="btn-text">COOP LOCALE <small>2 JOUEURS</small></span>
           </button>
 
           <button id="btn-open-sandbox" class="btn-secondary">
-            <span class="btn-icon">🛠️</span>
+            <span class="btn-icon" data-tactical-icon="smart_disc"></span>
             <span class="btn-text">ARÈNE LIBRE</span>
           </button>
 
           <button id="btn-open-forge" class="btn-secondary">
-            <span class="btn-icon">🛡️</span>
+            <span class="btn-icon" data-tactical-icon="tri_maul"></span>
             <span class="btn-text">LA FORGE</span>
           </button>
 
           <button id="btn-open-trophies" class="btn-secondary">
-            <span class="btn-icon">💀</span>
+            <span class="btn-icon" data-tactical-icon="super_cleaver"></span>
             <span class="btn-text">TROPHÉES</span>
           </button>
 
           <button id="btn-open-options" class="btn-secondary">
-            <span class="btn-icon">⚙️</span>
+            <span class="btn-icon" data-tactical-icon="thermal_vision"></span>
             <span class="btn-text">OPTIONS & COMMANDES</span>
           </button>
         </div>
@@ -224,9 +226,9 @@
 
           <div class="loadout-box">
             <h4>ÉQUIPEMENT DU CHASSEUR</h4>
-            <div class="weapon-tag" id="char-weapon-primary">🔪 Lames de Poignet Doubles</div>
-            <div class="weapon-tag" id="char-weapon-special">💥 Canon Plasma Épaule Multi-Tirs</div>
-            <div class="weapon-tag" id="char-ability-unique">✨ Musou: Surcharge Plasma Dévastatrice</div>
+            <div class="weapon-tag" id="char-weapon-primary">Lames de Poignet Doubles</div>
+            <div class="weapon-tag" id="char-weapon-special">Canon Plasma Épaule Multi-Tirs</div>
+            <div class="weapon-tag" id="char-ability-unique">Musou: Surcharge Plasma Dévastatrice</div>
           </div>
 
           <button id="btn-confirm-char" class="btn-primary full-width">CONFIRMER CE CHASSEUR</button>
@@ -280,10 +282,10 @@
         <div class="loadout-section glass-panel">
           <h3>1. ARME PRINCIPALE (SÉLECTIONNEZ 1)</h3>
           <div class="loadout-options">
-            <button class="loadout-btn loadout-primary-btn selected" data-item="wristblades">🔪 Dual Wristblades</button>
-            <button class="loadout-btn loadout-primary-btn" data-item="combistick">🗡️ Combistick Spear</button>
-            <button class="loadout-btn loadout-primary-btn" data-item="katana">⚔️ Samurai Katana</button>
-            <button class="loadout-btn loadout-primary-btn" data-item="alpha_sickle">🦴 Alpha Bone Sickle</button>
+            <button class="loadout-btn loadout-primary-btn selected" data-item="wristblades">Lames de poignet</button>
+            <button class="loadout-btn loadout-primary-btn" data-item="combistick">Lance télescopique Combistick</button>
+            <button class="loadout-btn loadout-primary-btn" data-item="katana">Katana du Samurai</button>
+            <button class="loadout-btn loadout-primary-btn" data-item="alpha_sickle">Faucille Alpha</button>
           </div>
         </div>
 
@@ -291,10 +293,10 @@
         <div class="loadout-section glass-panel">
           <h3>2. ARME SECONDAIRE [TAB] (SÉLECTIONNEZ 1)</h3>
           <div class="loadout-options">
-            <button class="loadout-btn loadout-secondary-btn selected" data-item="smart_disc">🛸 Smart-Disc Laser Rotor</button>
-            <button class="loadout-btn loadout-secondary-btn" data-item="shuriken">☸️ 6-Blade Shuriken</button>
-            <button class="loadout-btn loadout-secondary-btn" data-item="compound_bow">🏹 Yautja Compound Bow</button>
-            <button class="loadout-btn loadout-secondary-btn" data-item="plasma_whip">🐍 Vertebrae Plasma Whip</button>
+            <button class="loadout-btn loadout-secondary-btn selected" data-item="smart_disc">Disque de chasse Smart-Disc</button>
+            <button class="loadout-btn loadout-secondary-btn" data-item="shuriken">Shuriken déployable</button>
+            <button class="loadout-btn loadout-secondary-btn" data-item="compound_bow">Arc composite Yautja</button>
+            <button class="loadout-btn loadout-secondary-btn" data-item="plasma_whip">Fouet segmenté de Wolf</button>
           </div>
         </div>
 
@@ -302,10 +304,10 @@
         <div class="loadout-section glass-panel full-grid">
           <h3>3. GADGETS TACTIQUES (CHOISIR 2 MAX)</h3>
           <div class="loadout-options">
-            <button class="loadout-btn loadout-gadget-btn selected" data-item="medicomp">💉 Médicomp [Z / W AZERTY]</button>
-            <button class="loadout-btn loadout-gadget-btn selected" data-item="bear_trap">🪤 Steel Bear Trap [T]</button>
-            <button class="loadout-btn loadout-gadget-btn" data-item="acid_solvent">🧪 Solvant d'Acide</button>
-            <button class="loadout-btn loadout-gadget-btn" data-item="nuke">☢️ Auto-Destruction Nuke [N]</button>
+            <button class="loadout-btn loadout-gadget-btn selected" data-item="medicomp">Médicomp [Z / W AZERTY]</button>
+            <button class="loadout-btn loadout-gadget-btn selected" data-item="bear_trap">Piège de chasse [T]</button>
+            <button class="loadout-btn loadout-gadget-btn" data-item="acid_solvent">Liquide dissolvant de Wolf</button>
+            <button class="loadout-btn loadout-gadget-btn" data-item="nuke">Dispositif d'autodestruction [N]</button>
 
           </div>
         </div>
@@ -322,7 +324,7 @@
       <button id="btn-pause-game" class="hud-pause-button" aria-label="Mettre la partie en pause">Ⅱ <span>PAUSE · ÉCHAP</span></button>
       <div class="hud-top-left glass-panel">
         <div class="player-avatar-box">
-          <div id="hud-avatar-icon">👽</div>
+          <div id="hud-avatar-icon" aria-label="Portrait du chasseur"></div>
         </div>
         <div class="player-stats-column">
           <div class="hud-name-row">
@@ -347,11 +349,12 @@
 
           <div class="hud-bar-container stamina-bar-bg"><div id="hud-stamina-fill" class="bar-fill stamina-fill" style="width:100%"></div><span id="hud-stamina-text" class="bar-label">ENDURANCE 100/100</span></div>
           <div class="combat-readability" aria-label="Coûts et état de combat"><span id="hud-combat-costs"></span><span id="hud-combat-state"></span><span id="hud-secondary-combat-state" class="hidden"></span></div>
+          <div id="hud-active-states-bar" class="hud-active-states-bar hidden" role="region" aria-label="États tactiques actifs du biomasque"></div>
 
           <!-- Chantier 5 & Marc UI QA (v54.0): Yautja Biometric ECG Holoscan & Z-01 Embryo Monitor -->
           <div id="wrist-ecg-holoscan" class="wrist-ecg-card">
             <div class="ecg-row-header">
-              <span class="ecg-icon">💓</span>
+              <span class="ecg-icon" data-tactical-icon="heartbeat_ecg"></span>
               <span class="ecg-title">BIOMÉTRIE :</span>
               <span id="wrist-ecg-bpm" class="ecg-bpm">72 BPM</span>
               <span id="wrist-blooded-badge" class="badge-unblooded">INITIÉ</span>
@@ -370,9 +373,9 @@
       <!-- DYNASTY WARRIORS BATTLEFIELD MORALE GAUGE (Jauge de Moral du Champ de Bataille) -->
       <div id="battlefield-morale-container" class="battlefield-morale-panel glass-panel">
         <div class="morale-header-row">
-          <span class="morale-faction clan-label">🛡️ CLAN YAUTJA : <span id="morale-clan-val">50</span>%</span>
+          <span class="morale-faction clan-label"><span class="morale-icon" data-tactical-icon="honor_code"></span> CLAN YAUTJA : <span id="morale-clan-val">50</span>%</span>
           <span class="morale-title">ÉQUILIBRE DE L'HONNEUR (GV'SHI)</span>
-          <span class="morale-faction hive-label"><span id="morale-hive-val">50</span>% : RUCHE KAINDE AMEDHA 💀</span>
+          <span class="morale-faction hive-label"><span id="morale-hive-val">50</span>% : RUCHE KAINDE AMEDHA <span class="morale-icon" data-tactical-icon="super_cleaver"></span></span>
         </div>
         <div class="morale-bar-track">
           <div id="morale-clan-fill" class="morale-bar-fill clan-fill" style="width: 50%;"></div>
@@ -384,7 +387,7 @@
       <!-- Chantier 10: Hive Bio-Acoustic Danger & Pressure Meter (Aliens 1986 / Romulus Canon) -->
       <div id="hud-hive-pressure-container" class="hive-pressure-panel glass-panel">
         <div class="hive-pressure-header">
-          <span class="pressure-icon">📡</span>
+          <span class="pressure-icon" data-tactical-icon="neuro_scan"></span>
           <span class="pressure-title">BIO-PRESSION RUCHE (ACOUSTIQUE)</span>
           <span id="hive-pressure-tag" class="pressure-badge badge-calm">CALME</span>
         </div>
@@ -401,7 +404,7 @@
       <!-- Chantier 1: Grand Musou Boss Health Gauge & Phase Badges -->
       <div id="hud-boss-container" class="boss-hud-container hidden">
         <div class="boss-header-row">
-          <span id="hud-boss-icon" class="boss-icon">👑</span>
+          <span id="hud-boss-icon" class="boss-icon" data-tactical-icon="super_cleaver"></span>
           <div class="boss-info-col">
             <div class="boss-title-row">
               <span id="hud-boss-name" class="boss-name">REINE XÉNOMORPHE IMPÉRIALE</span>
@@ -1689,6 +1692,7 @@
           <button class="codex-tab-btn" data-tab="code">Chasse et honneur</button>
           <button class="codex-tab-btn" data-tab="xenomorphs">Cycle Alien</button>
           <button class="codex-tab-btn" data-tab="engineers">Organismes et technologies</button>
+          <button class="codex-tab-btn" data-tab="yautja_base">Référentiel Yautja_Base</button>
         </div>
         <div class="codex-body" id="codex-content-container">
           <!-- Populated dynamically via LoreCodex.js -->
@@ -1761,7 +1765,7 @@
     <div id="trophy-modal" class="ui-screen hidden">
       <div class="glass-panel modal-card">
         <div class="modal-header">
-          <h2>💀 SALLE DES TROPHÉES YAUTJA</h2>
+          <h2>SALLE DES TROPHÉES YAUTJA</h2>
           <button aria-label="Fermer et revenir" id="btn-close-trophies" class="btn-close">✕</button>
         </div>
 
@@ -1788,7 +1792,7 @@
     <div id="options-modal" class="ui-screen hidden">
       <div class="glass-panel modal-card">
         <div class="modal-header">
-          <h2>⚙️ COMMANDES & OPTIONS DU JEU</h2>
+          <h2>COMMANDES &amp; OPTIONS DU JEU</h2>
           <button aria-label="Fermer et revenir" id="btn-close-options" class="btn-close">✕</button>
         </div>
         <div class="options-body">
@@ -1856,7 +1860,7 @@
     </div>
 
     <div id="pause-menu" class="ui-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-      <div class="glass-panel modal-card pause-card"><span class="step-label">TRANSMISSION SUSPENDUE</span><h2 id="pause-title">CHASSE EN PAUSE</h2><p>Soufflez. Votre clan garde la position.</p><div class="pause-actions"><button id="btn-resume-game" class="btn-primary">REPRENDRE LA CHASSE</button><button id="btn-pause-options" class="btn-secondary">OPTIONS & COMMANDES</button><button id="btn-pause-menu-return" class="btn-text-link">QUITTER VERS LE MENU</button>
+      <div class="glass-panel modal-card pause-card"><span class="step-label">TRANSMISSION SUSPENDUE</span><h2 id="pause-title">CHASSE EN PAUSE</h2><p>Soufflez. Votre clan garde la position.</p><div id="pause-tactical-overview" class="pause-tactical-overview"></div><div class="pause-actions"><button id="btn-resume-game" class="btn-primary">REPRENDRE LA CHASSE</button><button id="btn-pause-options" class="btn-secondary">OPTIONS & COMMANDES</button><button id="btn-pause-menu-return" class="btn-text-link">QUITTER VERS LE MENU</button>
         <button id="btn-abandon-operation" class="btn-secondary hidden">ABANDONNER CETTE OPÉRATION ET SA REPRISE</button></div><p class="pause-hint">Échap pour reprendre</p></div>
     </div>
 

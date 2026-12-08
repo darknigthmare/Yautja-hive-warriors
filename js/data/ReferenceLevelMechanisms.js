@@ -21,9 +21,9 @@ const PROFILE_DEFINITIONS = {
   // The stasis crypt is left out: its proximity trigger spawns a boss, which would replace the hunt's final boss.
   lv223_engineer_structures: ['buildEngineerCityRuins', 'buildEngineerUrnClusters'],
   // Aliens (1986): colony catwalks and blast doors, the processor's steam, USCM supply caches, the hive's resin and eggs.
-  hadleys_hope_colony: ['buildColonyProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildSteamConduits', 'buildElectricalTransformers', 'buildUSCMSupplyCaches', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
-  // Alien 3 (1992): foundry catwalks, lead-mould doors, furnace steam and the flammable fuel lines of the tunnels.
-  fiorina_161_foundry: ['buildFiorinaMoltenLeadFoundry', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildSteamConduits', 'buildFuelLines'],
+  hadleys_hope_colony: ['buildColonyProps', 'buildFallenMarines', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildSteamConduits', 'buildElectricalTransformers', 'buildUSCMSupplyCaches', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
+  // Alien 3 (1992): foundry catwalks, cryo-exhaust cooling tower, lead-mould doors, furnace steam and the flammable fuel lines of the tunnels.
+  fiorina_161_foundry: ['buildFiorinaMoltenLeadFoundry', 'buildCoolingTowerCryoVent', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildSteamConduits', 'buildFuelLines'],
   // Alien (1979): narrow catwalks, the engine room steam, bulkhead doors and the ship's power plant.
   nostromo_refinery: ['buildIndustrialCatwalks', 'buildSteamConduits', 'buildHydraulicBlastDoors', 'buildElectricalTransformers'],
   // Alien Resurrection (1997): laboratory tanks, decontamination airlocks, bulkheads and the hive's resin and eggs.
@@ -39,7 +39,15 @@ const PROFILE_DEFINITIONS = {
   // Alien: Earth (2025): crash debris floors, specimen containment (finite facehuggers), power and bulkheads.
   prodigy_city_maginot: ['buildSpecimenStasisTanks', 'buildCollapsibleFloorGrates', 'buildElectricalTransformers', 'buildHydraulicBlastDoors', 'buildFloodedPuddles'],
   // Creation: Yautja clan ship with its weapon shrine, plasma recharge terminals, energised deck grids, bulkheads, the hive's resin and eggs.
-  yautja_clan_ship: ['buildShrineOfTheAncients', 'buildPlasmaRechargeTerminals', 'buildElectricFloorGrids', 'buildHydraulicBlastDoors', 'buildBiomechanicalWallResin', 'buildEggNurseries']
+  yautja_clan_ship: ['buildShrineOfTheAncients', 'buildPlasmaRechargeTerminals', 'buildElectricFloorGrids', 'buildHydraulicBlastDoors', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
+  // Alien (1979): Space Jockey telescope dais, 0.45g low-gravity blue-laser egg hold, resin and vents.
+  lv426_derelict: ['buildSpaceJockeyDais', 'buildDerelictChamber', 'buildBiomechanicalWallResin', 'buildEggNurseries', 'buildSubterraneanVents'],
+  // Expanded-universe Yautja Prime trial coliseum: weapon shrine, modular ritual slabs, stone walkways, plasma terminals and captive eggs.
+  yautja_prime_arena: ['buildShrineOfTheAncients', 'buildModularPyramidWalls', 'buildIndustrialCatwalks', 'buildPlasmaRechargeTerminals', 'buildEggNurseries'],
+  // Dark Horse AVP (1989): Ryushi desert ranching outpost transformers, fuel/barrels, cover barricades and hive breach.
+  ryushi_desert_outpost: ['buildElectricalTransformers', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
+  // AVP (2010): BG-386 Weyland-Yutani excavation above the ancient pyramid: modular slabs, specimen tanks, catwalks, blast doors and power grid.
+  bg386_freya_prospect: ['buildModularPyramidWalls', 'buildSpecimenStasisTanks', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildElectricalTransformers']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

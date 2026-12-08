@@ -327,8 +327,8 @@ export class BadBloodManager {
     if (this.audioEngine.playSlash) this.audioEngine.playSlash();
     this.audioEngine.playYautjaRoar();
 
-    if (particles && particles.emitAlienBloodSpurt) {
-      particles.emitAlienBloodSpurt(bbPos, 35);
+    if (particles?.emitYautjaPhosphorBlood) {
+      particles.emitYautjaPhosphorBlood(bbPos, 35);
     }
     if (gore && gore.spawnYautjaSeveredHead) {
       gore.spawnYautjaSeveredHead(bbPos);

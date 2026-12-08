@@ -3131,7 +3131,7 @@ export class ReferenceEnvironmentMechanisms {
   /* Chantier 3: Derelict Juggernaut Space Jockey Chamber & Telescope Dais (Alien 1979 / Prometheus) */
   buildSpaceJockeyDais() {
     const group = new THREE.Group();
-    const daisPos = new THREE.Vector3(0, 0, -42);
+    const daisPos = new THREE.Vector3(22, 0, -42);
     group.position.copy(daisPos);
 
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65, metalness: 0.35 });
@@ -3974,7 +3974,7 @@ export class ReferenceEnvironmentMechanisms {
     const marineSpawns = [
       new THREE.Vector3(-18, 0, 14),
       new THREE.Vector3(22, 0, -16),
-      new THREE.Vector3(0, 0, 36),
+      new THREE.Vector3(16, 0, 36),
       new THREE.Vector3(-34, 0, -22),
       new THREE.Vector3(34, 0, 26)
     ];
@@ -5843,7 +5843,7 @@ export class ReferenceEnvironmentMechanisms {
   /* === CHANTIER 6 (v47): Weyland-Yutani Atmospheric Cooling Tower Cryo-Vent Purge (Alien 3 / Fiorina 161) === */
   buildCoolingTowerCryoVent() {
     const group = new THREE.Group();
-    const towerPos = new THREE.Vector3(0, 0, -38);
+    const towerPos = new THREE.Vector3(-22, 0, -40);
     group.position.copy(towerPos);
 
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.3 });
@@ -16636,5 +16636,94 @@ export class ReferenceEnvironmentMechanisms {
       return true;
     }
     return false;
+  }
+
+  /* =========================================================================
+   * Ascension Worlds 5-8 Physical Xenomorph Foreshadowing Traces (HW-DEC-59)
+   * Pure environmental evidence; zero live xenomorphs or human structures.
+   * ========================================================================= */
+  buildAscensionNerethTrace() {
+    // World 5 (Nereth): Shed xenomorph chitin exuvia frozen inside a blue glacier block.
+    const group = new THREE.Group();
+    group.name = 'ascension-trace-nereth';
+    group.position.set(-24, 0, -20);
+    const chitinMat = new THREE.MeshStandardMaterial({ color: 0x16191f, roughness: 0.35, metalness: 0.65 });
+    const iceMat = new THREE.MeshStandardMaterial({ color: 0x9bd7ff, emissive: 0x1d4d73, emissiveIntensity: 0.25, roughness: 0.12, transparent: true, opacity: 0.62 });
+    const exuvia = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 1.35, 6, 12), chitinMat);
+    exuvia.position.set(0, 1.05, 0);
+    exuvia.rotation.set(0.28, 0.4, -0.35);
+    const skullShell = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.72, 6, 10), chitinMat);
+    skullShell.position.set(0.18, 1.62, 0.22);
+    skullShell.rotation.x = Math.PI / 2.4;
+    const iceBlock = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.3, 1.8), iceMat);
+    iceBlock.position.set(0, 1.15, 0);
+    group.add(exuvia, skullShell, iceBlock);
+    this.addReferenceObject(group);
+  }
+
+  buildAscensionOsharaTrace() {
+    // World 6 (Oshara): Black ribbed biomechanical hive resin crusting a coastal grotto arch.
+    const group = new THREE.Group();
+    group.name = 'ascension-trace-oshara';
+    group.position.set(24, 0, -20);
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x2c383d, roughness: 0.88 });
+    const resinMat = new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.32, metalness: 0.58 });
+    const grotto = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.55, 8, 18, Math.PI), rockMat);
+    grotto.position.set(0, 0.2, 0);
+    group.add(grotto);
+    for (let i = -2; i <= 2; i++) {
+      const tendril = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 2.2, 7), resinMat);
+      tendril.position.set(i * 0.65, 1.1, 0.32);
+      tendril.rotation.z = i * 0.18;
+      group.add(tendril);
+    }
+    this.addReferenceObject(group);
+  }
+
+  buildAscensionRukhTalTrace() {
+    // World 7 (Rukh Tal): Scorched volcanic prey carcass with ribs burst outward from within.
+    const group = new THREE.Group();
+    group.name = 'ascension-trace-rukh_tal';
+    group.position.set(-22, 0, 22);
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xc9be9f, roughness: 0.72 });
+    const charMat = new THREE.MeshStandardMaterial({ color: 0x221a18, roughness: 0.9 });
+    const spine = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 2.1, 6, 12), charMat);
+    spine.rotation.z = Math.PI / 2;
+    spine.position.set(0, 0.42, 0);
+    group.add(spine);
+    for (let i = -2; i <= 2; i++) {
+      for (const side of [-1, 1]) {
+        const rib = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.85, 6), boneMat);
+        rib.position.set(i * 0.42, 0.88, side * 0.34);
+        rib.rotation.x = side * 0.62;
+        group.add(rib);
+      }
+    }
+    this.addReferenceObject(group);
+  }
+
+  buildAscensionDharosTrace() {
+    // World 8 (Dharos): Empty hatched leathery Ovomorph with four splayed petals in a ruined basement alcove.
+    const group = new THREE.Group();
+    group.name = 'ascension-trace-dharos';
+    group.position.set(22, 0, 22);
+    const slabMat = new THREE.MeshStandardMaterial({ color: 0x3b3d45, roughness: 0.85 });
+    const eggMat = new THREE.MeshStandardMaterial({ color: 0x4b4634, roughness: 0.58 });
+    const innerMat = new THREE.MeshStandardMaterial({ color: 0x6b3a3a, roughness: 0.4 });
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 0.24, 12), slabMat);
+    plinth.position.y = 0.12;
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), eggMat);
+    shell.scale.set(1, 1.32, 1);
+    shell.position.y = 0.56;
+    group.add(plinth, shell);
+    for (let p = 0; p < 4; p++) {
+      const angle = (p / 4) * Math.PI * 2 + Math.PI / 4;
+      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 5), innerMat);
+      petal.position.set(Math.cos(angle) * 0.28, 1.05, Math.sin(angle) * 0.28);
+      petal.rotation.z = -Math.cos(angle) * 0.85;
+      petal.rotation.x = Math.sin(angle) * 0.85;
+      group.add(petal);
+    }
+    this.addReferenceObject(group);
   }
 }

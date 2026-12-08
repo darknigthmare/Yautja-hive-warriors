@@ -1,0 +1,174 @@
+/* Offline documentary adapter for darknigthmare/Yautja_Base (snapshot-v1).
+ * Pinned to commit d12b87a12d94f50c77d2e2fc3d74c2521d346e18 (PR #7, 2026-12-07).
+ * Never modifies local IDs, combat stats, reference kits, saves, or 1:1 status. */
+import {
+  YAUTJA_BASE_SNAPSHOT_V1,
+  YAUTJA_BASE_REVIEW_ISSUES_V1,
+  YAUTJA_BASE_UNRESOLVED_HIVE_WARRIORS_V1
+} from './yautja-base-snapshot-v1.js';
+
+export const YAUTJA_BASE_SCHEMA = 'yautja-base/snapshot-v1';
+export const YAUTJA_BASE_CONSUMER = 'yautja-hive-warriors';
+
+const deepFreeze = value => {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const key of Object.keys(value)) deepFreeze(value[key]);
+  return value;
+};
+
+const EMPTY_LIST = Object.freeze([]);
+const isSafeString = value => typeof value === 'string' && value.length > 0 &&
+  !['__proto__', 'constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty'].includes(value);
+const normalize = value => String(value).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+export const YAUTJA_BASE_AUTHORITY = deepFreeze({
+  repository: 'darknigthmare/Yautja_Base',
+  commit: 'd12b87a12d94f50c77d2e2fc3d74c2521d346e18',
+  schema: YAUTJA_BASE_SCHEMA,
+  version: YAUTJA_BASE_SNAPSHOT_V1.version,
+  asOf: YAUTJA_BASE_SNAPSHOT_V1.as_of,
+  datasetSha256: YAUTJA_BASE_SNAPSHOT_V1.dataset_sha256,
+  consumer: YAUTJA_BASE_CONSUMER,
+  canonUniversalityAsserted: false,
+  visualFidelityVerified: false,
+  gameplayBalanceIncluded: false
+});
+
+export function createYautjaBaseRegistry(input) {
+  if (!input || input.schema !== YAUTJA_BASE_SCHEMA || !Array.isArray(input.entities)) {
+    throw new TypeError('Expected yautja-base/snapshot-v1');
+  }
+  const snapshot = deepFreeze(structuredClone(input));
+  const entities = new Map();
+  for (const entity of snapshot.entities) {
+    if (!isSafeString(entity.id) || entities.has(entity.id)) {
+      throw new Error(`Duplicate/missing entity: ${String(entity?.id)}`);
+    }
+    entities.set(entity.id, entity);
+  }
+  const works = new Map((snapshot.works ?? []).filter(w => isSafeString(w?.id)).map(w => [w.id, w]));
+  const sources = new Map((snapshot.sources ?? []).filter(s => isSafeString(s?.id)).map(s => [s.id, s]));
+  const bindings = snapshot.bindings ?? EMPTY_LIST;
+  const externalIdentities = snapshot.external_identities ?? EMPTY_LIST;
+  const relations = snapshot.relations ?? EMPTY_LIST;
+
+  const matchingIds = ids => {
+    if (!ids.length) return EMPTY_LIST;
+    return Object.freeze([...new Set(ids)].map(id => entities.get(id)).filter(Boolean));
+  };
+
+  return Object.freeze({
+    schema: snapshot.schema,
+    version: snapshot.version,
+    asOf: snapshot.as_of,
+    datasetSha256: snapshot.dataset_sha256,
+    policy: snapshot.policy,
+    size: entities.size,
+    worksCount: works.size,
+    sourcesCount: sources.size,
+    bindingsCount: bindings.length,
+    get(id) {
+      if (!isSafeString(id)) return null;
+      return entities.get(id) ?? null;
+    },
+    work(id) {
+      if (!isSafeString(id)) return null;
+      return works.get(id) ?? null;
+    },
+    source(id) {
+      if (!isSafeString(id)) return null;
+      return sources.get(id) ?? null;
+    },
+    find(query = '', { kind, medium, verification, origin } = {}) {
+      if (typeof query !== 'string') return EMPTY_LIST;
+      if (kind !== undefined && !isSafeString(kind)) return EMPTY_LIST;
+      if (medium !== undefined && !isSafeString(medium)) return EMPTY_LIST;
+      if (verification !== undefined && !isSafeString(verification)) return EMPTY_LIST;
+      if (origin !== undefined && !isSafeString(origin)) return EMPTY_LIST;
+      const q = normalize(query);
+      const matches = [...entities.values()].filter(e =>
+        (!kind || e.kind === kind) &&
+        (!verification || e.verification === verification) &&
+        (!origin || e.origin === origin) &&
+        (!medium || e.work_ids.some(id => works.get(id)?.medium === medium)) &&
+        normalize([e.name, ...(e.aliases ?? []), e.summary, e.id].join(' ')).includes(q)
+      );
+      return matches.length ? Object.freeze(matches) : EMPTY_LIST;
+    },
+    resolveLocal(consumer, localId, collection) {
+      if (!isSafeString(consumer) || !isSafeString(localId)) return EMPTY_LIST;
+      if (collection !== undefined && !isSafeString(collection)) return EMPTY_LIST;
+      const ids = bindings
+        .filter(b => b.consumer === consumer && b.local_id === localId && (!collection || b.collection === collection))
+        .map(b => b.entity_id);
+      return matchingIds(ids);
+    },
+    resolveExternal(namespace, externalId) {
+      if (!isSafeString(namespace) || !isSafeString(externalId)) return EMPTY_LIST;
+      const ids = externalIdentities
+        .filter(b => b.namespace === namespace && b.external_id === externalId)
+        .map(b => b.entity_id);
+      return matchingIds(ids);
+    },
+    relations(id) {
+      if (!isSafeString(id)) return EMPTY_LIST;
+      const rels = relations.filter(r => r.from_id === id || r.to_id === id);
+      return rels.length ? Object.freeze(rels) : EMPTY_LIST;
+    }
+  });
+}
+
+export const YAUTJA_BASE_REGISTRY = createYautjaBaseRegistry(YAUTJA_BASE_SNAPSHOT_V1);
+const FROZEN_REVIEW_ISSUES = deepFreeze(structuredClone(YAUTJA_BASE_REVIEW_ISSUES_V1));
+const FROZEN_UNRESOLVED_HW = deepFreeze(structuredClone(YAUTJA_BASE_UNRESOLVED_HIVE_WARRIORS_V1));
+const UNRESOLVED_BY_KEY = new Map(FROZEN_UNRESOLVED_HW.map(entry => [`${entry.collection}:${entry.local_id}`, entry]));
+
+export function resolveYautjaBaseLocal(localId, collection) {
+  return YAUTJA_BASE_REGISTRY.resolveLocal(YAUTJA_BASE_CONSUMER, localId, collection);
+}
+
+export function resolveYautjaBaseExternal(externalId, namespace = 'alien_base') {
+  return YAUTJA_BASE_REGISTRY.resolveExternal(namespace, externalId);
+}
+
+export function getYautjaBaseUnresolvedEntry(localId, collection = 'hive-armory') {
+  if (!isSafeString(localId) || !isSafeString(collection)) return null;
+  return UNRESOLVED_BY_KEY.get(`${collection}:${localId}`) ?? null;
+}
+
+export function getYautjaBaseUnresolvedArmory() {
+  return FROZEN_UNRESOLVED_HW;
+}
+
+export function getYautjaBaseReviewIssues({ collection, entityId } = {}) {
+  if (collection !== undefined && !isSafeString(collection)) return EMPTY_LIST;
+  if (entityId !== undefined && !isSafeString(entityId)) return EMPTY_LIST;
+  const filtered = FROZEN_REVIEW_ISSUES.filter(issue =>
+    (!collection || (issue.collections ?? []).includes(collection)) &&
+    (!entityId || (issue.entity_ids ?? []).includes(entityId))
+  );
+  return filtered.length ? Object.freeze(filtered) : EMPTY_LIST;
+}
+
+export function getYautjaBaseDossierSummary(entityId) {
+  const entity = YAUTJA_BASE_REGISTRY.get(entityId);
+  if (!entity) return null;
+  const works = (entity.work_ids ?? []).map(id => YAUTJA_BASE_REGISTRY.work(id)).filter(Boolean);
+  const sources = (entity.source_ids ?? []).map(id => YAUTJA_BASE_REGISTRY.source(id)).filter(Boolean);
+  const reviewIssues = getYautjaBaseReviewIssues({ entityId: entity.id });
+  return deepFreeze({
+    id: entity.id,
+    name: entity.name,
+    kind: entity.kind,
+    continuity: entity.continuity,
+    origin: entity.origin,
+    verification: entity.verification,
+    visualFidelityVerified: false,
+    summary: entity.summary,
+    notes: entity.notes ?? '',
+    works: works.map(w => ({ id: w.id, title: w.title, year: w.year ?? null, medium: w.medium })),
+    sources: sources.map(s => ({ id: s.id, title: s.title, url: s.url ?? null, kind: s.kind ?? null })),
+    reviewIssueIds: reviewIssues.map(r => r.id)
+  });
+}

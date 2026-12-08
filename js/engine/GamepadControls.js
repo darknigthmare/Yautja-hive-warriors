@@ -60,6 +60,36 @@ export class GamepadControls {
     }
   }
 
+  triggerHaptic(playerIndex = 0, options = {}) {
+    if (typeof playerIndex === 'object' && playerIndex !== null) {
+      options = playerIndex;
+      playerIndex = 0;
+    }
+    const { duration = 110, strongMagnitude = 0.5, weakMagnitude = 0.35 } = options ?? {};
+    if (this.disposed) return false;
+    const slot = this.players[playerIndex];
+    let snapshots;
+    try { snapshots = Array.from(this.getGamepads() ?? []); } catch { return false; }
+    const pad = (slot && snapshots.find((p, i) => p && (Number.isInteger(p.index) ? p.index : i) === slot.padIndex))
+      ?? snapshots.find(p => p && p.connected !== false);
+    const actuator = pad?.vibrationActuator ?? pad?.hapticActuators?.[0] ?? null;
+    if (!actuator) return false;
+    const dur = clamp(finite(duration), 15, 600);
+    const strong = clamp(finite(strongMagnitude), 0, 1);
+    const weak = clamp(finite(weakMagnitude), 0, 1);
+    try {
+      if (typeof actuator.playEffect === 'function') {
+        actuator.playEffect('dual-rumble', { startDelay: 0, duration: dur, weakMagnitude: weak, strongMagnitude: strong });
+        return true;
+      }
+      if (typeof actuator.pulse === 'function') {
+        actuator.pulse(Math.max(strong, weak), dur);
+        return true;
+      }
+    } catch { return false; }
+    return false;
+  }
+
   update(delta, { context = 'gameplay', playerCount = 1, enabled = true } = {}) {
     if (this.disposed) return;
     delta = clamp(finite(delta), 0, .25); this.time += delta;

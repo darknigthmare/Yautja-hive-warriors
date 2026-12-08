@@ -1,0 +1,1763 @@
+/**
+ * Modern AAA Visual Assets & Miniatures for Yautja Hive Warriors.
+ * High-fidelity diegetic vector illustrations and dedicated tactical square slot icons.
+ */
+
+/* =========================================================================
+   1. HUNTER MINIATURE ILLUSTRATIONS (8 PREDATORS)
+   ========================================================================= */
+
+export const HUNTER_MINIATURE_ILLUSTRATIONS = {
+  jungle_hunter: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Jungle Hunter 1987">
+    <defs>
+      <radialGradient id="jh-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0b2416"/>
+        <stop offset="60%" stop-color="#05120c"/>
+        <stop offset="100%" stop-color="#020805"/>
+      </radialGradient>
+      <linearGradient id="jh-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#cfd8dc"/>
+        <stop offset="45%" stop-color="#78909c"/>
+        <stop offset="70%" stop-color="#37474f"/>
+        <stop offset="100%" stop-color="#212121"/>
+      </linearGradient>
+      <linearGradient id="jh-plasma" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#00e5ff"/>
+        <stop offset="100%" stop-color="#0077b6"/>
+      </linearGradient>
+      <filter id="jh-glow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+      </filter>
+    </defs>
+    <!-- Background & Jungle Vines -->
+    <rect width="240" height="240" fill="url(#jh-bg)" rx="12"/>
+    <path d="M10 240 Q40 140 25 80 Q15 40 45 0" stroke="#163820" stroke-width="5" fill="none" opacity="0.6"/>
+    <path d="M230 240 Q190 150 215 90 Q225 40 200 0" stroke="#1b4327" stroke-width="6" fill="none" opacity="0.5"/>
+    <path d="M0 190 Q90 170 120 240" stroke="#122a1b" stroke-width="4" fill="none" opacity="0.4"/>
+    <!-- Dreadlocks -->
+    <g fill="#1a1c1e" stroke="#0a0a0a" stroke-width="1.5">
+      <path d="M68 95 C55 125 45 180 50 220 C54 220 58 200 64 165 C68 135 72 105 76 95 Z"/>
+      <path d="M78 90 C62 125 58 190 65 235 C70 235 75 195 80 155 C82 125 84 100 86 90 Z"/>
+      <path d="M88 85 C78 125 75 195 82 240 C87 240 90 200 93 160 C94 125 94 95 95 85 Z"/>
+      <path d="M172 95 C185 125 195 180 190 220 C186 220 182 200 176 165 C172 135 168 105 164 95 Z"/>
+      <path d="M162 90 C178 125 182 190 175 235 C170 235 165 195 160 155 C158 125 156 100 154 90 Z"/>
+      <path d="M152 85 C162 125 165 195 158 240 C153 240 150 200 147 160 C146 125 146 95 145 85 Z"/>
+    </g>
+    <!-- Dreadlock Clasps (Bronze) -->
+    <rect x="52" y="150" width="8" height="5" rx="1" fill="#c49746"/>
+    <rect x="65" y="170" width="8" height="5" rx="1" fill="#c49746"/>
+    <rect x="180" y="150" width="8" height="5" rx="1" fill="#c49746"/>
+    <rect x="167" y="170" width="8" height="5" rx="1" fill="#c49746"/>
+    <!-- Classic Silver 1987 Bio-Mask -->
+    <polygon points="120,40 155,58 165,95 150,145 120,175 90,145 75,95 85,58" fill="url(#jh-metal)" stroke="#455a64" stroke-width="2"/>
+    <!-- Forehead Ridge & Brow -->
+    <path d="M98 68 Q120 78 142 68 Q138 88 120 90 Q102 88 98 68 Z" fill="#455a64" opacity="0.6"/>
+    <line x1="120" y1="45" x2="120" y2="78" stroke="#37474f" stroke-width="2"/>
+    <!-- Eye Slits -->
+    <polygon points="94,98 114,103 112,112 92,106" fill="#151d24" stroke="#00e5ff" stroke-width="0.8"/>
+    <polygon points="146,98 126,103 128,112 148,106" fill="#151d24" stroke="#00e5ff" stroke-width="0.8"/>
+    <!-- Snout & Respiratory Vents -->
+    <polygon points="112,125 128,125 124,152 116,152" fill="#263238"/>
+    <circle cx="116" cy="140" r="1.5" fill="#10171d"/>
+    <circle cx="124" cy="140" r="1.5" fill="#10171d"/>
+    <circle cx="116" cy="146" r="1.5" fill="#10171d"/>
+    <circle cx="124" cy="146" r="1.5" fill="#10171d"/>
+    <!-- Shoulder Plasma Caster (Left) -->
+    <g transform="translate(42, 60)">
+      <rect x="0" y="8" width="22" height="10" rx="2" fill="#37474f" stroke="#263238" stroke-width="1.5"/>
+      <polygon points="16,2 32,5 32,15 16,18" fill="#455a64" stroke="#263238" stroke-width="1.2"/>
+      <circle cx="30" cy="10" r="4" fill="#00e5ff" filter="url(#jh-glow)"/>
+      <circle cx="30" cy="10" r="2" fill="#ffffff"/>
+    </g>
+    <!-- Tri-Laser Targeting Reticle (Red 3 Dots) -->
+    <g filter="url(#jh-glow)">
+      <circle cx="156" cy="85" r="2" fill="#ff1a1a"/>
+      <circle cx="162" cy="82" r="2" fill="#ff1a1a"/>
+      <circle cx="160" cy="89" r="2" fill="#ff1a1a"/>
+    </g>
+    <!-- Gauntlet Wristblades Hint (Right Foreground) -->
+    <g transform="translate(182, 160)">
+      <rect x="0" y="10" width="16" height="35" rx="3" fill="#37474f" stroke="#212121"/>
+      <polygon points="6,10 6,-35 10,-30 10,10" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1"/>
+      <polygon points="12,10 12,-30 16,-25 16,10" fill="#b0bec5" stroke="#78909c" stroke-width="1"/>
+    </g>
+    <!-- Border & Sci-Fi Frame -->
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.4"/>
+    <path d="M12 28 L28 12 M212 12 L228 28 M12 212 L28 228 M228 212 L212 228" stroke="#00e5ff" stroke-width="2" opacity="0.8"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#00e5ff" text-anchor="middle" letter-spacing="3" opacity="0.9">JUNGLE 1987</text>
+  </svg>`,
+
+  city_hunter: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="City Hunter 1997">
+    <defs>
+      <radialGradient id="ch-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2a1226"/>
+        <stop offset="50%" stop-color="#150a18"/>
+        <stop offset="100%" stop-color="#07030a"/>
+      </radialGradient>
+      <linearGradient id="ch-bronze" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e0a96d"/>
+        <stop offset="50%" stop-color="#996538"/>
+        <stop offset="85%" stop-color="#5a381e"/>
+        <stop offset="100%" stop-color="#2b180d"/>
+      </linearGradient>
+      <linearGradient id="ch-lightning" x1="0%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="#00ffff"/>
+        <stop offset="100%" stop-color="#ff00aa"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ch-bg)" rx="12"/>
+    <!-- LA Skyline & Lightning -->
+    <polygon points="15,240 15,130 35,130 35,240" fill="#1b1222" opacity="0.7"/>
+    <polygon points="40,240 40,110 65,110 65,240" fill="#20152a" opacity="0.8"/>
+    <polygon points="175,240 175,100 200,100 200,240" fill="#20152a" opacity="0.8"/>
+    <polygon points="205,240 205,140 225,140 225,240" fill="#1b1222" opacity="0.7"/>
+    <!-- Lightning Flash -->
+    <polyline points="50,10 40,55 58,62 38,110" stroke="#00ffff" stroke-width="2" fill="none" opacity="0.75"/>
+    <polyline points="190,15 200,45 188,52 205,95" stroke="#ff00bb" stroke-width="1.8" fill="none" opacity="0.6"/>
+    <!-- Dreadlocks with Bronze Bands -->
+    <g fill="#181318" stroke="#09050b" stroke-width="1.5">
+      <path d="M70 95 C55 125 45 180 50 220 C54 220 58 200 64 165 C68 135 72 105 76 95 Z"/>
+      <path d="M80 90 C64 125 60 190 68 235 C73 235 77 195 82 155 C84 125 86 100 88 90 Z"/>
+      <path d="M170 95 C185 125 195 180 190 220 C186 220 182 200 176 165 C172 135 168 105 164 95 Z"/>
+      <path d="M160 90 C176 125 180 190 172 235 C167 235 163 195 158 155 C156 125 154 100 152 90 Z"/>
+    </g>
+    <!-- Bronze Dreadlock Bands -->
+    <rect x="52" y="145" width="8" height="6" rx="1" fill="#e0a96d"/>
+    <rect x="66" y="165" width="8" height="6" rx="1" fill="#e0a96d"/>
+    <rect x="180" y="145" width="8" height="6" rx="1" fill="#e0a96d"/>
+    <rect x="166" y="165" width="8" height="6" rx="1" fill="#e0a96d"/>
+    <!-- Angular Bronze Predator 2 Bio-Mask -->
+    <polygon points="120,38 158,56 168,96 152,148 120,178 88,148 72,96 82,56" fill="url(#ch-bronze)" stroke="#e0a96d" stroke-width="1.8"/>
+    <!-- Distinctive Segmented Forehead Ridges -->
+    <path d="M92 64 Q120 74 148 64" stroke="#422513" stroke-width="3" fill="none"/>
+    <path d="M96 74 Q120 84 144 74" stroke="#422513" stroke-width="2.5" fill="none"/>
+    <path d="M102 84 Q120 92 138 84" stroke="#422513" stroke-width="2" fill="none"/>
+    <!-- Narrow Angled Eyes -->
+    <polygon points="92,100 114,106 112,114 90,107" fill="#0d080c" stroke="#ffaa00" stroke-width="1"/>
+    <polygon points="148,100 126,106 128,114 150,107" fill="#0d080c" stroke="#ffaa00" stroke-width="1"/>
+    <!-- Vent Grill -->
+    <rect x="114" y="130" width="12" height="24" rx="2" fill="#2b180d" stroke="#5a381e"/>
+    <line x1="116" y1="136" x2="124" y2="136" stroke="#e0a96d"/>
+    <line x1="116" y1="142" x2="124" y2="142" stroke="#e0a96d"/>
+    <line x1="116" y1="148" x2="124" y2="148" stroke="#e0a96d"/>
+    <!-- Combistick Spear Raised in Background -->
+    <line x1="215" y1="20" x2="175" y2="190" stroke="#c0c0c0" stroke-width="4"/>
+    <polygon points="215,20 225,5 210,12" fill="#00ffff"/>
+    <circle cx="218" cy="14" r="5" fill="#00ffff" opacity="0.6"/>
+    <!-- Frame -->
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#e0a96d" stroke-width="1.5" opacity="0.4"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#e0a96d" text-anchor="middle" letter-spacing="3">CITY 1997</text>
+  </svg>`,
+
+  wolf_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Wolf Predator Requiem">
+    <defs>
+      <radialGradient id="wp-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#141e2b"/>
+        <stop offset="55%" stop-color="#0a0f16"/>
+        <stop offset="100%" stop-color="#020406"/>
+      </radialGradient>
+      <linearGradient id="wp-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#90a4ae"/>
+        <stop offset="40%" stop-color="#455a64"/>
+        <stop offset="80%" stop-color="#263238"/>
+        <stop offset="100%" stop-color="#10171d"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#wp-bg)" rx="12"/>
+    <!-- Rain Streaks & Acid Splatter -->
+    <line x1="30" y1="0" x2="10" y2="240" stroke="#00e5ff" stroke-width="0.8" opacity="0.25"/>
+    <line x1="120" y1="0" x2="100" y2="240" stroke="#00e5ff" stroke-width="0.8" opacity="0.2"/>
+    <line x1="210" y1="0" x2="190" y2="240" stroke="#00e5ff" stroke-width="0.8" opacity="0.25"/>
+    <!-- Acid Corrosion Glow Bottom -->
+    <circle cx="50" cy="220" r="18" fill="#00ff66" opacity="0.15"/>
+    <!-- Dual Shoulder Cannons (Left and Right) -->
+    <g transform="translate(36, 52)">
+      <rect x="0" y="6" width="20" height="9" rx="2" fill="#263238" stroke="#37474f"/>
+      <circle cx="20" cy="10" r="3.5" fill="#00e5ff"/>
+    </g>
+    <g transform="translate(184, 52)">
+      <rect x="4" y="6" width="20" height="9" rx="2" fill="#263238" stroke="#37474f"/>
+      <circle cx="4" cy="10" r="3.5" fill="#00e5ff"/>
+    </g>
+    <!-- Dark Grey Dreads with Thorns -->
+    <g fill="#151a1e" stroke="#090b0d" stroke-width="1.5">
+      <path d="M68 95 C52 125 42 185 48 230 C53 230 57 200 64 165 C68 135 72 105 76 95 Z"/>
+      <path d="M172 95 C188 125 198 185 192 230 C187 230 183 200 176 165 C172 135 168 105 164 95 Z"/>
+    </g>
+    <!-- Weathered Cracked Bio-Mask -->
+    <polygon points="120,40 156,58 166,98 150,146 120,174 90,146 74,98 84,58" fill="url(#wp-mask)" stroke="#78909c" stroke-width="1.8"/>
+    <!-- Acid Burn Gouge Across Face & Severed Tusk Area -->
+    <path d="M85 70 Q110 110 145 135" stroke="#00ff88" stroke-width="2.5" fill="none" opacity="0.85"/>
+    <path d="M88 74 Q112 112 143 138" stroke="#10171d" stroke-width="1.2" fill="none"/>
+    <!-- Battle Scars -->
+    <line x1="130" y1="62" x2="148" y2="82" stroke="#10171d" stroke-width="2"/>
+    <line x1="126" y1="68" x2="144" y2="88" stroke="#cfd8dc" stroke-width="0.8"/>
+    <!-- Asymmetric Eyes (Left Damaged, Right Glowing Cyan) -->
+    <polygon points="94,102 112,106 110,113 92,109" fill="#151d24" stroke="#37474f" stroke-width="1"/>
+    <polygon points="146,102 128,106 130,113 148,109" fill="#00e5ff" stroke="#ffffff" stroke-width="1"/>
+    <!-- Plasma Whip Coiled around Shoulder -->
+    <path d="M40 190 Q90 170 140 210 Q190 230 220 180" stroke="#00d2ff" stroke-width="3" fill="none" stroke-dasharray="4 2"/>
+    <!-- Frame -->
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.4"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#00e5ff" text-anchor="middle" letter-spacing="3">WOLF · CLEANER</text>
+  </svg>`,
+
+  berserker_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Berserker Predator Mr Black">
+    <defs>
+      <radialGradient id="bp-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#3d0a0a"/>
+        <stop offset="55%" stop-color="#200505"/>
+        <stop offset="100%" stop-color="#080101"/>
+      </radialGradient>
+      <linearGradient id="bp-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#4a3b32"/>
+        <stop offset="50%" stop-color="#2b1f1a"/>
+        <stop offset="100%" stop-color="#140c09"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#bp-bg)" rx="12"/>
+    <!-- Twin Alien Moons in Crimson Sky -->
+    <circle cx="45" cy="45" r="14" fill="#ff4d4d" opacity="0.4"/>
+    <circle cx="75" cy="35" r="7" fill="#ff9900" opacity="0.5"/>
+    <!-- Scarlet Black Dreadlocks -->
+    <g fill="#180505" stroke="#ff1a1a" stroke-width="0.8">
+      <path d="M65 95 C50 130 40 190 45 235 C52 235 56 195 62 165 C66 135 70 105 74 95 Z"/>
+      <path d="M175 95 C190 130 200 190 195 235 C188 235 184 195 178 165 C174 135 170 105 166 95 Z"/>
+    </g>
+    <!-- Super Predator Dark Mask -->
+    <polygon points="120,32 162,52 172,98 154,152 120,182 86,152 68,98 78,52" fill="url(#bp-mask)" stroke="#8b0000" stroke-width="2"/>
+    <!-- Bone Jaw Plate Affixed to Mouth Area -->
+    <polygon points="98,138 120,126 142,138 136,172 120,180 104,172" fill="#d7ccc8" stroke="#8d6e63" stroke-width="1.5"/>
+    <line x1="110" y1="145" x2="110" y2="165" stroke="#5d4037" stroke-width="1.5"/>
+    <line x1="120" y1="142" x2="120" y2="168" stroke="#5d4037" stroke-width="1.5"/>
+    <line x1="130" y1="145" x2="130" y2="165" stroke="#5d4037" stroke-width="1.5"/>
+    <!-- Glowing Crimson Single Optical Eye Lens (Right) -->
+    <polygon points="90,96 114,103 112,112 88,105" fill="#100505" stroke="#ff1a1a" stroke-width="1"/>
+    <polygon points="150,96 126,103 128,112 152,105" fill="#ff0000" stroke="#ff9999" stroke-width="1.5"/>
+    <circle cx="139" cy="107" r="3" fill="#ffffff"/>
+    <!-- Giant Arm Scythe Blade Foreground -->
+    <path d="M190 220 Q205 120 230 70 Q225 110 200 220 Z" fill="#cfd8dc" stroke="#b71c1c" stroke-width="1.5"/>
+    <!-- Frame -->
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#ff1a1a" stroke-width="1.5" opacity="0.5"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ff3333" text-anchor="middle" letter-spacing="3">BERSERKER 2010</text>
+  </svg>`,
+
+  alpha_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Alpha Predator 100th">
+    <defs>
+      <radialGradient id="ap-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2d261e"/>
+        <stop offset="55%" stop-color="#18130d"/>
+        <stop offset="100%" stop-color="#080604"/>
+      </radialGradient>
+      <linearGradient id="ap-bone" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f5ebe0"/>
+        <stop offset="40%" stop-color="#d6ccc2"/>
+        <stop offset="80%" stop-color="#a89f91"/>
+        <stop offset="100%" stop-color="#6b6357"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ap-bg)" rx="12"/>
+    <!-- Bone Ribs & Ancestral Spikes Background -->
+    <path d="M20 200 Q40 120 70 80" stroke="#8d7f71" stroke-width="4" fill="none" opacity="0.4"/>
+    <path d="M220 200 Q200 120 170 80" stroke="#8d7f71" stroke-width="4" fill="none" opacity="0.4"/>
+    <!-- White Chitin Insectoid Carapace Mask -->
+    <polygon points="120,30 165,54 175,102 150,154 120,186 90,154 65,102 75,54" fill="url(#ap-bone)" stroke="#e3d5ca" stroke-width="2"/>
+    <!-- Organic Mandible Carvings & Multiple Eye Pores -->
+    <circle cx="100" cy="95" r="3" fill="#1c1611"/>
+    <circle cx="108" cy="100" r="2.5" fill="#1c1611"/>
+    <circle cx="95" cy="105" r="2" fill="#1c1611"/>
+    <circle cx="140" cy="95" r="3" fill="#1c1611"/>
+    <circle cx="132" cy="100" r="2.5" fill="#1c1611"/>
+    <circle cx="145" cy="105" r="2" fill="#1c1611"/>
+    <!-- Primal Tusks Extending Outward -->
+    <path d="M80 120 Q60 145 55 170 Q70 150 85 138 Z" fill="#f5ebe0" stroke="#a89f91"/>
+    <path d="M160 120 Q180 145 185 170 Q170 150 155 138 Z" fill="#f5ebe0" stroke="#a89f91"/>
+    <!-- Alpha Bone Sickle Foreground -->
+    <path d="M170 230 Q220 190 225 120 Q205 150 170 170 Z" fill="#f5ebe0" stroke="#8d7f71" stroke-width="1.5"/>
+    <path d="M210 135 L202 145 M200 155 L192 165" stroke="#6b6357" stroke-width="1.5"/>
+    <!-- Frame -->
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#d6ccc2" stroke-width="1.5" opacity="0.4"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#d6ccc2" text-anchor="middle" letter-spacing="3">ALPHA · ANCESTRAL</text>
+  </svg>`,
+
+  feral_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Feral Predator 1719">
+    <defs>
+      <radialGradient id="fp-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2b2014"/>
+        <stop offset="55%" stop-color="#140f09"/>
+        <stop offset="100%" stop-color="#050302"/>
+      </radialGradient>
+      <linearGradient id="fp-skull" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e6ccb2"/>
+        <stop offset="45%" stop-color="#b08968"/>
+        <stop offset="85%" stop-color="#7f5539"/>
+        <stop offset="100%" stop-color="#43281c"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#fp-bg)" rx="12"/>
+    <!-- Northern Great Plains Sunrise Silhouette -->
+    <path d="M0 160 Q120 140 240 160 L240 240 L0 240 Z" fill="#1b120c" opacity="0.6"/>
+    <!-- Primitive Dreadlocks (Thinner, Animalistic) -->
+    <g fill="#1a1410" stroke="#080605" stroke-width="1.2">
+      <path d="M60 90 C45 125 35 180 40 230 C46 230 50 195 56 165 C60 135 64 105 68 90 Z"/>
+      <path d="M180 90 C195 125 205 180 200 230 C194 230 190 195 184 165 C180 135 176 105 172 90 Z"/>
+    </g>
+    <!-- Bone Skull Bio-Mask (Open Lower Jaw Area) -->
+    <polygon points="120,40 160,58 166,98 145,135 120,150 95,135 74,98 80,58" fill="url(#fp-skull)" stroke="#b08968" stroke-width="1.8"/>
+    <!-- Exposed Predatory Mandibles with Needle Teeth -->
+    <g fill="#7f5539" stroke="#43281c" stroke-width="1">
+      <path d="M90 135 Q75 160 85 180 Q100 170 102 145 Z"/>
+      <path d="M150 135 Q165 160 155 180 Q140 170 138 145 Z"/>
+    </g>
+    <!-- Teeth -->
+    <polygon points="88,155 92,165 95,155" fill="#f5ebe0"/>
+    <polygon points="98,152 102,162 104,152" fill="#f5ebe0"/>
+    <polygon points="152,155 148,165 145,155" fill="#f5ebe0"/>
+    <polygon points="142,152 138,162 136,152" fill="#f5ebe0"/>
+    <!-- Dark Sunken Eye Sockets with Infrared Glow -->
+    <ellipse cx="102" cy="94" rx="8" ry="6" fill="#1b120c"/>
+    <circle cx="102" cy="94" r="2.5" fill="#ff7700"/>
+    <ellipse cx="138" cy="94" rx="8" ry="6" fill="#1b120c"/>
+    <circle cx="138" cy="94" r="2.5" fill="#ff7700"/>
+    <!-- Expandable Cut Blade Shield Edge -->
+    <path d="M25 120 Q15 160 30 200 L42 195 Q30 160 38 125 Z" fill="#a89f91" stroke="#43281c"/>
+    <!-- Frame -->
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#b08968" stroke-width="1.5" opacity="0.4"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#e6ccb2" text-anchor="middle" letter-spacing="3">FERAL 1719</text>
+  </svg>`,
+
+  samurai_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Samurai Predator PHG">
+    <defs>
+      <radialGradient id="sp-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#300d13"/>
+        <stop offset="55%" stop-color="#170609"/>
+        <stop offset="100%" stop-color="#060102"/>
+      </radialGradient>
+      <linearGradient id="sp-lacquer" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#b71c1c"/>
+        <stop offset="50%" stop-color="#7f0000"/>
+        <stop offset="90%" stop-color="#3e0000"/>
+        <stop offset="100%" stop-color="#1a0000"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#sp-bg)" rx="12"/>
+    <!-- Blood Moon & Cherry Blossom Embers -->
+    <circle cx="120" cy="90" r="55" fill="#b71c1c" opacity="0.15"/>
+    <circle cx="45" cy="50" r="2.5" fill="#ff7b7b" opacity="0.6"/>
+    <circle cx="195" cy="65" r="2" fill="#ff7b7b" opacity="0.5"/>
+    <!-- Horned Samurai Kabuto Crest (Kuwagata) -->
+    <path d="M120 38 Q100 15 75 10 Q95 28 115 45 Z" fill="#ffd700" stroke="#b8860b" stroke-width="1"/>
+    <path d="M120 38 Q140 15 165 10 Q145 28 125 45 Z" fill="#ffd700" stroke="#b8860b" stroke-width="1"/>
+    <circle cx="120" cy="40" r="4" fill="#ffd700"/>
+    <!-- Lacquered Crimson Helmet Mask -->
+    <polygon points="120,44 158,62 168,102 150,150 120,178 90,150 72,102 82,62" fill="url(#sp-lacquer)" stroke="#ffd700" stroke-width="1.8"/>
+    <!-- Samurai Mempo Faceplate Ridges -->
+    <path d="M96 122 Q120 135 144 122" stroke="#ffd700" stroke-width="1.5" fill="none"/>
+    <path d="M100 138 Q120 148 140 138" stroke="#ffd700" stroke-width="1.5" fill="none"/>
+    <!-- Glowing Golden Slit Visor -->
+    <polygon points="92,98 114,103 112,110 90,105" fill="#000" stroke="#ffcc00" stroke-width="1.2"/>
+    <polygon points="148,98 126,103 128,110 150,105" fill="#000" stroke="#ffcc00" stroke-width="1.2"/>
+    <!-- Katana Diagonal Blade in Foreground -->
+    <line x1="25" y1="210" x2="205" y2="40" stroke="#e0e0e0" stroke-width="3"/>
+    <line x1="28" y1="212" x2="208" y2="42" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="180" cy="62" r="7" fill="#ffd700" stroke="#333"/>
+    <!-- Frame -->
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#b71c1c" stroke-width="1.5" opacity="0.4"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ffd700" text-anchor="middle" letter-spacing="3">SAMURAI · RONIN</text>
+  </svg>`,
+
+  viking_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Viking Predator PHG">
+    <defs>
+      <radialGradient id="vp-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0f2438"/>
+        <stop offset="55%" stop-color="#07131e"/>
+        <stop offset="100%" stop-color="#02060a"/>
+      </radialGradient>
+      <linearGradient id="vp-iron" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#b0bec5"/>
+        <stop offset="45%" stop-color="#607d8b"/>
+        <stop offset="85%" stop-color="#37474f"/>
+        <stop offset="100%" stop-color="#1c2833"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#vp-bg)" rx="12"/>
+    <!-- Nordic Blizzard Aurora Borealis Swirl -->
+    <path d="M10 50 Q70 10 130 45 T230 30" stroke="#00ffcc" stroke-width="4" fill="none" opacity="0.35"/>
+    <path d="M10 70 Q80 30 150 65 T230 50" stroke="#00b4d8" stroke-width="3" fill="none" opacity="0.25"/>
+    <!-- Iron Horns Extending from Helmet -->
+    <path d="M78 65 Q50 35 30 45 Q45 75 72 82 Z" fill="#cfd8dc" stroke="#37474f" stroke-width="1.5"/>
+    <path d="M162 65 Q190 35 210 45 Q195 75 168 82 Z" fill="#cfd8dc" stroke="#37474f" stroke-width="1.5"/>
+    <!-- Wrought Iron Bio-Mask with Runic Engravings -->
+    <polygon points="120,42 156,60 166,102 148,150 120,178 92,150 74,102 84,60" fill="url(#vp-iron)" stroke="#90a4ae" stroke-width="2"/>
+    <!-- Spectacle Eye Guard (Gjermundbu Style) -->
+    <circle cx="104" cy="104" r="14" fill="none" stroke="#263238" stroke-width="3"/>
+    <circle cx="136" cy="104" r="14" fill="none" stroke="#263238" stroke-width="3"/>
+    <!-- Eyes Icy Cyan Glow -->
+    <circle cx="104" cy="104" r="3" fill="#00e5ff"/>
+    <circle cx="136" cy="104" r="3" fill="#00e5ff"/>
+    <!-- Runic Inscriptions on Nose Bridge -->
+    <line x1="120" y1="70" x2="120" y2="135" stroke="#00ffff" stroke-width="1.5" opacity="0.75"/>
+    <polyline points="115,85 120,90 125,85" stroke="#00ffff" stroke-width="1.2" fill="none" opacity="0.75"/>
+    <polyline points="115,115 120,120 125,115" stroke="#00ffff" stroke-width="1.2" fill="none" opacity="0.75"/>
+    <!-- Heavy Double-Bitted Viking Axe Flanking Side -->
+    <g transform="translate(160, 110)">
+      <line x1="10" y1="80" x2="50" y2="-10" stroke="#795548" stroke-width="4"/>
+      <path d="M35 15 C55 -5 65 30 45 40 Z" fill="#cfd8dc" stroke="#37474f" stroke-width="1.5"/>
+    </g>
+    <!-- Frame -->
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.4"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#00e5ff" text-anchor="middle" letter-spacing="3">VIKING · VALHALLA</text>
+  </svg>`
+};
+
+/* =========================================================================
+   2. BIOME MINIATURE ILLUSTRATIONS (11 BIOMES)
+   ========================================================================= */
+
+export const BIOME_MINIATURE_ILLUSTRATIONS = {
+  gunnison_forest: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Gunnison Forest AVP Requiem">
+    <defs>
+      <linearGradient id="gf-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0a1824"/>
+        <stop offset="60%" stop-color="#0c2318"/>
+        <stop offset="100%" stop-color="#040b07"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#gf-sky)"/>
+    <!-- Storm Clouds & Lightning -->
+    <path d="M0 40 Q80 20 160 35 T320 30 L320 0 L0 0 Z" fill="#061017" opacity="0.7"/>
+    <polyline points="140,10 132,45 142,50 128,85" stroke="#00e5ff" stroke-width="1.8" fill="none" opacity="0.75"/>
+    <!-- Dense Pine Trees (Silhouettes) -->
+    <g fill="#07190f" opacity="0.7">
+      <polygon points="30,130 15,160 45,160"/>
+      <polygon points="30,105 18,135 42,135"/>
+      <polygon points="30,85 22,110 38,110"/>
+      <polygon points="85,120 65,155 105,155"/>
+      <polygon points="85,95 70,125 100,125"/>
+      <polygon points="85,75 75,100 95,100"/>
+    </g>
+    <g fill="#0b2818" opacity="0.9">
+      <polygon points="240,110 215,155 265,155"/>
+      <polygon points="240,85 222,115 258,115"/>
+      <polygon points="240,65 228,90 252,90"/>
+      <polygon points="285,125 265,165 305,165"/>
+      <polygon points="285,100 270,130 300,130"/>
+    </g>
+    <!-- Muddy Ground & Torrential Rain -->
+    <path d="M0 150 Q100 140 200 155 T320 148 L320 180 L0 180 Z" fill="#040e08"/>
+    <line x1="20" y1="0" x2="0" y2="180" stroke="#00e5ff" stroke-width="0.8" opacity="0.3"/>
+    <line x1="80" y1="0" x2="60" y2="180" stroke="#00e5ff" stroke-width="0.8" opacity="0.3"/>
+    <line x1="160" y1="0" x2="140" y2="180" stroke="#00e5ff" stroke-width="0.8" opacity="0.3"/>
+    <line x1="240" y1="0" x2="220" y2="180" stroke="#00e5ff" stroke-width="0.8" opacity="0.3"/>
+    <line x1="300" y1="0" x2="280" y2="180" stroke="#00e5ff" stroke-width="0.8" opacity="0.3"/>
+    <!-- Telemetry Overlay -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.3"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#00e5ff" letter-spacing="2">SECTOR // GUNNISON RAINFOREST</text>
+  </svg>`,
+
+  xenomorph_prime: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Xenomorph Prime Hive World">
+    <defs>
+      <linearGradient id="xp-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#14061a"/>
+        <stop offset="50%" stop-color="#0a190f"/>
+        <stop offset="100%" stop-color="#020a05"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#xp-sky)"/>
+    <!-- Biomechanical Ribbed Hive Arches -->
+    <path d="M-10 180 Q40 60 160 60 Q280 60 330 180" stroke="#253529" stroke-width="8" fill="none"/>
+    <path d="M15 180 Q55 80 160 80 Q265 80 305 180" stroke="#1b281f" stroke-width="6" fill="none"/>
+    <path d="M40 180 Q75 105 160 105 Q245 105 280 180" stroke="#121d15" stroke-width="5" fill="none"/>
+    <!-- Alien Egg Clutches (Glistening Ovomorphs) -->
+    <g fill="#162e1a" stroke="#00ff66" stroke-width="0.8">
+      <ellipse cx="60" cy="155" rx="10" ry="14"/>
+      <path d="M55 144 Q60 140 65 144" stroke="#00ff66" stroke-width="1" fill="none"/>
+      <ellipse cx="80" cy="160" rx="9" ry="12"/>
+      <ellipse cx="240" cy="158" rx="11" ry="15"/>
+      <path d="M234 146 Q240 142 246 146" stroke="#00ff66" stroke-width="1" fill="none"/>
+      <ellipse cx="260" cy="162" rx="8" ry="11"/>
+    </g>
+    <!-- Glowing Acid Pools -->
+    <ellipse cx="160" cy="165" rx="45" ry="10" fill="#00ff66" opacity="0.6"/>
+    <ellipse cx="160" cy="165" rx="30" ry="6" fill="#ccff00" opacity="0.8"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#00ff66" stroke-width="1" opacity="0.3"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#00ff66" letter-spacing="2">HIVE // XENOMORPH PRIME RESIN</text>
+  </svg>`,
+
+  val_verde_1987: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Val Verde Jungle 1987">
+    <defs>
+      <linearGradient id="vv-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#3d2b0f"/>
+        <stop offset="50%" stop-color="#1e2c13"/>
+        <stop offset="100%" stop-color="#0b1709"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#vv-sky)"/>
+    <!-- Stepped Mayan Temple Pyramid Silhouette -->
+    <polygon points="160,50 140,75 180,75" fill="#1e2417"/>
+    <polygon points="135,75 120,105 200,105 185,75" fill="#171d11"/>
+    <polygon points="115,105 95,145 225,145 205,105" fill="#11160d"/>
+    <!-- Rainforest Vines & Dense Canopy -->
+    <path d="M0 60 Q80 80 120 20 Q160 70 320 40 L320 0 L0 0 Z" fill="#0e1e0d" opacity="0.85"/>
+    <path d="M25 0 Q40 80 30 140" stroke="#1a3517" stroke-width="3" fill="none"/>
+    <path d="M295 0 Q280 80 290 140" stroke="#1a3517" stroke-width="3" fill="none"/>
+    <!-- Humid Mist Layer -->
+    <ellipse cx="160" cy="155" rx="140" ry="20" fill="#f4a261" opacity="0.15"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f4a261" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#f4a261" letter-spacing="2">OPERATIONAL // VAL VERDE 1987</text>
+  </svg>`,
+
+  los_angeles_1997: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Los Angeles 1997 Rooftops">
+    <defs>
+      <linearGradient id="la-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#210b24"/>
+        <stop offset="60%" stop-color="#140717"/>
+        <stop offset="100%" stop-color="#08020a"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#la-sky)"/>
+    <!-- Distant Skyscraper Towers -->
+    <rect x="30" y="70" width="35" height="110" fill="#130917"/>
+    <rect x="75" y="45" width="45" height="135" fill="#1b0e21"/>
+    <polygon points="97,20 85,45 110,45" fill="#1b0e21"/>
+    <rect x="135" y="80" width="30" height="100" fill="#130917"/>
+    <rect x="180" y="55" width="55" height="125" fill="#1c0f24"/>
+    <rect x="250" y="85" width="40" height="95" fill="#130917"/>
+    <!-- Neon Billboards & Antennas -->
+    <rect x="85" y="60" width="25" height="10" fill="#ff007f" opacity="0.7"/>
+    <rect x="195" y="75" width="25" height="8" fill="#00e5ff" opacity="0.7"/>
+    <line x1="97" y1="20" x2="97" y2="5" stroke="#ff007f" stroke-width="1.5"/>
+    <circle cx="97" cy="5" r="2" fill="#ff0000"/>
+    <!-- Rooftop Foreground Water Tower & A/C Units -->
+    <polygon points="0,150 320,150 320,180 0,180" fill="#0e0612"/>
+    <rect x="260" y="125" width="28" height="25" fill="#201126" stroke="#442152"/>
+    <!-- Lightning -->
+    <polyline points="150,5 142,35 152,40 138,70" stroke="#ffaa00" stroke-width="1.5" fill="none" opacity="0.8"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#ff00aa" stroke-width="1" opacity="0.3"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#ffaa00" letter-spacing="2">URBAN // LOS ANGELES 1997</text>
+  </svg>`,
+
+  game_preserve_2010: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Game Preserve Planet 2010">
+    <defs>
+      <linearGradient id="gp-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#4a0f12"/>
+        <stop offset="60%" stop-color="#240709"/>
+        <stop offset="100%" stop-color="#0a0203"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#gp-sky)"/>
+    <!-- Giant Ringed Gas Planet on Horizon -->
+    <circle cx="230" cy="65" r="38" fill="#d94e34" opacity="0.75"/>
+    <ellipse cx="230" cy="65" rx="60" ry="12" fill="none" stroke="#f4a261" stroke-width="3" opacity="0.6"/>
+    <!-- Small Ring Moon -->
+    <circle cx="140" cy="40" r="10" fill="#e76f51" opacity="0.6"/>
+    <!-- Twisted Extraterrestrial Jungle & Totem -->
+    <path d="M0 145 Q80 135 160 148 T320 142 L320 180 L0 180 Z" fill="#140405"/>
+    <!-- Hunter Totem Pole with Skull -->
+    <line x1="70" y1="95" x2="70" y2="155" stroke="#421417" stroke-width="4"/>
+    <polygon points="65,95 75,95 73,85 67,85" fill="#f5ebe0"/>
+    <line x1="60" y1="105" x2="80" y2="105" stroke="#421417" stroke-width="2"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#ff3333" stroke-width="1" opacity="0.35"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#ff4d4d" letter-spacing="2">RESERVE // MR BLACK PRESERVE 2010</text>
+  </svg>`,
+
+  nostromo_derelict: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Nostromo Derelict LV-426">
+    <defs>
+      <linearGradient id="nd-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1f1810"/>
+        <stop offset="60%" stop-color="#120e0a"/>
+        <stop offset="100%" stop-color="#080604"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#nd-sky)"/>
+    <!-- The Horseshoe Derelict Juggernaut Craft -->
+    <path d="M70 145 Q110 70 160 70 Q210 70 250 145 Q210 120 160 120 Q110 120 70 145 Z" fill="#2c2217" stroke="#473726" stroke-width="2"/>
+    <circle cx="160" cy="95" r="14" fill="#0f0b07" stroke="#473726" stroke-width="1.5"/>
+    <!-- Dust Storm Tempest -->
+    <path d="M0 155 Q80 145 160 155 T320 150 L320 180 L0 180 Z" fill="#140f0a"/>
+    <line x1="0" y1="110" x2="320" y2="125" stroke="#785938" stroke-width="1" opacity="0.3"/>
+    <line x1="0" y1="135" x2="320" y2="145" stroke="#785938" stroke-width="1.5" opacity="0.4"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#d4a373" stroke-width="1" opacity="0.3"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#d4a373" letter-spacing="2">LV-426 // ALIEN DERELICT CRAFT</text>
+  </svg>`,
+
+  lv426_colony: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Hadley Hope Colony LV426">
+    <defs>
+      <linearGradient id="lv-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0a141e"/>
+        <stop offset="60%" stop-color="#070d14"/>
+        <stop offset="100%" stop-color="#020407"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#lv-sky)"/>
+    <!-- Atmosphere Processing Station Towers -->
+    <rect x="130" y="20" width="60" height="130" fill="#101c29" stroke="#1d3148" stroke-width="1.5"/>
+    <polygon points="120,20 200,20 190,10 130,10" fill="#0c1724"/>
+    <rect x="40" y="90" width="70" height="60" fill="#0d1824" stroke="#172b3f"/>
+    <rect x="210" y="85" width="75" height="65" fill="#0d1824" stroke="#172b3f"/>
+    <!-- Hazard Stripes on Bulkhead -->
+    <g stroke="#ffcc00" stroke-width="2" opacity="0.75">
+      <line x1="45" y1="140" x2="55" y2="150"/>
+      <line x1="60" y1="140" x2="70" y2="150"/>
+      <line x1="75" y1="140" x2="85" y2="150"/>
+      <line x1="90" y1="140" x2="100" y2="150"/>
+    </g>
+    <!-- Flashing Warning Light -->
+    <circle cx="160" cy="10" r="3" fill="#ff1a1a"/>
+    <!-- Rain and Searchlight Beam -->
+    <polygon points="160,10 50,180 270,180" fill="#00e5ff" opacity="0.06"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.3"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#00e5ff" letter-spacing="2">HADLEY\\'S HOPE // LV-426 COLONY</text>
+  </svg>`,
+
+  antarctic_pyramid: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Antarctic Pyramid AVP 2004">
+    <defs>
+      <linearGradient id="ap-ice" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0b1b2b"/>
+        <stop offset="60%" stop-color="#06101c"/>
+        <stop offset="100%" stop-color="#010408"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#ap-ice)"/>
+    <!-- Colossal Ice Stalactites Overhead -->
+    <polygon points="20,0 35,60 50,0" fill="#1b3a57" opacity="0.8"/>
+    <polygon points="70,0 80,45 90,0" fill="#132b42" opacity="0.7"/>
+    <polygon points="230,0 245,55 260,0" fill="#1b3a57" opacity="0.8"/>
+    <polygon points="280,0 290,40 300,0" fill="#132b42" opacity="0.7"/>
+    <!-- Ancient Stepped Stone Pyramid -->
+    <polygon points="160,65 145,85 175,85" fill="#2d3b45"/>
+    <polygon points="140,85 125,115 195,115 180,85" fill="#232e36"/>
+    <polygon points="120,115 95,155 225,155 200,115" fill="#1a2228"/>
+    <!-- Central Sacrificial Altar & Heat Vent -->
+    <polygon points="152,145 168,145 165,155 155,155" fill="#ff4d00"/>
+    <ellipse cx="160" cy="155" rx="15" ry="4" fill="#ff9900" opacity="0.7"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.3"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#00e5ff" letter-spacing="2">RITUAL PYRAMID // ANTARCTIC 2004</text>
+  </svg>`,
+
+  charon_hive_core: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Charon Hive Core Rogue 1993">
+    <defs>
+      <linearGradient id="chc-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1f0910"/>
+        <stop offset="60%" stop-color="#120409"/>
+        <stop offset="100%" stop-color="#050102"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#chc-bg)"/>
+    <!-- Broken High-Tech Laboratory Cylinders -->
+    <rect x="50" y="45" width="40" height="100" rx="6" fill="#1b2836" stroke="#00ffff" stroke-width="1.5" opacity="0.8"/>
+    <rect x="55" y="60" width="30" height="70" fill="#00ffcc" opacity="0.25"/>
+    <rect x="230" y="45" width="40" height="100" rx="6" fill="#1b2836" stroke="#00ffff" stroke-width="1.5" opacity="0.8"/>
+    <rect x="235" y="60" width="30" height="70" fill="#00ffcc" opacity="0.25"/>
+    <!-- Creeping Biomechanical Chitin Resin -->
+    <path d="M0 160 Q60 130 110 165 T210 140 T320 160 L320 180 L0 180 Z" fill="#0b0305"/>
+    <path d="M120 180 Q160 100 200 180" stroke="#ff0055" stroke-width="3" fill="none"/>
+    <!-- Emergency Flashing Alarm Light -->
+    <circle cx="160" cy="30" r="5" fill="#ff0044"/>
+    <circle cx="160" cy="30" r="18" fill="#ff0044" opacity="0.2"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#ff0055" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#ff0055" letter-spacing="2">CHARON BASE // DR. KLEIST LAB</text>
+  </svg>`,
+
+  gateway_station: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Gateway Orbital Station">
+    <defs>
+      <linearGradient id="gw-space" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#020409"/>
+        <stop offset="60%" stop-color="#040a14"/>
+        <stop offset="100%" stop-color="#0a1e38"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#gw-space)"/>
+    <!-- Stars -->
+    <circle cx="40" cy="20" r="1" fill="#fff"/>
+    <circle cx="120" cy="15" r="1.2" fill="#fff"/>
+    <circle cx="210" cy="35" r="0.8" fill="#fff"/>
+    <circle cx="280" cy="25" r="1.5" fill="#fff"/>
+    <!-- Earth Curve Below -->
+    <path d="M-20 220 Q160 110 340 220 Z" fill="#0c4a6e"/>
+    <path d="M-20 216 Q160 112 340 216" stroke="#38bdf8" stroke-width="3" fill="none" opacity="0.75"/>
+    <!-- Giant Toroid Orbital Station -->
+    <ellipse cx="160" cy="80" rx="90" ry="24" fill="none" stroke="#94a3b8" stroke-width="7"/>
+    <ellipse cx="160" cy="80" rx="30" ry="8" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+    <line x1="70" y1="80" x2="250" y2="80" stroke="#64748b" stroke-width="3"/>
+    <line x1="160" y1="56" x2="160" y2="104" stroke="#64748b" stroke-width="3"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.3"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#38bdf8" letter-spacing="2">GATEWAY // ORBITAL TORUS</text>
+  </svg>`,
+
+  campbell_rock: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Campbell Rock Mining Asteroid">
+    <defs>
+      <linearGradient id="cr-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1e0c24"/>
+        <stop offset="60%" stop-color="#140817"/>
+        <stop offset="100%" stop-color="#08020a"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#cr-sky)"/>
+    <!-- Jagged Asteroid Crags & Volcanic Fissures -->
+    <polygon points="10,180 30,120 60,140 90,95 130,150 170,110 210,155 250,85 280,135 310,105 320,180" fill="#1b1622" stroke="#4a3b5c" stroke-width="1.5"/>
+    <!-- Glowing Magma / Sulfur Crevices -->
+    <path d="M40 160 Q80 150 120 165 T200 155 T280 168" stroke="#ff6600" stroke-width="2.5" fill="none"/>
+    <ellipse cx="140" cy="162" rx="20" ry="4" fill="#ffcc00" opacity="0.8"/>
+    <!-- Industrial Mining Derrick Tower -->
+    <line x1="245" y1="85" x2="245" y2="40" stroke="#ffaa00" stroke-width="2.5"/>
+    <polygon points="240,40 250,40 245,30" fill="#ffaa00"/>
+    <line x1="235" y1="85" x2="255" y2="85" stroke="#ffaa00" stroke-width="1.5"/>
+    <!-- Telemetry -->
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#ffaa00" stroke-width="1" opacity="0.35"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#ffaa00" letter-spacing="2">ASTEROID // CAMPBELL ROCK</text>
+  </svg>`,
+
+  romulus_station: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Renaissance Station Romulus & Remus 2024">
+    <defs>
+      <linearGradient id="rom-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1c080a"/>
+        <stop offset="55%" stop-color="#0d111a"/>
+        <stop offset="100%" stop-color="#05070b"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#rom-bg)"/>
+    <!-- Ringed Planet LV-410 (Jackson's Star) Through Viewport -->
+    <circle cx="245" cy="52" r="26" fill="#9a3412" opacity="0.7"/>
+    <ellipse cx="245" cy="52" rx="48" ry="10" fill="none" stroke="#fb923c" stroke-width="2.5" opacity="0.65"/>
+    <!-- Octagonal Zero-G Cryo Corridor Bulkheads -->
+    <polygon points="30,15 290,15 310,45 310,135 290,165 30,165 10,135 10,45" fill="none" stroke="#334155" stroke-width="3"/>
+    <polygon points="65,38 255,38 270,60 270,120 255,142 65,142 50,120 50,60" fill="none" stroke="#475569" stroke-width="2"/>
+    <!-- Floating Zero-G Acid Globules (Neon Green) -->
+    <circle cx="115" cy="88" r="8" fill="#84cc16" opacity="0.85"/>
+    <circle cx="135" cy="76" r="5" fill="#bef264" opacity="0.9"/>
+    <circle cx="168" cy="96" r="10" fill="#65a30d" opacity="0.8"/>
+    <circle cx="195" cy="82" r="6" fill="#a3e635" opacity="0.85"/>
+    <!-- Red Emergency Strobe & Cryo-Pod Glow -->
+    <circle cx="160" cy="38" r="4" fill="#ef4444"/>
+    <polygon points="160,38 95,142 225,142" fill="#ef4444" opacity="0.08"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#ef4444" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#f87171" letter-spacing="2">RENAISSANCE // ROMULUS ZERO-G 2024</text>
+  </svg>`,
+
+  stargazer_facility: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Project Stargazer Facility 2018">
+    <defs>
+      <linearGradient id="sg-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#07162c"/>
+        <stop offset="60%" stop-color="#0c2233"/>
+        <stop offset="100%" stop-color="#040b12"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#sg-bg)"/>
+    <!-- Crashed Fugitive Ark Ship Silhouette & Energy Shield Dome -->
+    <polygon points="165,145 215,72 285,95 295,145" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M145 145 A75 65 0 0 1 305 145" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="6 3" opacity="0.8"/>
+    <!-- Stargazer Bunker & Sniper Roof Perch -->
+    <rect x="25" y="85" width="95" height="60" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <rect x="42" y="102" width="24" height="32" fill="#00e5ff" opacity="0.25"/>
+    <rect x="78" y="102" width="24" height="32" fill="#00e5ff" opacity="0.25"/>
+    <!-- Searchlight & Predator Killer Pod Glow -->
+    <circle cx="230" cy="122" r="9" fill="#38bdf8" opacity="0.85"/>
+    <path d="M0 145 L320 145 L320 180 L0 180 Z" fill="#030712"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.35"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#38bdf8" letter-spacing="2">PROJECT STARGAZER // LAB & ARK 2018</text>
+  </svg>`,
+
+  prey_comanche_territory: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Great Plains Comanche Territory 1719">
+    <defs>
+      <linearGradient id="prey-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#3b1d0e"/>
+        <stop offset="55%" stop-color="#6b3410"/>
+        <stop offset="100%" stop-color="#141e12"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#prey-sky)"/>
+    <!-- Amber Dawn Sun & Feral Ship Decloaking in Clouds -->
+    <circle cx="160" cy="68" r="28" fill="#f59e0b" opacity="0.45"/>
+    <polygon points="135,38 160,28 185,38 160,44" fill="#1c1917" stroke="#fbbf24" stroke-width="1" opacity="0.85"/>
+    <!-- Great Plains Rocky Ridge & Tall Pines -->
+    <polygon points="0,145 55,95 115,135 185,105 255,130 320,90 320,180 0,180" fill="#1b2416"/>
+    <polygon points="42,75 28,135 56,135" fill="#0f190c"/>
+    <polygon points="272,68 256,135 288,135" fill="#0f190c"/>
+    <!-- Comanche Tipi & Sacred Buffalo Cairn + Orange Sariska Flowers -->
+    <polygon points="105,145 120,108 135,145" fill="#d6ccc2" stroke="#78350f" stroke-width="1.2"/>
+    <circle cx="180" cy="154" r="3" fill="#fb923c"/>
+    <circle cx="192" cy="158" r="2.5" fill="#f97316"/>
+    <circle cx="204" cy="153" r="3" fill="#fb923c"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fbbf24" letter-spacing="2">COMANCHE PLAINS // PREY 1719</text>
+  </svg>`,
+
+  killer_of_killers_arena: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Killer of Killers Gladiator Arena 2025">
+    <defs>
+      <linearGradient id="kok-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#27091c"/>
+        <stop offset="55%" stop-color="#130b24"/>
+        <stop offset="100%" stop-color="#07040e"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#kok-bg)"/>
+    <!-- Three Cryo-Stasis Gladiator Pods on Central Dais (850 / 1620 / 1943) -->
+    <rect x="112" y="62" width="22" height="62" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="149" y="54" width="22" height="70" rx="4" fill="#0f172a" stroke="#f43f5e" stroke-width="1.8"/>
+    <rect x="186" y="62" width="22" height="62" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <!-- Viking Drakkar Prow Left & Crashed P-40 Warhawk Wing Right -->
+    <path d="M28 145 Q42 95 68 82 Q54 110 52 145 Z" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>
+    <polygon points="245,145 292,102 302,114 268,145" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+    <!-- Arena Floor & Energy Pillars -->
+    <polygon points="65,124 255,124 285,158 35,158" fill="#1e1b4b" stroke="#a855f7" stroke-width="1.5"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#c084fc" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#e879f9" letter-spacing="2">ARENA // KILLER OF KILLERS 2025</text>
+  </svg>`,
+
+  lv223_engineer_structures: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="LV-223 Engineer Ampule Temple Prometheus">
+    <defs>
+      <linearGradient id="lv223-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0b1720"/>
+        <stop offset="55%" stop-color="#14232d"/>
+        <stop offset="100%" stop-color="#050b0e"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#lv223-bg)"/>
+    <!-- Dome Vault Ribs -->
+    <path d="M10 175 Q160 15 310 175" fill="none" stroke="#2c3e4c" stroke-width="6"/>
+    <path d="M40 175 Q160 40 280 175" fill="none" stroke="#1e2d38" stroke-width="4"/>
+    <!-- Colossal Stone Engineer Head Monolith -->
+    <ellipse cx="160" cy="96" rx="28" ry="38" fill="#4b5d67" stroke="#7c93a1" stroke-width="1.5"/>
+    <line x1="146" y1="88" x2="155" y2="88" stroke="#18242b" stroke-width="3"/>
+    <line x1="165" y1="88" x2="174" y2="88" stroke="#18242b" stroke-width="3"/>
+    <line x1="160" y1="86" x2="160" y2="106" stroke="#32414a" stroke-width="2.5"/>
+    <line x1="150" y1="116" x2="170" y2="116" stroke="#243139" stroke-width="2"/>
+    <!-- Rows of Black Pathogen Ampule Urns -->
+    <g fill="#11181f" stroke="#38bdf8" stroke-width="0.8">
+      <rect x="64" y="136" width="10" height="22" rx="3"/><rect x="82" y="136" width="10" height="22" rx="3"/>
+      <rect x="100" y="136" width="10" height="22" rx="3"/><rect x="210" y="136" width="10" height="22" rx="3"/>
+      <rect x="228" y="136" width="10" height="22" rx="3"/><rect x="246" y="136" width="10" height="22" rx="3"/>
+    </g>
+    <ellipse cx="160" cy="158" rx="75" ry="6" fill="#0ea5e9" opacity="0.22"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.35"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#7dd3fc" letter-spacing="2">LV-223 // ENGINEER AMPULE TEMPLE</text>
+  </svg>`,
+
+  fiorina_161_foundry: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Fiorina Fury 161 Lead Foundry Alien 3">
+    <defs>
+      <linearGradient id="f161-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#2a1106"/>
+        <stop offset="55%" stop-color="#1a0b05"/>
+        <stop offset="100%" stop-color="#090301"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#f161-bg)"/>
+    <!-- Industrial Catwalks & Piston Mold -->
+    <rect x="0" y="54" width="320" height="8" fill="#29170e" stroke="#78350f"/>
+    <rect x="135" y="18" width="50" height="58" fill="#3b1d0e" stroke="#f97316" stroke-width="1.5"/>
+    <!-- Molten Lead Stream 1200°C -->
+    <rect x="152" y="76" width="16" height="76" fill="#fb923c"/>
+    <rect x="156" y="76" width="8" height="76" fill="#fef08a"/>
+    <!-- Glowing Lead Basin & Sparks -->
+    <polygon points="45,150 275,150 305,176 15,176" fill="#c2410c" stroke="#fdba74" stroke-width="1.5"/>
+    <ellipse cx="160" cy="154" rx="46" ry="8" fill="#fde047" opacity="0.85"/>
+    <circle cx="122" cy="118" r="2" fill="#fde047"/><circle cx="196" cy="110" r="2.5" fill="#fb923c"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f97316" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fdba74" letter-spacing="2">FURY 161 // MOLTEN LEAD FOUNDRY</text>
+  </svg>`,
+
+  nostromo_refinery: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="USCSS Nostromo Towing Refinery 2122">
+    <defs>
+      <linearGradient id="nos-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#05080f"/>
+        <stop offset="60%" stop-color="#111827"/>
+        <stop offset="100%" stop-color="#06090e"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#nos-bg)"/>
+    <!-- Cathedral Mile-High Ore Refinery Towers -->
+    <polygon points="58,125 70,32 84,125" fill="#1f2937" stroke="#475569"/>
+    <polygon points="118,125 135,20 152,125" fill="#1f2937" stroke="#64748b"/>
+    <polygon points="172,125 188,24 204,125" fill="#1f2937" stroke="#64748b"/>
+    <polygon points="234,125 248,38 262,125" fill="#1f2937" stroke="#475569"/>
+    <rect x="38" y="122" width="244" height="24" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+    <!-- MU-TH-UR 6000 Amber Telemetry Lights -->
+    <circle cx="96" cy="134" r="2.5" fill="#f59e0b"/><circle cx="160" cy="134" r="3" fill="#fbbf24"/><circle cx="224" cy="134" r="2.5" fill="#f59e0b"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.35"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fcd34d" letter-spacing="2">USCSS NOSTROMO // ORE REFINERY 2122</text>
+  </svg>`,
+
+  usm_auriga_labs: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="USM Auriga Cloning Laboratories">
+    <defs>
+      <linearGradient id="aur-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#061c1a"/>
+        <stop offset="55%" stop-color="#0b2926"/>
+        <stop offset="100%" stop-color="#03100f"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#aur-bg)"/>
+    <!-- Ripley 1-7 Amber Bio-Stasis Cylinders -->
+    <g stroke="#2dd4bf" stroke-width="1.4">
+      <rect x="44" y="48" width="36" height="86" rx="8" fill="#134e4a" opacity="0.85"/>
+      <rect x="98" y="44" width="38" height="90" rx="8" fill="#78350f" opacity="0.8"/>
+      <rect x="184" y="44" width="38" height="90" rx="8" fill="#78350f" opacity="0.8"/>
+      <rect x="240" y="48" width="36" height="86" rx="8" fill="#134e4a" opacity="0.85"/>
+    </g>
+    <!-- Central Surgical Observation Pod & Submerged Deck Waterline -->
+    <circle cx="160" cy="88" r="20" fill="#0f766e" stroke="#5eead4" stroke-width="1.5"/>
+    <path d="M0 148 Q80 140 160 148 T320 146 L320 180 L0 180 Z" fill="#0d9488" opacity="0.35"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#2dd4bf" stroke-width="1" opacity="0.38"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#5eead4" letter-spacing="2">USM AURIGA // CLONING DECK 1-8</text>
+  </svg>`,
+
+  sevastopol_station: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Sevastopol Station KG-348 Alien Isolation">
+    <defs>
+      <linearGradient id="sev-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#050b09"/>
+        <stop offset="55%" stop-color="#0e221b"/>
+        <stop offset="100%" stop-color="#040806"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#sev-bg)"/>
+    <!-- Gas Giant KG-348 Horizon Bands -->
+    <circle cx="242" cy="110" r="68" fill="#14532d" opacity="0.45"/>
+    <path d="M178 96 Q242 82 306 98" stroke="#4ade80" stroke-width="2" fill="none" opacity="0.35"/>
+    <!-- Sevastopol Triple Habitation Towers -->
+    <rect x="78" y="42" width="22" height="104" fill="#1e293b" stroke="#64748b"/>
+    <rect x="128" y="26" width="28" height="122" fill="#1e293b" stroke="#94a3b8"/>
+    <rect x="184" y="46" width="22" height="100" fill="#1e293b" stroke="#64748b"/>
+    <rect x="56" y="92" width="172" height="14" fill="#0f172a" stroke="#94a3b8"/>
+    <!-- Working Joe Seegson Amber Eyes Indicator -->
+    <circle cx="136" cy="56" r="2.8" fill="#fb923c"/><circle cx="148" cy="56" r="2.8" fill="#fb923c"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fdba74" letter-spacing="2">SEVASTOPOL // SEEGSON APOLLO CORE</text>
+  </svg>`,
+
+  paradise_covenant: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Planet 4 Paradise Alien Covenant">
+    <defs>
+      <linearGradient id="par-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1e2923"/>
+        <stop offset="55%" stop-color="#2c3829"/>
+        <stop offset="100%" stop-color="#0d130d"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#par-bg)"/>
+    <!-- Mountain Peaks & Engineer Citadel Ring -->
+    <polygon points="0,138 68,68 130,138" fill="#18221c"/>
+    <polygon points="185,138 255,58 320,138" fill="#18221c"/>
+    <path d="M118 138 L128 86 L192 86 L202 138 Z" fill="#334139" stroke="#94a3b8" stroke-width="1.2"/>
+    <!-- Golden Wheat Field & Black Neomorph Spore Motes -->
+    <path d="M0 138 L320 138 L320 180 L0 180 Z" fill="#3f3218"/>
+    <g stroke="#eab308" stroke-width="1.4" opacity="0.7">
+      <line x1="36" y1="168" x2="40" y2="144"/><line x1="52" y1="170" x2="55" y2="146"/>
+      <line x1="252" y1="168" x2="256" y2="145"/><line x1="270" y1="170" x2="272" y2="146"/>
+    </g>
+    <circle cx="145" cy="118" r="2.2" fill="#e2e8f0" opacity="0.7"/><circle cx="162" cy="110" r="1.8" fill="#cbd5e1" opacity="0.8"/><circle cx="176" cy="122" r="2" fill="#e2e8f0" opacity="0.7"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#a3e635" stroke-width="1" opacity="0.35"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#d9f99d" letter-spacing="2">PLANET 4 // PARADISE SPORE VALLEY</text>
+  </svg>`,
+
+  gunnison_town: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Gunnison Colorado Blackout Hospital AVPR">
+    <defs>
+      <linearGradient id="gt-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#070d17"/>
+        <stop offset="60%" stop-color="#111827"/>
+        <stop offset="100%" stop-color="#030712"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#gt-bg)"/>
+    <!-- Gunnison County Hospital & Helipad H -->
+    <rect x="92" y="58" width="136" height="88" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <rect x="148" y="68" width="24" height="8" fill="#dc2626"/>
+    <rect x="156" y="60" width="8" height="24" fill="#dc2626"/>
+    <!-- Powerline Poles in Blackout Rain -->
+    <line x1="36" y1="74" x2="36" y2="152" stroke="#475569" stroke-width="3"/>
+    <line x1="284" y1="74" x2="284" y2="152" stroke="#475569" stroke-width="3"/>
+    <path d="M36 82 Q160 104 284 82" stroke="#64748b" stroke-width="1.2" fill="none"/>
+    <!-- Sewer Grate Acid Vapor -->
+    <ellipse cx="160" cy="160" rx="26" ry="5" fill="#22c55e" opacity="0.55"/>
+    <line x1="70" y1="0" x2="50" y2="180" stroke="#38bdf8" stroke-width="0.8" opacity="0.3"/>
+    <line x1="230" y1="0" x2="210" y2="180" stroke="#38bdf8" stroke-width="0.8" opacity="0.3"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#60a5fa" stroke-width="1" opacity="0.35"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#93c5fd" letter-spacing="2">GUNNISON // HOSPITAL BLACKOUT ZONE</text>
+  </svg>`,
+
+  prodigy_city_maginot: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Prodigy City USCSS Maginot Crash Earth 2120">
+    <defs>
+      <linearGradient id="pcm-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0b132b"/>
+        <stop offset="55%" stop-color="#1c2541"/>
+        <stop offset="100%" stop-color="#070a14"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#pcm-bg)"/>
+    <!-- Prodigy Corporate Arcology Skyscrapers -->
+    <rect x="28" y="38" width="42" height="114" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+    <rect x="82" y="24" width="48" height="128" fill="#111827" stroke="#22d3ee" stroke-width="1.2"/>
+    <rect x="236" y="44" width="46" height="108" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+    <!-- Crashed USCSS Maginot Deep-Space Science Hull -->
+    <polygon points="118,152 214,82 246,112 186,154" fill="#334155" stroke="#f97316" stroke-width="1.6"/>
+    <ellipse cx="168" cy="148" rx="38" ry="8" fill="#ef4444" opacity="0.5"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#22d3ee" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#67e8f9" letter-spacing="2">EARTH 2120 // PRODIGY &amp; USCSS MAGINOT</text>
+  </svg>`,
+
+  yautja_clan_ship: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Yautja Clan Mother Ship Trophy Hall">
+    <defs>
+      <linearGradient id="ycs-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#231407"/>
+        <stop offset="55%" stop-color="#160c04"/>
+        <stop offset="100%" stop-color="#080402"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#ycs-bg)"/>
+    <!-- Bronze Yautja Hull Rib Arches -->
+    <path d="M18 174 Q64 26 160 26 Q256 26 302 174" fill="none" stroke="#b45309" stroke-width="7"/>
+    <path d="M46 174 Q84 48 160 48 Q236 48 274 174" fill="none" stroke="#78350f" stroke-width="5"/>
+    <!-- Sacred Trophy Wall of Xenomorph & Giant Skulls -->
+    <rect x="104" y="66" width="112" height="68" rx="4" fill="#1c1108" stroke="#d97706" stroke-width="1.5"/>
+    <circle cx="130" cy="92" r="8" fill="#e7e5e4"/><circle cx="160" cy="90" r="11" fill="#f5f5f4"/><circle cx="190" cy="92" r="8" fill="#e7e5e4"/>
+    <!-- Holographic Star Projection Table -->
+    <ellipse cx="160" cy="152" rx="44" ry="10" fill="#0284c7" opacity="0.45" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fbbf24" letter-spacing="2">MOTHERSHIP // CLAN TROPHY SANCTUM</text>
+  </svg>`,
+
+  lv426_derelict: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="LV-426 Space Jockey Derelict Egg Chamber 1979">
+    <defs>
+      <linearGradient id="der-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#071321"/>
+        <stop offset="55%" stop-color="#0d1f33"/>
+        <stop offset="100%" stop-color="#030811"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#der-bg)"/>
+    <!-- Fossilized Space Jockey Dais & Telescopic Mast -->
+    <ellipse cx="160" cy="112" rx="58" ry="14" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+    <path d="M138 108 Q168 62 216 48 L222 56 Q178 72 152 110 Z" fill="#64748b" stroke="#94a3b8" stroke-width="1.2"/>
+    <circle cx="148" cy="88" r="10" fill="#cbd5e1"/>
+    <!-- Blue Laser Containment Sheet Over Ovomorph Clutch -->
+    <line x1="16" y1="138" x2="304" y2="138" stroke="#38bdf8" stroke-width="2.5" opacity="0.85"/>
+    <rect x="16" y="136" width="288" height="8" fill="#0ea5e9" opacity="0.25"/>
+    <g fill="#1e293b" stroke="#38bdf8" stroke-width="0.9">
+      <ellipse cx="78" cy="158" rx="8" ry="11"/><ellipse cx="114" cy="160" rx="8" ry="11"/>
+      <ellipse cx="160" cy="158" rx="9" ry="12"/><ellipse cx="206" cy="160" rx="8" ry="11"/><ellipse cx="242" cy="158" rx="8" ry="11"/>
+    </g>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#7dd3fc" letter-spacing="2">LV-426 // SPACE JOCKEY DERELICT 1979</text>
+  </svg>`,
+
+  yautja_prime_arena: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Yautja Prime Sacred Coliseum">
+    <defs>
+      <linearGradient id="yp-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#3b0d0c"/>
+        <stop offset="55%" stop-color="#5c1d0c"/>
+        <stop offset="100%" stop-color="#140604"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#yp-bg)"/>
+    <!-- Binary Suns of Yautja Prime -->
+    <circle cx="226" cy="52" r="24" fill="#f97316" opacity="0.72"/>
+    <circle cx="266" cy="66" r="11" fill="#fde047" opacity="0.8"/>
+    <!-- Obsidian Coliseum Tiers & Sacred Flame Braziers -->
+    <polygon points="24,154 58,92 262,92 296,154" fill="#1c1917" stroke="#d97706" stroke-width="1.6"/>
+    <polygon points="68,154 92,112 228,112 252,154" fill="#292524" stroke="#f59e0b" stroke-width="1.2"/>
+    <polygon points="84,86 92,68 100,86" fill="#fb923c"/><polygon points="220,86 228,68 236,86" fill="#fb923c"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.45"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fcd34d" letter-spacing="2">YAUTJA PRIME // GRAND RITE COLISEUM</text>
+  </svg>`,
+
+  ryushi_desert_outpost: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Ryushi Prosperity Wells Desert Outpost 1989">
+    <defs>
+      <linearGradient id="ryu-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#451a03"/>
+        <stop offset="55%" stop-color="#7c2d12"/>
+        <stop offset="100%" stop-color="#1c0a03"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#ryu-bg)"/>
+    <!-- Red Sandstone Mesas & Twin Moons -->
+    <circle cx="78" cy="48" r="14" fill="#fed7aa" opacity="0.65"/>
+    <circle cx="106" cy="40" r="7" fill="#fdba74" opacity="0.55"/>
+    <polygon points="0,142 36,94 94,94 122,142" fill="#431407"/>
+    <polygon points="198,142 226,86 286,86 320,142" fill="#431407"/>
+    <!-- Prosperity Wells Ranch Dome & Perimeter Pylons -->
+    <path d="M118 142 A42 28 0 0 1 202 142 Z" fill="#292524" stroke="#fb923c" stroke-width="1.5"/>
+    <line x1="72" y1="124" x2="72" y2="152" stroke="#fdba74" stroke-width="2"/>
+    <line x1="248" y1="124" x2="248" y2="152" stroke="#fdba74" stroke-width="2"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fed7aa" letter-spacing="2">RYUSHI // PROSPERITY WELLS OUTPOST</text>
+  </svg>`,
+
+  bg386_freya_prospect: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="BG-386 Freya Prospect Jungle & Pyramid 2010">
+    <defs>
+      <linearGradient id="bg386-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0c261d"/>
+        <stop offset="55%" stop-color="#133a2c"/>
+        <stop offset="100%" stop-color="#05120d"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#bg386-sky)"/>
+    <!-- Ancient Yautja Jungle Pyramid Behind Weyland-Yutani Refinery Tower -->
+    <polygon points="160,44 92,146 228,146" fill="#1b2e26" stroke="#34d399" stroke-width="1.2"/>
+    <rect x="232" y="60" width="32" height="86" fill="#1e293b" stroke="#eab308" stroke-width="1.4"/>
+    <line x1="248" y1="60" x2="248" y2="36" stroke="#eab308" stroke-width="2"/>
+    <circle cx="248" cy="36" r="3" fill="#ef4444"/>
+    <!-- Jungle Swamp Canopy Foreground -->
+    <path d="M0 146 Q90 138 160 148 T320 144 L320 180 L0 180 Z" fill="#04100b"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#10b981" stroke-width="1" opacity="0.4"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#6ee7b7" letter-spacing="2">BG-386 // FREYA&apos;S PROSPECT &amp; PYRAMID</text>
+  </svg>`
+};
+
+BIOME_MINIATURE_ILLUSTRATIONS.val_verde_jungle = BIOME_MINIATURE_ILLUSTRATIONS.val_verde_1987;
+BIOME_MINIATURE_ILLUSTRATIONS.la_rooftops = BIOME_MINIATURE_ILLUSTRATIONS.los_angeles_1997;
+BIOME_MINIATURE_ILLUSTRATIONS.game_preserve_planet = BIOME_MINIATURE_ILLUSTRATIONS.game_preserve_2010;
+BIOME_MINIATURE_ILLUSTRATIONS.charon_rogue_base = BIOME_MINIATURE_ILLUSTRATIONS.charon_hive_core;
+BIOME_MINIATURE_ILLUSTRATIONS.hadleys_hope_colony = BIOME_MINIATURE_ILLUSTRATIONS.lv426_colony;
+BIOME_MINIATURE_ILLUSTRATIONS.gateway_station_labs = BIOME_MINIATURE_ILLUSTRATIONS.gateway_station;
+
+/* =========================================================================
+   3. DEDICATED TACTICAL ICONS (SQUARE 64x64 DIÉGÉTIQUES)
+   ========================================================================= */
+
+export const DEDICATED_TACTICAL_ICONS = {
+  /* --- ARMES PRINCIPALES --- */
+  wristblades: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Wristblades">
+    <defs>
+      <linearGradient id="ico-wb" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="50%" stop-color="#90a4ae"/>
+        <stop offset="100%" stop-color="#37474f"/>
+      </linearGradient>
+    </defs>
+    <!-- Gauntlet Base -->
+    <rect x="8" y="38" width="48" height="18" rx="3" fill="#212529" stroke="#495057" stroke-width="1.5"/>
+    <rect x="14" y="42" width="10" height="10" fill="#ff3333" opacity="0.8"/>
+    <!-- Dual Extended Serrated Blades -->
+    <polygon points="22,38 22,8 26,14 26,38" fill="url(#ico-wb)" stroke="#b0bec5" stroke-width="0.8"/>
+    <polygon points="38,38 38,8 42,14 42,38" fill="url(#ico-wb)" stroke="#b0bec5" stroke-width="0.8"/>
+    <!-- Targeting Laser Line -->
+    <line x1="32" y1="44" x2="32" y2="4" stroke="#ff0000" stroke-width="1.5" stroke-dasharray="2 2"/>
+    <circle cx="32" cy="4" r="1.5" fill="#ff0000"/>
+  </svg>`,
+
+  combistick: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Combistick">
+    <!-- Telescoping Shaft -->
+    <line x1="10" y1="54" x2="54" y2="10" stroke="#78909c" stroke-width="3"/>
+    <line x1="26" y1="38" x2="38" y2="26" stroke="#cfd8dc" stroke-width="5"/>
+    <!-- Double Spearheads -->
+    <polygon points="54,10 60,4 50,14" fill="#00e5ff" stroke="#ffffff" stroke-width="0.8"/>
+    <polygon points="10,54 4,60 14,50" fill="#00e5ff" stroke="#ffffff" stroke-width="0.8"/>
+    <!-- Energy Spark at Tips -->
+    <circle cx="58" cy="6" r="2.5" fill="#00e5ff"/>
+    <circle cx="6" cy="58" r="2.5" fill="#00e5ff"/>
+  </svg>`,
+
+  katana: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Katana">
+    <!-- Curved Blade -->
+    <path d="M14 52 Q32 30 52 10" stroke="#ffffff" stroke-width="2.5" fill="none"/>
+    <path d="M16 54 Q34 32 54 12" stroke="#b0bec5" stroke-width="1" fill="none"/>
+    <!-- Tsuba & Tsuka Handle -->
+    <line x1="12" y1="50" x2="16" y2="54" stroke="#ffd700" stroke-width="3"/>
+    <line x1="6" y1="58" x2="13" y2="51" stroke="#b71c1c" stroke-width="4"/>
+    <!-- Red Slash Glow Arc -->
+    <path d="M22 42 Q40 22 58 6" stroke="#ff1a1a" stroke-width="1" stroke-dasharray="3 2" fill="none" opacity="0.7"/>
+  </svg>`,
+
+  alpha_sickle: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Alpha Sickle">
+    <!-- Bone Handle -->
+    <line x1="16" y1="52" x2="26" y2="34" stroke="#8d7f71" stroke-width="4.5"/>
+    <!-- Curved Primitive Bone Blade -->
+    <path d="M24 36 Q38 12 54 18 Q44 34 26 36 Z" fill="#f5ebe0" stroke="#a89f91" stroke-width="1.2"/>
+    <!-- Serrated Teeth -->
+    <polygon points="36,22 40,26 36,26" fill="#6b6357"/>
+    <polygon points="44,22 48,26 44,26" fill="#6b6357"/>
+  </svg>`,
+
+  viking_axe: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Viking Axe">
+    <!-- Wooden Shaft -->
+    <line x1="14" y1="54" x2="44" y2="14" stroke="#6d4c41" stroke-width="4"/>
+    <!-- Twin-Bearded Heavy Axe Head -->
+    <path d="M38 20 Q56 8 58 24 Q48 24 40 26 Z" fill="#b0bec5" stroke="#37474f" stroke-width="1"/>
+    <path d="M34 26 Q24 38 18 24 Q30 20 36 22 Z" fill="#90a4ae" stroke="#37474f" stroke-width="1"/>
+    <circle cx="39" cy="21" r="2" fill="#00e5ff"/>
+  </svg>`,
+
+  broadsword: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Ceremonial Broadsword">
+    <!-- Heavy Blade -->
+    <polygon points="32,6 38,18 36,44 28,44 26,18" fill="#cfd8dc" stroke="#546e7a" stroke-width="1.2"/>
+    <line x1="32" y1="12" x2="32" y2="42" stroke="#37474f" stroke-width="1.5"/>
+    <!-- Crossguard & Pommel -->
+    <rect x="20" y="44" width="24" height="4" rx="1" fill="#78909c" stroke="#37474f"/>
+    <rect x="30" y="48" width="4" height="10" fill="#455a64"/>
+    <circle cx="32" cy="59" r="2.5" fill="#ffd700"/>
+  </svg>`,
+
+  tri_maul: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Tri-Maul">
+    <!-- Shaft -->
+    <line x1="32" y1="60" x2="32" y2="22" stroke="#546e7a" stroke-width="3"/>
+    <!-- Triangular Triple-Bladed Head -->
+    <polygon points="32,8 46,24 18,24" fill="#90a4ae" stroke="#37474f" stroke-width="1.5"/>
+    <polygon points="32,14 40,22 24,22" fill="#00e5ff" opacity="0.8"/>
+  </svg>`,
+
+  super_cleaver: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Super Cleaver">
+    <!-- Heavy Cleaver Blade -->
+    <path d="M12 48 L18 20 L52 14 L46 44 Z" fill="#b0bec5" stroke="#37474f" stroke-width="1.5"/>
+    <path d="M22 22 L48 18" stroke="#ff3333" stroke-width="1.5"/>
+    <!-- Handle -->
+    <rect x="8" y="46" width="10" height="12" rx="2" fill="#212529" stroke="#495057"/>
+  </svg>`,
+
+  naru_axe: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Naru Flint Tomahawk">
+    <!-- Antler / Bone Haft -->
+    <line x1="16" y1="54" x2="42" y2="18" stroke="#b08968" stroke-width="4"/>
+    <!-- Chipped Flint Axe Head with Sinew Wrap -->
+    <polygon points="40,16 56,12 50,28 36,24" fill="#5c5552" stroke="#3d3735" stroke-width="1.2"/>
+    <!-- Cord Bindings -->
+    <line x1="37" y1="18" x2="43" y2="24" stroke="#d4a373" stroke-width="2"/>
+    <line x1="43" y1="18" x2="37" y2="24" stroke="#d4a373" stroke-width="2"/>
+  </svg>`,
+
+  /* --- ARMES SECONDAIRES --- */
+  smart_disc: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Smart-Disc">
+    <!-- Circular Disc Outer Ring -->
+    <circle cx="32" cy="32" r="24" fill="#212529" stroke="#78909c" stroke-width="2"/>
+    <!-- Extended Perimeter Razor Blades -->
+    <path d="M32 8 Q44 14 56 32 Q44 50 32 56 Q20 50 8 32 Q20 14 32 8 Z" fill="none" stroke="#00e5ff" stroke-width="1.8"/>
+    <!-- Central Gripping Holes -->
+    <circle cx="28" cy="28" r="3" fill="#00e5ff"/>
+    <circle cx="36" cy="28" r="3" fill="#00e5ff"/>
+    <circle cx="32" cy="36" r="3" fill="#00e5ff"/>
+  </svg>`,
+
+  shuriken: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="6-Blade Shuriken">
+    <!-- 6 Expanding Blades -->
+    <g transform="translate(32, 32)" fill="#cfd8dc" stroke="#455a64" stroke-width="1">
+      <path d="M0 -6 L4 -26 L-2 -18 Z"/>
+      <path d="M0 -6 L4 -26 L-2 -18 Z" transform="rotate(60)"/>
+      <path d="M0 -6 L4 -26 L-2 -18 Z" transform="rotate(120)"/>
+      <path d="M0 -6 L4 -26 L-2 -18 Z" transform="rotate(180)"/>
+      <path d="M0 -6 L4 -26 L-2 -18 Z" transform="rotate(240)"/>
+      <path d="M0 -6 L4 -26 L-2 -18 Z" transform="rotate(300)"/>
+    </g>
+    <!-- Center Core -->
+    <circle cx="32" cy="32" r="6" fill="#ff3333" stroke="#ffffff" stroke-width="1"/>
+  </svg>`,
+
+  compound_bow: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Compound Bow">
+    <!-- Bow Riser & Limbs -->
+    <path d="M22 8 Q38 32 22 56" stroke="#455a64" stroke-width="4" fill="none"/>
+    <!-- Pulleys / Cams -->
+    <circle cx="22" cy="8" r="4" fill="#ffd700"/>
+    <circle cx="22" cy="56" r="4" fill="#ffd700"/>
+    <!-- Cable Strings & Arrow -->
+    <line x1="22" y1="8" x2="42" y2="32" stroke="#b0bec5" stroke-width="1.2"/>
+    <line x1="22" y1="56" x2="42" y2="32" stroke="#b0bec5" stroke-width="1.2"/>
+    <line x1="16" y1="32" x2="54" y2="32" stroke="#00e5ff" stroke-width="2"/>
+    <polygon points="54,32 48,28 48,36" fill="#00e5ff"/>
+  </svg>`,
+
+  plasma_whip: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Plasma Whip">
+    <!-- Vertebrae Coiled Metallic Whip -->
+    <path d="M12 52 Q28 50 32 36 Q36 20 48 18 Q54 18 56 12" stroke="#00e5ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>
+    <!-- Handle -->
+    <rect x="8" y="48" width="8" height="8" rx="2" fill="#37474f" stroke="#00e5ff"/>
+    <!-- Plasma Sparks -->
+    <circle cx="56" cy="12" r="3" fill="#ffffff"/>
+    <circle cx="32" cy="36" r="2" fill="#00ffff"/>
+  </svg>`,
+
+  crossbow: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Feral Bolt Launcher Crossbow">
+    <!-- Stock / Launcher Frame -->
+    <rect x="28" y="16" width="8" height="40" rx="2" fill="#42281c" stroke="#7f5539"/>
+    <!-- Curved Front Prods -->
+    <path d="M10 24 Q32 14 54 24" stroke="#a89f91" stroke-width="3" fill="none"/>
+    <!-- Tri-Laser Targeting Emitter -->
+    <circle cx="32" cy="18" r="2" fill="#ff7700"/>
+    <line x1="32" y1="18" x2="32" y2="6" stroke="#ff7700" stroke-width="1.5" stroke-dasharray="2 2"/>
+  </svg>`,
+
+  speargun: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Needle Speargun">
+    <!-- Barrel & Stock -->
+    <rect x="6" y="32" width="46" height="6" fill="#37474f" stroke="#263238"/>
+    <rect x="10" y="38" width="10" height="12" fill="#212529"/>
+    <!-- Optical Scope -->
+    <rect x="18" y="24" width="22" height="5" fill="#78909c" stroke="#455a64"/>
+    <circle cx="40" cy="26" r="1.5" fill="#ff0000"/>
+    <!-- Needle Flechette Tip -->
+    <line x1="52" y1="35" x2="60" y2="35" stroke="#ffffff" stroke-width="1.8"/>
+  </svg>`,
+
+  taabe_bow: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Taabe Comanche Bow">
+    <!-- Traditional Curved Wooden Bow -->
+    <path d="M20 10 Q42 32 20 54" stroke="#8d5b4c" stroke-width="3" fill="none"/>
+    <line x1="20" y1="10" x2="20" y2="54" stroke="#d4a373" stroke-width="1.2"/>
+    <!-- Obsidian Feathered Arrow -->
+    <line x1="14" y1="32" x2="48" y2="32" stroke="#5c4033" stroke-width="2"/>
+    <polygon points="48,32 42,29 42,35" fill="#1b120c"/>
+  </svg>`,
+
+  /* --- GADGETS --- */
+  medicomp: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Medicomp Kit">
+    <!-- Medical Injection Cylinder -->
+    <rect x="18" y="16" width="28" height="32" rx="4" fill="#263238" stroke="#00e5ff" stroke-width="1.8"/>
+    <!-- Cross Symbol -->
+    <rect x="28" y="24" width="8" height="16" fill="#00e5ff"/>
+    <rect x="24" y="28" width="16" height="8" fill="#00e5ff"/>
+    <!-- Needle Vial / Gauge -->
+    <rect x="28" y="8" width="8" height="8" fill="#90a4ae"/>
+    <line x1="32" y1="8" x2="32" y2="4" stroke="#ffffff" stroke-width="1.5"/>
+  </svg>`,
+
+  bear_trap: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Steel Bear Trap">
+    <!-- Circular Base & Spring -->
+    <circle cx="32" cy="34" r="20" fill="none" stroke="#546e7a" stroke-width="2.5"/>
+    <circle cx="32" cy="34" r="6" fill="#ff9900"/>
+    <!-- Jagged Steel Jaws -->
+    <path d="M14 26 L18 20 L22 26 L26 20 L30 26 L34 20 L38 26 L42 20 L46 26" stroke="#b0bec5" stroke-width="2" fill="none"/>
+    <path d="M14 42 L18 48 L22 42 L26 48 L30 42 L34 48 L38 42 L42 48 L46 42" stroke="#b0bec5" stroke-width="2" fill="none"/>
+  </svg>`,
+
+  acid_solvent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Acid Solvent Flask">
+    <!-- Glass Flask Body -->
+    <polygon points="26,16 38,16 50,48 14,48" fill="#0d2b1d" stroke="#00ff66" stroke-width="1.8"/>
+    <rect x="28" y="8" width="8" height="8" fill="#37474f" stroke="#00ff66"/>
+    <!-- Glowing Neon Acid Liquid -->
+    <polygon points="17,45 47,45 42,32 22,32" fill="#00ff66" opacity="0.8"/>
+    <!-- Skull / Hazard Marker -->
+    <circle cx="32" cy="38" r="2" fill="#000"/>
+  </svg>`,
+
+  nuke: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Wrist Computer Nuke">
+    <!-- Gauntlet LCD Module -->
+    <rect x="8" y="14" width="48" height="36" rx="4" fill="#1a0505" stroke="#ff1a1a" stroke-width="2"/>
+    <!-- Radiation Trefoil Glyph -->
+    <circle cx="32" cy="32" r="5" fill="#ff1a1a"/>
+    <path d="M32 32 L22 18 A12 12 0 0 1 42 18 Z" fill="#ff1a1a"/>
+    <path d="M32 32 L44 38 A12 12 0 0 1 34 50 Z" fill="#ff1a1a"/>
+    <path d="M32 32 L20 38 A12 12 0 0 0 30 50 Z" fill="#ff1a1a"/>
+    <circle cx="32" cy="32" r="2" fill="#000"/>
+  </svg>`,
+
+  netgun: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Razor Netgun">
+    <!-- Multi-Barrel Nozzle -->
+    <polygon points="12,24 28,16 28,48 12,40" fill="#37474f" stroke="#607d8b" stroke-width="1.5"/>
+    <circle cx="28" cy="32" r="4" fill="#212529"/>
+    <!-- Expanding Razor Diamond Mesh Net -->
+    <g stroke="#00e5ff" stroke-width="1.5" fill="none">
+      <polygon points="40,20 54,32 40,44 28,32"/>
+      <line x1="34" y1="26" x2="48" y2="38"/>
+      <line x1="48" y1="26" x2="34" y2="38"/>
+    </g>
+  </svg>`,
+
+  plasma_mines: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Plasma Trip-Mines">
+    <!-- Spiked Circular Mine Disc -->
+    <circle cx="32" cy="32" r="14" fill="#212529" stroke="#00e5ff" stroke-width="2"/>
+    <!-- 3 Triangular Anchor Spikes -->
+    <polygon points="32,8 36,18 28,18" fill="#78909c"/>
+    <polygon points="50,44 42,38 46,48" fill="#78909c"/>
+    <polygon points="14,44 22,38 18,48" fill="#78909c"/>
+    <!-- Central Laser Emitter -->
+    <circle cx="32" cy="32" r="4" fill="#00e5ff"/>
+  </svg>`,
+
+  emp_mine: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="EMP Sonic Mine">
+    <!-- Central Canister -->
+    <circle cx="32" cy="32" r="8" fill="#263238" stroke="#38bdf8" stroke-width="2"/>
+    <!-- Concentric Shockwave Rings -->
+    <circle cx="32" cy="32" r="16" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <circle cx="32" cy="32" r="24" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 4"/>
+  </svg>`,
+
+  audio_lure: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Audio Lure Mimicry">
+    <!-- Speaker / Resonator Core -->
+    <polygon points="12,24 24,24 38,12 38,52 24,40 12,40" fill="#37474f" stroke="#00e5ff" stroke-width="1.5"/>
+    <!-- Sound Waves -->
+    <path d="M44 22 Q52 32 44 42" stroke="#00e5ff" stroke-width="2" fill="none"/>
+    <path d="M50 16 Q62 32 50 48" stroke="#00e5ff" stroke-width="2" fill="none"/>
+  </svg>`,
+
+  falcon_drone: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Falcon Drone">
+    <!-- Delta Wings Silhouette -->
+    <polygon points="32,12 56,36 38,36 32,54 26,36 8,36" fill="#37474f" stroke="#00e5ff" stroke-width="1.5"/>
+    <!-- Central Optic Scanner -->
+    <circle cx="32" cy="24" r="3" fill="#ff0000"/>
+  </svg>`,
+
+  holo_decoy: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Holographic Decoy">
+    <!-- Projector Base -->
+    <rect x="22" y="46" width="20" height="8" rx="2" fill="#263238" stroke="#00e5ff"/>
+    <!-- Holographic Phantom Silhouette -->
+    <polygon points="32,10 40,20 36,36 28,36 24,20" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="2 2"/>
+    <!-- Projection Beams -->
+    <line x1="24" y1="46" x2="28" y2="36" stroke="#00e5ff" stroke-width="1" opacity="0.6"/>
+    <line x1="40" y1="46" x2="36" y2="36" stroke="#00e5ff" stroke-width="1" opacity="0.6"/>
+  </svg>`,
+
+  /* --- SOUTIENS & TACTIQUES --- */
+  m577_apc: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="M577 APC">
+    <!-- Armored Hull -->
+    <polygon points="8,40 18,24 48,24 58,34 58,44 8,44" fill="#37474f" stroke="#78909c" stroke-width="1.5"/>
+    <!-- Roof Dual Cannon Turret -->
+    <polygon points="40,24 46,18 52,24" fill="#263238"/>
+    <line x1="46" y1="20" x2="60" y2="18" stroke="#00e5ff" stroke-width="2"/>
+    <!-- Massive All-Terrain Wheels -->
+    <circle cx="18" cy="46" r="6" fill="#111" stroke="#546e7a" stroke-width="2"/>
+    <circle cx="48" cy="46" r="6" fill="#111" stroke="#546e7a" stroke-width="2"/>
+  </svg>`,
+
+  cheyenne_dropship: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="UD-4L Cheyenne Dropship">
+    <!-- Angular Wings & Fuselage -->
+    <polygon points="32,10 42,26 60,34 44,38 38,54 26,54 20,38 4,34 22,26" fill="#2d3748" stroke="#00e5ff" stroke-width="1.5"/>
+    <!-- Cockpit Canopy -->
+    <polygon points="32,16 36,26 28,26" fill="#ffaa00"/>
+    <!-- Rocket Pod Sponsons -->
+    <rect x="10" y="32" width="6" height="10" fill="#718096"/>
+    <rect x="48" y="32" width="6" height="10" fill="#718096"/>
+  </svg>`,
+
+  sentry_gun: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="UA 571-C Sentry Gun">
+    <!-- Tripod Legs -->
+    <line x1="32" y1="36" x2="14" y2="54" stroke="#4a5568" stroke-width="3"/>
+    <line x1="32" y1="36" x2="50" y2="54" stroke="#4a5568" stroke-width="3"/>
+    <line x1="32" y1="36" x2="32" y2="56" stroke="#4a5568" stroke-width="2.5"/>
+    <!-- Dual Barrels & Receiver -->
+    <rect x="22" y="24" width="20" height="14" rx="2" fill="#2d3748" stroke="#718096" stroke-width="1.2"/>
+    <line x1="42" y1="27" x2="56" y2="27" stroke="#cbd5e0" stroke-width="2.5"/>
+    <line x1="42" y1="33" x2="56" y2="33" stroke="#cbd5e0" stroke-width="2.5"/>
+    <!-- Sensor Dome -->
+    <circle cx="28" cy="20" r="3" fill="#ff0000"/>
+  </svg>`,
+
+  orbital_strike: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Orbital Beam Strike">
+    <!-- Reticle Brackets -->
+    <circle cx="32" cy="32" r="22" fill="none" stroke="#ff3333" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <line x1="32" y1="4" x2="32" y2="16" stroke="#ff3333" stroke-width="2"/>
+    <line x1="32" y1="48" x2="32" y2="60" stroke="#ff3333" stroke-width="2"/>
+    <line x1="4" y1="32" x2="16" y2="32" stroke="#ff3333" stroke-width="2"/>
+    <line x1="48" y1="32" x2="60" y2="32" stroke="#ff3333" stroke-width="2"/>
+    <!-- Devastating Central Ion Beam -->
+    <line x1="32" y1="4" x2="32" y2="60" stroke="#ffffff" stroke-width="4"/>
+    <line x1="32" y1="4" x2="32" y2="60" stroke="#00e5ff" stroke-width="8" opacity="0.4"/>
+  </svg>`,
+
+  honor_code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Yautja Honor Crest">
+    <!-- Crossed Hunting Daggers -->
+    <line x1="12" y1="12" x2="52" y2="52" stroke="#b0bec5" stroke-width="3"/>
+    <line x1="52" y1="12" x2="12" y2="52" stroke="#b0bec5" stroke-width="3"/>
+    <!-- Clan Crest Shield with Blood Mark -->
+    <polygon points="32,16 46,26 42,46 32,54 22,46 18,26" fill="#1a202c" stroke="#ffb703" stroke-width="2"/>
+    <circle cx="32" cy="34" r="5" fill="#ff1a1a"/>
+  </svg>`,
+
+  thermal_vision: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Thermal Multi-Vision">
+    <!-- Visor Eye Frame -->
+    <ellipse cx="32" cy="32" rx="24" ry="14" fill="#001133" stroke="#00e5ff" stroke-width="2"/>
+    <!-- Heatmap Gradient Waves -->
+    <path d="M14 32 Q24 24 32 32 T50 32" stroke="#ff0055" stroke-width="2.5" fill="none"/>
+    <path d="M18 36 Q26 28 32 36 T46 36" stroke="#ffcc00" stroke-width="2" fill="none"/>
+    <!-- Tri-Laser Targeting Triangle -->
+    <circle cx="32" cy="24" r="2" fill="#ff0000"/>
+    <circle cx="28" cy="30" r="2" fill="#ff0000"/>
+    <circle cx="36" cy="30" r="2" fill="#ff0000"/>
+  </svg>`,
+
+  neuro_scan: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Neuro Scan Biomarker">
+    <!-- Brain / Synaptic Grid -->
+    <circle cx="32" cy="32" r="20" fill="none" stroke="#a855f7" stroke-width="1.5"/>
+    <path d="M20 32 Q26 20 38 22 Q46 28 42 40 Q32 46 22 38" fill="none" stroke="#c084fc" stroke-width="2"/>
+    <!-- Pulse Waves -->
+    <circle cx="32" cy="30" r="3" fill="#e879f9"/>
+    <circle cx="26" cy="36" r="2" fill="#38bdf8"/>
+    <circle cx="38" cy="38" r="2" fill="#38bdf8"/>
+  </svg>`,
+
+  bio_mask: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Yautja Bio-Mask">
+    <!-- Iconic Helmet Contour -->
+    <polygon points="32,8 46,16 50,30 42,48 32,56 22,48 14,30 18,16" fill="#37474f" stroke="#90a4ae" stroke-width="2"/>
+    <!-- Narrow Angled Eye Slits -->
+    <polygon points="22,30 30,32 29,35 21,33" fill="#00e5ff"/>
+    <polygon points="42,30 34,32 35,35 43,33" fill="#00e5ff"/>
+    <!-- Triple Laser Dot Emitter -->
+    <circle cx="44" cy="22" r="1" fill="#ff0000"/>
+    <circle cx="47" cy="20" r="1" fill="#ff0000"/>
+    <circle cx="46" cy="24" r="1" fill="#ff0000"/>
+  </svg>`,
+
+  heartbeat_ecg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Biometric ECG Pulse">
+    <!-- Monitor Bezel -->
+    <rect x="6" y="14" width="52" height="36" rx="4" fill="#030712" stroke="#22c55e" stroke-width="1.8"/>
+    <!-- Sharp QRS Heartbeat Pulse Spike -->
+    <polyline points="10,32 24,32 28,18 34,44 38,28 42,32 54,32" stroke="#22c55e" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+    <!-- Heart Icon Mini -->
+    <path d="M46 20 C46 18 43 17 42 19 C41 17 38 18 38 20 C38 23 42 25 42 25 C42 25 46 23 46 20 Z" fill="#ef4444"/>
+  </svg>`,
+
+  bolt_gun: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Seegson Tungsten Bolt Gun">
+    <rect x="10" y="26" width="34" height="14" rx="2" fill="#78350f" stroke="#fb923c" stroke-width="1.8"/>
+    <rect x="14" y="40" width="10" height="14" rx="2" fill="#292524" stroke="#78716c"/>
+    <line x1="44" y1="33" x2="58" y2="33" stroke="#fef08a" stroke-width="3.2"/>
+    <circle cx="24" cy="33" r="3" fill="#fb923c"/>
+  </svg>`,
+
+  smartgun: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="USCM M56 Smartgun">
+    <rect x="8" y="28" width="32" height="10" rx="2" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.6"/>
+    <line x1="40" y1="31" x2="58" y2="31" stroke="#cbd5e1" stroke-width="2.5"/>
+    <line x1="40" y1="36" x2="56" y2="36" stroke="#94a3b8" stroke-width="2"/>
+    <path d="M18 28 L24 18 L34 18" stroke="#38bdf8" stroke-width="2" fill="none"/>
+    <circle cx="36" cy="18" r="2.5" fill="#22c55e"/>
+  </svg>`,
+
+  warhorn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Yautja Ancestral Warhorn">
+    <path d="M12 44 Q24 46 36 32 Q44 20 48 12 L54 18 Q48 34 34 46 Q22 54 10 50 Z" fill="#d6ccc2" stroke="#b45309" stroke-width="1.8"/>
+    <path d="M50 26 Q58 32 52 40" stroke="#f59e0b" stroke-width="2" fill="none"/>
+  </svg>`,
+
+  shield: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Feral Expandable Shield">
+    <polygon points="32,6 52,18 48,44 32,58 16,44 12,18" fill="#43281c" stroke="#e6ccb2" stroke-width="2"/>
+    <line x1="32" y1="10" x2="32" y2="54" stroke="#f59e0b" stroke-width="2"/>
+    <line x1="16" y1="26" x2="48" y2="26" stroke="#b08968" stroke-width="1.5"/>
+  </svg>`,
+
+  cloak_state: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Active Optical Camouflage">
+    <polygon points="32,8 52,32 32,56 12,32" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 2"/>
+    <polygon points="32,16 44,32 32,48 20,32" fill="#0ea5e9" opacity="0.28"/>
+    <circle cx="32" cy="32" r="4" fill="#e0f2fe"/>
+  </svg>`,
+
+  parry_state: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Wristblade Parry & Riposte">
+    <line x1="12" y1="52" x2="52" y2="12" stroke="#f8fafc" stroke-width="3.5"/>
+    <line x1="12" y1="12" x2="52" y2="52" stroke="#cbd5e1" stroke-width="3.5"/>
+    <circle cx="32" cy="32" r="7" fill="#f59e0b"/>
+  </svg>`,
+
+  mud_state: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Thermal Mud Camouflage">
+    <path d="M32 10 C20 26 16 36 16 44 A16 16 0 0 0 48 44 C48 36 44 26 32 10 Z" fill="#78350f" stroke="#d97706" stroke-width="1.8"/>
+    <path d="M24 42 Q32 48 40 42" stroke="#fcd34d" stroke-width="1.5" fill="none"/>
+  </svg>`,
+
+  acid_state: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Xenomorph Acid Corrosion">
+    <circle cx="32" cy="30" r="16" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+    <path d="M24 44 L22 56 M32 46 L32 58 M40 44 L42 55" stroke="#84cc16" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="27" cy="28" r="2.5" fill="#bef264"/><circle cx="37" cy="28" r="2.5" fill="#bef264"/>
+  </svg>`,
+
+  target_lock: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="Tri-Laser Target Lock">
+    <polygon points="32,12 50,44 14,44" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 2"/>
+    <circle cx="32" cy="14" r="3.5" fill="#ff1a1a"/>
+    <circle cx="16" cy="43" r="3.5" fill="#ff1a1a"/>
+    <circle cx="48" cy="43" r="3.5" fill="#ff1a1a"/>
+  </svg>`,
+
+  period_1719: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="1719 Period Fidelity">
+    <circle cx="32" cy="32" r="22" fill="#29170e" stroke="#f59e0b" stroke-width="2"/>
+    <path d="M22 44 Q32 20 44 16 Q40 32 22 44 Z" fill="#fde68a"/>
+  </svg>`
+};
+
+/* Aliases & Armory Completions */
+DEDICATED_TACTICAL_ICONS.single_scythe = DEDICATED_TACTICAL_ICONS.super_cleaver;
+DEDICATED_TACTICAL_ICONS.daggers = DEDICATED_TACTICAL_ICONS.wristblades;
+DEDICATED_TACTICAL_ICONS.war_club = DEDICATED_TACTICAL_ICONS.naru_axe;
+DEDICATED_TACTICAL_ICONS.feral_shield = DEDICATED_TACTICAL_ICONS.shield;
+DEDICATED_TACTICAL_ICONS.pirate_hook = DEDICATED_TACTICAL_ICONS.alpha_sickle;
+DEDICATED_TACTICAL_ICONS.glaive = DEDICATED_TACTICAL_ICONS.combistick;
+DEDICATED_TACTICAL_ICONS.mines = DEDICATED_TACTICAL_ICONS.plasma_mines;
+DEDICATED_TACTICAL_ICONS.nuke_gauntlet = DEDICATED_TACTICAL_ICONS.nuke;
+DEDICATED_TACTICAL_ICONS.cloak = DEDICATED_TACTICAL_ICONS.cloak_state;
+DEDICATED_TACTICAL_ICONS.thermal_mask = DEDICATED_TACTICAL_ICONS.thermal_vision;
+DEDICATED_TACTICAL_ICONS.plasma_turret = DEDICATED_TACTICAL_ICONS.sentry_gun;
+DEDICATED_TACTICAL_ICONS.plasma_caster = DEDICATED_TACTICAL_ICONS.orbital_strike;
+DEDICATED_TACTICAL_ICONS.plasma_cannon = DEDICATED_TACTICAL_ICONS.orbital_strike;
+DEDICATED_TACTICAL_ICONS.dual_caster = DEDICATED_TACTICAL_ICONS.orbital_strike;
+DEDICATED_TACTICAL_ICONS.dual_plasma = DEDICATED_TACTICAL_ICONS.orbital_strike;
+DEDICATED_TACTICAL_ICONS.plasma_pistol = DEDICATED_TACTICAL_ICONS.speargun;
+DEDICATED_TACTICAL_ICONS.gatling_plasma = DEDICATED_TACTICAL_ICONS.sentry_gun;
+DEDICATED_TACTICAL_ICONS.burner_rifle = DEDICATED_TACTICAL_ICONS.speargun;
+DEDICATED_TACTICAL_ICONS.pathogen = DEDICATED_TACTICAL_ICONS.acid_solvent;
+DEDICATED_TACTICAL_ICONS.musou = DEDICATED_TACTICAL_ICONS.honor_code;
+
+/* HUD Ability Slot & Clan Forge Icon Mappings */
+Object.assign(DEDICATED_TACTICAL_ICONS, {
+  'slot-fps': DEDICATED_TACTICAL_ICONS.bio_mask,
+  'slot-perch': DEDICATED_TACTICAL_ICONS.falcon_drone,
+  'slot-shield': DEDICATED_TACTICAL_ICONS.crossbow,
+  'slot-combistick': DEDICATED_TACTICAL_ICONS.combistick,
+  'slot-shuriken': DEDICATED_TACTICAL_ICONS.shuriken,
+  'slot-whip': DEDICATED_TACTICAL_ICONS.plasma_whip,
+  'slot-pathogen': DEDICATED_TACTICAL_ICONS.acid_solvent,
+  'slot-flechette': DEDICATED_TACTICAL_ICONS.speargun,
+  'slot-sentry': DEDICATED_TACTICAL_ICONS.sentry_gun,
+  'slot-falcon': DEDICATED_TACTICAL_ICONS.falcon_drone,
+  'slot-scythe': DEDICATED_TACTICAL_ICONS.alpha_sickle,
+  'slot-bow': DEDICATED_TACTICAL_ICONS.compound_bow,
+  'slot-decoy': DEDICATED_TACTICAL_ICONS.holo_decoy,
+  'slot-glaive': DEDICATED_TACTICAL_ICONS.combistick,
+  'slot-jelly': DEDICATED_TACTICAL_ICONS.medicomp,
+  'slot-emp': DEDICATED_TACTICAL_ICONS.emp_mine,
+  'slot-disc': DEDICATED_TACTICAL_ICONS.smart_disc,
+  'slot-netgun': DEDICATED_TACTICAL_ICONS.netgun,
+  'slot-warhorn': DEDICATED_TACTICAL_ICONS.audio_lure,
+  'slot-hounds': DEDICATED_TACTICAL_ICONS.honor_code,
+  'slot-vision': DEDICATED_TACTICAL_ICONS.thermal_vision,
+  'slot-trax': DEDICATED_TACTICAL_ICONS.neuro_scan,
+  'slot-whirl': DEDICATED_TACTICAL_ICONS.smart_disc,
+  'slot-tripwire': DEDICATED_TACTICAL_ICONS.plasma_mines,
+  'slot-flamer': DEDICATED_TACTICAL_ICONS.orbital_strike,
+  'slot-plasma-pistol': DEDICATED_TACTICAL_ICONS.speargun,
+  'slot-grapple': DEDICATED_TACTICAL_ICONS.wristblades,
+  'slot-exosuit': DEDICATED_TACTICAL_ICONS.bio_mask,
+  'slot-neurotoxin': DEDICATED_TACTICAL_ICONS.acid_solvent,
+  'slot-plasma-scythe': DEDICATED_TACTICAL_ICONS.super_cleaver,
+  'slot-m41a-grenade': DEDICATED_TACTICAL_ICONS.plasma_mines,
+  'slot-scout-beam': DEDICATED_TACTICAL_ICONS.orbital_strike,
+  'slot-m77-gauss': DEDICATED_TACTICAL_ICONS.speargun,
+  'slot-bishop-squad': DEDICATED_TACTICAL_ICONS.neuro_scan,
+  'slot-biomask': DEDICATED_TACTICAL_ICONS.bio_mask,
+  'slot-maul': DEDICATED_TACTICAL_ICONS.tri_maul,
+  'slot-seegson-bolt': DEDICATED_TACTICAL_ICONS.speargun,
+  'slot-sonic-trap': DEDICATED_TACTICAL_ICONS.emp_mine,
+  'slot-shadow-dash': DEDICATED_TACTICAL_ICONS.holo_decoy,
+  'slot-dropship-bombing': DEDICATED_TACTICAL_ICONS.cheyenne_dropship,
+  'slot-dual-plasma': DEDICATED_TACTICAL_ICONS.orbital_strike,
+  'slot-tactical-help': DEDICATED_TACTICAL_ICONS.neuro_scan,
+  'slot-vault': DEDICATED_TACTICAL_ICONS.honor_code,
+  'slot-forge': DEDICATED_TACTICAL_ICONS.tri_maul,
+  'slot-mothership-bridge': DEDICATED_TACTICAL_ICONS.orbital_strike,
+  'slot-pole-vault': DEDICATED_TACTICAL_ICONS.combistick,
+  'slot-wristblade-parry': DEDICATED_TACTICAL_ICONS.wristblades,
+  'slot-vocal-mimicry': DEDICATED_TACTICAL_ICONS.audio_lure,
+  'slot-chest-roar': DEDICATED_TACTICAL_ICONS.honor_code,
+  'slot-cyclone-whirl': DEDICATED_TACTICAL_ICONS.combistick,
+  'slot-smart-disc-multi': DEDICATED_TACTICAL_ICONS.smart_disc,
+  'slot-burner-cannon': DEDICATED_TACTICAL_ICONS.orbital_strike,
+  'slot-sniper-mode': DEDICATED_TACTICAL_ICONS.thermal_vision,
+  'slot-swap': DEDICATED_TACTICAL_ICONS.smart_disc,
+  'btn-forge-combistick': DEDICATED_TACTICAL_ICONS.combistick,
+  'btn-forge-smartdisc': DEDICATED_TACTICAL_ICONS.smart_disc,
+  'btn-forge-plasmacaster': DEDICATED_TACTICAL_ICONS.orbital_strike,
+  'btn-forge-wristblades': DEDICATED_TACTICAL_ICONS.wristblades,
+  'btn-forge-enkidu': DEDICATED_TACTICAL_ICONS.honor_code,
+  'btn-forge-burner-coil': DEDICATED_TACTICAL_ICONS.orbital_strike,
+  'btn-forge-cauterizing': DEDICATED_TACTICAL_ICONS.wristblades,
+  'btn-forge-ceramic-armor': DEDICATED_TACTICAL_ICONS.bio_mask,
+  'btn-forge-dlex-targeting': DEDICATED_TACTICAL_ICONS.thermal_vision,
+  'trophy_harvest': DEDICATED_TACTICAL_ICONS.super_cleaver,
+  'honor_score': DEDICATED_TACTICAL_ICONS.honor_code,
+  'skull_trophies': DEDICATED_TACTICAL_ICONS.super_cleaver,
+  'end-ko-count': DEDICATED_TACTICAL_ICONS.super_cleaver,
+  'end-honor-pts': DEDICATED_TACTICAL_ICONS.honor_code,
+  'end-trophies': DEDICATED_TACTICAL_ICONS.super_cleaver
+});
+
+/* Biome Aliases */
+const BIOME_ALIASES = {
+  val_verde_jungle: 'val_verde_1987',
+  la_rooftops: 'los_angeles_1997',
+  game_preserve_planet: 'game_preserve_2010',
+  charon_rogue_base: 'charon_hive_core',
+  hadleys_hope_colony: 'lv426_colony',
+  gateway_station_labs: 'gateway_station',
+  comanche_camp_1719: 'prey_comanche_territory'
+};
+
+/* =========================================================================
+   4. HELPER FUNCTIONS
+   ========================================================================= */
+
+/**
+ * Returns a high-fidelity SVG illustration for the requested hunter.
+ * @param {string} hunterId
+ * @returns {string} SVG markup
+ */
+export function getHunterIllustration(hunterId) {
+  if (typeof hunterId === 'string' && Object.hasOwn(HUNTER_MINIATURE_ILLUSTRATIONS, hunterId)) {
+    return HUNTER_MINIATURE_ILLUSTRATIONS[hunterId];
+  }
+  return HUNTER_MINIATURE_ILLUSTRATIONS.jungle_hunter;
+}
+
+/**
+ * Returns a panoramic SVG illustration for the requested biome/level.
+ * @param {string} biomeId
+ * @returns {string} SVG markup
+ */
+export function getBiomeIllustration(biomeId) {
+  if (typeof biomeId === 'string') {
+    if (Object.hasOwn(BIOME_MINIATURE_ILLUSTRATIONS, biomeId)) {
+      return BIOME_MINIATURE_ILLUSTRATIONS[biomeId];
+    }
+    const mapped = BIOME_ALIASES[biomeId];
+    if (mapped && Object.hasOwn(BIOME_MINIATURE_ILLUSTRATIONS, mapped)) {
+      return BIOME_MINIATURE_ILLUSTRATIONS[mapped];
+    }
+  }
+  return BIOME_MINIATURE_ILLUSTRATIONS.gunnison_forest;
+}
+
+/**
+ * Returns a dedicated tactical icon SVG for the given weapon, gadget or tactic.
+ * @param {string} itemId
+ * @returns {string} SVG markup
+ */
+export function getDedicatedTacticalIcon(itemId) {
+  if (typeof itemId === 'string' && Object.hasOwn(DEDICATED_TACTICAL_ICONS, itemId)) {
+    return DEDICATED_TACTICAL_ICONS[itemId];
+  }
+  // Generic fallback diegetic tactical reticle
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="slot-icon-svg" role="img" aria-label="${itemId ?? 'Équipement'}">
+    <rect x="12" y="12" width="40" height="40" rx="4" fill="#111827" stroke="#00e5ff" stroke-width="1.5"/>
+    <circle cx="32" cy="32" r="8" fill="none" stroke="#ff0055" stroke-width="2"/>
+    <line x1="32" y1="18" x2="32" y2="46" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="18" y1="32" x2="46" y2="32" stroke="#00e5ff" stroke-width="1"/>
+  </svg>`;
+}
+
+export const getTacticalIcon = getDedicatedTacticalIcon;
+
+/**
+ * Renders a complete AAA modern tactical square slot with glassmorphism,
+ * cyber-brackets, tier badge, scanlines, and the dedicated vector icon.
+ * @param {string} itemId
+ * @param {object} [options]
+ * @returns {string} HTML markup
+ */
+export function renderModernSquareSlot(itemId, options = {}) {
+  const {
+    label = '',
+    category = 'tactical',
+    tier = 'standard',
+    active = false,
+    disabled = false,
+    badge = '',
+    subtext = '',
+    size = 'medium',
+    glyph = '',
+    extraClasses = ''
+  } = options;
+
+  const iconSvg = getDedicatedTacticalIcon(itemId);
+  const activeClass = active ? ' selected active' : '';
+  const disabledClass = disabled ? ' disabled' : '';
+  const customClass = extraClasses ? ` ${extraClasses}` : '';
+
+  return `<div class="tactical-square-slot ${size} tier-${tier}${activeClass}${disabledClass}${customClass}" data-item="${itemId}" data-category="${category}">
+  <div class="slot-bracket-corner top-left"></div>
+  <div class="slot-bracket-corner bottom-right"></div>
+  <div class="slot-scanline"></div>
+  ${badge ? `<span class="slot-tier-badge ${tier}">${badge}</span>` : ''}
+  <div class="slot-icon-container">
+    ${iconSvg}
+  </div>
+  ${(label || subtext || glyph) ? `
+  <div class="slot-meta">
+    ${glyph ? `<span class="slot-glyph">${glyph}</span>` : ''}
+    ${label ? `<span class="slot-label">${label}</span>` : ''}
+    ${subtext ? `<span class="slot-subtext">${subtext}</span>` : ''}
+  </div>` : ''}
+</div>`;
+}

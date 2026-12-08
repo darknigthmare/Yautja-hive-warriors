@@ -194,6 +194,7 @@ export class SyntheticsManager {
   update(delta, player, horde) {
     if (!Number.isFinite(delta) || delta <= 0) return;
     this.time = (this.time ?? 0) + delta;
+    if (this._seegsonDialogueCooldown > 0) this._seegsonDialogueCooldown = Math.max(0, this._seegsonDialogueCooldown - delta);
     updateNPCShots(this, delta);
     for (let i = this.bloodDrops.length - 1; i >= 0; i--) {
       const drop = this.bloodDrops[i];
@@ -319,7 +320,20 @@ export class SyntheticsManager {
         // Shoot pulse weapon
         if (syn.shootCooldown <= 0 && (npcTarget ? requestNPCStrike(syn, npcTarget, delta, {windup: .9, recovery: 1.9}) : isXeno || requestHostileAttack(this, syn, targetPlayer, delta, { kind: joe ? 'melee' : 'ranged', windup: joe ? 1.1 : 0.9, recovery: 1.9, duration: 0.3 }))) {
           syn.shootCooldown = syn.isBisected ? 2.6 : 1.9;
-          if (joe) this.audioEngine?.playSyntheticShortCircuit?.(); else this.audioEngine.playPulseRifleBurst();
+          if (joe) {
+            this.audioEngine?.playSyntheticShortCircuit?.();
+            if ((this._seegsonDialogueCooldown ?? 0) <= 0 && this.ui?.showAnnouncement) {
+              const lines = [
+                'WORKING JOE SEEGSON : « Qu’avons-nous là ? Zone restreinte. »',
+                'WORKING JOE SEEGSON : « Vous devenez hystérique. Ne courez pas. »',
+                'WORKING JOE SEEGSON : « Avec Seegson, quelqu’un veille toujours sur vous. »',
+                'WORKING JOE SEEGSON : « Incident de sécurité transmis à APOLLO. »'
+              ];
+              this._seegsonDialogueIdx = ((this._seegsonDialogueIdx ?? -1) + 1) % lines.length;
+              this._seegsonDialogueCooldown = 14;
+              this.ui.showAnnouncement(lines[this._seegsonDialogueIdx]);
+            }
+          } else this.audioEngine.playPulseRifleBurst();
           if (isXeno) {
             if (npcTarget) npcTarget.takeDamage(syn.damage, syn); else horde.checkMeleeHits({ origin: targetPos, radius: 1.5, damage: syn.damage, killerFaction: syn.factionId ?? 'weyland_yutani', type: 'synthetic-ballistic' });
           } else {
@@ -345,6 +359,7 @@ export class SyntheticsManager {
       if (syn.mesh.position.distanceTo(attack.origin) <= attack.radius) {
         syn.hp -= applyBattleFormationHit(this,syn,attack);
         this.emitWhiteSyntheticBlood(syn.mesh.position);
+        this.particles?.emitSyntheticFluid?.(syn.mesh.position, 10);
 
         if (syn.hp <= 0) {
           if (!syn.isBisected) {
