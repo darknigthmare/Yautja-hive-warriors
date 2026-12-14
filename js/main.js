@@ -135,6 +135,18 @@ class GameApp {
     this.horde = new XenomorphHorde(this.renderer.scene, this.audio, this.gore);
     this.horde.environment = this.env;
     this.bosses = new BossManager(this.renderer.scene, this.audio);
+    this.bosses.onPhaseChanged = (info) => {
+      if (!info) return;
+      this.audio?.playBossPhaseSurge?.(info.phase);
+      const pos = this.bosses.activeBoss?.mesh?.position;
+      if (pos) this.particles?.emitBossPhaseShockwave?.(pos, info.phase, 24);
+      if (typeof document === 'undefined' || !document.body?.classList?.contains?.('reduced-flashes')) {
+        this.triggerCameraShake?.(info.phase >= 3 ? 0.55 : 0.35, 0.25);
+      }
+      this.ui?.showAnnouncement?.(info.phase >= 3
+        ? 'PHASE 3 — BOSS EN ÉTAT CRITIQUE : CHANCELLEMENT ET EXÉCUTION [E] OUVERTS !'
+        : `PHASE ${info.phase} — ESCALADE TACTIQUE DU BOSS !`);
+    };
     this.allies = new YautjaAlliesManager(this.renderer.scene, this.audio);
     this.skimmer = new YautjaSkimmer(this.renderer.scene, this.audio);
     this.marines = new ColonialMarinesManager(this.renderer.scene, this.audio);
@@ -226,6 +238,7 @@ class GameApp {
     this.sessionSkulls = 0;
     this.comboHits = 0;
     this.sessionMaxCombo = 0;
+    this.announcedComboMilestones = {};
     this.missionStartedAt = 0;
     this.weaponSwapFinisherReady = false;
     this.weaponSwapFinisherTimer = 0;
@@ -2302,6 +2315,7 @@ class GameApp {
     this.comboHits = 0;
     this.comboTimer = 0;
     this.sessionMaxCombo = 0;
+    this.announcedComboMilestones = {};
     this.missionStartedAt = performance.now();
     this.weaponSwapFinisherReady = false;
     this.weaponSwapFinisherTimer = 0;
@@ -3974,6 +3988,22 @@ class GameApp {
         }
       }
     });
+
+    const comboTiers = [
+      { hits: 15, msg: '15 FRAPPES CONSÉCUTIVES — CADENCE DE CHASSEUR !' },
+      { hits: 30, msg: '30 FRAPPES CONSÉCUTIVES — MAÎTRISE SANG-MARQUÉE !' },
+      { hits: 50, msg: '50 FRAPPES CONSÉCUTIVES — FUREUR D’ÉLITE !' },
+      { hits: 100, msg: '100 FRAPPES CONSÉCUTIVES — TEMPÊTE DES ANCIENS !' }
+    ];
+    this.announcedComboMilestones ??= {};
+    for (const tier of comboTiers) {
+      if (this.comboHits >= tier.hits && !this.announcedComboMilestones[tier.hits]) {
+        this.announcedComboMilestones[tier.hits] = true;
+        this.audio?.playComboTierMilestone?.(tier.hits);
+        if (this.player?.position) this.particles?.emitComboMilestoneBurst?.(this.player.position, 16);
+        this.ui?.showAnnouncement?.(tier.msg);
+      }
+    }
   }
 
   updateInsertionStatus() {
@@ -5690,6 +5720,7 @@ class GameApp {
       this.comboTimer -= delta;
       if (this.comboTimer <= 0) {
         this.comboHits = 0;
+        this.announcedComboMilestones = {};
         this.ui.showCombo(0);
         const tagElem = document.getElementById('combo-chain-indicator');
         if (tagElem) {

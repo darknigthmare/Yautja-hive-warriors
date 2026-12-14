@@ -127,6 +127,24 @@ export const BOSS_TROPHY_RELICS = deepFreeze([
     requiredTrophies: 15,
     summary: '+150 PV maximum et +15% régénération d’endurance.',
     bonuses: { maxHpBonus: 150, staminaRegenMult: 1.15 }
+  },
+  {
+    id: 'grendel_warlord_helm',
+    name: 'HEAUME DE GUERRE DU ROI GRENDEL',
+    shortLabel: 'HEAUME GRENDEL',
+    iconId: 'viking_axe',
+    requiredTrophies: 12,
+    summary: '+15% dégâts de mêlée et +100 PV maximum (trophée de Killer of Killers).',
+    bonuses: { meleeDamageMult: 1.15, maxHpBonus: 100 }
+  },
+  {
+    id: 'kalisk_apex_heart',
+    name: 'CŒUR RÉGÉNÉRATIF DU KALISK',
+    shortLabel: 'CŒUR KALISK',
+    iconId: 'bio_mask',
+    requiredTrophies: 20,
+    summary: '+200 PV max, +20% régénération d’endurance et +15% résistance acide.',
+    bonuses: { maxHpBonus: 200, staminaRegenMult: 1.20, acidResistanceBonus: 0.15 }
   }
 ]);
 
@@ -311,6 +329,102 @@ export const HUNT_CHALLENGES = deepFreeze([
       forbidMedicomp: true,
       forceFaithful: false,
       minHpRatio: 0.50
+    }
+  },
+  {
+    id: 'prosperity_wells_stand',
+    title: 'SERMENT DE PROSPERITY WELLS (RYUSHI)',
+    subtitle: 'Tenir le corral avec Broken Tusk en kit de référence sans frappe orbitale',
+    characterId: 'broken_tusk_predator',
+    levelId: 'prosperity_wells_ryushi',
+    difficultyId: 'veteran',
+    honorReward: 3500,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.25
+    }
+  },
+  {
+    id: 'lord_tomb_vigil',
+    title: 'VEILLE DU SARCOPHAGE DE LORD (BG-386)',
+    subtitle: 'Purger la crypte avec Dark sans Médicomp (PV ≥ 30%)',
+    characterId: 'dark_predator',
+    levelId: 'lord_sarcophagus_temple',
+    difficultyId: 'veteran',
+    honorReward: 4000,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'fjord_grendel_reckoning',
+    title: 'JUGEMENT DU FJORD 841 (ROI GRENDEL)',
+    subtitle: 'Défier le Roi Grendel en kit historique 841 sans plasma ni appui orbital',
+    characterId: 'kok_viking_hunter',
+    levelId: 'kok_viking_fjord',
+    difficultyId: 'apex',
+    honorReward: 5500,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'bad_blood_purge',
+    title: 'SENTENCE DE L’ENFORCER (CAPARIS VII)',
+    subtitle: 'Nettoyer la frontière minière sans Médicomp ni frappe orbitale en rang Ancien',
+    characterId: 'enforcer_predator',
+    levelId: 'caparis_vii_outpost',
+    difficultyId: 'apex',
+    honorReward: 5000,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'camp_golgotha_breach',
+    title: 'BRÈCHE DE CAMP GOLGOTHA (AVP JAGUAR)',
+    subtitle: 'Franchir les ponts scellés avec Prince (PV ≥ 35%, sans frappe orbitale)',
+    characterId: 'prince_predator',
+    levelId: 'camp_golgotha_jaguar',
+    difficultyId: 'veteran',
+    honorReward: 3800,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.35
+    }
+  },
+  {
+    id: 'overgrowth_phg_hunt',
+    title: 'CHASSE SOLAIRE D’OVERGROWTH (PHG)',
+    subtitle: 'Éliminer la cible dans les ruines avec Cleopatra sans canon plasma (PV ≥ 40%)',
+    characterId: 'cleopatra_predator',
+    levelId: 'phg_overgrowth_jungle',
+    difficultyId: 'apex',
+    honorReward: 5200,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.40
     }
   }
 ]);

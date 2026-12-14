@@ -82,7 +82,15 @@ const PALETTES = {
   // Prosperity Wells on Ryushi (AVP Omnibus): warm ochre canyon dust over frontier ranch corrals (adaptation).
   prosperity_wells: { horizon: 0xb37f4c, zenith: 0x362211, key: 0xffe2b5, ground: 0x543a24, accent: 0xf59e0b, clouds: .4, stars: .15, exposure: 1.12 },
   // LV-363 Rift Jungle (AVP: Rift War): bioluminescent emerald canopy storm over ancient hunting ruins (adaptation).
-  lv363_rift: { horizon: 0x274c3b, zenith: 0x0d2118, key: 0xc2f0dc, ground: 0x182b22, accent: 0x4be3a8, clouds: .82, stars: .2, exposure: 1.09 }
+  lv363_rift: { horizon: 0x274c3b, zenith: 0x0d2118, key: 0xc2f0dc, ground: 0x182b22, accent: 0x4be3a8, clouds: .82, stars: .2, exposure: 1.09 },
+  // Overgrowth (PHG): humid Central American mist over vine-covered temple ruins (adaptation).
+  phg_overgrowth: { horizon: 0x4b6e52, zenith: 0x162b1c, key: 0xf1f0cc, ground: 0x253824, accent: 0x67d798, clouds: .62, stars: 0, exposure: 1.09 },
+  // Backwater (PHG): moonlit swamp vapor over dark cypress waters and stilt piers (adaptation).
+  phg_backwater: { horizon: 0x224044, zenith: 0x0d1f21, key: 0xb6e0d8, ground: 0x1a2b2c, accent: 0x2dd4bf, clouds: .75, stars: .35, exposure: 1.05 },
+  // Excavation (PHG): dusty ochre quarry terraces and iron mine shafts (adaptation).
+  phg_excavation: { horizon: 0x8f6642, zenith: 0x2d1e14, key: 0xfbe2ba, ground: 0x463120, accent: 0xea9a2c, clouds: .44, stars: 0, exposure: 1.1 },
+  // Bloodshed Underground Arena (Marvel): crimson floodlights cutting through subterranean iron haze (adaptation).
+  bloodshed_arena: { horizon: 0x5c1f2e, zenith: 0x240b12, key: 0xfec2b8, ground: 0x261116, accent: 0xe8203c, clouds: .35, stars: 0, exposure: 1.08 }
 };
 
 export class EngineRenderer {

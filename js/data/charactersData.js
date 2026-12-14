@@ -387,6 +387,66 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1080, maxHp: 1080, moveSpeed: 18.4, meleeDamage: 148, plasmaDamage: 245, plasmaEnergyCost: 16 },
     weapons: { uniqueAbility: 'Musou: Traque Phosphorescente' },
     colors: { skin: 0x5c7558, armor: 0x28362a, mask: 0x8ad682, plasma: 0x4ade80, dreads: 0x0e140e }
+  },
+  {
+    id: 'cleopatra_predator',
+    name: 'CLEOPATRA (HUNTING GROUNDS)',
+    classTag: 'REINE DES SABLES',
+    icon: 'hunter_cleopatra_phg',
+    lore: 'Classe DLC Cleopatra de Predator: Hunting Grounds, parée d’un bio-masque solaire doré et d’une armure cérémonielle inspirée de l’Égypte antique. Lance, Smart-Disc et agilité.',
+    stats: { hp: 1120, maxHp: 1120, moveSpeed: 18.4, meleeDamage: 152, plasmaDamage: 260, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Tempête Solaire du Nil' },
+    colors: { skin: 0x7a5c46, armor: 0xb88628, mask: 0xd9a838, plasma: 0xf59e0b, dreads: 0x17110a }
+  },
+  {
+    id: 'anubis_predator',
+    name: 'ANUBIS (HUNTING GROUNDS)',
+    classTag: 'GARDIEN D’OBSIDIENNE',
+    icon: 'hunter_anubis_phg',
+    lore: 'Classe DLC Anubis de Predator: Hunting Grounds, au bio-masque chacal sculpté d’obsidienne et d’or. Faucille rituelle, Combistick et pièges de sanctuaire.',
+    stats: { hp: 1180, maxHp: 1180, moveSpeed: 17.2, meleeDamage: 162, plasmaDamage: 270, plasmaEnergyCost: 18 },
+    weapons: { uniqueAbility: 'Musou: Jugement du Chacal' },
+    colors: { skin: 0x564844, armor: 0x1a1524, mask: 0x2e2240, plasma: 0x9333ea, dreads: 0x0b0812 }
+  },
+  {
+    id: 'valkyrie_predator',
+    name: 'VALKYRIE (HUNTING GROUNDS)',
+    classTag: 'CHASSERESSE AILÉE',
+    icon: 'hunter_valkyrie_phg',
+    lore: 'Classe DLC Valkyrie de Predator: Hunting Grounds, distincte du chasseur de 841 de Killer of Killers. Heaume ailé, hache nordique rapide et arc composite Yautja.',
+    stats: { hp: 1160, maxHp: 1160, moveSpeed: 18.0, meleeDamage: 160, plasmaDamage: 245, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Descente de la Valkyrie' },
+    colors: { skin: 0x70655a, armor: 0x384d5e, mask: 0x8ea7ba, plasma: 0x38bdf8, dreads: 0x121820 }
+  },
+  {
+    id: 'pirate_predator',
+    name: 'PIRATE (HUNTING GROUNDS)',
+    classTag: 'CORSAIRE DES CARAÏBES',
+    icon: 'hunter_pirate_phg',
+    lore: 'Classe DLC Pirate de Predator: Hunting Grounds, équipée d’un masque crânien de corsaire, d’une lame courbe d’abordage et d’un arsenal de harcèlement rapide.',
+    stats: { hp: 1090, maxHp: 1090, moveSpeed: 18.6, meleeDamage: 150, plasmaDamage: 250, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Bordée du Corsaire' },
+    colors: { skin: 0x735b46, armor: 0x422b1e, mask: 0x8a6d52, plasma: 0xf97316, dreads: 0x1a110b }
+  },
+  {
+    id: 'lord_predator',
+    name: 'LORD (AVP 2010 — BG-386)',
+    classTag: 'SEIGNEUR DU SARCOPHAGE',
+    icon: 'hunter_lord_2010',
+    lore: 'Ancien seigneur Yautja enseveli dans la pyramide de BG-386 (Aliens vs. Predator, 2010), dont Dark porte le masque légendaire. Lance ancestrale et surtension plasma.',
+    stats: { hp: 1320, maxHp: 1320, moveSpeed: 16.2, meleeDamage: 174, plasmaDamage: 300, plasmaEnergyCost: 20 },
+    weapons: { uniqueAbility: 'Musou: Foudre du Sarcophage de Lord' },
+    colors: { skin: 0x625a4e, armor: 0x2a243b, mask: 0x9c8244, plasma: 0xa78bfa, dreads: 0x100d17 }
+  },
+  {
+    id: 'big_mama_predator',
+    name: 'BIG MAMA (DEADLIEST OF THE SPECIES)',
+    classTag: 'MATRIARCHE DE CLAN',
+    icon: 'hunter_big_mama_dh',
+    lore: 'Guerrière Yautja d’envergure exceptionnelle issue d’Aliens/Predator: Deadliest of the Species (Dark Horse). Armure pourpre-bronze, faux de guerre et shuriken lourd.',
+    stats: { hp: 1360, maxHp: 1360, moveSpeed: 15.6, meleeDamage: 180, plasmaDamage: 280, plasmaEnergyCost: 21 },
+    weapons: { uniqueAbility: 'Musou: Courroux de la Matriarche' },
+    colors: { skin: 0x6c4c48, armor: 0x4a192c, mask: 0x9c5a6c, plasma: 0xe11d48, dreads: 0x17080e }
   }
 ];
 

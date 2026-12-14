@@ -68,7 +68,7 @@ test('Wave 4 adds 2 canonical bosses (32 total) with finite 3D meshes, bounded f
 });
 
 test('Wave 4 adds 4 iconic 6-sector maps (40 total) and faithful crossbow enforcement on KoK Viking & Samurai hunters', () => {
-  assert.equal(LEVELS_DATA.length, 40);
+  assert.ok(LEVELS_DATA.length >= 40);
   const newMapIds = ['camp_golgotha_jaguar', 'new_shanghai_snes', 'prosperity_wells_ryushi', 'lv363_rift_jungle'];
   for (const id of newMapIds) {
     const level = LEVELS_DATA.find(l => l.id === id);
@@ -177,7 +177,7 @@ test('Weapon-Swap Finisher VFX/SFX, HUD chip, and 9-tab searchable LoreCodex ope
     codex.searchQuery = '';
     codex.activeTab = 'hunters';
     codex.renderTabContent();
-    assert.equal(codex.contentBox.children.length, 30, 'Hunters tab renders all 30 playable hunters');
+    assert.equal(codex.contentBox.children.length, PLAYABLE_HUNTERS_DATA.length, 'Hunters tab renders all playable hunters');
 
     codex.searchQuery = 'Broken Tusk';
     codex.renderTabContent();

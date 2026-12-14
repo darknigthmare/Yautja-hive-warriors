@@ -147,7 +147,13 @@ const EXTENDED_HIVE_CHARACTER_BINDINGS = Object.freeze({
   upgrade_predator: ['yautja-film-upgrade'],
   kok_viking_hunter: ['yautja-film-killer-viking'],
   kok_samurai_hunter: ['yautja-film-killer-samurai'],
-  stalker_kenner_predator: ['yautja-print-stalker']
+  stalker_kenner_predator: ['yautja-print-stalker'],
+  cleopatra_predator: ['yautja-game-phg-class-cleopatra'],
+  anubis_predator: ['yautja-game-phg-class-anubis'],
+  valkyrie_predator: ['yautja-game-phg-class-valkyrie'],
+  pirate_predator: ['yautja-game-phg-class-pirate'],
+  lord_predator: ['yautja-game-2010-lord'],
+  big_mama_predator: ['yautja-print-big-mama']
 });
 
 export function resolveYautjaBaseLocal(localId, collection) {

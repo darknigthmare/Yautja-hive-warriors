@@ -56,7 +56,11 @@ const ERA_SUPPORT = Object.freeze({
   camp_golgotha_jaguar: NONE('Camp Golgotha orbital installation (AvP Jaguar 1994): interior military decks; no air support'),
   new_shanghai_snes: NONE('New Shanghai 2422 (AvP SNES 1993): occupied megacity; no USCM air wing'),
   prosperity_wells_ryushi: NONE('Prosperity Wells on Ryushi (AVP Omnibus): frontier ranching settlement; no military air wing'),
-  lv363_rift_jungle: NONE('LV-363 jungle ruins (AVP: Rift War): uncharted exoplanet; no human military command')
+  lv363_rift_jungle: NONE('LV-363 jungle ruins (AVP: Rift War): uncharted exoplanet; no human military command'),
+  phg_overgrowth_jungle: NONE('Overgrowth (PHG): covert jungle operation; no heavy military air wing'),
+  phg_backwater_swamp: NONE('Backwater (PHG): covert nocturnal marshland; no military air wing'),
+  phg_excavation_mines: NONE('Excavation (PHG): remote quarry dig site; no standing air support'),
+  bloodshed_arena_underground: NONE('Bloodshed clandestine underground pit: enclosed subterranean arena; no air support')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

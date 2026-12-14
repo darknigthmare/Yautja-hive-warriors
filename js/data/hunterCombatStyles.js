@@ -41,7 +41,13 @@ const extendedStyles = {
   upgrade_predator: ['apex_colossus', 3, .110, .088, 1.20, .22, .12, 1.24, 1.14, 1.28, 5.2, 30, 13, 3.8, .91, true, 'Massive exo-dermal frame moves slower with costly heavy recovery.'],
   kok_viking_hunter: ['fjord_raider', 3, .105, .082, 1.15, .21, .11, 1.18, 1.10, 1.21, 4.8, 27, 14, 3.5, .93, true, 'Historical 841 axe assaults omit shoulder plasma in reference mode.'],
   kok_samurai_hunter: ['shinobi_blade', 5, .038, .046, .78, .10, .08, .84, 1.02, 1.07, 3.1, 18, 20, 2.2, 1.09, false, 'Ultra-fast 1609 blade cadence trades raw poise for agility.'],
-  stalker_kenner_predator: ['night_stalker', 5, .048, .055, .86, .13, .09, .90, 1.03, 1.06, 3.0, 17, 20, 2.2, 1.06, false, 'Ambush-oriented bow and spear kit favors hit-and-fade engagement.']
+  stalker_kenner_predator: ['night_stalker', 5, .048, .055, .86, .13, .09, .90, 1.03, 1.06, 3.0, 17, 20, 2.2, 1.06, false, 'Ambush-oriented bow and spear kit favors hit-and-fade engagement.'],
+  cleopatra_predator: ['desert_sovereign', 5, .046, .056, .87, .13, .09, .90, 1.06, 1.07, 3.1, 17, 20, 2.2, 1.06, false, 'Agile desert spear arcs sacrifice raw poise under heavy swarms.'],
+  anubis_predator: ['jackal_reaper', 4, .064, .062, .95, .16, .10, .99, 1.08, 1.13, 3.7, 21, 17, 2.6, 1.01, false, 'Sweeping ritual sickle arcs leave open windows on missed finishers.'],
+  valkyrie_predator: ['winged_raider', 4, .056, .060, .92, .15, .10, .96, 1.07, 1.12, 3.6, 20, 18, 2.5, 1.04, true, 'Aggressive aerial-charge axe strikes consume stamina rapidly.'],
+  pirate_predator: ['corsair_cutlass', 5, .044, .054, .84, .12, .08, .88, 1.00, 1.05, 2.9, 16, 20, 2.1, 1.07, false, 'Fast boarding slashes trade heavy stagger for relentless mobility.'],
+  lord_predator: ['ancient_hierarch', 4, .076, .068, 1.02, .18, .11, 1.06, 1.12, 1.17, 4.2, 23, 16, 2.9, .96, true, 'Ceremonial BG-386 lord strikes carry high stamina cost and long recovery.'],
+  big_mama_predator: ['matriarch_titan', 3, .102, .084, 1.16, .21, .12, 1.20, 1.13, 1.25, 4.9, 28, 14, 3.6, .92, true, 'Towering matriarch power swings demand deliberate timing against flanks.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

@@ -44,7 +44,13 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   upgrade_predator: profile('Écrasement Exo-Dermique', 'nova', 38, 1820, 2050, { launchVelY: 38, knockback: 32, color: 0xef4444 }),
   kok_viking_hunter: profile('Brise-Bouclier du Fjord', 'line', 36, 1680, 1840, { width: 7.5, knockback: 30, color: 0x34d399 }),
   kok_samurai_hunter: profile('Éclair de Sengoku', 'cone', 34, 1740, 1860, { halfAngleDegrees: 52, color: 0xf43f5e, launchVelY: 16 }),
-  stalker_kenner_predator: profile('Traque Phosphorescente', 'cone', 42, 1520, 1740, { halfAngleDegrees: 38, color: 0x4ade80, launchVelY: 20 })
+  stalker_kenner_predator: profile('Traque Phosphorescente', 'cone', 42, 1520, 1740, { halfAngleDegrees: 38, color: 0x4ade80, launchVelY: 20 }),
+  cleopatra_predator: profile('Tempête Solaire du Nil', 'nova', 30, 1560, 1760, { knockback: 26, color: 0xf59e0b, launchVelY: 18 }),
+  anubis_predator: profile('Jugement du Chacal', 'cone', 38, 1660, 1840, { halfAngleDegrees: 44, color: 0x9333ea, launchVelY: 20 }),
+  valkyrie_predator: profile('Descente de la Valkyrie', 'line', 40, 1620, 1820, { width: 7.5, knockback: 28, color: 0x38bdf8 }),
+  pirate_predator: profile('Bordée du Corsaire', 'cone', 36, 1540, 1720, { halfAngleDegrees: 54, color: 0xf97316, launchVelY: 16 }),
+  lord_predator: profile('Foudre du Sarcophage de Lord', 'nova', 34, 1780, 1980, { knockback: 32, color: 0xa78bfa, launchVelY: 22 }),
+  big_mama_predator: profile('Courroux de la Matriarche', 'nova', 32, 1820, 2020, { knockback: 34, color: 0xe11d48, launchVelY: 24 })
 });
 
 export const hunterMusouProfile = characterId =>

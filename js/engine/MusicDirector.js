@@ -45,7 +45,8 @@ export const WORLD_VARIATIONS = Object.freeze({
   lv426_derelict: { transpose: -13, accents: [0, 3, 6, 11] }, yautja_prime_arena: { transpose: 8, accents: [0, 2, 7, 10, 14] }, ryushi_desert_outpost: { transpose: 9, accents: [0, 3, 5, 9, 12] }, bg386_freya_prospect: { transpose: -14, accents: [0, 4, 7, 11, 14] },
   bouvetoya_whaling_station: { transpose: -3, accents: [0, 2, 8, 12] }, la_slaughterhouse_subway: { transpose: 2, accents: [0, 4, 6, 11, 13] }, genna_badlands: { transpose: 10, accents: [0, 3, 7, 9, 14] }, kok_viking_fjord: { transpose: -6, accents: [0, 4, 8, 12] }, kok_feudal_japan: { transpose: 5, accents: [0, 2, 7, 9, 14] }, new_way_city_neonopolis: { transpose: 11, accents: [0, 3, 6, 8, 13] },
   kok_pacific_airfield: { transpose: 1, accents: [0, 3, 6, 11, 14] }, lord_sarcophagus_temple: { transpose: -8, accents: [0, 5, 8, 12] }, gunnison_sewers_treatment: { transpose: -4, accents: [0, 2, 7, 10, 13] }, caparis_vii_outpost: { transpose: -2, accents: [0, 3, 7, 11, 15] },
-  camp_golgotha_jaguar: { transpose: -6, accents: [0, 4, 7, 10, 14] }, new_shanghai_snes: { transpose: 6, accents: [0, 2, 6, 9, 13] }, prosperity_wells_ryushi: { transpose: 3, accents: [0, 5, 8, 11, 14] }, lv363_rift_jungle: { transpose: -5, accents: [0, 3, 7, 10, 12] }
+  camp_golgotha_jaguar: { transpose: -6, accents: [0, 4, 7, 10, 14] }, new_shanghai_snes: { transpose: 6, accents: [0, 2, 6, 9, 13] }, prosperity_wells_ryushi: { transpose: 3, accents: [0, 5, 8, 11, 14] }, lv363_rift_jungle: { transpose: -5, accents: [0, 3, 7, 10, 12] },
+  phg_overgrowth_jungle: { transpose: 2, accents: [0, 3, 6, 9, 14] }, phg_backwater_swamp: { transpose: -7, accents: [0, 4, 7, 11, 13] }, phg_excavation_mines: { transpose: -3, accents: [0, 2, 6, 10, 14] }, bloodshed_arena_underground: { transpose: -9, accents: [0, 2, 5, 8, 12, 14] }
 });
 const DEFAULT_VARIATION = Object.freeze({ transpose: 0, accents: [0, 3, 6, 10, 12] });
 

@@ -359,6 +359,30 @@ export function buildHunterModel(owner) {
     if (id === 'kok_samurai_hunter') {
       add(head, plateGeometry([[-0.15, 0.01], [0, 0.09], [0.15, 0.01], [0.11, -0.015], [-0.11, -0.015]], 0.014, 0.003), metal, [0, 0.14, 0.18]);
     }
+    if (id === 'cleopatra_predator') {
+      add(head, plateGeometry([[-0.16, 0.02], [0, 0.11], [0.16, 0.02], [0.11, -0.02], [-0.11, -0.02]], 0.015, 0.004), metal, [0, 0.13, 0.185]);
+      for (const side of [-1, 1]) add(head, plateGeometry([[0, 0.04], [side * 0.09, -0.1], [side * 0.05, -0.14], [0, -0.04]], 0.012, 0.003), metal, [side * 0.14, 0.04, 0.08]);
+    }
+    if (id === 'anubis_predator') {
+      for (const side of [-1, 1]) {
+        add(head, new THREE.ConeGeometry(0.036, 0.19, 5), dark, [side * 0.11, 0.22, 0.06], [1, 1, 1], [-0.12, 0, side * -0.14]);
+      }
+      add(head, round(0.038, 0.12, 0.024, 0.006), metal, [0, 0.12, 0.195]);
+    }
+    if (id === 'valkyrie_predator') {
+      for (const side of [-1, 1]) {
+        add(head, plateGeometry([[0, 0], [side * 0.16, 0.14], [side * 0.18, 0.04], [side * 0.05, -0.04]], 0.012, 0.003), metal, [side * 0.15, 0.12, 0.06]);
+      }
+    }
+    if (id === 'pirate_predator') {
+      add(head, plateGeometry([[-0.18, 0.02], [0, 0.08], [0.18, 0.02], [0.14, -0.03], [-0.14, -0.03]], 0.016, 0.004), leather, [0, 0.12, 0.175]);
+    }
+    if (id === 'lord_predator' || id === 'big_mama_predator') {
+      add(head, plateGeometry([[-0.13, 0.02], [0, 0.10], [0.13, 0.02], [0.08, -0.02], [-0.08, -0.02]], 0.016, 0.004), metal, [0, 0.135, 0.19]);
+      for (const side of [-1, 1]) {
+        add(head, taperedSweep([[side * 0.11, -0.14, 0.17], [side * 0.16, -0.20, 0.26], [side * 0.13, -0.24, 0.30]], [0.024, 0.018, 0.004], { longitudinal: 12, radial: 8 }), bone);
+      }
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {

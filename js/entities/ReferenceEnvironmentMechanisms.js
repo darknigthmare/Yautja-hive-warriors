@@ -17253,4 +17253,146 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildPhgOvergrowthProps() {
+    // Predator: Hunting Grounds — Overgrowth: Mossy stepped temple archway & guerrilla comms relay tower.
+    const group = new THREE.Group();
+    group.name = 'phg-overgrowth-landmarks';
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x3b4838, roughness: 0.86, metalness: 0.12 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.72 });
+    const beaconMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+
+    // Overgrown Pre-Columbian Ruin Pedestal at (22, 0, -40)
+    const ruin = new THREE.Group();
+    ruin.position.set(22, 0, -40);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.4, 3.2), stoneMat);
+    base.position.y = 0.7;
+    const stele = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.4, 1.2), stoneMat);
+    stele.position.y = 3.1;
+    ruin.add(base, stele);
+    group.add(ruin);
+    this.addBoxCollider(22, -40, 2.1, 1.7, 4.8);
+
+    // Guerrilla Extraction Comms Mast at (-22, 0, 39)
+    const mast = new THREE.Group();
+    mast.position.set(-22, 0, 39);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 4.8, 8), steelMat);
+    pole.position.y = 2.4;
+    const dish = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.5, 10), steelMat);
+    dish.rotation.x = Math.PI / 3;
+    dish.position.set(0, 4.4, 0.35);
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), beaconMat);
+    led.position.y = 4.95;
+    mast.add(pole, dish, led);
+    group.add(mast);
+    this.addBoxCollider(-22, 39, 1.0, 1.0, 4.9);
+
+    this.addReferenceObject(group);
+  }
+
+  buildPhgBackwaterProps() {
+    // Predator: Hunting Grounds — Backwater: Nocturnal stilt shack pier & clandestine boiler vat.
+    const group = new THREE.Group();
+    group.name = 'phg-backwater-landmarks';
+    const timberMat = new THREE.MeshStandardMaterial({ color: 0x4a3b2c, roughness: 0.9 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.45, metalness: 0.78 });
+    const lanternMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf });
+
+    // Stilt Bayou Watch-Hut Frame at (23, 0, -39)
+    const hut = new THREE.Group();
+    hut.position.set(23, 0, -39);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.35, 3.2), timberMat);
+    deck.position.y = 1.6;
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.2, 2.4), timberMat);
+    cabin.position.y = 2.85;
+    const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), lanternMat);
+    lantern.position.set(0, 2.5, 1.32);
+    hut.add(deck, cabin, lantern);
+    group.add(hut);
+    this.addBoxCollider(23, -39, 2.0, 1.7, 4.0);
+
+    // Clandestine Copper Still Boiler at (-21, 0, 38)
+    const boiler = new THREE.Group();
+    boiler.position.set(-21, 0, 38);
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 3.0, 12), copperMat);
+    tank.position.y = 1.5;
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.6, 8), copperMat);
+    pipe.position.y = 3.8;
+    boiler.add(tank, pipe);
+    group.add(boiler);
+    this.addBoxCollider(-21, 38, 1.4, 1.4, 4.5);
+
+    this.addReferenceObject(group);
+  }
+
+  buildPhgExcavationProps() {
+    // Predator: Hunting Grounds — Excavation: Stepped quarry ore crusher & timber mine headframe.
+    const group = new THREE.Group();
+    group.name = 'phg-excavation-landmarks';
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x5c4430, roughness: 0.9 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x3f434a, roughness: 0.5, metalness: 0.8 });
+    const amberMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+    // Quarry Ore Crusher Rig at (22, 0, -40)
+    const rig = new THREE.Group();
+    rig.position.set(22, 0, -40);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.0, 3.0), rockMat);
+    base.position.y = 1.0;
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.8, 12), ironMat);
+    drum.rotation.z = Math.PI / 2;
+    drum.position.y = 2.9;
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), amberMat);
+    beacon.position.set(0, 4.1, 0);
+    rig.add(base, drum, beacon);
+    group.add(rig);
+    this.addBoxCollider(22, -40, 2.0, 1.6, 4.1);
+
+    // Timber & Steel Shaft Headframe at (-22, 0, 39)
+    const shaft = new THREE.Group();
+    shaft.position.set(-22, 0, 39);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 4.2, 2.4), ironMat);
+    frame.position.y = 2.1;
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 8, 18), amberMat);
+    wheel.position.y = 4.5;
+    shaft.add(frame, wheel);
+    group.add(shaft);
+    this.addBoxCollider(-22, 39, 1.6, 1.4, 4.6);
+
+    this.addReferenceObject(group);
+  }
+
+  buildBloodshedArenaProps() {
+    // Marvel Bloodshed — Clandestine Underground Arena: Steel cage corner tower & crimson floodlight brazier.
+    const group = new THREE.Group();
+    group.name = 'bloodshed-arena-landmarks';
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x261d21, roughness: 0.42, metalness: 0.86 });
+    const chainMat = new THREE.MeshStandardMaterial({ color: 0x574c52, roughness: 0.5, metalness: 0.78 });
+    const crimsonMat = new THREE.MeshBasicMaterial({ color: 0xe8203c });
+
+    // Steel Pit Cage Corner Pylon at (23, 0, -40)
+    const pylon = new THREE.Group();
+    pylon.position.set(23, 0, -40);
+    const column = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.2, 2.4), steelMat);
+    column.position.y = 2.6;
+    const grille = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.8, 0.2), chainMat);
+    grille.position.set(0, 2.8, 1.25);
+    const flood = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.42, 0.35), crimsonMat);
+    flood.position.set(0, 5.3, 0.9);
+    pylon.add(column, grille, flood);
+    group.add(pylon);
+    this.addBoxCollider(23, -40, 1.5, 1.5, 5.3);
+
+    // Underground Warlord Fire-Pit Totem at (-21, 0, 38)
+    const firePit = new THREE.Group();
+    firePit.position.set(-21, 0, 38);
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, 2.0, 8), steelMat);
+    pedestal.position.y = 1.0;
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.4, 8), crimsonMat);
+    flame.position.y = 2.7;
+    firePit.add(pedestal, flame);
+    group.add(firePit);
+    this.addBoxCollider(-21, 38, 1.6, 1.6, 3.4);
+
+    this.addReferenceObject(group);
+  }
 }

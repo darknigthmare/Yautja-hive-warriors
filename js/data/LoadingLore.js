@@ -123,6 +123,18 @@ export const LOADING_LORE = Object.freeze({
   lv363_rift_jungle: { tag: 'LV-363 · RUINES DE LA FAILLE · ADAPTATION', lines: [
     'Jungle dense, monolithes brisés et créatures issues d’une faille de chasse ancienne sur LV-363.',
     'Inspiré d’Aliens vs. Predators: Rift War. La topologie et le combat final contre l’Impératrice sont adaptés.'] },
+  phg_overgrowth_jungle: { tag: 'OVERGROWTH · HUNTING GROUNDS · ADAPTATION', lines: [
+    'Les ruines précolombiennes disparaissent sous les lianes et les caches guérilla d’Amérique centrale.',
+    'Adaptation jouable inspirée de la carte Overgrowth (Predator: Hunting Grounds).'] },
+  phg_backwater_swamp: { tag: 'BACKWATER · MARAIS NOCTURNES · ADAPTATION', lines: [
+    'Les pontons craquent au-dessus du bayou. La brume masque aussi bien les embuscades que les traces thermiques.',
+    'Adaptation jouable inspirée de Backwater (Predator: Hunting Grounds).'] },
+  phg_excavation_mines: { tag: 'EXCAVATION · CARRIÈRE · ADAPTATION', lines: [
+    'Poussière ocre, concasseurs à l’arrêt et galeries creusées dans la roche : le terrain idéal pour une traque verticale.',
+    'Adaptation jouable inspirée de la carrière Excavation (Predator: Hunting Grounds).'] },
+  bloodshed_arena_underground: { tag: 'BLOODSHED · FOSSE CLANDESTINE · ADAPTATION', lines: [
+    'Projecteurs rouges, cages d’acier et braseros : dans l’arène clandestine, seul le plus fort quitte la fosse.',
+    'Inspiré de l’arène de Bloodshed (Marvel). La géométrie des six secteurs et le duel contre le Roi Grendel sont adaptés.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

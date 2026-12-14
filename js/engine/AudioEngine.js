@@ -10782,4 +10782,46 @@ export class AudioEngine {
       osc.start(now + delay); osc.stop(now + delay + 0.36);
     }
   }
+
+  playBossPhaseSurge(phase = 2) {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const baseFreq = phase >= 3 ? 68 : 88;
+    // Deep war-horn rumble + rising harmonic surge signalling boss phase escalation
+    const horn = this.ctx.createOscillator();
+    const hGain = this.ctx.createGain();
+    horn.type = 'sawtooth';
+    horn.frequency.setValueAtTime(baseFreq, now);
+    horn.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.55);
+    hGain.gain.setValueAtTime(0.32, now);
+    hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    horn.connect(hGain); hGain.connect(this.getOut());
+    horn.start(now); horn.stop(now + 0.62);
+
+    const pulse = this.ctx.createOscillator();
+    const pGain = this.ctx.createGain();
+    pulse.type = 'triangle';
+    pulse.frequency.setValueAtTime(baseFreq * 3, now + 0.08);
+    pulse.frequency.exponentialRampToValueAtTime(baseFreq * 2, now + 0.45);
+    pGain.gain.setValueAtTime(0.2, now + 0.08);
+    pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    pulse.connect(pGain); pGain.connect(this.getOut());
+    pulse.start(now + 0.08); pulse.stop(now + 0.5);
+  }
+
+  playComboTierMilestone(tier = 15) {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const step = tier >= 100 ? 1.5 : tier >= 50 ? 1.3 : tier >= 30 ? 1.15 : 1.0;
+    for (const [freq, delay] of [[523 * step, 0], [659 * step, 0.055], [784 * step, 0.11]]) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + delay);
+      gain.gain.setValueAtTime(0.18, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.22);
+      osc.connect(gain); gain.connect(this.getOut());
+      osc.start(now + delay); osc.stop(now + delay + 0.24);
+    }
+  }
 }

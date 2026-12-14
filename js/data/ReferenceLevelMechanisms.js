@@ -75,7 +75,15 @@ const PROFILE_DEFINITIONS = {
   // Dark Horse AVP Omnibus: Prosperity Wells frontier drilling derrick & fortified Chigusa corral.
   prosperity_wells_ryushi: ['buildProsperityWellsProps', 'buildElectricalTransformers', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles', 'buildBiomechanicalWallResin'],
   // AVP: Rift War: LV-363 jungle hunting monoliths, rift cairns & Empress resin hive.
-  lv363_rift_jungle: ['buildLV363RiftProps', 'buildShrineOfTheAncients', 'buildBiomechanicalWallResin', 'buildEggNurseries', 'buildAcidTrenches']
+  lv363_rift_jungle: ['buildLV363RiftProps', 'buildShrineOfTheAncients', 'buildBiomechanicalWallResin', 'buildEggNurseries', 'buildAcidTrenches'],
+  // Predator: Hunting Grounds — Overgrowth jungle ruins, radio mast & guerrilla caches.
+  phg_overgrowth_jungle: ['buildPhgOvergrowthProps', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Predator: Hunting Grounds — Backwater nocturnal marsh stilts, distillery & flooded puddles.
+  phg_backwater_swamp: ['buildPhgBackwaterProps', 'buildFloodedPuddles', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Predator: Hunting Grounds — Excavation stepped quarry crusher, ore hoppers & catwalks.
+  phg_excavation_mines: ['buildPhgExcavationProps', 'buildIndustrialCatwalks', 'buildElectricalTransformers', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Marvel Bloodshed — Clandestine underground fighting pit, iron cage posts & warlord braziers.
+  bloodshed_arena_underground: ['buildBloodshedArenaProps', 'buildShrineOfTheAncients', 'buildElectricFloorGrids', 'buildTacticalCoverObstacles']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

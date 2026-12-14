@@ -74,7 +74,19 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   kok_samurai_hunter: profile('Predator: Killer of Killers (2025) — segment japonais (1609)', ['wristblades', 'katana', 'shuriken', 'compound_bow', 'crossbow'], ['medicomp', 'bear_trap'], 'crossbow',
     ['https://www.20thcenturystudios.com/movies/predator-killer-of-killers'], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] }),
   stalker_kenner_predator: profile('Kenner Tribute / NECA Series 16 — Stalker Predator', ['wristblades', 'combistick', 'smart_disc', 'compound_bow', 'plasma_caster'], ['medicomp', 'mines', 'bear_trap'], 'plasma_caster',
-    ['https://store.necaonline.com/blogs/news/closer-look-predator-series-16-action-figures-a-kenner-tribute'], { primary: 'combistick', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] })
+    ['https://store.necaonline.com/blogs/news/closer-look-predator-series-16-action-figures-a-kenner-tribute'], { primary: 'combistick', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] }),
+  cleopatra_predator: profile('Predator: Hunting Grounds — Cleopatra Predator', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster',
+    [PHG], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'bear_trap'] }),
+  anubis_predator: profile('Predator: Hunting Grounds — Anubis Predator', ['wristblades', 'alpha_sickle', 'combistick', 'plasma_caster'], ['medicomp', 'mines', 'bear_trap'], 'plasma_caster',
+    [PHG], { primary: 'alpha_sickle', secondary: 'combistick', gadgets: ['medicomp', 'mines'] }),
+  valkyrie_predator: profile('Predator: Hunting Grounds — Valkyrie Predator', ['wristblades', 'viking_axe', 'compound_bow', 'smart_disc', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster',
+    [PHG], { primary: 'viking_axe', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] }),
+  pirate_predator: profile('Predator: Hunting Grounds — Pirate Predator', ['wristblades', 'katana', 'netgun', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    [PHG], { primary: 'katana', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  lord_predator: profile('Aliens vs. Predator (2010) — Lord (BG-386)', ['wristblades', 'combistick', 'smart_disc', 'shuriken', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Lord'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'nuke'] }),
+  big_mama_predator: profile('AVP: Deadliest of the Species (Dark Horse) — Big Mama', ['wristblades', 'alpha_sickle', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Big_Mama'], { primary: 'alpha_sickle', secondary: 'shuriken', gadgets: ['medicomp', 'nuke'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

@@ -430,7 +430,13 @@ export class UIManager {
       upgrade_predator: 'super_cleaver',
       kok_viking_hunter: 'viking_axe',
       kok_samurai_hunter: 'katana',
-      stalker_kenner_predator: 'combistick'
+      stalker_kenner_predator: 'combistick',
+      cleopatra_predator: 'combistick',
+      anubis_predator: 'alpha_sickle',
+      valkyrie_predator: 'viking_axe',
+      pirate_predator: 'katana',
+      lord_predator: 'combistick',
+      big_mama_predator: 'alpha_sickle'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
@@ -468,7 +474,13 @@ export class UIManager {
       upgrade_predator: 'bio_mask',
       kok_viking_hunter: 'shield',
       kok_samurai_hunter: 'katana',
-      stalker_kenner_predator: 'thermal_vision'
+      stalker_kenner_predator: 'thermal_vision',
+      cleopatra_predator: 'smart_disc',
+      anubis_predator: 'alpha_sickle',
+      valkyrie_predator: 'compound_bow',
+      pirate_predator: 'netgun',
+      lord_predator: 'shuriken',
+      big_mama_predator: 'shuriken'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');
@@ -1379,9 +1391,28 @@ export class UIManager {
     });
   }
 
-  renderChallengesModal(onStartChallenge, honorLedger = null) {
+  renderChallengesModal(onStartChallenge, honorLedger = null, filter = this._challengeFilter ?? 'all') {
+    this._challengeFilter = filter;
+    this._lastChallengeArgs = { onStartChallenge, honorLedger };
     const grid = typeof document !== 'undefined' ? document.getElementById?.('challenges-grid-container') : null;
     if (!grid) return;
+
+    const filterBar = document.getElementById?.('challenges-filter-bar');
+    if (filterBar && !filterBar.dataset?.bound) {
+      if (filterBar.dataset) filterBar.dataset.bound = '1';
+      filterBar.querySelectorAll?.('.filter-pill-btn')?.forEach(pill => {
+        pill.addEventListener?.('click', () => {
+          const chosen = pill.dataset?.filter || 'all';
+          filterBar.querySelectorAll?.('.filter-pill-btn')?.forEach(p => {
+            const active = (p.dataset?.filter || 'all') === chosen;
+            p.classList?.toggle?.('active', active);
+            p.setAttribute?.('aria-pressed', String(active));
+          });
+          this.renderChallengesModal(this._lastChallengeArgs?.onStartChallenge, this._lastChallengeArgs?.honorLedger, chosen);
+        });
+      });
+    }
+
     const summaryEl = document.getElementById?.('challenges-progress-summary');
     let completedCount = 0;
     grid.innerHTML = '';
@@ -1389,6 +1420,8 @@ export class UIManager {
     for (const challenge of HUNT_CHALLENGES) {
       const done = isChallengeCompleted(challenge.id, honorLedger);
       if (done) completedCount++;
+      if (filter === 'todo' && done) continue;
+      if (filter === 'done' && !done) continue;
       const hunter = PLAYABLE_HUNTERS_DATA.find(c => c.id === challenge.characterId) ?? PLAYABLE_HUNTERS_DATA[0];
       const level = LEVELS_DATA.find(l => l.id === challenge.levelId) ?? LEVELS_DATA[0];
       const diff = HUNT_DIFFICULTY_TIERS[challenge.difficultyId] ?? HUNT_DIFFICULTY_TIERS.veteran;

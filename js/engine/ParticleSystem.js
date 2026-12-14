@@ -455,6 +455,44 @@ export class ParticleSystem {
     }
   }
 
+  emitBossPhaseShockwave(pos, phase = 2, count = 24) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    const matA = phase >= 3 ? this.ionicMat : this.explosionMat;
+    const matB = this.finisherMat;
+    for (let i = 0; i < budget; i++) {
+      const angle = (i / Math.max(1, budget)) * Math.PI * 2;
+      const mesh = new THREE.Mesh(this.bloodGeo, i % 2 === 0 ? matA : matB);
+      mesh.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.4, 1.5, Math.sin(angle) * 1.4));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3(Math.cos(angle) * 16, 3.2 + Math.random() * 3.0, Math.sin(angle) * 16),
+        life: 0.65,
+        maxLife: 0.65,
+        noGravity: true
+      });
+    }
+  }
+
+  emitComboMilestoneBurst(pos, count = 16) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const angle = (i / Math.max(1, budget)) * Math.PI * 2;
+      const mesh = new THREE.Mesh(this.bloodGeo, i % 2 === 0 ? this.goldMat : this.yautjaBloodMat);
+      mesh.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 0.6, 1.35, Math.sin(angle) * 0.6));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3(Math.cos(angle) * 9, 5.5 + Math.random() * 3.5, Math.sin(angle) * 9),
+        life: 0.55,
+        maxLife: 0.55,
+        noGravity: true
+      });
+    }
+  }
+
   addDecal(meshes, hold, fade) {
     while (this.decals.length >= this.maxDecals) {
       this.decals.shift().meshes.forEach(mesh => disposeObject(mesh));
