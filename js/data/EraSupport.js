@@ -64,7 +64,9 @@ const ERA_SUPPORT = Object.freeze({
   phg_airstrip_jungle: NONE('Airstrip (PHG): covert cartel jungle strip; no standing military air wing'),
   phg_headquarters_compound: NONE('Headquarters (PHG): contested fortified base; no heavy military air wing'),
   phg_derailed_trainyard: NONE('Derailed (PHG): steep jungle ravine derailment; no air support'),
-  alpha_centauri_3_colony: NONE('Alpha Centauri 3 (AvP Game Boy 1993): isolated frontier colony; no USCM air wing')
+  alpha_centauri_3_colony: NONE('Alpha Centauri 3 (AvP Game Boy 1993): isolated frontier colony; no USCM air wing'),
+  wakanda_crossover_hunt: NONE('Wakanda crossover hunting grounds (Marvel): sovereign defensive shield; no USCM support'),
+  human_sphere_rage_war: NONE('Human Sphere orbital station (Rage War): enclosed deep-space dock; no planetary air support')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

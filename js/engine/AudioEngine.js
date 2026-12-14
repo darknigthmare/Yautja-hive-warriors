@@ -10824,4 +10824,47 @@ export class AudioEngine {
       osc.start(now + delay); osc.stop(now + delay + 0.24);
     }
   }
+
+  playRelicResonanceChime() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    // Ceremonial harmonic chime when equipping a Boss Trophy Relic
+    for (const [freq, delay] of [[392, 0], [587.3, 0.07], [784, 0.14]]) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + delay);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.04, now + delay + 0.34);
+      gain.gain.setValueAtTime(0.19, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.36);
+      osc.connect(gain); gain.connect(this.getOut());
+      osc.start(now + delay); osc.stop(now + delay + 0.38);
+    }
+  }
+
+  playChallengeStartHorn() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    // Deep resonant Clan Challenge war-horn signalling constrained hunt engagement
+    const horn = this.ctx.createOscillator();
+    const hGain = this.ctx.createGain();
+    horn.type = 'sawtooth';
+    horn.frequency.setValueAtTime(92, now);
+    horn.frequency.exponentialRampToValueAtTime(138, now + 0.42);
+    horn.frequency.exponentialRampToValueAtTime(84, now + 0.72);
+    hGain.gain.setValueAtTime(0.28, now);
+    hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+    horn.connect(hGain); hGain.connect(this.getOut());
+    horn.start(now); horn.stop(now + 0.78);
+
+    const overtone = this.ctx.createOscillator();
+    const oGain = this.ctx.createGain();
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(276, now + 0.08);
+    overtone.frequency.exponentialRampToValueAtTime(220, now + 0.62);
+    oGain.gain.setValueAtTime(0.16, now + 0.08);
+    oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+    overtone.connect(oGain); oGain.connect(this.getOut());
+    overtone.start(now + 0.08); overtone.stop(now + 0.68);
+  }
 }

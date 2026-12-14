@@ -98,7 +98,11 @@ const PALETTES = {
   // Derailed (PHG): rusty steel smog and amber signal lamps in a forest gorge (adaptation).
   phg_derailed: { horizon: 0x595745, zenith: 0x22261c, key: 0xeddcc2, ground: 0x2c2920, accent: 0xef4444, clouds: .58, stars: 0, exposure: 1.07 },
   // Alpha Centauri 3 (AvP Game Boy 1993): deep violet starfield over colonial bio-domes (adaptation).
-  alpha_centauri3: { horizon: 0x392b59, zenith: 0x17112b, key: 0xd9ceff, ground: 0x201833, accent: 0xa78bfa, clouds: 0, stars: .92, exposure: 1.1 }
+  alpha_centauri3: { horizon: 0x392b59, zenith: 0x17112b, key: 0xd9ceff, ground: 0x201833, accent: 0xa78bfa, clouds: 0, stars: .92, exposure: 1.1 },
+  // Wakanda Crossover Hunting Grounds (Marvel): royal violet dusk over luminous vibranium pylons (adaptation).
+  wakanda_hunt: { horizon: 0x523478, zenith: 0x1c1230, key: 0xe9d8ff, ground: 0x271e38, accent: 0xb084fa, clouds: .48, stars: .4, exposure: 1.11 },
+  // Human Sphere Orbital Front (Rage War): cold cobalt starlight over armored space docks (adaptation).
+  human_sphere: { horizon: 0x223b5e, zenith: 0x0b1629, key: 0xcce4ff, ground: 0x1a2638, accent: 0x55d4ff, clouds: 0, stars: .95, exposure: 1.09 }
 };
 
 export class EngineRenderer {

@@ -615,6 +615,15 @@ export class LoreCodexManager {
       'yautja-game-phg-map-headquarters',
       'yautja-game-phg-map-derailed',
       'yautja-game-gb-alpha-centauri3',
+      'yautja-game-primal-ancient',
+      'yautja-game-extinction-vanguard',
+      'yautja-game-extinction-military-blazer',
+      'yautja-game-extinction-military-hydra',
+      'yautja-game-phg-class-amazon',
+      'yautja-game-phg-class-witch',
+      'yautja-print-hybrid-king',
+      'yautja-print-wakanda',
+      'yautja-print-human-sphere',
       'yautja-film-sewers-avpr',
       'yautja-game-2010-lord-sarcophagus',
       'yautja-print-caparis',
@@ -725,7 +734,8 @@ export class LoreCodexManager {
     for (const hunter of PLAYABLE_HUNTERS_DATA) {
       const musou = hunterMusouProfile(hunter.id);
       const ybRef = hunter.yautjaBaseRefs?.[0] ?? null;
-      if (!this.matchesSearch(hunter.name, hunter.id, hunter.classTag, hunter.lore, hunter.reference?.sourceWork, musou?.name, ybRef?.id)) continue;
+      const sourceLabel = hunter.reference?.continuity ?? hunter.reference?.sourceWork ?? 'Chroniques Yautja';
+      if (!this.matchesSearch(hunter.name, hunter.id, hunter.classTag, hunter.lore, sourceLabel, musou?.name, ybRef?.id)) continue;
 
       const card = document.createElement('div');
       card.className = 'codex-entry-card tactical-square-slot codex-hunter-card';
@@ -746,7 +756,7 @@ export class LoreCodexManager {
       const context = document.createElement('p');
       context.className = 'codex-entry-context';
       const ybInfo = ybRef ? `Yautja_Base : ${ybRef.id} (${ybRef.verification})` : 'Adaptation de jeu';
-      context.textContent = `${hunter.reference?.sourceWork ?? 'Chroniques Yautja'} · Musou : ${musou?.name ?? 'Surcharge'} · ${ybInfo} · Non certifié 1:1`;
+      context.textContent = `${sourceLabel} · Musou : ${musou?.name ?? 'Surcharge'} · ${ybInfo} · Non certifié 1:1`;
       body.appendChild(context);
 
       const desc = document.createElement('p');

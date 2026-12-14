@@ -147,6 +147,9 @@ class GameApp {
         ? 'PHASE 3 — BOSS EN ÉTAT CRITIQUE : CHANCELLEMENT ET EXÉCUTION [E] OUVERTS !'
         : `PHASE ${info.phase} — ESCALADE TACTIQUE DU BOSS !`);
     };
+    this.bosses.onHybridAcidNova = (pos) => {
+      if (pos) this.particles?.emitHybridAcidNova?.(pos, 22);
+    };
     this.allies = new YautjaAlliesManager(this.renderer.scene, this.audio);
     this.skimmer = new YautjaSkimmer(this.renderer.scene, this.audio);
     this.marines = new ColonialMarinesManager(this.renderer.scene, this.audio);
@@ -2706,6 +2709,7 @@ class GameApp {
     };
     const started = this.startMission({ challengeId: challenge.id });
     if (started !== false) {
+      this.audio?.playChallengeStartHorn?.();
       const rules = describeChallengeConstraints(challenge).join(' · ');
       this.ui.showAnnouncement(`ÉPREUVE DU CLAN : ${challenge.title} — ${rules}`);
     }
@@ -5716,6 +5720,7 @@ class GameApp {
         else if (bType === 'grendel_king_boss') bossTitle = 'ROI GRENDEL — SEIGNEUR D’ARÈNE (KILLER OF KILLERS 2025)';
         else if (bType === 'kalisk_apex_boss') bossTitle = 'KALISK — PRÉDATEUR APEX DE GENNA (BADLANDS 2025)';
         else if (bType === 'mad_predator_boss') bossTitle = 'MAD PREDATOR — CHASSEUR ENRAGÉ (CAPCOM ARCADE 1994)';
+        else if (bType === 'hybrid_king_boss') bossTitle = 'ROI HYBRIDE — SOUVERAIN MUTANT (DEADLIEST OF THE SPECIES)';
 
         this.ui.showAnnouncement(`👑 SURGISSEMENT DU BOSS APEX : ${bossTitle} !`);
         // Shift Morale towards Hive (-25%) upon Apex Boss appearance

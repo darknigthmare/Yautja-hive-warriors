@@ -507,6 +507,66 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1150, maxHp: 1150, moveSpeed: 18.6, meleeDamage: 164, plasmaDamage: 265, plasmaEnergyCost: 16 },
     weapons: { uniqueAbility: 'Musou: Cyclone d’Arcade 1994' },
     colors: { skin: 0x6e7c58, armor: 0x1e3a2f, mask: 0x52b788, plasma: 0x10b981, dreads: 0x0d1914 }
+  },
+  {
+    id: 'ancient_primal_predator',
+    name: 'ANCIENT PREDATOR (PRIMAL HUNT 2002)',
+    classTag: 'ANCÊTRE DE LV-1201',
+    icon: 'hunter_ancient_primal',
+    lore: 'Ancien guerrier Yautja éveillé de stase sur LV-1201 dans Aliens versus Predator 2: Primal Hunt (2002). Lance cérémonielle, Smart-Disc et science martiale ancestrale.',
+    stats: { hp: 1280, maxHp: 1280, moveSpeed: 16.6, meleeDamage: 170, plasmaDamage: 280, plasmaEnergyCost: 18 },
+    weapons: { uniqueAbility: 'Musou: Réveil de l’Ancien de LV-1201' },
+    colors: { skin: 0x73634a, armor: 0x3d2e1e, mask: 0xc9a255, plasma: 0xf59e0b, dreads: 0x16110a }
+  },
+  {
+    id: 'vanguard_extinction_predator',
+    name: 'VANGUARD (AVP: EXTINCTION)',
+    classTag: 'BRISEUR DE LIGNE LV-742',
+    icon: 'hunter_vanguard_ext',
+    lore: 'Caste d’assaut lourd d’Aliens versus Predator: Extinction (2003) déployée sur LV-742. Armure renforcée, faucille d’enfoncement et haute résistance aux essaims.',
+    stats: { hp: 1350, maxHp: 1350, moveSpeed: 15.6, meleeDamage: 178, plasmaDamage: 250, plasmaEnergyCost: 20 },
+    weapons: { uniqueAbility: 'Musou: Percée de la Vanguard' },
+    colors: { skin: 0x615548, armor: 0x4a311e, mask: 0xa16207, plasma: 0xd97706, dreads: 0x17100a }
+  },
+  {
+    id: 'blazer_extinction_predator',
+    name: 'MILITARY BLAZER (AVP: EXTINCTION)',
+    classTag: 'ARTILLEUR THERMIQUE',
+    icon: 'hunter_blazer_ext',
+    lore: 'Spécialiste militaire d’Aliens versus Predator: Extinction (2003), équipé de doubles canons incendiaires d’épaule pour purger les nids de LV-742.',
+    stats: { hp: 1200, maxHp: 1200, moveSpeed: 16.8, meleeDamage: 154, plasmaDamage: 325, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Fournaise Double Blazer' },
+    colors: { skin: 0x6b564a, armor: 0x451a12, mask: 0xea580c, plasma: 0xf97316, dreads: 0x180a06 }
+  },
+  {
+    id: 'hydra_extinction_predator',
+    name: 'MILITARY HYDRA (AVP: EXTINCTION)',
+    classTag: 'TIREUR MULTI-CIBLES',
+    icon: 'hunter_hydra_ext',
+    lore: 'Caste militaire Hydra d’Aliens versus Predator: Extinction (2003), conçue pour le verrouillage simultané de cibles multiples à distance sur LV-742.',
+    stats: { hp: 1180, maxHp: 1180, moveSpeed: 17.4, meleeDamage: 152, plasmaDamage: 310, plasmaEnergyCost: 14 },
+    weapons: { uniqueAbility: 'Musou: Salve Multi-Verrouillage Hydra' },
+    colors: { skin: 0x5c6b75, armor: 0x1e3247, mask: 0x38bdf8, plasma: 0x38bdf8, dreads: 0x0c141d }
+  },
+  {
+    id: 'amazon_predator',
+    name: 'AMAZON (HUNTING GROUNDS)',
+    classTag: 'CHASSERESSE DE CANOPÉE',
+    icon: 'hunter_amazon_phg',
+    lore: 'Classe DLC Amazon de Predator: Hunting Grounds, chasseuse rapide spécialisée dans le harcèlement à l’arc composite et les assauts éclair dans la jungle.',
+    stats: { hp: 1060, maxHp: 1060, moveSpeed: 19.6, meleeDamage: 148, plasmaDamage: 245, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Flèche de la Canopée' },
+    colors: { skin: 0x687354, armor: 0x263d28, mask: 0x65a30d, plasma: 0x22c55e, dreads: 0x0d170e }
+  },
+  {
+    id: 'witch_predator',
+    name: 'WITCH (HUNTING GROUNDS)',
+    classTag: 'TRAQUEUSE RITUELLE',
+    icon: 'hunter_witch_phg',
+    lore: 'Classe DLC Witch de Predator: Hunting Grounds, au bio-masque sculpté à motifs occultes, katana vif, shuriken et pièges de secteur.',
+    stats: { hp: 1100, maxHp: 1100, moveSpeed: 18.8, meleeDamage: 156, plasmaDamage: 265, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Danse Rituelle de la Sorcière' },
+    colors: { skin: 0x5e5368, armor: 0x2b1d3d, mask: 0xa855f7, plasma: 0xc084fc, dreads: 0x100a17 }
   }
 ];
 

@@ -1295,6 +1295,110 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <line x1="42" y1="194" x2="198" y2="38" stroke="#6ee7b7" stroke-width="2" opacity="0.45"/>
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#10b981" stroke-width="1.5" opacity="0.5"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#6ee7b7" text-anchor="middle" letter-spacing="3">WARRIOR · CPS2 94</text>
+  </svg>`,
+
+  ancient_primal_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Ancient Predator Primal Hunt 2002">
+    <defs>
+      <radialGradient id="ap-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#332614"/><stop offset="60%" stop-color="#191209"/><stop offset="100%" stop-color="#070502"/>
+      </radialGradient>
+      <linearGradient id="ap-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fde68a"/><stop offset="50%" stop-color="#b5893a"/><stop offset="100%" stop-color="#453011"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ap-bg)" rx="12"/>
+    <polygon points="120,30 160,54 168,100 150,152 120,180 90,152 72,100 80,54" fill="url(#ap-gold)" stroke="#f59e0b" stroke-width="2"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1a1106" stroke="#fde68a" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1a1106" stroke="#fde68a" stroke-width="1.2"/>
+    <polygon points="120,42 132,62 120,76 108,62" fill="#f59e0b" opacity="0.85"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fde68a" text-anchor="middle" letter-spacing="3">ANCIENT · PRIMAL</text>
+  </svg>`,
+
+  vanguard_extinction_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Vanguard Predator AvP Extinction">
+    <defs>
+      <radialGradient id="vg-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#382210"/><stop offset="60%" stop-color="#1c1108"/><stop offset="100%" stop-color="#080502"/>
+      </radialGradient>
+      <linearGradient id="vg-bronze" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24"/><stop offset="50%" stop-color="#92400e"/><stop offset="100%" stop-color="#361805"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#vg-bg)" rx="12"/>
+    <polygon points="120,32 164,54 172,102 152,154 120,182 88,154 68,102 76,54" fill="url(#vg-bronze)" stroke="#d97706" stroke-width="2.1"/>
+    <rect x="82" y="92" width="76" height="16" rx="2" fill="#170b04" stroke="#fbbf24" stroke-width="1.4"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#d97706" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fbbf24" text-anchor="middle" letter-spacing="3">VANGUARD · LV742</text>
+  </svg>`,
+
+  blazer_extinction_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Military Blazer AvP Extinction">
+    <defs>
+      <radialGradient id="bz-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#451508"/><stop offset="60%" stop-color="#220a04"/><stop offset="100%" stop-color="#090301"/>
+      </radialGradient>
+      <linearGradient id="bz-fire" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fdba74"/><stop offset="50%" stop-color="#ea580c"/><stop offset="100%" stop-color="#431407"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#bz-bg)" rx="12"/>
+    <circle cx="42" cy="54" r="12" fill="#f97316" opacity="0.55"/><circle cx="198" cy="54" r="12" fill="#f97316" opacity="0.55"/>
+    <polygon points="120,36 158,56 166,100 148,150 120,178 92,150 74,100 82,56" fill="url(#bz-fire)" stroke="#fb923c" stroke-width="1.9"/>
+    <rect x="86" y="94" width="68" height="14" rx="3" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f97316" stroke-width="1.5" opacity="0.55"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fdba74" text-anchor="middle" letter-spacing="3">BLAZER · LV742</text>
+  </svg>`,
+
+  hydra_extinction_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Military Hydra AvP Extinction">
+    <defs>
+      <radialGradient id="hy-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0c263b"/><stop offset="60%" stop-color="#061420"/><stop offset="100%" stop-color="#02070c"/>
+      </radialGradient>
+      <linearGradient id="hy-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#bae6fd"/><stop offset="50%" stop-color="#0284c7"/><stop offset="100%" stop-color="#082f49"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#hy-bg)" rx="12"/>
+    <polygon points="120,36 158,56 166,100 148,150 120,178 92,150 74,100 82,56" fill="url(#hy-cyan)" stroke="#38bdf8" stroke-width="1.9"/>
+    <circle cx="98" cy="100" r="8" fill="#082f49" stroke="#7dd3fc" stroke-width="1.5"/>
+    <circle cx="120" cy="96" r="8" fill="#082f49" stroke="#7dd3fc" stroke-width="1.5"/>
+    <circle cx="142" cy="100" r="8" fill="#082f49" stroke="#7dd3fc" stroke-width="1.5"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#7dd3fc" text-anchor="middle" letter-spacing="3">HYDRA · LV742</text>
+  </svg>`,
+
+  amazon_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Amazon Predator Hunting Grounds">
+    <defs>
+      <radialGradient id="am-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#143018"/><stop offset="60%" stop-color="#0a1a0c"/><stop offset="100%" stop-color="#030804"/>
+      </radialGradient>
+      <linearGradient id="am-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#bef264"/><stop offset="50%" stop-color="#4d7c0f"/><stop offset="100%" stop-color="#1a2e05"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#am-bg)" rx="12"/>
+    <polygon points="120,36 156,56 164,98 148,148 120,176 92,148 76,98 84,56" fill="url(#am-leaf)" stroke="#84cc16" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#142608" stroke="#d9f99d" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#142608" stroke="#d9f99d" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#22c55e" stroke-width="1.5" opacity="0.5"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#86efac" text-anchor="middle" letter-spacing="3">AMAZON · PHG</text>
+  </svg>`,
+
+  witch_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Witch Predator Hunting Grounds">
+    <defs>
+      <radialGradient id="wt-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2e1045"/><stop offset="60%" stop-color="#170824"/><stop offset="100%" stop-color="#06020a"/>
+      </radialGradient>
+      <linearGradient id="wt-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e9d5ff"/><stop offset="50%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#2e1065"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#wt-bg)" rx="12"/>
+    <polygon points="120,30 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#wt-mask)" stroke="#c084fc" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1e0836" stroke="#f3e8ff" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1e0836" stroke="#f3e8ff" stroke-width="1.2"/>
+    <polygon points="120,44 128,68 120,80 112,68" fill="#f0abfc"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#a855f7" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#e9d5ff" text-anchor="middle" letter-spacing="3">WITCH · PHG</text>
   </svg>`
 };
 
@@ -2391,6 +2495,38 @@ export const BIOME_MINIATURE_ILLUSTRATIONS = {
     <ellipse cx="235" cy="108" rx="22" ry="6" fill="none" stroke="#a78bfa" stroke-width="2"/>
     <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#a78bfa" stroke-width="1" opacity="0.48"/>
     <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#ddd6fe" letter-spacing="2">ALPHA CENTAURI 3 // LAST OF HIS CLAN</text>
+  </svg>`,
+
+  wakanda_crossover_hunt: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Wakanda Crossover Hunting Grounds">
+    <defs>
+      <linearGradient id="wkd-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1c1230"/><stop offset="55%" stop-color="#452b69"/><stop offset="100%" stop-color="#0d0817"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#wkd-bg)"/>
+    <!-- Kinetic Vibranium Obelisks & Twilight Ridge -->
+    <polygon points="62,156 76,56 98,56 112,156" fill="#261f38" stroke="#c29238" stroke-width="1.4"/>
+    <line x1="87" y1="64" x2="87" y2="148" stroke="#b084fa" stroke-width="2.4"/>
+    <polygon points="212,156 228,68 248,68 264,156" fill="#261f38" stroke="#c29238" stroke-width="1.4"/>
+    <circle cx="238" cy="52" r="9" fill="#b084fa" opacity="0.8"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#b084fa" stroke-width="1" opacity="0.48"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#e9d5ff" letter-spacing="2">WAKANDA // CROSSOVER VIBRANIUM HUNT</text>
+  </svg>`,
+
+  human_sphere_rage_war: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Human Sphere Orbital Front Rage War">
+    <defs>
+      <linearGradient id="hsr-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#091324"/><stop offset="55%" stop-color="#1b304d"/><stop offset="100%" stop-color="#040912"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#hsr-bg)"/>
+    <!-- Orbital Airlock Ring & Tactical Sphere Core -->
+    <rect x="44" y="62" width="112" height="90" fill="#243347" stroke="#55d4ff" stroke-width="1.3"/>
+    <circle cx="100" cy="107" r="24" fill="#0b1629" stroke="#55d4ff" stroke-width="2.4"/>
+    <circle cx="236" cy="96" r="22" fill="#0e2942" stroke="#55d4ff" stroke-width="1.8"/>
+    <ellipse cx="236" cy="96" rx="34" ry="8" fill="none" stroke="#7dd3fc" stroke-width="1.2"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#55d4ff" stroke-width="1" opacity="0.48"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#bae6fd" letter-spacing="2">HUMAN SPHERE // RAGE WAR ORBITAL</text>
   </svg>`
 };
 

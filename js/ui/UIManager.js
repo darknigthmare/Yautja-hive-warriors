@@ -24,7 +24,7 @@ import { debriefConsequences, combatReadabilityState } from './TacticalPresentat
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
 
 const bossDisplayNames = {
-  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ'
+  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT'
 };
 export const bossHUDLabel = boss => boss?.profileName ?? bossDisplayNames[boss?.type] ?? 'ADVERSAIRE';
 
@@ -313,9 +313,9 @@ export class UIManager {
   }
 
   _hunterFilterBucket(char) {
-    const src = `${char?.reference?.sourceWork ?? ''} ${char?.classTag ?? ''}`.toLowerCase();
-    if (/hunting grounds|concrete jungle|avp\s*\(2010\)|avp2|2001/.test(src)) return 'game';
-    if (/dark horse|comic|omnibus|kenner|neca|bad blood|fire and stone|life and death|1989|1718/.test(src)) return 'comic';
+    const src = `${char?.reference?.continuity ?? char?.reference?.sourceWork ?? ''} ${char?.name ?? ''} ${char?.classTag ?? ''}`.toLowerCase();
+    if (/hunting grounds|concrete jungle|avp\s*\(2010\)|avp2|2001|extinction|primal hunt|capcom|arcade/.test(src)) return 'game';
+    if (/dark horse|comic|omnibus|kenner|neca|bad blood|fire and stone|life and death|deadliest of the species|1989|1718/.test(src)) return 'comic';
     return 'film';
   }
 
@@ -442,14 +442,21 @@ export class UIManager {
       oni_predator: 'katana',
       hornhead_predator: 'combistick',
       lasershot_predator: 'wristblades',
-      capcom_warrior_predator: 'combistick'
+      capcom_warrior_predator: 'combistick',
+      ancient_primal_predator: 'combistick',
+      vanguard_extinction_predator: 'alpha_sickle',
+      blazer_extinction_predator: 'wristblades',
+      hydra_extinction_predator: 'wristblades',
+      amazon_predator: 'combistick',
+      witch_predator: 'katana'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
       dek_predator: 'crossbow',
       kok_viking_hunter: 'crossbow',
       kok_samurai_hunter: 'crossbow',
-      wolf_predator: 'dual_plasma'
+      wolf_predator: 'dual_plasma',
+      blazer_extinction_predator: 'dual_plasma'
     })[char.id] || 'plasma_cannon';
     const abilityId = ({
       feral_predator: 'shield',
@@ -492,7 +499,13 @@ export class UIManager {
       oni_predator: 'katana',
       hornhead_predator: 'smart_disc',
       lasershot_predator: 'plasma_caster',
-      capcom_warrior_predator: 'combistick'
+      capcom_warrior_predator: 'combistick',
+      ancient_primal_predator: 'smart_disc',
+      vanguard_extinction_predator: 'alpha_sickle',
+      blazer_extinction_predator: 'plasma_caster',
+      hydra_extinction_predator: 'target_lock',
+      amazon_predator: 'compound_bow',
+      witch_predator: 'shuriken'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');
@@ -1330,6 +1343,7 @@ export class UIManager {
         btn.addEventListener('click', () => {
           if (!unlocked) return;
           saveEquippedTrophyRelic(relic.id, skullCount);
+          globalThis.window?.game?.audio?.playRelicResonanceChime?.();
           this.updateTrophyRoom();
         });
         relicsGrid.appendChild(btn);
@@ -1524,6 +1538,20 @@ export class UIManager {
     const biomeId = this.selectedLevel?.id || 'gunnison_forest';
     const weaponId = game.player.getWeaponState?.()?.id || game.player.activeWeapon || 'wristblades';
     const standing = this.getHunterStanding(game.player);
+    const diffLabel = game.battleSimulation
+      ? 'OPÉRATION (3 FRONTS)'
+      : (game.activeHuntDifficulty?.shortLabel || game.activeHuntDifficulty?.label || 'STANDARD');
+    const relicLabel = game.player.equippedTrophyRelic?.id && game.player.equippedTrophyRelic.id !== 'none'
+      ? (game.player.equippedTrophyRelic.shortLabel || game.player.equippedTrophyRelic.name)
+      : 'AUCUNE';
+    const runeLabel = game.player.equippedWeaponRune?.id && game.player.equippedWeaponRune.id !== 'none'
+      ? (game.player.equippedWeaponRune.shortLabel || game.player.equippedWeaponRune.name)
+      : 'AUCUNE';
+    const maxComboVal = Math.max(0, Math.floor(Number(game.maxCombo ?? game.player.maxCombo ?? this.trophyStats?.highestCombo ?? 0) || 0));
+    const challengeBroken = Boolean(game.challengeViolationReason);
+    const challengeChip = game.activeChallenge
+      ? `<div class="pause-tactical-chip${challengeBroken ? ' warn' : ''}" data-pause-field="challenge"><strong>ÉPREUVE</strong>${game.activeChallenge.title} · ${challengeBroken ? 'ROMPUE' : 'INTACTE'}</div>`
+      : '';
     overview.innerHTML = `
       <div class="pause-intel-grid">
         <div class="pause-portrait-box miniature-illustration-frame" aria-label="Chasseur Déployé">
@@ -1554,6 +1582,13 @@ export class UIManager {
           <div class="slot-icon-container">${getDedicatedTacticalIcon('super_cleaver')}</div>
           <span class="slot-label">${game.sessionSkulls || 0} CRÂNES</span>
         </div>
+      </div>
+      <div class="pause-tactical-strip" aria-label="Synthèse tactique de chasse">
+        <div class="pause-tactical-chip" data-pause-field="difficulty"><strong>DIFFICULTÉ</strong>${diffLabel}</div>
+        <div class="pause-tactical-chip" data-pause-field="relic"><strong>RELIQUE</strong>${relicLabel}</div>
+        <div class="pause-tactical-chip" data-pause-field="rune"><strong>RUNE</strong>${runeLabel}</div>
+        <div class="pause-tactical-chip" data-pause-field="combo"><strong>COMBO MAX</strong>${maxComboVal}×</div>
+        ${challengeChip}
       </div>
     `;
   }

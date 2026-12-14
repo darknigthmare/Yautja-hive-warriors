@@ -442,6 +442,10 @@ export class BossManager {
         if (charge.kind === 'charge' && boss.pattern?.mechanic === 'warlord-shockwave') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 7.5, innerRadius: 0, damage: 55, color: 0xf59e0b });
         if (charge.kind === 'leap' && boss.pattern?.mechanic === 'regenerative-pounce') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .4, radius: 6.5, innerRadius: 0, damage: 50, color: 0xf43f5e });
         if (charge.kind === 'charge' && boss.pattern?.mechanic === 'berserk-twin-flurry') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .42, radius: 7.0, innerRadius: 0, damage: 58, color: 0xef4444 });
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'monarch-acid-charge') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 7.8, innerRadius: 0, damage: 60, color: 0x84cc16 });
+          this.onHybridAcidNova?.(boss.mesh.position);
+        }
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -1325,6 +1329,68 @@ export class BossManager {
     return group;
   }
 
+  /* === AVP: DEADLIEST OF THE SPECIES (DARK HORSE): Hybrid King Monarch Boss Mesh === */
+
+  buildHybridKingMesh(scale = 3.2) {
+    const group = new THREE.Group();
+    const chitinMat = new THREE.MeshStandardMaterial({ color: 0x1a1d1a, roughness: 0.28, metalness: 0.65 });
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.42, metalness: 0.18 });
+    const acidMat = new THREE.MeshBasicMaterial({ color: 0x84cc16 });
+    const plateMat = new THREE.MeshStandardMaterial({ color: 0x3b2c40, roughness: 0.36, metalness: 0.78 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.56 * scale, 1.95 * scale, 1.12 * scale), chitinMat);
+    torso.position.y = 2.4 * scale;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const chestCrest = new THREE.Mesh(new THREE.BoxGeometry(1.18 * scale, 1.15 * scale, 0.34 * scale), plateMat);
+    chestCrest.position.set(0, 2.55 * scale, 0.6 * scale);
+    group.add(chestCrest);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.9 * scale, 1.0 * scale, 1.48 * scale), chitinMat);
+    head.position.set(0, 3.65 * scale, 0.35 * scale);
+    group.add(head);
+
+    // Sovereign Crown Ridges & Acid Glowing Mandible Nodes
+    [-0.38, 0, 0.38].forEach((hx, i) => {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, (i === 1 ? 0.95 : 0.72) * scale, 5), boneMat);
+      horn.position.set(hx * scale, 4.32 * scale, -0.1 * scale);
+      horn.rotation.set(-0.4, 0, hx < 0 ? 0.35 : hx > 0 ? -0.35 : 0);
+      group.add(horn);
+    });
+    [-0.34, 0.34].forEach(ex => {
+      const node = new THREE.Mesh(new THREE.SphereGeometry(0.08 * scale, 6, 6), acidMat);
+      node.position.set(ex * scale, 3.7 * scale, 1.08 * scale);
+      group.add(node);
+    });
+
+    [-1.02, 1.02].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.44 * scale, 1.56 * scale, 0.48 * scale), plateMat);
+      arm.position.set(ax * scale, 2.25 * scale, 0.14 * scale);
+      group.add(arm);
+
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.12 * scale, 0.92 * scale, 4), boneMat);
+      claw.position.set(ax * 1.1 * scale, 1.55 * scale, 0.65 * scale);
+      claw.rotation.x = Math.PI / 2.6;
+      group.add(claw);
+    });
+
+    [-0.48, 0.48].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.54 * scale, 1.92 * scale, 0.58 * scale), chitinMat);
+      leg.position.set(lx * scale, 0.96 * scale, 0);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.08 * scale, 1.9 * scale, 6), chitinMat);
+    tail.position.set(0, 1.55 * scale, -1.25 * scale);
+    tail.rotation.x = Math.PI / 2.4;
+    group.add(tail);
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -1647,6 +1713,9 @@ export class BossManager {
     }
     if (type === 'mad_predator_boss') {
       return this.buildMadPredatorMesh(3.0);
+    }
+    if (type === 'hybrid_king_boss') {
+      return this.buildHybridKingMesh(3.2);
     }
 
     const group = new THREE.Group();

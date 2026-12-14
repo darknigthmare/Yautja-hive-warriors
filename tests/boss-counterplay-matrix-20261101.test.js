@@ -266,6 +266,20 @@ const cases = [
       stopAI(boss); tick(manager, target, .5);
       assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
     });
+  }],
+  ['hybrid_king_boss', 'monarch-acid-charge', () => {
+    for (const [jump, expected] of [[false, 60], [true, 0]]) fixture('hybrid_king_boss', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0, 'sidestepping avoids the monarch charge');
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
   }]
 ];
 

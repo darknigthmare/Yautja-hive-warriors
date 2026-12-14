@@ -147,6 +147,12 @@ export const LOADING_LORE = Object.freeze({
   alpha_centauri_3_colony: { tag: 'ALPHA CENTAURI 3 · AVP 1993 · ADAPTATION', lines: [
     'Dômes coloniaux éventrés sous un ciel violet : le dernier chasseur du clan s’avance vers la Reine.',
     'Hommage jouable à Alien vs Predator: The Last of His Clan (Game Boy, 1993).'] },
+  wakanda_crossover_hunt: { tag: 'WAKANDA · CROSSOVER MARVEL · ADAPTATION', lines: [
+    'Les pylônes de vibranium bourdonnent sous le crépuscule : une traque crossover face aux gardiens d’élite.',
+    'Adaptation jouable librement inspirée du terrain crossover documenté dans Yautja_Base.'] },
+  human_sphere_rage_war: { tag: 'SPHÈRE HUMAINE · RAGE WAR · ADAPTATION', lines: [
+    'Les sas orbitaux de la Sphère Humaine cèdent sous l’assaut conjoint des synthétiques et du Roi Hybride.',
+    'Adaptation jouable inspirée de la trilogie Rage War (Titan Books).'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

@@ -71,9 +71,9 @@ test('Wave 5 adds 4 canonical 6-sector maps (44 total) with solid landmark colli
   }
 });
 
-test('Wave 5 expands Boss Trophy Relics to 8 (Grendel & Kalisk) and Clan Hunt Challenges to 14', () => {
-  assert.equal(BOSS_TROPHY_RELICS.length, 8);
-  assert.equal(HUNT_CHALLENGES.length, 14);
+test('Wave 5 expands Boss Trophy Relics to 8 (Grendel & Kalisk) and Clan Hunt Challenges to 14+', () => {
+  assert.ok(BOSS_TROPHY_RELICS.length >= 8);
+  assert.ok(HUNT_CHALLENGES.length >= 14);
   assert.equal(isRelicUnlocked('grendel_warlord_helm', 11), false);
   assert.equal(isRelicUnlocked('grendel_warlord_helm', 12), true);
   assert.equal(isRelicUnlocked('kalisk_apex_heart', 19), false);

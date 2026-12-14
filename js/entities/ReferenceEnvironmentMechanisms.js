@@ -17533,4 +17533,74 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildWakandaCrossoverProps() {
+    // Marvel Crossover — Wakanda Hunting Grounds: Kinetic Vibranium Obelisk & Bastion Shield Pylon.
+    const group = new THREE.Group();
+    group.name = 'wakanda-crossover-landmarks';
+    const basaltMat = new THREE.MeshStandardMaterial({ color: 0x261f38, roughness: 0.48, metalness: 0.65 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xc29238, roughness: 0.3, metalness: 0.88 });
+    const vibMat = new THREE.MeshBasicMaterial({ color: 0xb084fa });
+
+    // Kinetic Vibranium Monolith at (22, 0, -40)
+    const mono = new THREE.Group();
+    mono.position.set(22, 0, -40);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.2, 2.0), basaltMat);
+    body.position.y = 2.6;
+    const band = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.35, 2.1), goldMat);
+    band.position.y = 3.8;
+    const vein = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.0, 2.08), vibMat);
+    vein.position.y = 2.6;
+    mono.add(body, band, vein);
+    group.add(mono);
+    this.addBoxCollider(22, -40, 1.5, 1.3, 5.2);
+
+    // Bastion Energy Relay Pillar at (-22, 0, 39)
+    const relay = new THREE.Group();
+    relay.position.set(-22, 0, 39);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.15, 3.6, 8), basaltMat);
+    col.position.y = 1.8;
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), vibMat);
+    orb.position.y = 4.2;
+    relay.add(col, orb);
+    group.add(relay);
+    this.addBoxCollider(-22, 39, 1.3, 1.3, 4.6);
+
+    this.addReferenceObject(group);
+  }
+
+  buildHumanSphereProps() {
+    // Aliens vs. Predator: Rage War — Human Sphere Orbital Station: Armored Docking Pylon & Tactical Comm-Core.
+    const group = new THREE.Group();
+    group.name = 'human-sphere-landmarks';
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x243347, roughness: 0.44, metalness: 0.84 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x475c78, roughness: 0.38, metalness: 0.8 });
+    const cyanMat = new THREE.MeshBasicMaterial({ color: 0x55d4ff });
+
+    // Orbital Airlock Bulkhead Tower at (23, 0, -39)
+    const dock = new THREE.Group();
+    dock.position.set(23, 0, -39);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(3.8, 4.2, 2.4), hullMat);
+    wall.position.y = 2.1;
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.16, 8, 18), trimMat);
+    collar.position.set(0, 2.1, 1.25);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.08, 8, 18), cyanMat);
+    ring.position.set(0, 2.1, 1.3);
+    dock.add(wall, collar, ring);
+    group.add(dock);
+    this.addBoxCollider(23, -39, 2.0, 1.4, 4.2);
+
+    // Tactical Sphere Holo-Core at (-21, 0, 38)
+    const core = new THREE.Group();
+    core.position.set(-21, 0, 38);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.25, 2.4, 10), hullMat);
+    ped.position.y = 1.2;
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.72, 12, 10), cyanMat);
+    globe.position.y = 3.2;
+    core.add(ped, globe);
+    group.add(core);
+    this.addBoxCollider(-21, 38, 1.4, 1.4, 3.8);
+
+    this.addReferenceObject(group);
+  }
 }

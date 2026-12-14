@@ -395,6 +395,17 @@ export function buildHunterModel(owner) {
         add(head, taperedSweep([[side * 0.12, 0.14, 0.08], [side * 0.22, 0.25, 0.12], [side * 0.24, 0.31, 0.18]], [0.032, 0.022, 0.004], { longitudinal: 14, radial: 8 }), bone);
       }
     }
+    if (id === 'ancient_primal_predator' || id === 'vanguard_extinction_predator') {
+      add(head, plateGeometry([[-0.14, 0.02], [0, 0.11], [0.14, 0.02], [0.09, -0.02], [-0.09, -0.02]], 0.016, 0.004), metal, [0, 0.135, 0.19]);
+    }
+    if (id === 'blazer_extinction_predator' || id === 'hydra_extinction_predator') {
+      add(head, round(0.12, 0.045, 0.03, 0.008), light, [0, 0.06, 0.20]);
+    }
+    if (id === 'amazon_predator' || id === 'witch_predator') {
+      for (const side of [-1, 1]) {
+        add(head, plateGeometry([[0, 0], [side * 0.11, 0.09], [side * 0.13, 0.01], [side * 0.03, -0.03]], 0.011, 0.003), bone, [side * 0.13, 0.12, 0.08]);
+      }
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {
@@ -547,7 +558,7 @@ export function buildHunterModel(owner) {
       add(root, sphere(12, 10), bone, [side * 0.36, 3.45, 0.14], [0.09, 0.11, 0.09]);
     }
   }
-  const cannonCount = wolf ? 2 : 1;
+  const cannonCount = (wolf || id === 'blazer_extinction_predator') ? 2 : 1;
   const cannonParent = ['feral_predator', 'dek_predator', 'kok_viking_hunter', 'kok_samurai_hunter'].includes(id) ? new THREE.Group() : root;
   if (cannonParent !== root) { cannonParent.name = 'adapted-feral-plasma-caster'; root.add(cannonParent); owner._plasmaCasterVisual = cannonParent; }
   for (let cannon = 0; cannon < cannonCount; cannon++) {

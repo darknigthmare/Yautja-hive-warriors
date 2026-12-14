@@ -29,10 +29,10 @@ import {
 
 const silentAudio = new Proxy({}, { get: () => () => {} });
 
-test('42 playable hunters preserve original 7 indices, bind to Yautja_Base, and have 42 unique Musous and 240x240 SVGs', () => {
+test('48 playable hunters preserve original 7 indices, bind to Yautja_Base, and have 48 unique Musous and 240x240 SVGs', () => {
   assert.equal(CHARACTERS_DATA.length, 7);
-  assert.equal(EXTENDED_HUNTERS_DATA.length, 35);
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 42);
+  assert.equal(EXTENDED_HUNTERS_DATA.length, 41);
+  assert.equal(PLAYABLE_HUNTERS_DATA.length, 48);
 
   for (let i = 0; i < 7; i++) {
     assert.equal(PLAYABLE_HUNTERS_DATA[i].id, CHARACTERS_DATA[i].id);
@@ -64,8 +64,8 @@ test('42 playable hunters preserve original 7 indices, bind to Yautja_Base, and 
     svgBodies.add(svg);
   }
 
-  assert.equal(musouNames.size, 42, 'Every playable hunter must have a distinct Musou');
-  assert.equal(svgBodies.size, 42, 'Every playable hunter must have a distinct 240x240 SVG portrait');
+  assert.equal(musouNames.size, 48, 'Every playable hunter must have a distinct Musou');
+  assert.equal(svgBodies.size, 48, 'Every playable hunter must have a distinct 240x240 SVG portrait');
   assert.equal(findPlayableHunter('dek_predator').id, 'dek_predator');
   assert.equal(findPlayableHunter('unknown_id').id, 'jungle_hunter');
 });
@@ -153,8 +153,8 @@ test('Boss Trophy Relics unlock by skull count, grant passive hunt bonuses, and 
   simPlayer.dispose();
 });
 
-test('14 Clan Hunt Challenges reference valid hunters/maps, detect constraint violations, and credit Honor once', () => {
-  assert.equal(HUNT_CHALLENGES.length, 14);
+test('18 Clan Hunt Challenges reference valid hunters/maps, detect constraint violations, and credit Honor once', () => {
+  assert.equal(HUNT_CHALLENGES.length, 18);
   const levelIds = new Set(LEVELS_DATA.map(l => l.id));
   const hunterIds = new Set(PLAYABLE_HUNTERS_DATA.map(h => h.id));
 

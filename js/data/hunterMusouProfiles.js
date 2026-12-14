@@ -56,7 +56,13 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   oni_predator: profile('Fureur du Démon Oni', 'cone', 34, 1720, 1900, { halfAngleDegrees: 50, color: 0xef4444, launchVelY: 18 }),
   hornhead_predator: profile('Charge du Chef Cornu', 'line', 38, 1700, 1880, { width: 8.0, knockback: 32, color: 0xd97706 }),
   lasershot_predator: profile('Verrouillage Orbital Lasershot', 'cone', 46, 1640, 1860, { halfAngleDegrees: 34, color: 0x3b82f6, launchVelY: 20 }),
-  capcom_warrior_predator: profile('Cyclone d’Arcade 1994', 'nova', 32, 1680, 1860, { knockback: 30, color: 0x10b981, launchVelY: 22 })
+  capcom_warrior_predator: profile('Cyclone d’Arcade 1994', 'nova', 32, 1680, 1860, { knockback: 30, color: 0x10b981, launchVelY: 22 }),
+  ancient_primal_predator: profile('Réveil de l’Ancien de LV-1201', 'nova', 34, 1760, 1960, { knockback: 32, color: 0xf59e0b, launchVelY: 22 }),
+  vanguard_extinction_predator: profile('Percée de la Vanguard', 'line', 38, 1740, 1920, { width: 8.5, knockback: 34, color: 0xd97706 }),
+  blazer_extinction_predator: profile('Fournaise Double Blazer', 'cone', 44, 1660, 1880, { halfAngleDegrees: 46, color: 0xf97316, launchVelY: 18 }),
+  hydra_extinction_predator: profile('Salve Multi-Verrouillage Hydra', 'cone', 46, 1620, 1840, { halfAngleDegrees: 54, color: 0x38bdf8, launchVelY: 16 }),
+  amazon_predator: profile('Flèche de la Canopée', 'line', 44, 1540, 1740, { width: 6.5, knockback: 24, color: 0x22c55e }),
+  witch_predator: profile('Danse Rituelle de la Sorcière', 'nova', 30, 1640, 1820, { knockback: 28, color: 0xc084fc, launchVelY: 20 })
 });
 
 export const hunterMusouProfile = characterId =>

@@ -53,7 +53,13 @@ const extendedStyles = {
   oni_predator: ['demon_blade', 5, .039, .048, .80, .11, .08, .86, 1.04, 1.11, 3.3, 19, 19, 2.3, 1.07, false, 'Ferocious Oni katana flurries expose narrow guard recovery windows.'],
   hornhead_predator: ['horned_patriarch', 4, .068, .064, .97, .17, .10, 1.02, 1.09, 1.15, 3.9, 22, 17, 2.7, .99, true, 'Heavy LV-223 clan-leader thrusts require deliberate spacing on recovery.'],
   lasershot_predator: ['target_director', 4, .054, .058, .91, .15, .10, .95, 1.04, 1.08, 3.3, 18, 19, 2.3, 1.03, false, 'Precision targeting chassis excels at mid-range control over heavy brawls.'],
-  capcom_warrior_predator: ['arcade_brawler', 5, .045, .058, .86, .13, .09, .90, 1.08, 1.12, 3.2, 18, 20, 2.1, 1.06, false, 'Relentless 1994 arcade spear combos drain stamina under prolonged crowd pressure.']
+  capcom_warrior_predator: ['arcade_brawler', 5, .045, .058, .86, .13, .09, .90, 1.08, 1.12, 3.2, 18, 20, 2.1, 1.06, false, 'Relentless 1994 arcade spear combos drain stamina under prolonged crowd pressure.'],
+  ancient_primal_predator: ['primal_relic', 4, .066, .064, .96, .17, .10, 1.00, 1.10, 1.15, 3.8, 21, 17, 2.6, .99, true, 'Centuries-old Primal Hunt spear technique demands clean spacing on recovery.'],
+  vanguard_extinction_predator: ['shock_vanguard', 3, .092, .080, 1.14, .20, .11, 1.16, 1.09, 1.22, 4.6, 26, 15, 3.3, .94, true, 'Heavy LV-742 breakthrough swings trade dodge cadence for crushing poise.'],
+  blazer_extinction_predator: ['thermal_blazer', 4, .062, .060, .95, .16, .10, .99, 1.03, 1.09, 3.6, 20, 18, 2.5, 1.00, false, 'Dual incendiary casters dominate ranged corridors at the cost of close guard.'],
+  hydra_extinction_predator: ['multi_lock_hydra', 4, .056, .058, .92, .15, .10, .96, 1.05, 1.08, 3.4, 19, 18, 2.4, 1.02, false, 'Volley-focused LV-742 specialist lacks heavy melee hyperarmor.'],
+  amazon_predator: ['canopy_huntress', 5, .042, .052, .81, .11, .08, .85, 1.00, 1.03, 2.7, 15, 21, 2.0, 1.10, false, 'High-velocity canopy strikes sacrifice raw stagger against armored bosses.'],
+  witch_predator: ['ritual_hexblade', 5, .046, .054, .85, .13, .09, .89, 1.03, 1.08, 3.0, 17, 19, 2.2, 1.07, false, 'Deceptive curved-blade flurries expose flanks when overcommitted.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

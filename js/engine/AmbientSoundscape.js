@@ -25,7 +25,8 @@ const LEVEL_BIOME = {
   kok_pacific_airfield: 'plains', lord_sarcophagus_temple: 'arena', gunnison_sewers_treatment: 'hive', caparis_vii_outpost: 'rain',
   camp_golgotha_jaguar: 'station', new_shanghai_snes: 'city', prosperity_wells_ryushi: 'plains', lv363_rift_jungle: 'jungle',
   phg_overgrowth_jungle: 'jungle', phg_backwater_swamp: 'rain', phg_excavation_mines: 'plains', bloodshed_arena_underground: 'arena',
-  phg_airstrip_jungle: 'rain', phg_headquarters_compound: 'station', phg_derailed_trainyard: 'plains', alpha_centauri_3_colony: 'station'
+  phg_airstrip_jungle: 'rain', phg_headquarters_compound: 'station', phg_derailed_trainyard: 'plains', alpha_centauri_3_colony: 'station',
+  wakanda_crossover_hunt: 'arena', human_sphere_rage_war: 'station'
 };
 
 export const ambientBiomeFor = levelId => LEVEL_BIOME[levelId] ?? 'plains';

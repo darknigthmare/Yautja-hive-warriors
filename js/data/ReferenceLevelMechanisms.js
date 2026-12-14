@@ -91,7 +91,11 @@ const PROFILE_DEFINITIONS = {
   // Predator: Hunting Grounds — Derailed crashed freight wagon, signal gantry & explosive fuel drums.
   phg_derailed_trainyard: ['buildPhgDerailedProps', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
   // Game Boy (1993) — Alpha Centauri 3 colonial bio-domes, blast doors & Queen hive resin.
-  alpha_centauri_3_colony: ['buildAlphaCentauri3Props', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildBiomechanicalWallResin', 'buildEggNurseries']
+  alpha_centauri_3_colony: ['buildAlphaCentauri3Props', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
+  // Marvel Crossover — Wakanda vibranium kinetic pylons, ceremonial dais & tactical cover.
+  wakanda_crossover_hunt: ['buildWakandaCrossoverProps', 'buildShrineOfTheAncients', 'buildElectricFloorGrids', 'buildTacticalCoverObstacles'],
+  // Titan Books Rage War — Human Sphere orbital armored docks, blast doors, catwalks & transformers.
+  human_sphere_rage_war: ['buildHumanSphereProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildElectricalTransformers', 'buildSpecimenStasisTanks']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

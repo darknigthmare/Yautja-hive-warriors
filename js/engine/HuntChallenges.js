@@ -426,6 +426,70 @@ export const HUNT_CHALLENGES = deepFreeze([
       forceFaithful: false,
       minHpRatio: 0.40
     }
+  },
+  {
+    id: 'derailed_capcom_showdown',
+    title: 'DUEL ARCADE 1994 (DERAILED)',
+    subtitle: 'Terrasser le Mad Predator avec Predator Warrior sans Médicomp ni frappe orbitale',
+    characterId: 'capcom_warrior_predator',
+    levelId: 'phg_derailed_trainyard',
+    difficultyId: 'apex',
+    honorReward: 5400,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'human_sphere_monarch_fall',
+    title: 'CHUTE DU ROI HYBRIDE (RAGE WAR)',
+    subtitle: 'Défier le Roi Hybride avec Big Mama sur la Sphère Humaine (PV ≥ 35%, sans orbitale)',
+    characterId: 'big_mama_predator',
+    levelId: 'human_sphere_rage_war',
+    difficultyId: 'apex',
+    honorReward: 6200,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.35
+    }
+  },
+  {
+    id: 'alpha_centauri_last_clan',
+    title: 'DERNIER DU CLAN (ALPHA CENTAURI 3)',
+    subtitle: 'Purger Alpha Centauri 3 avec Military Blazer sans Médicomp ni orbitale',
+    characterId: 'blazer_extinction_predator',
+    levelId: 'alpha_centauri_3_colony',
+    difficultyId: 'veteran',
+    honorReward: 4200,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'headquarters_bionic_raid',
+    title: 'RAID CYBERNÉTIQUE SUR LE QG (PHG)',
+    subtitle: 'Infiltrer Headquarters avec Bionic sans canon plasma (PV ≥ 40%)',
+    characterId: 'bionic_predator',
+    levelId: 'phg_headquarters_compound',
+    difficultyId: 'veteran',
+    honorReward: 4400,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.40
+    }
   }
 ]);
 

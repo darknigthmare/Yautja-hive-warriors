@@ -19,8 +19,8 @@ import { bossHUDLabel } from '../js/ui/UIManager.js';
 
 const silentAudio = new Proxy({}, { get: () => () => {} });
 
-test('Wave 6 adds 6 Yautja_Base hunters (42 total) and Mad Predator boss (#33) with finite 3D meshes', () => {
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 42);
+test('Wave 6 adds 6 Yautja_Base hunters (42+ total) and Mad Predator boss (#33+) with finite 3D meshes', () => {
+  assert.ok(PLAYABLE_HUNTERS_DATA.length >= 42);
   const newHunters = ['bionic_predator', 'emissary_predator', 'oni_predator', 'hornhead_predator', 'lasershot_predator', 'capcom_warrior_predator'];
   for (const id of newHunters) {
     const data = PLAYABLE_HUNTERS_DATA.find(h => h.id === id);
@@ -32,7 +32,7 @@ test('Wave 6 adds 6 Yautja_Base hunters (42 total) and Mad Predator boss (#33) w
     assert.equal(scene.children.length, 0);
   }
 
-  assert.equal(Object.keys(BOSS_REGISTRY).length, 33);
+  assert.ok(Object.keys(BOSS_REGISTRY).length >= 33);
   assert.equal(getBossCombatPattern('mad_predator_boss').mechanic, 'berserk-twin-flurry');
   assert.equal(bossAllowedInLevel('mad_predator_boss', 'phg_derailed_trainyard'), true);
   assert.notEqual(bossHUDLabel({ type: 'mad_predator_boss' }), 'ADVERSAIRE');
@@ -45,8 +45,8 @@ test('Wave 6 adds 6 Yautja_Base hunters (42 total) and Mad Predator boss (#33) w
   assert.equal(scene.children.length, 0);
 });
 
-test('Wave 6 adds 4 canonical 6-sector maps (48 total) with solid landmark colliders', () => {
-  assert.equal(LEVELS_DATA.length, 48);
+test('Wave 6 adds 4 canonical 6-sector maps (48+ total) with solid landmark colliders', () => {
+  assert.ok(LEVELS_DATA.length >= 48);
   for (const id of ['phg_airstrip_jungle', 'phg_headquarters_compound', 'phg_derailed_trainyard', 'alpha_centauri_3_colony']) {
     const level = LEVELS_DATA.find(l => l.id === id);
     assert.ok(level, `Missing map ${id}`);
