@@ -171,7 +171,13 @@ const EXTENDED_HIVE_CHARACTER_BINDINGS = Object.freeze({
   top_knot_predator: ['yautja-print-top-knot'],
   exiled_predator: ['yautja-game-phg-class-exiled'],
   jotun_predator: ['yautja-game-phg-class-jotun'],
-  hive_wars_predator: ['yautja-print-hive-wars']
+  hive_wars_predator: ['yautja-print-hive-wars'],
+  long_spear_predator: ['yautja-game-concrete-long-spear'],
+  swift_knife_predator: ['yautja-game-concrete-swift-knife'],
+  gladiator_phg_predator: ['yautja-game-phg-class-gladiator'],
+  capcom_hunter_predator: ['yautja-game-capcom-hunter'],
+  nightstorm_predator: ['yautja-print-nightstorm'],
+  spear_master_extinction_predator: ['yautja-game-extinction-spear-master']
 });
 
 export function resolveYautjaBaseLocal(localId, collection) {

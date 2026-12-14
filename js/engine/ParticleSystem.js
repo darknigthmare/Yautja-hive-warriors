@@ -547,6 +547,24 @@ export class ParticleSystem {
     }
   }
 
+  emitSovereignPlasmaWave(pos, count = 24) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const angle = (i / Math.max(1, budget)) * Math.PI * 2;
+      const mesh = new THREE.Mesh(this.bloodGeo, i % 2 === 0 ? this.ionicMat : this.goldMat);
+      mesh.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.35, 1.5, Math.sin(angle) * 1.35));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3(Math.cos(angle) * 17, 3.4 + Math.random() * 2.6, Math.sin(angle) * 17),
+        life: 0.64,
+        maxLife: 0.64,
+        noGravity: true
+      });
+    }
+  }
+
   addDecal(meshes, hold, fade) {
     while (this.decals.length >= this.maxDecals) {
       this.decals.shift().meshes.forEach(mesh => disposeObject(mesh));

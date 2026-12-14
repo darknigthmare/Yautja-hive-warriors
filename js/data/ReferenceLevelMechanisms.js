@@ -103,7 +103,11 @@ const PROFILE_DEFINITIONS = {
   // Predator: Forever Midnight — Eternal twilight colony beacon spire, obsidian monoliths & tactical cover.
   midnight_colony_world: ['buildMidnightColonyProps', 'buildElectricalTransformers', 'buildTacticalCoverObstacles'],
   // Predator: Flesh and Blood — Felicity mining derrick, ore silo, catwalks & subterranean hive resin.
-  felicity_mining_outpost: ['buildFelicityMiningProps', 'buildIndustrialCatwalks', 'buildElectricalTransformers', 'buildBiomechanicalWallResin', 'buildEggNurseries']
+  felicity_mining_outpost: ['buildFelicityMiningProps', 'buildIndustrialCatwalks', 'buildElectricalTransformers', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
+  // Stealthy Stronghold Crossover — Walled jungle enclosure, crashed Yautja pod, watchtower & cover.
+  stealthy_stronghold_island: ['buildStealthyStrongholdProps', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Marvel Invasion Citadel — Sovereign vibranium obelisks, orbital throne dais & tactical cover.
+  marvel_invasion_citadel: ['buildInvasionCitadelProps', 'buildShrineOfTheAncients', 'buildElectricFloorGrids', 'buildTacticalCoverObstacles']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

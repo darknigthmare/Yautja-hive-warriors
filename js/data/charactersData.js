@@ -627,6 +627,66 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1220, maxHp: 1220, moveSpeed: 17.6, meleeDamage: 166, plasmaDamage: 280, plasmaEnergyCost: 16 },
     weapons: { uniqueAbility: 'Musou: Purge Cobalt de la Ruche' },
     colors: { skin: 0x546478, armor: 0x172554, mask: 0x3b82f6, plasma: 0x2563eb, dreads: 0x080f26 }
+  },
+  {
+    id: 'long_spear_predator',
+    name: 'LONG SPEAR (CONCRETE JUNGLE 2005)',
+    classTag: 'LANCIER CYBERNÉTIQUE',
+    icon: 'hunter_long_spear_cj',
+    lore: 'Chasseur modifié par Borgia Industries dans Predator: Concrete Jungle (2005), spécialiste des assauts à la lance télescopique et au Smart-Disc.',
+    stats: { hp: 1200, maxHp: 1200, moveSpeed: 17.8, meleeDamage: 166, plasmaDamage: 275, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Empalement Cyber de Long Spear' },
+    colors: { skin: 0x616c66, armor: 0x1e2e36, mask: 0x38bdf8, plasma: 0x06b6d4, dreads: 0x0b1418 }
+  },
+  {
+    id: 'swift_knife_predator',
+    name: 'SWIFT KNIFE (CONCRETE JUNGLE 2005)',
+    classTag: 'ASSASSIN CYBER-VÉLOCE',
+    icon: 'hunter_swift_knife_cj',
+    lore: 'Compagnon cyber-modifié de Predator: Concrete Jungle (2005), calibré pour une vitesse de frappe fulgurante aux doubles lames et au shuriken.',
+    stats: { hp: 1080, maxHp: 1080, moveSpeed: 19.8, meleeDamage: 158, plasmaDamage: 255, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Tourbillon Éclair de Swift Knife' },
+    colors: { skin: 0x5e696e, armor: 0x1c2430, mask: 0x67e8f9, plasma: 0x22d3ee, dreads: 0x091016 }
+  },
+  {
+    id: 'gladiator_phg_predator',
+    name: 'GLADIATOR (HUNTING GROUNDS 2024)',
+    classTag: 'GLADIATEUR D’ARÈNE',
+    icon: 'hunter_gladiator_phg',
+    lore: 'Classe DLC Gladiator de Predator: Hunting Grounds (2024), inspirée des champions d’arène antiques avec cimier blindé, lance et bouclier rétractable.',
+    stats: { hp: 1300, maxHp: 1300, moveSpeed: 16.6, meleeDamage: 174, plasmaDamage: 265, plasmaEnergyCost: 18 },
+    weapons: { uniqueAbility: 'Musou: Salve Triomphale du Gladiateur' },
+    colors: { skin: 0x765c45, armor: 0x543818, mask: 0xd99b26, plasma: 0xf59e0b, dreads: 0x1a1006 }
+  },
+  {
+    id: 'capcom_hunter_predator',
+    name: 'PREDATOR HUNTER (CAPCOM ARCADE 1994)',
+    classTag: 'CHASSEUR D’ARCADE 94',
+    icon: 'hunter_capcom_hunter',
+    lore: 'Second Yautja jouable d’Alien vs. Predator (Capcom, 1994), distinct du Predator Warrior : combinaisons incisives aux lames de poignet et lance.',
+    stats: { hp: 1140, maxHp: 1140, moveSpeed: 18.8, meleeDamage: 162, plasmaDamage: 270, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Assaut Foudroyant Capcom 94' },
+    colors: { skin: 0x697a58, armor: 0x19382a, mask: 0x34d399, plasma: 0x34d399, dreads: 0x0a1711 }
+  },
+  {
+    id: 'nightstorm_predator',
+    name: 'NIGHTSTORM (HOMMAGE KENNER / NECA)',
+    classTag: 'SEIGNEUR ANCIEN DES SABLES',
+    icon: 'hunter_nightstorm_kenner',
+    lore: 'Guerrier antique de la lignée hommage Kenner / NECA documentée dans Yautja_Base. Armure dorée-obsidienne gravée, faucille rituelle et Smart-Disc.',
+    stats: { hp: 1280, maxHp: 1280, moveSpeed: 16.8, meleeDamage: 172, plasmaDamage: 280, plasmaEnergyCost: 18 },
+    weapons: { uniqueAbility: 'Musou: Tempête Solaire de Nightstorm' },
+    colors: { skin: 0x705842, armor: 0x3d2814, mask: 0xe6a130, plasma: 0xd97706, dreads: 0x170f08 }
+  },
+  {
+    id: 'spear_master_extinction_predator',
+    name: 'SPEAR MASTER (AVP: EXTINCTION)',
+    classTag: 'MAÎTRE DE LA LANCE LV-742',
+    icon: 'hunter_spear_master_ext',
+    lore: 'Caste d’élite Spear Master d’Aliens versus Predator: Extinction (2003), expert du combat de portée à la lance cérémonielle sur LV-742.',
+    stats: { hp: 1180, maxHp: 1180, moveSpeed: 18.0, meleeDamage: 164, plasmaDamage: 265, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Hallebarde de LV-742' },
+    colors: { skin: 0x625870, armor: 0x2e1f45, mask: 0xc084fc, plasma: 0xa855f7, dreads: 0x120b1d }
   }
 ];
 

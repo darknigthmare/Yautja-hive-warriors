@@ -10907,4 +10907,29 @@ export class AudioEngine {
     osc.connect(gain); gain.connect(this.getOut());
     osc.start(now); osc.stop(now + 0.22);
   }
+
+  playPredatorKingRoar() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    // Sovereign warlord harmonic roar + vibranium resonance ring
+    const roar = this.ctx.createOscillator();
+    const rGain = this.ctx.createGain();
+    roar.type = 'sawtooth';
+    roar.frequency.setValueAtTime(140, now);
+    roar.frequency.exponentialRampToValueAtTime(52, now + 0.65);
+    rGain.gain.setValueAtTime(0.36, now);
+    rGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+    roar.connect(rGain); rGain.connect(this.getOut());
+    roar.start(now); roar.stop(now + 0.72);
+
+    const ring = this.ctx.createOscillator();
+    const ringGain = this.ctx.createGain();
+    ring.type = 'sine';
+    ring.frequency.setValueAtTime(660, now + 0.05);
+    ring.frequency.exponentialRampToValueAtTime(440, now + 0.58);
+    ringGain.gain.setValueAtTime(0.2, now + 0.05);
+    ringGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    ring.connect(ringGain); ringGain.connect(this.getOut());
+    ring.start(now + 0.05); ring.stop(now + 0.62);
+  }
 }

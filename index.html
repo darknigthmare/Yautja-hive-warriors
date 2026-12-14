@@ -274,10 +274,13 @@
 
         <div class="char-carousel-selector">
           <div id="char-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les chasseurs par origine">
-            <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (54)</button>
+            <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (60)</button>
             <button type="button" class="filter-pill-btn" data-filter="film" aria-pressed="false">FILMS</button>
             <button type="button" class="filter-pill-btn" data-filter="game" aria-pressed="false">JEUX</button>
             <button type="button" class="filter-pill-btn" data-filter="comic" aria-pressed="false">COMICS &amp; ÉTENDU</button>
+          </div>
+          <div class="codex-search-row">
+            <input id="char-search-input" type="search" placeholder="Rechercher parmi les 60 chasseurs (nom, film, jeu, clan)…" aria-label="Rechercher un chasseur">
           </div>
           <div class="carousel-list" id="char-list-buttons"></div>
         </div>
@@ -307,10 +310,13 @@
         <button id="btn-resume-operation" class="btn-secondary hidden">REPRENDRE L’OPÉRATION SAUVEGARDÉE</button>
       </div>
       <div id="level-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les terrains par continuité">
-        <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (54)</button>
+        <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (56)</button>
         <button type="button" class="filter-pill-btn" data-filter="predator" aria-pressed="false">PREDATOR</button>
         <button type="button" class="filter-pill-btn" data-filter="alien" aria-pressed="false">ALIEN</button>
         <button type="button" class="filter-pill-btn" data-filter="avp" aria-pressed="false">AVP &amp; ÉTENDU</button>
+      </div>
+      <div class="codex-search-row">
+        <input id="level-search-input" type="search" placeholder="Rechercher parmi les 56 terrains (planète, film, jeu, boss)…" aria-label="Rechercher un terrain">
       </div>
       <div class="levels-grid" id="levels-grid-container"></div>
 
@@ -1745,13 +1751,13 @@
         </div>
         <div class="codex-nav-tabs">
           <button class="codex-tab-btn active" data-tab="ranks">Rangs &amp; Clans</button>
-          <button class="codex-tab-btn" data-tab="hunters">Chasseurs (54)</button>
+          <button class="codex-tab-btn" data-tab="hunters">Chasseurs (60)</button>
           <button class="codex-tab-btn" data-tab="code">Chasse et honneur</button>
           <button class="codex-tab-btn" data-tab="xenomorphs">Cycle Alien</button>
           <button class="codex-tab-btn" data-tab="engineers">Organismes et technologies</button>
-          <button class="codex-tab-btn" data-tab="bosses">Grands Adversaires (35)</button>
+          <button class="codex-tab-btn" data-tab="bosses">Grands Adversaires (36)</button>
           <button class="codex-tab-btn" data-tab="armory">Arsenal (36)</button>
-          <button class="codex-tab-btn" data-tab="atlas">Atlas des Terrains (54)</button>
+          <button class="codex-tab-btn" data-tab="atlas">Atlas des Terrains (56)</button>
           <button class="codex-tab-btn" data-tab="yautja_base">Référentiel Yautja_Base</button>
         </div>
         <div class="codex-search-row">
@@ -1817,7 +1823,7 @@
         </div>
         <p id="challenges-progress-summary" class="codex-entry-context" style="margin:4px 0 12px;"></p>
         <div id="challenges-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les épreuves du clan">
-          <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUTES (22)</button>
+          <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUTES (26)</button>
           <button type="button" class="filter-pill-btn" data-filter="todo" aria-pressed="false">À RÉUSSIR</button>
           <button type="button" class="filter-pill-btn" data-filter="done" aria-pressed="false">VALIDÉES</button>
         </div>

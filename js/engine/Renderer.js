@@ -110,7 +110,11 @@ const PALETTES = {
   // Forever Midnight Colony World: eternal sapphire twilight over obsidian ridges and spectral beacons (adaptation).
   midnight_world: { horizon: 0x1c2954, zenith: 0x080c1f, key: 0xbddaff, ground: 0x161c2e, accent: 0x60a5fa, clouds: .44, stars: .92, exposure: 1.07 },
   // Felicity Mining Outpost (Flesh and Blood): rust-ochre dust storm over frontier ore derricks (adaptation).
-  felicity_outpost: { horizon: 0x855538, zenith: 0x291a12, key: 0xfbe0ba, ground: 0x422d20, accent: 0xf2b534, clouds: .5, stars: .12, exposure: 1.1 }
+  felicity_outpost: { horizon: 0x855538, zenith: 0x291a12, key: 0xfbe0ba, ground: 0x422d20, accent: 0xf2b534, clouds: .5, stars: .12, exposure: 1.1 },
+  // Stealthy Stronghold (Crossover): lush island canopy haze over fortified perimeter walls (adaptation).
+  stealthy_stronghold: { horizon: 0x42705d, zenith: 0x123326, key: 0xf0f2c4, ground: 0x233827, accent: 0x34e498, clouds: .56, stars: 0, exposure: 1.1 },
+  // Invasion Citadel (Marvel Crossover): imperial violet-crimson sky over vibranium throne bastions (adaptation).
+  invasion_citadel: { horizon: 0x69266e, zenith: 0x260c2e, key: 0xf2d4ff, ground: 0x281633, accent: 0xc084fc, clouds: .46, stars: .62, exposure: 1.12 }
 };
 
 export class EngineRenderer {

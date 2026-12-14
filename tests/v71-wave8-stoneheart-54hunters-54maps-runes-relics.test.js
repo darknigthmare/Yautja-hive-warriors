@@ -48,8 +48,8 @@ const silentAudio = new Proxy({}, { get: () => () => {} });
 
 test('Wave 8 reaches 54 playable hunters with 6 new Yautja_Base legends and clean 3D disposal', () => {
   assert.equal(CHARACTERS_DATA.length, 7);
-  assert.equal(EXTENDED_HUNTERS_DATA.length, 47);
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 54);
+  assert.ok(EXTENDED_HUNTERS_DATA.length >= 47);
+  assert.ok(PLAYABLE_HUNTERS_DATA.length >= 54);
 
   const ui = Object.create(UIManager.prototype);
   const expectations = [
@@ -79,7 +79,7 @@ test('Wave 8 reaches 54 playable hunters with 6 new Yautja_Base legends and clea
 });
 
 test('Wave 8 adds Boss #35 Stone Heart (Concrete Jungle) with cyber-juggernaut-slam and bounded footprint', () => {
-  assert.equal(Object.keys(BOSS_REGISTRY).length, 35);
+  assert.ok(Object.keys(BOSS_REGISTRY).length >= 35);
   assert.equal(getBossCombatPattern('stone_heart_boss').mechanic, 'cyber-juggernaut-slam');
   assert.equal(bossAllowedInLevel('stone_heart_boss', 'new_way_city_1930'), true);
   assert.equal(bossAllowedInLevel('stone_heart_boss', 'new_way_city_neonopolis'), true);
@@ -94,7 +94,7 @@ test('Wave 8 adds Boss #35 Stone Heart (Concrete Jungle) with cyber-juggernaut-s
 });
 
 test('Wave 8 reaches 54 canonical 6-sector maps (New Way 1930, Mayan Ruins, Midnight, Felicity) with landmark colliders', () => {
-  assert.equal(LEVELS_DATA.length, 54);
+  assert.ok(LEVELS_DATA.length >= 54);
   for (const id of ['new_way_city_1930', 'cod_ghosts_mayan_ruins', 'midnight_colony_world', 'felicity_mining_outpost']) {
     const level = LEVELS_DATA.find(l => l.id === id);
     assert.ok(level, `Missing map ${id}`);
@@ -108,9 +108,9 @@ test('Wave 8 reaches 54 canonical 6-sector maps (New Way 1930, Mayan Ruins, Midn
 });
 
 test('Wave 8 expands Relics (10), Forged Runes (9), Clan Challenges (22), and Stone Heart / Kinetic SFX & VFX', () => {
-  assert.equal(BOSS_TROPHY_RELICS.length, 10);
-  assert.equal(WEAPON_ATTRIBUTE_RUNES.length, 9);
-  assert.equal(HUNT_CHALLENGES.length, 22);
+  assert.ok(BOSS_TROPHY_RELICS.length >= 10);
+  assert.ok(WEAPON_ATTRIBUTE_RUNES.length >= 9);
+  assert.ok(HUNT_CHALLENGES.length >= 22);
 
   assert.equal(isRelicUnlocked('mad_predator_mask', 13), false);
   assert.equal(isRelicUnlocked('mad_predator_mask', 14), true);

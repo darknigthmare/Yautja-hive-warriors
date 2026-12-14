@@ -17744,4 +17744,74 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildStealthyStrongholdProps() {
+    // Stealthy Stronghold Crossover — Crashed Yautja Drop Pod & Concrete Jungle Watchtower.
+    const group = new THREE.Group();
+    group.name = 'stealthy-stronghold-landmarks';
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x4b534c, roughness: 0.86, metalness: 0.14 });
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x2d3538, roughness: 0.42, metalness: 0.82 });
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0x34e498 });
+
+    // Crashed Yautja Insertion Pod at (22, 0, -40)
+    const pod = new THREE.Group();
+    pod.position.set(22, 0, -40);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.6, 3.2, 8), hullMat);
+    body.position.y = 1.4;
+    body.rotation.z = 0.25;
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), glowMat);
+    beacon.position.set(-0.35, 3.0, 0);
+    pod.add(body, beacon);
+    group.add(pod);
+    this.addBoxCollider(22, -40, 1.8, 1.8, 3.4);
+
+    // Fortified Perimeter Watchtower Base at (-22, 0, 39)
+    const tower = new THREE.Group();
+    tower.position.set(-22, 0, 39);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.8, 2.6), concreteMat);
+    shaft.position.y = 2.4;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 3.2), hullMat);
+    cap.position.y = 5.0;
+    tower.add(shaft, cap);
+    group.add(tower);
+    this.addBoxCollider(-22, 39, 1.6, 1.6, 5.2);
+
+    this.addReferenceObject(group);
+  }
+
+  buildInvasionCitadelProps() {
+    // Marvel Invasion Citadel — Sovereign Vibranium Throne Pylon & Orbital Drop Beacon.
+    const group = new THREE.Group();
+    group.name = 'invasion-citadel-landmarks';
+    const armorMat = new THREE.MeshStandardMaterial({ color: 0x2a1f3d, roughness: 0.36, metalness: 0.84 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a226, roughness: 0.3, metalness: 0.88 });
+    const vibMat = new THREE.MeshBasicMaterial({ color: 0xc084fc });
+
+    // Sovereign Invasion Bastion Pylon at (23, 0, -39)
+    const pylon = new THREE.Group();
+    pylon.position.set(23, 0, -39);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 5.2, 2.4), armorMat);
+    base.position.y = 2.6;
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.38, 2.55), goldMat);
+    trim.position.y = 4.2;
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.42, 3.6, 2.5), vibMat);
+    core.position.y = 2.4;
+    pylon.add(base, trim, core);
+    group.add(pylon);
+    this.addBoxCollider(23, -39, 1.8, 1.5, 5.2);
+
+    // Orbital Drop Relay Dais at (-21, 0, 38)
+    const dais = new THREE.Group();
+    dais.position.set(-21, 0, 38);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 2.8, 8), armorMat);
+    ped.position.y = 1.4;
+    const crown = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.14, 8, 16), vibMat);
+    crown.rotation.x = Math.PI / 2;
+    crown.position.y = 3.2;
+    dais.add(ped, crown);
+    group.add(dais);
+    this.addBoxCollider(-21, 38, 1.7, 1.7, 3.6);
+
+    this.addReferenceObject(group);
+  }
 }

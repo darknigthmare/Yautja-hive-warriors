@@ -24,7 +24,7 @@ import { debriefConsequences, combatReadabilityState } from './TacticalPresentat
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
 
 const bossDisplayNames = {
-  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT',stone_heart_boss:'STONE HEART — COLOSSE CYBERNÉTIQUE'
+  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT',stone_heart_boss:'STONE HEART — COLOSSE CYBERNÉTIQUE',predator_king_boss:'PREDATOR KING — SOUVERAIN DE L’INVASION'
 };
 export const bossHUDLabel = boss => boss?.profileName ?? bossDisplayNames[boss?.type] ?? 'ADVERSAIRE';
 
@@ -319,8 +319,9 @@ export class UIManager {
     return 'film';
   }
 
-  initCharacterSelect(filter = this._charFilter ?? 'all') {
+  initCharacterSelect(filter = this._charFilter ?? 'all', query = this._charSearchQuery ?? '') {
     this._charFilter = filter;
+    this._charSearchQuery = typeof query === 'string' ? query : '';
     const listContainer = document.getElementById('char-list-buttons');
     if (!listContainer) return;
 
@@ -335,14 +336,25 @@ export class UIManager {
             p.classList?.toggle?.('active', active);
             p.setAttribute?.('aria-pressed', String(active));
           });
-          this.initCharacterSelect(chosen);
+          this.initCharacterSelect(chosen, this._charSearchQuery ?? '');
         });
       });
     }
 
-    const visibleHunters = filter === 'all'
-      ? PLAYABLE_HUNTERS_DATA
-      : PLAYABLE_HUNTERS_DATA.filter(c => this._hunterFilterBucket(c) === filter);
+    const searchInput = document.getElementById('char-search-input');
+    if (searchInput && !searchInput.dataset?.bound) {
+      if (searchInput.dataset) searchInput.dataset.bound = '1';
+      searchInput.addEventListener?.('input', () => {
+        this.initCharacterSelect(this._charFilter ?? 'all', searchInput.value ?? '');
+      });
+    }
+
+    const q = this._charSearchQuery.trim().toLowerCase();
+    const visibleHunters = PLAYABLE_HUNTERS_DATA.filter(c => {
+      if (filter !== 'all' && this._hunterFilterBucket(c) !== filter) return false;
+      if (!q) return true;
+      return `${c.name} ${c.id} ${c.classTag} ${c.lore} ${c.reference?.continuity ?? ''}`.toLowerCase().includes(q);
+    });
     const currentId = this.selectedChar?.id ?? visibleHunters[0]?.id ?? PLAYABLE_HUNTERS_DATA[0].id;
 
     listContainer.innerHTML = '';
@@ -454,7 +466,13 @@ export class UIManager {
       top_knot_predator: 'katana',
       exiled_predator: 'alpha_sickle',
       jotun_predator: 'viking_axe',
-      hive_wars_predator: 'combistick'
+      hive_wars_predator: 'combistick',
+      long_spear_predator: 'combistick',
+      swift_knife_predator: 'wristblades',
+      gladiator_phg_predator: 'combistick',
+      capcom_hunter_predator: 'wristblades',
+      nightstorm_predator: 'alpha_sickle',
+      spear_master_extinction_predator: 'combistick'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
@@ -517,7 +535,13 @@ export class UIManager {
       top_knot_predator: 'smart_disc',
       exiled_predator: 'compound_bow',
       jotun_predator: 'viking_axe',
-      hive_wars_predator: 'shuriken'
+      hive_wars_predator: 'shuriken',
+      long_spear_predator: 'smart_disc',
+      swift_knife_predator: 'shuriken',
+      gladiator_phg_predator: 'shield',
+      capcom_hunter_predator: 'combistick',
+      nightstorm_predator: 'smart_disc',
+      spear_master_extinction_predator: 'combistick'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');
@@ -535,8 +559,9 @@ export class UIManager {
     return 'avp';
   }
 
-  initLevelSelect(filter = this._levelFilter ?? 'all') {
+  initLevelSelect(filter = this._levelFilter ?? 'all', query = this._levelSearchQuery ?? '') {
     this._levelFilter = filter;
+    this._levelSearchQuery = typeof query === 'string' ? query : '';
     const gridContainer = document.getElementById('levels-grid-container');
     if (!gridContainer) return;
 
@@ -551,14 +576,25 @@ export class UIManager {
             p.classList?.toggle?.('active', active);
             p.setAttribute?.('aria-pressed', String(active));
           });
-          this.initLevelSelect(chosen);
+          this.initLevelSelect(chosen, this._levelSearchQuery ?? '');
         });
       });
     }
 
-    const visibleLevels = filter === 'all'
-      ? LEVELS_DATA
-      : LEVELS_DATA.filter(l => this._levelFilterBucket(l) === filter);
+    const searchInput = document.getElementById('level-search-input');
+    if (searchInput && !searchInput.dataset?.bound) {
+      if (searchInput.dataset) searchInput.dataset.bound = '1';
+      searchInput.addEventListener?.('input', () => {
+        this.initLevelSelect(this._levelFilter ?? 'all', searchInput.value ?? '');
+      });
+    }
+
+    const q = this._levelSearchQuery.trim().toLowerCase();
+    const visibleLevels = LEVELS_DATA.filter(l => {
+      if (filter !== 'all' && this._levelFilterBucket(l) !== filter) return false;
+      if (!q) return true;
+      return `${l.name} ${l.id} ${l.sourceWork ?? ''} ${l.continuity ?? ''} ${l.bossType ?? ''} ${l.desc ?? ''}`.toLowerCase().includes(q);
+    });
 
     gridContainer.innerHTML = '';
     visibleLevels.forEach(lvl => {

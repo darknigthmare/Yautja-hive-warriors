@@ -4989,7 +4989,9 @@ body.reduced-flashes #critical-health-vignette {
   margin: 10px 0 14px;
 }
 
-#codex-search-input {
+#codex-search-input,
+#char-search-input,
+#level-search-input {
   width: 100%;
   min-height: 42px;
   padding: 8px 14px;

@@ -163,6 +163,24 @@ export const BOSS_TROPHY_RELICS = deepFreeze([
     requiredTrophies: 24,
     summary: '+220 PV max, +18% résistance acide et +12% recharge Musou.',
     bonuses: { maxHpBonus: 220, acidResistanceBonus: 0.18, musouGainMult: 1.12 }
+  },
+  {
+    id: 'stone_heart_reactor',
+    name: 'RÉACTEUR CYBER DE STONE HEART',
+    shortLabel: 'RÉACTEUR CYBER',
+    iconId: 'plasma_caster',
+    requiredTrophies: 18,
+    summary: '+15% dégâts plasma et +12% régénération d’endurance (trophée Concrete Jungle).',
+    bonuses: { plasmaDamageMult: 1.15, staminaRegenMult: 1.12 }
+  },
+  {
+    id: 'predator_king_sigil',
+    name: 'SCEAU ROYAL DU PREDATOR KING',
+    shortLabel: 'SCEAU ROYAL',
+    iconId: 'shield',
+    requiredTrophies: 28,
+    summary: '+250 PV max, +12% dégâts de mêlée et +15% recharge Musou.',
+    bonuses: { maxHpBonus: 250, meleeDamageMult: 1.12, musouGainMult: 1.15 }
   }
 ]);
 
@@ -219,6 +237,9 @@ export function applyTrophyRelicToPlayer(player, relicId, { trophyCount = 0, isB
   }
   if (b.moveSpeedMult && Number.isFinite(player.moveSpeed)) {
     player.moveSpeed = +(player.moveSpeed * b.moveSpeedMult).toFixed(2);
+  }
+  if (b.plasmaDamageMult && Number.isFinite(player.plasmaDamage)) {
+    player.plasmaDamage = Math.round(player.plasmaDamage * b.plasmaDamageMult);
   }
   return relic;
 }
@@ -568,6 +589,70 @@ export const HUNT_CHALLENGES = deepFreeze([
     levelId: 'felicity_mining_outpost',
     difficultyId: 'veteran',
     honorReward: 4500,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.35
+    }
+  },
+  {
+    id: 'stealthy_stronghold_stalk',
+    title: 'ENCEINTE DE STEALTHY STRONGHOLD',
+    subtitle: 'Traquer la jungle murée avec Gladiator sans canon plasma ni frappe orbitale',
+    characterId: 'gladiator_phg_predator',
+    levelId: 'stealthy_stronghold_island',
+    difficultyId: 'veteran',
+    honorReward: 4200,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'invasion_citadel_kingfall',
+    title: 'CHUTE DU PREDATOR KING (CITADELLE)',
+    subtitle: 'Renverser le souverain avec Long Spear en rang Ancien (PV ≥ 30%, sans orbitale)',
+    characterId: 'long_spear_predator',
+    levelId: 'marvel_invasion_citadel',
+    difficultyId: 'apex',
+    honorReward: 6500,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'capcom_hunter_derailed_blitz',
+    title: 'ASSAUT ARCADE 94 (PREDATOR HUNTER)',
+    subtitle: 'Survivre au convoi déraillé sans Médicomp ni frappe orbitale',
+    characterId: 'capcom_hunter_predator',
+    levelId: 'phg_derailed_trainyard',
+    difficultyId: 'veteran',
+    honorReward: 4600,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'nightstorm_ryushi_storm',
+    title: 'TEMPÊTE DES SABLES (NIGHTSTORM)',
+    subtitle: 'Défendre Ryushi avec Nightstorm en kit de référence (PV ≥ 35%)',
+    characterId: 'nightstorm_predator',
+    levelId: 'ryushi_desert_outpost',
+    difficultyId: 'apex',
+    honorReward: 5500,
     constraints: {
       forbidPlasmaCaster: false,
       forbidOrbital: true,

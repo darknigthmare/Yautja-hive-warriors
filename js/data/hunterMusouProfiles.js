@@ -68,7 +68,13 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   top_knot_predator: profile('Défi de la Crête de Top-Knot', 'cone', 36, 1720, 1920, { halfAngleDegrees: 48, color: 0xf43f5e, launchVelY: 22 }),
   exiled_predator: profile('Entaille du Banni', 'line', 40, 1580, 1780, { width: 6.5, knockback: 26, color: 0xf97316 }),
   jotun_predator: profile('Marteau de Givre du Jotun', 'nova', 34, 1800, 2000, { knockback: 36, color: 0x60a5fa, launchVelY: 32 }),
-  hive_wars_predator: profile('Purge Cobalt de la Ruche', 'nova', 38, 1700, 1900, { knockback: 30, color: 0x2563eb, launchVelY: 24 })
+  hive_wars_predator: profile('Purge Cobalt de la Ruche', 'nova', 38, 1700, 1900, { knockback: 30, color: 0x2563eb, launchVelY: 24 }),
+  long_spear_predator: profile('Empalement Cyber de Long Spear', 'line', 46, 1680, 1900, { width: 7.0, knockback: 30, color: 0x06b6d4 }),
+  swift_knife_predator: profile('Tourbillon Éclair de Swift Knife', 'cone', 34, 1620, 1820, { halfAngleDegrees: 58, color: 0x22d3ee, launchVelY: 16 }),
+  gladiator_phg_predator: profile('Salve Triomphale du Gladiateur', 'nova', 34, 1740, 1940, { knockback: 32, color: 0xf59e0b, launchVelY: 26 }),
+  capcom_hunter_predator: profile('Assaut Foudroyant Capcom 94', 'cone', 38, 1660, 1860, { halfAngleDegrees: 46, color: 0x34d399, launchVelY: 20 }),
+  nightstorm_predator: profile('Tempête Solaire de Nightstorm', 'nova', 36, 1760, 1960, { knockback: 30, color: 0xd97706, launchVelY: 24 }),
+  spear_master_extinction_predator: profile('Hallebarde de LV-742', 'line', 48, 1640, 1880, { width: 6.5, knockback: 28, color: 0xa855f7 })
 });
 
 export const hunterMusouProfile = characterId =>

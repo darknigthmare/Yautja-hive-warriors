@@ -65,7 +65,13 @@ const extendedStyles = {
   top_knot_predator: ['clan_usurper', 4, .058, .060, .92, .15, .10, .96, 1.08, 1.14, 3.6, 20, 18, 2.5, 1.02, false, 'Ambitious broad-blade duels leave brief openings after heavy thrusts.'],
   exiled_predator: ['banished_hook', 5, .045, .054, .84, .12, .08, .88, 1.04, 1.09, 3.1, 17, 20, 2.1, 1.07, false, 'Hooking skirmish strikes excel at isolation rather than prolonged tanking.'],
   jotun_predator: ['frost_colossus', 3, .098, .082, 1.16, .21, .12, 1.20, 1.12, 1.24, 4.8, 27, 14, 3.5, .93, true, 'Heavy prosthetic-arm cleaves commit deeply with punishing windup.'],
-  hive_wars_predator: ['nest_purger', 4, .056, .058, .91, .15, .10, .95, 1.07, 1.12, 3.5, 19, 18, 2.4, 1.03, false, 'Anti-hive spear sweeps clear swarms efficiently at steady stamina drain.']
+  hive_wars_predator: ['nest_purger', 4, .056, .058, .91, .15, .10, .95, 1.07, 1.12, 3.5, 19, 18, 2.4, 1.03, false, 'Anti-hive spear sweeps clear swarms efficiently at steady stamina drain.'],
+  long_spear_predator: ['cyber_lancer', 4, .060, .060, .93, .16, .10, .97, 1.12, 1.14, 3.7, 20, 18, 2.5, 1.02, false, 'Extended Borgia cyber-spear lunges reward reach discipline over brawls.'],
+  swift_knife_predator: ['cyber_assassin', 5, .038, .048, .80, .11, .08, .84, 1.01, 1.07, 2.8, 16, 21, 2.0, 1.11, false, 'Blistering dual-blade speed trades poise for non-stop flank mobility.'],
+  gladiator_phg_predator: ['arena_gladiator', 4, .068, .064, .97, .17, .10, 1.01, 1.08, 1.16, 4.0, 22, 17, 2.7, .99, true, 'Arena spear-and-shield drills favor counter-punches over hasty rushes.'],
+  capcom_hunter_predator: ['arcade_hunter', 5, .044, .054, .85, .13, .09, .89, 1.06, 1.11, 3.1, 18, 20, 2.1, 1.06, false, 'Classic 1994 arcade hunter combos chain quickly with lighter hyperarmor.'],
+  nightstorm_predator: ['desert_warlord', 4, .064, .062, .95, .16, .10, .99, 1.08, 1.15, 3.8, 21, 17, 2.6, 1.00, true, 'Ancient desert warlord arcs command space at higher stamina expenditure.'],
+  spear_master_extinction_predator: ['extinction_pike', 4, .054, .058, .90, .15, .10, .94, 1.14, 1.13, 3.5, 19, 19, 2.4, 1.04, false, 'LV-742 Spear Master sweeps maximize reach while leaving rear angles open.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

@@ -165,6 +165,12 @@ export const LOADING_LORE = Object.freeze({
   felicity_mining_outpost: { tag: 'FELICITY · FLESH AND BLOOD · ADAPTATION', lines: [
     'Les tours de forage rouillées de Felicity grondent encore au-dessus des galeries où la ruche s’est réveillée.',
     'Adaptation jouable inspirée du roman Predator: Flesh and Blood.'] },
+  stealthy_stronghold_island: { tag: 'STEALTHY STRONGHOLD · CROSSOVER · ADAPTATION', lines: [
+    'L’enceinte murée de la jungle dissimule la nacelle Yautja écrasée. Chaque mirador domine un secteur de chasse.',
+    'Adaptation jouable librement inspirée du lieu Stealthy Stronghold documenté dans Yautja_Base.'] },
+  marvel_invasion_citadel: { tag: 'CITADELLE D’INVASION · PREDATOR KING · ADAPTATION', lines: [
+    'Les pylônes souverains pulsent sous l’assaut orbital : le Predator King attend sur son esplanade de vibranium.',
+    'Adaptation jouable inspirée du crossover d’invasion Marvel documenté dans Yautja_Base.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

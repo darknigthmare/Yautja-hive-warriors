@@ -122,7 +122,19 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   jotun_predator: profile('Predator: Hunting Grounds — Jotun Predator', ['wristblades', 'viking_axe', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster',
     [PHG], { primary: 'viking_axe', secondary: 'combistick', gadgets: ['medicomp', 'bear_trap'] }),
   hive_wars_predator: profile('Kenner Tribute / NECA — Hive Wars Predator', ['wristblades', 'combistick', 'smart_disc', 'shuriken', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
-    ['https://store.necaonline.com/blogs/news/hive-wars-predator'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] })
+    ['https://store.necaonline.com/blogs/news/hive-wars-predator'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] }),
+  long_spear_predator: profile('Predator: Concrete Jungle (2005) — Long Spear', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Long_Spear'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  swift_knife_predator: profile('Predator: Concrete Jungle (2005) — Swift Knife', ['wristblades', 'katana', 'shuriken', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Swift_Knife'], { primary: 'wristblades', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] }),
+  gladiator_phg_predator: profile('Predator: Hunting Grounds — Gladiator Predator', ['wristblades', 'combistick', 'viking_axe', 'plasma_caster'], ['medicomp', 'feral_shield', 'bear_trap'], 'plasma_caster',
+    [PHG], { primary: 'combistick', secondary: 'viking_axe', gadgets: ['medicomp', 'feral_shield'] }),
+  capcom_hunter_predator: profile('Alien vs. Predator (Capcom Arcade 1994) — Predator Hunter', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Predator_Hunter_(Capcom)'], { primary: 'wristblades', secondary: 'combistick', gadgets: ['medicomp', 'nuke'] }),
+  nightstorm_predator: profile('Kenner Tribute / NECA — Nightstorm Predator', ['wristblades', 'alpha_sickle', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/nightstorm-predator'], { primary: 'alpha_sickle', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  spear_master_extinction_predator: profile('AvP: Extinction (2003) — Spear Master', ['wristblades', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://gamingalexandria.com/ps2/Aliens%20Versus%20Predator%20Extinction/Aliens%20Versus%20Predator%20Extinction%20-%20Manual.pdf'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

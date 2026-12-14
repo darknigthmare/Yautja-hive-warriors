@@ -417,6 +417,15 @@ export function buildHunterModel(owner) {
         add(head, round(0.055, 0.12, 0.04, 0.01), metal, [side * 0.17, 0.05, 0.14], [1, 1, 1], [0, side * 0.25, 0]);
       }
     }
+    if (id === 'long_spear_predator' || id === 'swift_knife_predator') {
+      add(head, round(0.14, 0.036, 0.025, 0.008), light, [0, 0.055, 0.205]);
+    }
+    if (id === 'gladiator_phg_predator' || id === 'nightstorm_predator') {
+      add(head, plateGeometry([[-0.04, 0], [0.04, 0], [0.028, 0.17], [-0.028, 0.17]], 0.03, 0.005), metal, [0, 0.15, 0.05], [1, 1, 1], [-0.2, 0, 0]);
+    }
+    if (id === 'capcom_hunter_predator' || id === 'spear_master_extinction_predator') {
+      add(head, plateGeometry([[-0.15, 0.02], [0, 0.09], [0.15, 0.02], [0.10, -0.02], [-0.10, -0.02]], 0.015, 0.004), dark, [0, 0.125, 0.19]);
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {

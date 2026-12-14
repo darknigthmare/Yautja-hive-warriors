@@ -450,6 +450,10 @@ export class BossManager {
           this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .44, radius: 8.0, innerRadius: 0, damage: 64, color: 0x06b6d4 });
           this.onStoneHeartShockwave?.(boss.mesh.position);
         }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'sovereign-plasma-cleave') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 8.2, innerRadius: 0, damage: 66, color: 0xc084fc });
+          this.onPredatorKingWave?.(boss.mesh.position);
+        }
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -1452,6 +1456,63 @@ export class BossManager {
     return group;
   }
 
+  /* === MARVEL CROSSOVER INVASION: Predator King Sovereign Vibranium-Armored Warlord Boss === */
+
+  buildPredatorKingMesh(scale = 3.25) {
+    const group = new THREE.Group();
+    const royalArmorMat = new THREE.MeshStandardMaterial({ color: 0x2a1f3d, roughness: 0.25, metalness: 0.92 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a226, roughness: 0.28, metalness: 0.9 });
+    const vibMat = new THREE.MeshBasicMaterial({ color: 0xc084fc });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.74 * scale, 1.98 * scale, 1.16 * scale), royalArmorMat);
+    torso.position.y = 2.46 * scale;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const breastplate = new THREE.Mesh(new THREE.BoxGeometry(1.24 * scale, 1.1 * scale, 0.32 * scale), goldMat);
+    breastplate.position.set(0, 2.62 * scale, 0.62 * scale);
+    group.add(breastplate);
+
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.24 * scale, 0), vibMat);
+    core.position.set(0, 2.66 * scale, 0.82 * scale);
+    group.add(core);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.88 * scale, 0.96 * scale, 1.02 * scale), royalArmorMat);
+    head.position.set(0, 3.72 * scale, 0.12 * scale);
+    group.add(head);
+
+    // Royal Crown Fins
+    [-0.34, 0, 0.34].forEach((cx, i) => {
+      const fin = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, (i === 1 ? 0.86 : 0.62) * scale, 4), goldMat);
+      fin.position.set(cx * scale, 4.38 * scale, 0.08 * scale);
+      group.add(fin);
+    });
+
+    [-1.14, 1.14].forEach(ax => {
+      const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.64 * scale, 0.54 * scale, 0.72 * scale), goldMat);
+      pauldron.position.set(ax * scale, 3.26 * scale, 0.04 * scale);
+      group.add(pauldron);
+
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.46 * scale, 1.56 * scale, 0.5 * scale), royalArmorMat);
+      arm.position.set(ax * scale, 2.22 * scale, 0.14 * scale);
+      group.add(arm);
+
+      const sword = new THREE.Mesh(new THREE.BoxGeometry(0.1 * scale, 0.22 * scale, 1.28 * scale), vibMat);
+      sword.position.set(ax * 1.14 * scale, 1.56 * scale, 0.78 * scale);
+      group.add(sword);
+    });
+
+    [-0.5, 0.5].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.58 * scale, 1.94 * scale, 0.62 * scale), royalArmorMat);
+      leg.position.set(lx * scale, 0.97 * scale, 0);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -1780,6 +1841,9 @@ export class BossManager {
     }
     if (type === 'stone_heart_boss') {
       return this.buildStoneHeartMesh(3.1);
+    }
+    if (type === 'predator_king_boss') {
+      return this.buildPredatorKingMesh(3.25);
     }
 
     const group = new THREE.Group();

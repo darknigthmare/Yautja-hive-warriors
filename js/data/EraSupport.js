@@ -70,7 +70,9 @@ const ERA_SUPPORT = Object.freeze({
   new_way_city_1930: NONE('New Way City 1930 (Concrete Jungle): Prohibition-era docks; no futuristic military support'),
   cod_ghosts_mayan_ruins: NONE('Mayan Ruins crossover (Ghosts): dense jungle temple; no USCM support'),
   midnight_colony_world: NONE('Midnight (Forever Midnight): isolated nocturnal colony; no USCM air wing'),
-  felicity_mining_outpost: NONE('Felicity (Flesh and Blood): frontier mining outpost; no USCM air wing')
+  felicity_mining_outpost: NONE('Felicity (Flesh and Blood): frontier mining outpost; no USCM air wing'),
+  stealthy_stronghold_island: NONE('Stealthy Stronghold crossover: walled island hunting enclosure; no USCM support'),
+  marvel_invasion_citadel: NONE('Invasion Citadel crossover: sovereign orbital drop zone; no USCM air wing')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */
