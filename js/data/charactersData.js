@@ -687,6 +687,46 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1180, maxHp: 1180, moveSpeed: 18.0, meleeDamage: 164, plasmaDamage: 265, plasmaEnergyCost: 17 },
     weapons: { uniqueAbility: 'Musou: Hallebarde de LV-742' },
     colors: { skin: 0x625870, armor: 0x2e1f45, mask: 0xc084fc, plasma: 0xa855f7, dreads: 0x120b1d }
+  },
+  {
+    id: 'brawler_extinction_predator',
+    name: 'BRAWLER (AVP: EXTINCTION)',
+    classTag: 'ASSAULT LAMES LV-742',
+    icon: 'hunter_brawler_ext',
+    lore: 'Caste Brawler d’Aliens versus Predator: Extinction (2003), guerrier de première ligne spécialisé dans le combat rapproché brutal aux lames de poignet.',
+    stats: { hp: 1320, maxHp: 1320, moveSpeed: 16.4, meleeDamage: 178, plasmaDamage: 255, plasmaEnergyCost: 19 },
+    weapons: { uniqueAbility: 'Musou: Brise-Essaim du Brawler' },
+    colors: { skin: 0x6e5947, armor: 0x4a2511, mask: 0xf97316, plasma: 0xf97316, dreads: 0x1a0c05 }
+  },
+  {
+    id: 'disc_master_extinction_predator',
+    name: 'DISC MASTER (AVP: EXTINCTION)',
+    classTag: 'MAÎTRE DU SMART-DISC',
+    icon: 'hunter_disc_master_ext',
+    lore: 'Caste Disc Master d’Aliens versus Predator: Extinction (2003), virtuose du Smart-Disc guidé capable de découper des rangées entières de xénomorphes.',
+    stats: { hp: 1140, maxHp: 1140, moveSpeed: 18.4, meleeDamage: 158, plasmaDamage: 280, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Orbite Tranchante du Disc Master' },
+    colors: { skin: 0x5c6978, armor: 0x172b42, mask: 0x38bdf8, plasma: 0x38bdf8, dreads: 0x0a131f }
+  },
+  {
+    id: 'stalker_extinction_predator',
+    name: 'STALKER (AVP: EXTINCTION)',
+    classTag: 'TIREUR D’ÉLITE LV-742',
+    icon: 'hunter_stalker_ext',
+    lore: 'Caste Stalker d’Aliens versus Predator: Extinction (2003), éclaireur à vision multispectrale avancée spécialiste de la traque à distance.',
+    stats: { hp: 1120, maxHp: 1120, moveSpeed: 18.6, meleeDamage: 154, plasmaDamage: 300, plasmaEnergyCost: 14 },
+    weapons: { uniqueAbility: 'Musou: Visée Spectrale du Stalker LV-742' },
+    colors: { skin: 0x586b58, armor: 0x1d3822, mask: 0x4ade80, plasma: 0x22c55e, dreads: 0x0c170e }
+  },
+  {
+    id: 'exalted_phg_predator',
+    name: 'EXALTED (HUNTING GROUNDS)',
+    classTag: 'CHASSERESSE AUX LAMES-TROPHÉES',
+    icon: 'hunter_exalted_phg',
+    lore: 'Classe DLC Exalted de Predator: Hunting Grounds, guerrière ornée de lames de trophées forgées en parure de combat et experte au katana.',
+    stats: { hp: 1160, maxHp: 1160, moveSpeed: 19.0, meleeDamage: 168, plasmaDamage: 270, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Lames Exaltées du Trophée' },
+    colors: { skin: 0x6e545c, armor: 0x421524, mask: 0xfb7185, plasma: 0xf43f5e, dreads: 0x18070d }
   }
 ];
 

@@ -134,7 +134,15 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   nightstorm_predator: profile('Kenner Tribute / NECA — Nightstorm Predator', ['wristblades', 'alpha_sickle', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
     ['https://store.necaonline.com/blogs/news/nightstorm-predator'], { primary: 'alpha_sickle', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
   spear_master_extinction_predator: profile('AvP: Extinction (2003) — Spear Master', ['wristblades', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
-    ['https://gamingalexandria.com/ps2/Aliens%20Versus%20Predator%20Extinction/Aliens%20Versus%20Predator%20Extinction%20-%20Manual.pdf'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] })
+    ['https://gamingalexandria.com/ps2/Aliens%20Versus%20Predator%20Extinction/Aliens%20Versus%20Predator%20Extinction%20-%20Manual.pdf'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] }),
+  brawler_extinction_predator: profile('AvP: Extinction (2003) — Brawler', ['wristblades', 'alpha_sickle', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://gamingalexandria.com/ps2/Aliens%20Versus%20Predator%20Extinction/Aliens%20Versus%20Predator%20Extinction%20-%20Manual.pdf'], { primary: 'wristblades', secondary: 'alpha_sickle', gadgets: ['medicomp', 'mines'] }),
+  disc_master_extinction_predator: profile('AvP: Extinction (2003) — Disc Master', ['wristblades', 'smart_disc', 'shuriken', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://gamingalexandria.com/ps2/Aliens%20Versus%20Predator%20Extinction/Aliens%20Versus%20Predator%20Extinction%20-%20Manual.pdf'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  stalker_extinction_predator: profile('AvP: Extinction (2003) — Stalker', ['wristblades', 'combistick', 'compound_bow', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster',
+    ['https://gamingalexandria.com/ps2/Aliens%20Versus%20Predator%20Extinction/Aliens%20Versus%20Predator%20Extinction%20-%20Manual.pdf'], { primary: 'combistick', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] }),
+  exalted_phg_predator: profile('Predator: Hunting Grounds — Exalted Predator', ['wristblades', 'katana', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster',
+    [PHG], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

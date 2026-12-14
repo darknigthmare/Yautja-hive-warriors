@@ -426,6 +426,14 @@ export function buildHunterModel(owner) {
     if (id === 'capcom_hunter_predator' || id === 'spear_master_extinction_predator') {
       add(head, plateGeometry([[-0.15, 0.02], [0, 0.09], [0.15, 0.02], [0.10, -0.02], [-0.10, -0.02]], 0.015, 0.004), dark, [0, 0.125, 0.19]);
     }
+    if (id === 'brawler_extinction_predator' || id === 'disc_master_extinction_predator') {
+      add(head, round(0.13, 0.045, 0.032, 0.008), metal, [0, 0.115, 0.195]);
+    }
+    if (id === 'stalker_extinction_predator' || id === 'exalted_phg_predator') {
+      for (const side of [-1, 1]) {
+        add(head, plateGeometry([[0, 0], [side * 0.12, 0.10], [side * 0.14, 0.02], [side * 0.04, -0.03]], 0.012, 0.003), metal, [side * 0.13, 0.13, 0.09]);
+      }
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {

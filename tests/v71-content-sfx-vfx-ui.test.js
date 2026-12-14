@@ -325,7 +325,7 @@ test('YautjaRankProgression, 8-tab LoreCodex encyclopedia, and SandboxEditor cov
     const sandbox = new SandboxEditor(() => {});
     assert.equal(sandbox.config.bossType, 'xenomorph_queen');
     assert.equal(selects['select-sandbox-level'].options.length, 57); // 1 default + 56 maps
-    assert.equal(selects['select-sandbox-hunter'].options.length, 61); // 1 default + 60 playable hunters
+    assert.equal(selects['select-sandbox-hunter'].options.length, 65); // 1 default + 64 playable hunters
     assert.ok(selects['select-sandbox-boss'].options.some(o => o.value === 'trilobite_prime'));
     assert.ok(selects['select-sandbox-boss'].options.some(o => o.value === 'none'));
 

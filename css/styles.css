@@ -5078,3 +5078,243 @@ body.reduced-flashes #critical-health-vignette {
   font-weight: 700;
   letter-spacing: 0.08em;
 }
+
+/* =========================================================================
+   v72.0 AAA MODERN PRO MENU OVERHAUL & GENERATED RASTER ASSETS
+   Replaces flat CSS gradients with generated studio key-art, seamless
+   brushed Yautja titanium / carbon-hex textures & transparent RGBA sprites.
+   ========================================================================= */
+
+/* Main Menu Hero Key-Art Backdrop + Cinematic Editorial Scrim */
+#main-menu .menu-background-gradient {
+  background-image:
+    linear-gradient(96deg, rgba(4, 9, 13, 0.94) 0%, rgba(5, 11, 16, 0.82) 38%, rgba(6, 13, 18, 0.34) 68%, rgba(4, 8, 12, 0.56) 100%),
+    radial-gradient(circle at 76% 42%, rgba(0, 210, 255, 0.12) 0%, transparent 48%),
+    url('/menu/yautja-hero-keyart.jpg');
+  background-size: cover;
+  background-position: center, center, 72% center;
+  background-repeat: no-repeat;
+}
+
+body.menu-backdrop-live #main-menu .menu-background-gradient {
+  background-image:
+    linear-gradient(96deg, rgba(4, 9, 13, 0.90) 0%, rgba(5, 11, 16, 0.72) 40%, rgba(4, 9, 13, 0.16) 72%, rgba(4, 8, 12, 0.44) 100%),
+    url('/menu/yautja-hero-keyart.jpg');
+  background-size: cover;
+  background-position: center, 72% center;
+}
+
+/* Fullscreen Sub-Menu Studio Backdrops */
+#char-select-menu {
+  background-image:
+    linear-gradient(135deg, rgba(5, 10, 14, 0.90) 0%, rgba(8, 16, 22, 0.82) 55%, rgba(5, 10, 14, 0.94) 100%),
+    url('/menu/yautja-hero-keyart.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+#level-select-menu {
+  background-image:
+    linear-gradient(180deg, rgba(5, 10, 16, 0.88) 0%, rgba(7, 15, 22, 0.82) 50%, rgba(4, 8, 14, 0.94) 100%),
+    url('/menu/antarctic-pyramid-keyart.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+#loadout-prep-screen {
+  background-image:
+    linear-gradient(160deg, rgba(6, 10, 12, 0.90) 0%, rgba(9, 16, 18, 0.84) 55%, rgba(5, 8, 10, 0.95) 100%),
+    url('/menu/acid-trench-foundry.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+#forge-modal {
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(16, 12, 10, 0.72) 0%, rgba(4, 6, 9, 0.94) 85%),
+    url('/menu/acid-trench-foundry.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+#trophy-modal {
+  background-image:
+    radial-gradient(circle at 50% 40%, rgba(8, 15, 20, 0.72) 0%, rgba(4, 7, 10, 0.95) 85%),
+    url('/menu/space-jockey-derelict.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+/* Brushed Yautja Titanium & Carbon-Hex Textured Glass Panels */
+.glass-panel,
+.modal-card,
+.char-info-card,
+.loadout-section {
+  background-image:
+    linear-gradient(155deg, rgba(10, 18, 24, 0.88) 0%, rgba(6, 11, 16, 0.92) 100%),
+    url('/assets/textures/yautja-titanium-ui.jpg');
+  background-size: cover, 320px 320px;
+  background-blend-mode: normal, overlay;
+  border: 1px solid rgba(196, 168, 112, 0.28);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 245, 220, 0.10),
+    inset 0 0 24px rgba(0, 210, 255, 0.06);
+}
+
+.codex-entry-card,
+.level-card,
+.char-btn-card,
+.challenge-card,
+.trophy-item,
+.trophy-relic-btn {
+  background-image:
+    linear-gradient(160deg, rgba(11, 20, 26, 0.90) 0%, rgba(6, 12, 16, 0.94) 100%),
+    url('/assets/textures/yautja-carbon-hex-ui.png');
+  background-size: cover, 160px 160px;
+  border: 1px solid rgba(148, 174, 188, 0.24);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.level-card:hover,
+.char-btn-card:hover,
+.challenge-card:hover,
+.trophy-relic-btn:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: rgba(232, 188, 98, 0.72);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 16px rgba(232, 188, 98, 0.16);
+}
+
+/* AAA Brand Crest & Modal Emblems (Transparent RGBA Sprites) */
+.aaa-hero-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.aaa-menu-crest {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.45));
+  flex-shrink: 0;
+}
+
+.aaa-modal-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.aaa-modal-emblem {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.35));
+  flex-shrink: 0;
+}
+
+/* AAA Pro Main Menu Command Deck Layout */
+#main-menu .menu-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 520px;
+}
+
+#main-menu .menu-actions #btn-start-game {
+  grid-column: span 2;
+  min-height: 60px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  background-image:
+    linear-gradient(125deg, rgba(196, 28, 28, 0.92) 0%, rgba(124, 14, 18, 0.94) 55%, rgba(62, 8, 12, 0.96) 100%),
+    url('/assets/textures/yautja-titanium-ui.jpg');
+  background-size: cover, 220px 220px;
+  background-blend-mode: multiply, normal;
+  border: 1px solid rgba(255, 168, 120, 0.65);
+  box-shadow: 0 10px 32px rgba(185, 28, 28, 0.38), inset 0 1px 0 rgba(255, 226, 200, 0.35);
+  letter-spacing: 0.14em;
+}
+
+#main-menu .menu-actions #btn-start-game:hover {
+  border-color: #fde68a;
+  box-shadow: 0 14px 40px rgba(220, 38, 38, 0.52), 0 0 20px rgba(251, 191, 36, 0.25);
+}
+
+#main-menu .menu-actions .btn-secondary {
+  justify-content: flex-start;
+  padding: 11px 14px;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  background-image:
+    linear-gradient(145deg, rgba(13, 24, 30, 0.90) 0%, rgba(7, 14, 19, 0.94) 100%),
+    url('/assets/textures/yautja-titanium-ui.jpg');
+  background-size: cover, 200px 200px;
+  border: 1px solid rgba(180, 198, 208, 0.24);
+  color: #e6f2f6;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+
+#main-menu .menu-actions .btn-secondary:hover {
+  border-color: rgba(240, 196, 104, 0.85);
+  color: #ffffff;
+  background-image:
+    linear-gradient(145deg, rgba(24, 42, 48, 0.94) 0%, rgba(12, 22, 28, 0.96) 100%),
+    url('/assets/textures/yautja-titanium-ui.jpg');
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 0 14px rgba(240, 196, 104, 0.16);
+}
+
+@media (max-width: 640px) {
+  #main-menu .menu-actions {
+    grid-template-columns: 1fr;
+  }
+  #main-menu .menu-actions #btn-start-game {
+    grid-column: span 1;
+  }
+}
+
+/* Metallic RGBA Corner Bracket Sprites replacing plain CSS borders */
+.tactical-square-slot .slot-bracket-corner.top-left,
+.tactical-square-slot .slot-bracket-corner.bottom-right {
+  width: 16px;
+  height: 16px;
+  border: none;
+  background: url('/assets/aaa/sprites/hud-corner-bracket.png') center / contain no-repeat;
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.tactical-square-slot .slot-bracket-corner.bottom-right {
+  transform: rotate(180deg);
+}
+
+/* Tri-Laser Reticle Sprite Enhancement */
+#hud-tri-target-lock {
+  background-image: url('/assets/aaa/sprites/tri-laser-reticle.png');
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Layered AAA Raster Artwork over Vector Fallback in Portrait & Biome Frames */
+.miniature-illustration-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.miniature-illustration-frame .aaa-raster-artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 2;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.level-card:hover .aaa-raster-artwork,
+.char-btn-card:hover .aaa-raster-artwork {
+  transform: scale(1.05);
+}

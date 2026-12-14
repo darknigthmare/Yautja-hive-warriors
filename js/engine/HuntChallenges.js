@@ -660,6 +660,70 @@ export const HUNT_CHALLENGES = deepFreeze([
       forceFaithful: true,
       minHpRatio: 0.35
     }
+  },
+  {
+    id: 'lv742_brawler_gauntlet',
+    title: 'GANT DU BRAWLER (MONDE-RUCHE)',
+    subtitle: 'Survivre à Xenomorph Prime avec Brawler sans canon plasma (PV ≥ 30%)',
+    characterId: 'brawler_extinction_predator',
+    levelId: 'xenomorph_prime',
+    difficultyId: 'veteran',
+    honorReward: 4600,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'disc_master_citadel_spin',
+    title: 'DISQUE DE LA CITADELLE (DISC MASTER)',
+    subtitle: 'Renverser le Predator King sans Médicomp ni frappe orbitale en rang Ancien',
+    characterId: 'disc_master_extinction_predator',
+    levelId: 'marvel_invasion_citadel',
+    difficultyId: 'apex',
+    honorReward: 6400,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'stalker_backwater_optics',
+    title: 'OPTIQUE DES MARAIS (STALKER LV-742)',
+    subtitle: 'Traquer Backwater en kit de référence sans appui orbital (PV ≥ 40%)',
+    characterId: 'stalker_extinction_predator',
+    levelId: 'phg_backwater_swamp',
+    difficultyId: 'veteran',
+    honorReward: 4200,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.40
+    }
+  },
+  {
+    id: 'exalted_wakanda_blades',
+    title: 'LAMES EXALTÉES DU WAKANDA (PHG)',
+    subtitle: 'Triompher au Wakanda avec Exalted sans canon plasma en rang Ancien',
+    characterId: 'exalted_phg_predator',
+    levelId: 'wakanda_crossover_hunt',
+    difficultyId: 'apex',
+    honorReward: 5800,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.25
+    }
   }
 ]);
 

@@ -71,7 +71,11 @@ const extendedStyles = {
   gladiator_phg_predator: ['arena_gladiator', 4, .068, .064, .97, .17, .10, 1.01, 1.08, 1.16, 4.0, 22, 17, 2.7, .99, true, 'Arena spear-and-shield drills favor counter-punches over hasty rushes.'],
   capcom_hunter_predator: ['arcade_hunter', 5, .044, .054, .85, .13, .09, .89, 1.06, 1.11, 3.1, 18, 20, 2.1, 1.06, false, 'Classic 1994 arcade hunter combos chain quickly with lighter hyperarmor.'],
   nightstorm_predator: ['desert_warlord', 4, .064, .062, .95, .16, .10, .99, 1.08, 1.15, 3.8, 21, 17, 2.6, 1.00, true, 'Ancient desert warlord arcs command space at higher stamina expenditure.'],
-  spear_master_extinction_predator: ['extinction_pike', 4, .054, .058, .90, .15, .10, .94, 1.14, 1.13, 3.5, 19, 19, 2.4, 1.04, false, 'LV-742 Spear Master sweeps maximize reach while leaving rear angles open.']
+  spear_master_extinction_predator: ['extinction_pike', 4, .054, .058, .90, .15, .10, .94, 1.14, 1.13, 3.5, 19, 19, 2.4, 1.04, false, 'LV-742 Spear Master sweeps maximize reach while leaving rear angles open.'],
+  brawler_extinction_predator: ['extinction_brawler', 4, .062, .062, .94, .16, .10, .98, 1.08, 1.16, 3.9, 21, 17, 2.7, 1.00, true, 'Frontline LV-742 wristblade rushes commit heavily with shorter ranged reach.'],
+  disc_master_extinction_predator: ['disc_virtuoso', 5, .044, .054, .85, .13, .09, .89, 1.05, 1.09, 3.1, 17, 20, 2.2, 1.07, false, 'Spinning Smart-Disc arcs trade melee stagger for multi-target crowd control.'],
+  stalker_extinction_predator: ['vision_sniper', 4, .052, .056, .89, .14, .09, .93, 1.04, 1.08, 3.3, 18, 19, 2.3, 1.05, false, 'Enhanced optical tracking excels at precision ambushes over sustained brawls.'],
+  exalted_phg_predator: ['trophy_blade_queen', 5, .042, .052, .83, .12, .08, .87, 1.06, 1.12, 3.1, 18, 20, 2.2, 1.08, false, 'Ornate trophy-blade dances chain lethal combos with tight dodge recovery.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

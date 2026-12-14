@@ -12,7 +12,13 @@ import { BOSS_REGISTRY } from '../data/BossRegistry.js';
 import { PLAYABLE_HUNTERS_DATA, ULTIMATE_YAUTJA_ARMORY } from '../data/charactersData.js';
 import { hunterMusouProfile } from '../data/hunterMusouProfiles.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
-import { getBiomeIllustration, getDedicatedTacticalIcon, getHunterIllustration } from './ModernAaaVisualAssets.js';
+import {
+  getBiomeIllustration,
+  getDedicatedTacticalIcon,
+  getHunterIllustration,
+  renderAaaBiomeVisual,
+  renderAaaHunterVisual
+} from './ModernAaaVisualAssets.js';
 
 export const LORE_SOURCES = Object.freeze({
   "X-S01": {
@@ -643,6 +649,10 @@ export class LoreCodexManager {
       'yautja-game-extinction-spear-master',
       'yautja-print-marvel-king',
       'yautja-game-fortnite-stronghold',
+      'yautja-game-extinction-brawler',
+      'yautja-game-extinction-disc-master',
+      'yautja-game-extinction-stalker',
+      'yautja-game-phg-class-exalted',
       'yautja-film-sewers-avpr',
       'yautja-game-2010-lord-sarcophagus',
       'yautja-print-caparis',
@@ -764,7 +774,7 @@ export class LoreCodexManager {
 
       const portrait = document.createElement('div');
       portrait.className = 'codex-hunter-portrait miniature-illustration-frame';
-      portrait.innerHTML = getHunterIllustration(hunter.id);
+      portrait.innerHTML = renderAaaHunterVisual(hunter.id);
       card.appendChild(portrait);
 
       const body = document.createElement('div');
@@ -869,7 +879,7 @@ export class LoreCodexManager {
 
       const preview = document.createElement('div');
       preview.className = 'codex-atlas-preview miniature-illustration-frame';
-      preview.innerHTML = getBiomeIllustration(lvl.id);
+      preview.innerHTML = renderAaaBiomeVisual(lvl.id);
       card.appendChild(preview);
 
       const title = document.createElement('h3');

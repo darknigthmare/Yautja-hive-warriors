@@ -135,7 +135,10 @@
       <div class="menu-background-gradient"></div>
       <div class="menu-content">
         <div class="logo-box">
-          <div class="yautja-glyph-banner">YAUTJA // PROTOCOLE DE CHASSE</div>
+          <div class="aaa-hero-brand-row">
+            <img class="aaa-menu-crest" src="/assets/aaa/sprites/yautja-clan-crest.png" alt="" aria-hidden="true">
+            <div class="yautja-glyph-banner">YAUTJA // PROTOCOLE DE CHASSE</div>
+          </div>
           <h1 class="game-title">HIVE<br><span>WARRIORS</span></h1>
           <p class="menu-eyebrow">LE CLAN VOUS ATTEND</p><p class="subtitle">Une planète hostile. Une ruche sans fin.<br>Choisissez votre chasseur et imposez votre loi.</p>
           <div class="menu-intel"><span>01 <b>CHOISISSEZ</b></span><span>02 <b>ÉQUIPEZ</b></span><span>03 <b>CHASSEZ</b></span></div>
@@ -274,13 +277,13 @@
 
         <div class="char-carousel-selector">
           <div id="char-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les chasseurs par origine">
-            <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (60)</button>
+            <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (64)</button>
             <button type="button" class="filter-pill-btn" data-filter="film" aria-pressed="false">FILMS</button>
             <button type="button" class="filter-pill-btn" data-filter="game" aria-pressed="false">JEUX</button>
             <button type="button" class="filter-pill-btn" data-filter="comic" aria-pressed="false">COMICS &amp; ÉTENDU</button>
           </div>
           <div class="codex-search-row">
-            <input id="char-search-input" type="search" placeholder="Rechercher parmi les 60 chasseurs (nom, film, jeu, clan)…" aria-label="Rechercher un chasseur">
+            <input id="char-search-input" type="search" placeholder="Rechercher parmi les 64 chasseurs (nom, film, jeu, clan)…" aria-label="Rechercher un chasseur">
           </div>
           <div class="carousel-list" id="char-list-buttons"></div>
         </div>
@@ -1746,12 +1749,15 @@
     <div id="codex-modal" class="ui-screen hidden">
       <div class="glass-panel modal-card codex-card">
         <div class="modal-header">
-          <h2>CODEX — ŒUVRES ET RÈGLES DU JEU</h2>
+          <div class="aaa-modal-title-wrap">
+            <img class="aaa-modal-emblem" src="/assets/aaa/sprites/codex-holo-sigil.png" alt="" aria-hidden="true">
+            <h2>CODEX — ŒUVRES ET RÈGLES DU JEU</h2>
+          </div>
           <button aria-label="Fermer et revenir" id="btn-close-codex" class="btn-close">✕</button>
         </div>
         <div class="codex-nav-tabs">
           <button class="codex-tab-btn active" data-tab="ranks">Rangs &amp; Clans</button>
-          <button class="codex-tab-btn" data-tab="hunters">Chasseurs (60)</button>
+          <button class="codex-tab-btn" data-tab="hunters">Chasseurs (64)</button>
           <button class="codex-tab-btn" data-tab="code">Chasse et honneur</button>
           <button class="codex-tab-btn" data-tab="xenomorphs">Cycle Alien</button>
           <button class="codex-tab-btn" data-tab="engineers">Organismes et technologies</button>
@@ -1823,7 +1829,7 @@
         </div>
         <p id="challenges-progress-summary" class="codex-entry-context" style="margin:4px 0 12px;"></p>
         <div id="challenges-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les épreuves du clan">
-          <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUTES (26)</button>
+          <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUTES (30)</button>
           <button type="button" class="filter-pill-btn" data-filter="todo" aria-pressed="false">À RÉUSSIR</button>
           <button type="button" class="filter-pill-btn" data-filter="done" aria-pressed="false">VALIDÉES</button>
         </div>
@@ -1835,7 +1841,10 @@
     <div id="forge-modal" class="ui-screen hidden">
       <div class="glass-panel modal-card">
         <div class="modal-header">
-          <h2>LA FORGE &amp; ARMURERIE</h2>
+          <div class="aaa-modal-title-wrap">
+            <img class="aaa-modal-emblem" src="/assets/aaa/sprites/forge-crucible-emblem.png" alt="" aria-hidden="true">
+            <h2>LA FORGE &amp; ARMURERIE</h2>
+          </div>
           <button aria-label="Fermer et revenir" id="btn-close-forge" class="btn-close">✕</button>
         </div>
         <div class="forge-shop-body">
@@ -1877,7 +1886,10 @@
     <div id="trophy-modal" class="ui-screen hidden">
       <div class="glass-panel modal-card">
         <div class="modal-header">
-          <h2>SALLE DES TROPHÉES YAUTJA</h2>
+          <div class="aaa-modal-title-wrap">
+            <img class="aaa-modal-emblem" src="/assets/aaa/sprites/trophy-skull-medallion.png" alt="" aria-hidden="true">
+            <h2>SALLE DES TROPHÉES YAUTJA</h2>
+          </div>
           <button aria-label="Fermer et revenir" id="btn-close-trophies" class="btn-close">✕</button>
         </div>
 

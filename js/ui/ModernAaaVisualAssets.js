@@ -1619,6 +1619,77 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <line x1="68" y1="168" x2="172" y2="44" stroke="#d8b4fe" stroke-width="2.4" opacity="0.72"/>
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#a855f7" stroke-width="1.5" opacity="0.54"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#e9d5ff" text-anchor="middle" letter-spacing="3">SPEAR MASTER · LV-742</text>
+  </svg>`,
+
+  brawler_extinction_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Brawler AvP Extinction">
+    <defs>
+      <radialGradient id="brw-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#3c1b0a"/><stop offset="60%" stop-color="#1e0d05"/><stop offset="100%" stop-color="#080301"/>
+      </radialGradient>
+      <linearGradient id="brw-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fed7aa"/><stop offset="50%" stop-color="#ea580c"/><stop offset="100%" stop-color="#431407"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#brw-bg)" rx="12"/>
+    <polygon points="120,26 164,56 170,104 152,156 120,182 88,156 70,104 76,56" fill="url(#brw-mask)" stroke="#fb923c" stroke-width="2.1"/>
+    <polygon points="88,96 114,104 112,113 86,105" fill="#1e0b04" stroke="#ffedd5" stroke-width="1.3"/>
+    <polygon points="152,96 126,104 128,113 154,105" fill="#1e0b04" stroke="#ffedd5" stroke-width="1.3"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f97316" stroke-width="1.5" opacity="0.54"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fed7aa" text-anchor="middle" letter-spacing="3">BRAWLER · LV-742</text>
+  </svg>`,
+
+  disc_master_extinction_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Disc Master AvP Extinction">
+    <defs>
+      <radialGradient id="dme-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0c2642"/><stop offset="60%" stop-color="#061424"/><stop offset="100%" stop-color="#02070d"/>
+      </radialGradient>
+      <linearGradient id="dme-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#bae6fd"/><stop offset="50%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#dme-bg)" rx="12"/>
+    <circle cx="120" cy="108" r="76" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="10 6" opacity="0.55"/>
+    <polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#dme-mask)" stroke="#7dd3fc" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#082f49" stroke="#e0f2fe" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#082f49" stroke="#e0f2fe" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.54"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bae6fd" text-anchor="middle" letter-spacing="3">DISC MASTER · LV-742</text>
+  </svg>`,
+
+  stalker_extinction_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Stalker AvP Extinction">
+    <defs>
+      <radialGradient id="ste-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0d311a"/><stop offset="60%" stop-color="#07190e"/><stop offset="100%" stop-color="#020804"/>
+      </radialGradient>
+      <linearGradient id="ste-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#bbf7d0"/><stop offset="50%" stop-color="#16a34a"/><stop offset="100%" stop-color="#14532d"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ste-bg)" rx="12"/>
+    <polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#ste-mask)" stroke="#4ade80" stroke-width="1.9"/>
+    <rect x="86" y="95" width="68" height="14" rx="4" fill="#052e16" stroke="#86efac" stroke-width="1.4"/>
+    <circle cx="120" cy="102" r="4" fill="#4ade80"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#22c55e" stroke-width="1.5" opacity="0.54"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bbf7d0" text-anchor="middle" letter-spacing="3">STALKER · LV-742</text>
+  </svg>`,
+
+  exalted_phg_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Exalted Predator Hunting Grounds">
+    <defs>
+      <radialGradient id="exl-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#3d0f22"/><stop offset="60%" stop-color="#1f0711"/><stop offset="100%" stop-color="#080205"/>
+      </radialGradient>
+      <linearGradient id="exl-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fecdd3"/><stop offset="50%" stop-color="#e11d48"/><stop offset="100%" stop-color="#4c0519"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#exl-bg)" rx="12"/>
+    <polygon points="56,74 84,48 92,84" fill="#fda4af" stroke="#881337" stroke-width="1.2"/>
+    <polygon points="184,74 156,48 148,84" fill="#fda4af" stroke="#881337" stroke-width="1.2"/>
+    <polygon points="120,30 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#exl-mask)" stroke="#fb7185" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#210510" stroke="#ffe4e6" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#210510" stroke="#ffe4e6" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f43f5e" stroke-width="1.5" opacity="0.54"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fecdd3" text-anchor="middle" letter-spacing="3">EXALTED · PHG</text>
   </svg>`
 };
 
@@ -3489,4 +3560,65 @@ export function renderModernSquareSlot(itemId, options = {}) {
     ${subtext ? `<span class="slot-subtext">${subtext}</span>` : ''}
   </div>` : ''}
 </div>`;
+}
+
+/* =========================================================================
+   5. AAA RASTER KEY-ART, PBR TEXTURE & SPRITE REGISTRY (v72.0)
+   Source-inspired game assets (fidelity1to1Verified: false per Contract #8).
+   ========================================================================= */
+
+export const AAA_RASTER_ASSETS = Object.freeze({
+  fidelity1to1Verified: false,
+  keyArt: Object.freeze({
+    mainMenuHero: '/menu/yautja-hero-keyart.jpg',
+    antarcticPyramid: '/menu/antarctic-pyramid-keyart.jpg',
+    spaceJockeyDerelict: '/menu/space-jockey-derelict.jpg',
+    acidTrenchFoundry: '/menu/acid-trench-foundry.jpg'
+  }),
+  textures: Object.freeze({
+    yautjaTitaniumUi: '/assets/textures/yautja-titanium-ui.jpg',
+    yautjaCarbonHexUi: '/assets/textures/yautja-carbon-hex-ui.png',
+    xenoHiveResinAlbedo: '/assets/textures/xeno-hive-resin-albedo.png',
+    xenoHiveResinNormal: '/assets/textures/xeno-hive-resin-normal.png',
+    jungleBasaltAlbedo: '/assets/textures/jungle-basalt-stone-albedo.png',
+    jungleBasaltNormal: '/assets/textures/jungle-basalt-stone-normal.png',
+    colonySteelAlbedo: '/assets/textures/colony-steel-grate-albedo.png',
+    colonySteelNormal: '/assets/textures/colony-steel-grate-normal.png'
+  }),
+  sprites: Object.freeze({
+    clanCrest: '/assets/aaa/sprites/yautja-clan-crest.png',
+    hudCornerBracket: '/assets/aaa/sprites/hud-corner-bracket.png',
+    triLaserReticle: '/assets/aaa/sprites/tri-laser-reticle.png',
+    forgeCrucibleEmblem: '/assets/aaa/sprites/forge-crucible-emblem.png',
+    trophySkullMedallion: '/assets/aaa/sprites/trophy-skull-medallion.png',
+    codexHoloSigil: '/assets/aaa/sprites/codex-holo-sigil.png'
+  }),
+  portraits: Object.freeze({
+    jungle_hunter: '/assets/aaa/portraits/jungle_hunter.png',
+    classic_predator: '/assets/aaa/portraits/jungle_hunter.png'
+  }),
+  biomes: Object.freeze({
+    val_verde_jungle: '/assets/aaa/biomes/val_verde_jungle.jpg',
+    antarctic_pyramid: '/assets/aaa/biomes/antarctic_pyramid.jpg',
+    bouvetoya_whaling_station: '/assets/aaa/biomes/antarctic_pyramid.jpg',
+    lv426_derelict: '/assets/aaa/biomes/lv426_derelict.jpg',
+    lv223_engineer_structures: '/assets/aaa/biomes/lv426_derelict.jpg',
+    hadleys_hope_colony: '/assets/aaa/biomes/hadleys_hope_colony.jpg',
+    charon_rogue_base: '/assets/aaa/biomes/hadleys_hope_colony.jpg',
+    fiorina_161_foundry: '/assets/aaa/biomes/hadleys_hope_colony.jpg'
+  })
+});
+
+export function renderAaaHunterVisual(charId) {
+  const svg = getHunterIllustration(charId);
+  const src = Object.hasOwn(AAA_RASTER_ASSETS.portraits, charId) ? AAA_RASTER_ASSETS.portraits[charId] : null;
+  if (!src) return svg;
+  return `${svg}<img class="aaa-raster-artwork" src="${src}" alt="${charId}" loading="lazy" decoding="async" onerror="this.remove()">`;
+}
+
+export function renderAaaBiomeVisual(biomeId) {
+  const svg = getBiomeIllustration(biomeId);
+  const src = Object.hasOwn(AAA_RASTER_ASSETS.biomes, biomeId) ? AAA_RASTER_ASSETS.biomes[biomeId] : null;
+  if (!src) return svg;
+  return `${svg}<img class="aaa-raster-artwork" src="${src}" alt="${biomeId}" loading="lazy" decoding="async" onerror="this.remove()">`;
 }

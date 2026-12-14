@@ -1,5 +1,22 @@
 {
   "version": 1,
-  "note": "Vos images de fond du menu (jpg, png, webp, avif) déposées dans public/menu/. Le style « images » rejoint l’alternance dès qu’une image est listée.",
-  "images": []
+  "note": "Illustrations AAA générées pour le menu principal (adaptations visuelles inspirées des œuvres, non certifiées 1:1).",
+  "images": [
+    {
+      "file": "yautja-hero-keyart.jpg",
+      "credit": "Key-Art Yautja — Chasseur sur la falaise (adaptation AAA)"
+    },
+    {
+      "file": "antarctic-pyramid-keyart.jpg",
+      "credit": "Pyramide Antarctique souterraine (adaptation AAA)"
+    },
+    {
+      "file": "space-jockey-derelict.jpg",
+      "credit": "Chambre du Space Jockey — LV-426 Derelict (adaptation AAA)"
+    },
+    {
+      "file": "acid-trench-foundry.jpg",
+      "credit": "Passerelles industrielles & tranchée d’acide (adaptation AAA)"
+    }
+  ]
 }

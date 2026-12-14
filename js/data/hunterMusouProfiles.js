@@ -74,7 +74,11 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   gladiator_phg_predator: profile('Salve Triomphale du Gladiateur', 'nova', 34, 1740, 1940, { knockback: 32, color: 0xf59e0b, launchVelY: 26 }),
   capcom_hunter_predator: profile('Assaut Foudroyant Capcom 94', 'cone', 38, 1660, 1860, { halfAngleDegrees: 46, color: 0x34d399, launchVelY: 20 }),
   nightstorm_predator: profile('Tempête Solaire de Nightstorm', 'nova', 36, 1760, 1960, { knockback: 30, color: 0xd97706, launchVelY: 24 }),
-  spear_master_extinction_predator: profile('Hallebarde de LV-742', 'line', 48, 1640, 1880, { width: 6.5, knockback: 28, color: 0xa855f7 })
+  spear_master_extinction_predator: profile('Hallebarde de LV-742', 'line', 48, 1640, 1880, { width: 6.5, knockback: 28, color: 0xa855f7 }),
+  brawler_extinction_predator: profile('Brise-Essaim du Brawler', 'nova', 32, 1780, 1960, { knockback: 34, color: 0xf97316, launchVelY: 28 }),
+  disc_master_extinction_predator: profile('Orbite Tranchante du Disc Master', 'nova', 40, 1620, 1840, { knockback: 26, color: 0x38bdf8, launchVelY: 18 }),
+  stalker_extinction_predator: profile('Visée Spectrale du Stalker LV-742', 'line', 48, 1660, 1900, { width: 6.0, knockback: 26, color: 0x22c55e }),
+  exalted_phg_predator: profile('Lames Exaltées du Trophée', 'cone', 36, 1740, 1940, { halfAngleDegrees: 52, color: 0xf43f5e, launchVelY: 22 })
 });
 
 export const hunterMusouProfile = characterId =>

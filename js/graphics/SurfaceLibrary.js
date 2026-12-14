@@ -223,6 +223,44 @@ function getMaps(type, repeat) {
   return result;
 }
 
+export const PBR_SURFACE_TEXTURES = Object.freeze({
+  armor: Object.freeze({ map: '/assets/textures/yautja-titanium-ui.jpg' }),
+  chitin: Object.freeze({ map: '/assets/textures/xeno-hive-resin-albedo.png', normalMap: '/assets/textures/xeno-hive-resin-normal.png' }),
+  stone: Object.freeze({ map: '/assets/textures/jungle-basalt-stone-albedo.png', normalMap: '/assets/textures/jungle-basalt-stone-normal.png' }),
+  metal: Object.freeze({ map: '/assets/textures/colony-steel-grate-albedo.png', normalMap: '/assets/textures/colony-steel-grate-normal.png' })
+});
+
+const rasterPbrCache = new Map();
+let rasterLoader = null;
+
+function enhanceMaterialWithRasterPbr(material, type, tiles) {
+  if (typeof window === 'undefined' || typeof Image === 'undefined') return;
+  if (!Object.hasOwn(PBR_SURFACE_TEXTURES, type)) return;
+  const spec = PBR_SURFACE_TEXTURES[type];
+  if (!rasterLoader) rasterLoader = new THREE.TextureLoader();
+
+  for (const [channel, url] of Object.entries(spec)) {
+    const cacheKey = `${url}:${tiles[0]}:${tiles[1]}`;
+    if (rasterPbrCache.has(cacheKey)) {
+      material[channel] = rasterPbrCache.get(cacheKey);
+      material.needsUpdate = true;
+      continue;
+    }
+    rasterLoader.load(url, tex => {
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(tiles[0], tiles[1]);
+      tex.anisotropy = anisotropy;
+      tex.colorSpace = channel === 'map' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      tex.needsUpdate = true;
+      rasterPbrCache.set(cacheKey, tex);
+      material[channel] = tex;
+      material.needsUpdate = true;
+    }, undefined, () => {
+      // Keep deterministic procedural DataTexture fallback on offline/error load.
+    });
+  }
+}
+
 export function createSurfaceMaterial(type, options = {}) {
   if (!Object.hasOwn(SURFACES, type)) throw new Error(`Unknown surface: ${type}`);
   const { repeat = [1, 1], finish, ...parameters } = options;
@@ -242,6 +280,7 @@ export function createSurfaceMaterial(type, options = {}) {
   material.name = `${type}-pbr`;
   material.userData.surfaceType = type;
   if (finish) material.userData.surfaceFinish = finish;
+  enhanceMaterialWithRasterPbr(material, type, tiles);
   return material;
 }
 

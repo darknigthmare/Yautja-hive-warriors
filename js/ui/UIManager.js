@@ -6,7 +6,13 @@ import { readStored, readStoredNumber, writeStored } from './storage.js';
 import * as THREE from 'three';
 import { PLAYABLE_HUNTERS_DATA } from '../data/charactersData.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
-import { getHunterIllustration, getBiomeIllustration, getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
+import {
+  getHunterIllustration,
+  getBiomeIllustration,
+  getDedicatedTacticalIcon,
+  renderAaaHunterVisual,
+  renderAaaBiomeVisual
+} from './ModernAaaVisualAssets.js';
 import { computeYautjaStanding } from '../engine/YautjaRankProgression.js';
 import { readHuntRecords } from '../engine/HuntLeaderboard.js';
 import {
@@ -368,7 +374,7 @@ export class UIManager {
       btn.innerHTML = `
         <span class="slot-bracket-corner top-left"></span>
         <span class="slot-bracket-corner bottom-right"></span>
-        <div class="char-avatar miniature-illustration-frame">${getHunterIllustration(char.id)}</div>
+        <div class="char-avatar miniature-illustration-frame">${renderAaaHunterVisual(char.id)}</div>
         <div class="char-btn-info">
           <h4>${char.name}</h4>
           <p>${char.classTag}</p>
@@ -405,13 +411,13 @@ export class UIManager {
       heroPreview.className = 'char-hero-preview miniature-illustration-frame';
       descEl.after?.(heroPreview);
     }
-    if (heroPreview) heroPreview.innerHTML = getHunterIllustration(char.id);
+    if (heroPreview) heroPreview.innerHTML = renderAaaHunterVisual(char.id);
 
     const hudAvatar = document.getElementById('hud-avatar-icon');
     if (hudAvatar) {
       this._hudAvatarCharId = char.id;
       hudAvatar.classList?.add?.('miniature-illustration-frame');
-      hudAvatar.innerHTML = getHunterIllustration(char.id);
+      hudAvatar.innerHTML = renderAaaHunterVisual(char.id);
     }
 
     const hpEl = document.getElementById('stat-hp');
@@ -472,7 +478,11 @@ export class UIManager {
       gladiator_phg_predator: 'combistick',
       capcom_hunter_predator: 'wristblades',
       nightstorm_predator: 'alpha_sickle',
-      spear_master_extinction_predator: 'combistick'
+      spear_master_extinction_predator: 'combistick',
+      brawler_extinction_predator: 'wristblades',
+      disc_master_extinction_predator: 'wristblades',
+      stalker_extinction_predator: 'combistick',
+      exalted_phg_predator: 'katana'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
@@ -541,7 +551,11 @@ export class UIManager {
       gladiator_phg_predator: 'shield',
       capcom_hunter_predator: 'combistick',
       nightstorm_predator: 'smart_disc',
-      spear_master_extinction_predator: 'combistick'
+      spear_master_extinction_predator: 'combistick',
+      brawler_extinction_predator: 'alpha_sickle',
+      disc_master_extinction_predator: 'smart_disc',
+      stalker_extinction_predator: 'compound_bow',
+      exalted_phg_predator: 'shuriken'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');
@@ -609,7 +623,7 @@ export class UIManager {
       card.innerHTML = `
         <span class="slot-bracket-corner top-left"></span>
         <span class="slot-bracket-corner bottom-right"></span>
-        <div class="level-card-illustration miniature-illustration-frame">${getBiomeIllustration(lvl.id)}</div>
+        <div class="level-card-illustration miniature-illustration-frame">${renderAaaBiomeVisual(lvl.id)}</div>
         <span class="level-badge ${lvl.difficultyBadge || 'badge-hard'}">${lvl.difficulty || 'ÉLITE'}</span>
         <h3>${lvl.name}</h3>
         <p>${lvl.desc ?? lvl.description}</p>
@@ -1508,8 +1522,8 @@ export class UIManager {
         <span class="slot-bracket-corner top-left"></span>
         <span class="slot-bracket-corner bottom-right"></span>
         <div class="challenge-thumbs">
-          <div class="challenge-hunter-thumb miniature-illustration-frame">${getHunterIllustration(hunter.id)}</div>
-          <div class="challenge-biome-thumb miniature-illustration-frame">${getBiomeIllustration(level.id)}</div>
+          <div class="challenge-hunter-thumb miniature-illustration-frame">${renderAaaHunterVisual(hunter.id)}</div>
+          <div class="challenge-biome-thumb miniature-illustration-frame">${renderAaaBiomeVisual(level.id)}</div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <h3 style="font-size:0.92rem;margin:0;color:${done ? '#34d399' : '#00e5ff'};">${challenge.title}</h3>
@@ -1603,11 +1617,11 @@ export class UIManager {
     overview.innerHTML = `
       <div class="pause-intel-grid">
         <div class="pause-portrait-box miniature-illustration-frame" aria-label="Chasseur Déployé">
-          ${getHunterIllustration(charId)}
+          ${renderAaaHunterVisual(charId)}
           <div class="pause-portrait-label">${game.player.data?.name || this.selectedChar?.name || 'GUERRIER YAUTJA'} · ${standing.badgeText}</div>
         </div>
         <div class="pause-biome-box miniature-illustration-frame" aria-label="Secteur de Chasse">
-          ${getBiomeIllustration(biomeId)}
+          ${renderAaaBiomeVisual(biomeId)}
           <div class="pause-biome-label">${this.selectedLevel?.name || 'ZONE DE CONTACT'}</div>
         </div>
       </div>

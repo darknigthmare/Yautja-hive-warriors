@@ -102,6 +102,26 @@ export const WEAPON_ATTRIBUTE_RUNES = deepFreeze([
     tone: 'amber',
     summary: 'Chaque frappe de mêlée génère +6 énergie Musou et +5 énergie Plasma (hors opérations).',
     effects: { musouOnHit: 6, plasmaOnHit: 5 }
+  },
+  {
+    id: 'vibranium_breaker_edge',
+    name: 'BRISE-VIBRANIUM SOUVERAIN',
+    shortLabel: 'BRISE-VIBRANIUM',
+    iconId: 'shield',
+    cost: 5800,
+    tone: 'amber',
+    summary: '+18 % dégâts de mêlée contre boss et adversaires Yautja avec décharge souveraine.',
+    effects: { bossDamageMult: 1.18 }
+  },
+  {
+    id: 'cloak_ambush_rune',
+    name: 'LAME D’EMBUSCADE SPECTRALE',
+    shortLabel: 'EMBUSCADE',
+    iconId: 'cloak_state',
+    cost: 5200,
+    tone: 'cyan',
+    summary: '+25 % dégâts de mêlée lorsqu’une attaque est portée sous camouflage actif.',
+    effects: { cloakedDamageMult: 1.25 }
   }
 ]);
 
@@ -231,6 +251,20 @@ export function applyWeaponRuneHit({
     statusApplied = 'solar';
     if (pos) particles?.emitSparks?.(pos, 10);
     audio?.playThermalEdgeSizzle?.();
+  } else if (rune.id === 'vibranium_breaker_edge') {
+    if ((targetKind === 'boss' || targetKind === 'yautja') && Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.bossDamageMult - 1));
+    }
+    statusApplied = 'vibranium';
+    if (pos) particles?.emitIonicArc?.(pos, 12);
+    audio?.playIonicRuneArc?.();
+  } else if (rune.id === 'cloak_ambush_rune') {
+    if (player.isCloaked && Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.cloakedDamageMult - 1));
+    }
+    statusApplied = 'ambush';
+    if (pos) particles?.emitCloakSparkFlicker?.(pos, 10);
+    audio?.playKineticShockPulse?.();
   }
 
   return { runeId: rune.id, bonusDamage, statusApplied };
