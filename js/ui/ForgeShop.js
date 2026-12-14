@@ -2,6 +2,15 @@
 import { readStoredNumber, readStoredObject, writeStored } from './storage.js';
 import { HonorLedger } from '../engine/HonorLedger.js';
 import { renderHonorSaveNotice } from './HonorSaveNotice.js';
+import {
+  WEAPON_ATTRIBUTE_RUNES,
+  getWeaponRune,
+  isRuneUnlocked,
+  readEquippedWeaponRune,
+  resolveActiveWeaponRune,
+  saveEquippedWeaponRune
+} from '../engine/WeaponAttributeRunes.js';
+import { getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
 
 const DEFAULT_UPGRADES = { hpLevel: 0, damageLevel: 0, plasmaLevel: 0, activeMask: 'classic', laserColor: '#00d2ff', spentHonor: 0 };
 export class ForgeShop {
@@ -104,6 +113,64 @@ export class ForgeShop {
       const btn = document.getElementById(id);
       if (btn) btn.setAttribute('aria-pressed', String(color === this.upgrades.laserColor));
     }
+    const runesGrid = document.getElementById('forge-runes-grid');
+    if (runesGrid && typeof document.createElement === 'function') {
+      const equippedRuneId = readEquippedWeaponRune(this.honorLedger);
+      runesGrid.innerHTML = '';
+      for (const rune of WEAPON_ATTRIBUTE_RUNES) {
+        const owned = isRuneUnlocked(rune.id, this.honorLedger);
+        const equipped = rune.id === equippedRuneId;
+        const canAfford = balance >= rune.cost;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (btn.dataset) btn.dataset.runeId = rune.id;
+        btn.setAttribute?.('aria-pressed', String(equipped));
+        btn.disabled = notice.blocked || (!owned && !canAfford);
+        btn.className = `trophy-relic-btn tactical-square-slot${equipped ? ' equipped' : ''}`;
+        const statusText = equipped
+          ? '✓ ÉQUIPÉE'
+          : owned
+            ? 'FORGÉE · CLIQUER POUR ÉQUIPER'
+            : `${rune.cost.toLocaleString('fr-FR')} PTS HONNEUR`;
+        btn.innerHTML = `
+          <div class="slot-icon-container trophy-relic-icon">${getDedicatedTacticalIcon(rune.iconId)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+              <span style="font-size:0.78rem;font-weight:800;color:${equipped ? '#00e5ff' : (owned ? '#e2e8f0' : '#cbd5e1')};">${rune.name}</span>
+              <span style="font-size:0.7rem;font-weight:800;color:${equipped ? '#34d399' : '#fbbf24'};">${statusText}</span>
+            </div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">${rune.summary}</div>
+          </div>
+        `;
+        btn.addEventListener?.('click', () => this.buyOrEquipRune(rune.id));
+        runesGrid.appendChild?.(btn);
+      }
+    }
+  }
+  buyOrEquipRune(runeId) {
+    const rune = getWeaponRune(runeId);
+    if (!this.ensureHonorReady()) return false;
+    if (isRuneUnlocked(rune.id, this.honorLedger)) {
+      saveEquippedWeaponRune(rune.id, this.honorLedger);
+      this.audioEngine?.playWristComputerBeep?.();
+      this.render();
+      window.game?.ui?.showAnnouncement(`RUNE DE FORGE ÉQUIPÉE : ${rune.name}`);
+      return true;
+    }
+    if (this.getBalance() < rune.cost) {
+      window.game?.ui?.showAnnouncement(`Honneur insuffisant : ${rune.cost.toLocaleString('fr-FR')} points nécessaires.`);
+      return false;
+    }
+    if (!this.honorLedger.spend({ id: `forge:rune:${rune.id}`, amount: rune.cost, kind: 'upgrade' })) {
+      this.render();
+      return false;
+    }
+    this.upgrades.spentHonor += rune.cost;
+    saveEquippedWeaponRune(rune.id, this.honorLedger);
+    this.save();
+    this.audioEngine?.playThermalEdgeSizzle?.();
+    window.game?.ui?.showAnnouncement(`RUNE FORGÉE ET ÉQUIPÉE : ${rune.name}`);
+    return true;
   }
   selectMask(maskId) {
     this.upgrades.activeMask = maskId;
@@ -115,12 +182,14 @@ export class ForgeShop {
     this.save();
     window.game?.ui.showAnnouncement('Couleur du laser enregistrée.');
   }
-  applyStatsToPlayer(player) {
+  applyStatsToPlayer(player, { isBattleSimulation = false } = {}) {
     const hpBonus = this.upgrades.hpLevel * 200;
     player.maxHp += hpBonus;
     player.hp += hpBonus;
     const damageMultiplier = 1 + this.upgrades.damageLevel * 0.25;
     player.meleeDamage *= damageMultiplier;
     player.plasmaDamage *= damageMultiplier;
+    player.equippedWeaponRuneId = readEquippedWeaponRune(this.honorLedger);
+    player.equippedWeaponRune = resolveActiveWeaponRune(player, { isBattleSimulation });
   }
 }

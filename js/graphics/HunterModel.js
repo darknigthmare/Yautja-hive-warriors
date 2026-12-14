@@ -312,6 +312,25 @@ export function buildHunterModel(owner) {
     if (id === 'scarface_predator') {
       tube(head, dark, [[-0.145, 0.095, 0.195], [-0.105, 0.025, 0.215], [-0.075, -0.055, 0.21]], 0.007, 8, 6);
     }
+    if (id === 'classic_predator') {
+      tube(head, dark, [[-0.16, 0.04, 0.19], [-0.125, -0.04, 0.21], [-0.09, -0.11, 0.205]], 0.006, 8, 5);
+    }
+    if (id === 'fugitive_predator') {
+      add(head, plateGeometry([[-0.13, 0.02], [0, 0.055], [0.13, 0.02], [0.10, -0.01], [-0.10, -0.01]], 0.012, 0.004), metal, [0, 0.085, 0.195]);
+    }
+    if (id === 'greyback_elder_predator' || id === 'elder_avp_predator') {
+      add(head, plateGeometry([[-0.09, 0], [0, 0.075], [0.09, 0], [0.05, -0.02], [-0.05, -0.02]], 0.014, 0.004), metal, [0, 0.135, 0.185]);
+    }
+    if (id === 'dark_predator') {
+      for (const side of [-1, 1]) {
+        add(head, taperedSweep([[side * 0.11, -0.13, 0.17], [side * 0.16, -0.19, 0.26], [side * 0.12, -0.25, 0.31]], [0.024, 0.018, 0.003], { longitudinal: 14, radial: 8 }), metal);
+      }
+    }
+    if (id === 'kok_pilot_predator') {
+      for (const side of [-1, 1]) {
+        tube(head, dark, [[side * 0.08, -0.18, 0.19], [side * 0.18, -0.23, 0.12], [side * 0.21, -0.32, 0.02]], 0.014, 10, 6);
+      }
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {
@@ -404,8 +423,17 @@ export function buildHunterModel(owner) {
       add(root, taperedSweep([[side * 0.22, 3.25, -0.24], [side * 0.36, 3.62, -0.34], [side * 0.44, 3.96, -0.28]], [0.032, 0.024, 0.004], { longitudinal: 14, radial: 8 }), bone);
     }
   }
-  if (id === 'ahab_predator') {
-    add(root, fittedPlate([[2.85, 0.46, 0.28], [3.18, 0.52, 0.31], [3.46, 0.48, 0.27]], { radial: 20, longitudinal: 10, arcLength: Math.PI * 0.72, thickness: 0.014 }), leather, [0.16, 0, -0.05], [1, 1, 1], [0, Math.PI * 0.78, 0]);
+  if (id === 'ahab_predator' || id === 'greyback_elder_predator' || id === 'elder_avp_predator') {
+    add(root, fittedPlate([[2.75, 0.46, 0.28], [3.15, 0.52, 0.31], [3.46, 0.48, 0.27]], { radial: 20, longitudinal: 10, arcLength: Math.PI * 0.78, thickness: 0.014 }), leather, [0.14, 0, -0.06], [1, 1, 1], [0, Math.PI * 0.82, 0]);
+  }
+  if (id === 'greyback_elder_predator') {
+    add(root, round(0.11, 0.24, 0.16, 0.02), leather, [0.34, 2.22, 0.14], [1, 1, 1], [0.25, 0, -0.15]);
+  }
+  if (id === 'fugitive_predator' || id === 'kok_pilot_predator') {
+    for (const side of [-1, 1]) {
+      const armTarget = side < 0 ? owner.leftArm : owner.rightArm;
+      add(armTarget, plateGeometry([[-0.03, -0.05], [0.03, -0.05], [0.01, 0.18], [-0.01, 0.18]], 0.03, 0.005), metal, [side * 0.14, 0.09, -0.04], [1, 1, 1], [0, 0, side * -0.35]);
+    }
   }
   if (id === 'falconer_predator') {
     add(owner.leftArm, round(0.18, 0.06, 0.12, 0.015), metal, [-0.14, 0.08, 0.02]);

@@ -102,6 +102,7 @@ export class UIManager {
     this.inGameHud = document.getElementById('in-game-hud');
     this.trophyModal = document.getElementById('trophy-modal');
     this.challengesModal = document.getElementById('challenges-modal');
+    this.citadelScreen = document.getElementById('citadel-screen');
     this.optionsModal = document.getElementById('options-modal');
     this.gameOverScreen = document.getElementById('game-over-screen');
 
@@ -387,7 +388,9 @@ export class UIManager {
       scar_predator: 'combistick',
       ahab_predator: 'combistick',
       scarface_predator: 'combistick',
-      dek_predator: 'combistick'
+      dek_predator: 'combistick',
+      greyback_elder_predator: 'katana',
+      elder_avp_predator: 'combistick'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
@@ -409,7 +412,13 @@ export class UIManager {
       falconer_predator: 'falcon_drone',
       ahab_predator: 'compound_bow',
       scarface_predator: 'smart_disc',
-      dek_predator: 'compound_bow'
+      dek_predator: 'compound_bow',
+      classic_predator: 'audio_lure',
+      fugitive_predator: 'shuriken',
+      greyback_elder_predator: 'katana',
+      elder_avp_predator: 'combistick',
+      dark_predator: 'plasma_mines',
+      kok_pilot_predator: 'netgun'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');
@@ -733,6 +742,9 @@ export class UIManager {
     }
     if (player.equippedTrophyRelic?.id && player.equippedTrophyRelic.id !== 'none') {
       chips.push({ id: 'relic', icon: player.equippedTrophyRelic.iconId || 'honor_code', label: player.equippedTrophyRelic.shortLabel, tone: 'amber' });
+    }
+    if (player.equippedWeaponRune?.id && player.equippedWeaponRune.id !== 'none') {
+      chips.push({ id: 'rune', icon: player.equippedWeaponRune.iconId || 'wristblades', label: player.equippedWeaponRune.shortLabel, tone: player.equippedWeaponRune.tone || 'cyan' });
     }
     const gameRef = globalThis.window?.game;
     if (gameRef && !gameRef.battleSimulation && gameRef.activeHuntDifficulty?.id && gameRef.activeHuntDifficulty.id !== 'standard') {
@@ -1306,6 +1318,49 @@ export class UIManager {
     if (summaryEl) {
       summaryEl.textContent = `PROGRESSION DES ÉPREUVES DU CLAN : ${completedCount} / ${HUNT_CHALLENGES.length} ACCOMPLIE(S) · La prime d’honneur unique est créditée à la première réussite sans rupture de contrainte.`;
     }
+  }
+
+  renderCitadelHub(stations = [], activeStation = null, onSelectStation = null) {
+    if (typeof document === 'undefined') return;
+    const standingEl = document.getElementById('citadel-standing-bar');
+    if (standingEl) {
+      const standing = this.getHunterStanding();
+      standingEl.textContent = `${standing.rankLabel} (${standing.rankFrLabel}) · NIVEAU ${standing.hunterLevel} · ${this.trophyStats.skullsCollected ?? 0} CRÂNES D’ÉLITE`;
+    }
+    const list = document.getElementById('citadel-station-buttons');
+    const titleEl = document.getElementById('citadel-station-title');
+    const descEl = document.getElementById('citadel-station-desc');
+    const current = activeStation ?? stations[0] ?? null;
+    if (titleEl && current) titleEl.textContent = current.title;
+    if (descEl && current) descEl.textContent = current.desc;
+    if (!list) return;
+    list.innerHTML = '';
+    for (const station of stations) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.stationId = station.id;
+      const isCurrent = station.id === current?.id;
+      btn.className = `citadel-station-btn${isCurrent ? ' active' : ''}`;
+      btn.setAttribute('aria-pressed', String(isCurrent));
+      btn.innerHTML = `<span class="slot-icon-container" style="width:20px;height:20px;">${getDedicatedTacticalIcon(station.iconId)}</span><span>${station.label}</span>`;
+      btn.addEventListener('click', () => onSelectStation?.(station.id));
+      list.appendChild(btn);
+    }
+  }
+
+  renderCampaignNarrative(chapter = null) {
+    if (typeof document === 'undefined') return;
+    const banner = document.getElementById('campaign-narrative-banner');
+    if (!banner) return;
+    if (!chapter || !chapter.introNarrative) {
+      banner.classList.add('hidden');
+      return;
+    }
+    banner.classList.remove('hidden');
+    const titleEl = document.getElementById('campaign-narrative-title');
+    const introEl = document.getElementById('campaign-narrative-intro');
+    if (titleEl) titleEl.textContent = `${chapter.title} — ${chapter.objective}`;
+    if (introEl) introEl.textContent = chapter.introNarrative;
   }
 
   renderPauseOverview(game) {

@@ -48,7 +48,11 @@ const ERA_SUPPORT = Object.freeze({
   genna_badlands: NONE('extra-solar deathworld Genna; no human command'),
   kok_viking_fjord: NONE('841 Scandinavia: historical era, no modern support'),
   kok_feudal_japan: NONE('1609 feudal Japan: historical era, no modern support'),
-  new_way_city_neonopolis: NONE('2030 Borgia corporate metropolis; private security, no USCM')
+  new_way_city_neonopolis: NONE('2030 Borgia corporate metropolis; private security, no USCM'),
+  kok_pacific_airfield: NONE('1942 Pacific airfield: historical era, no modern helicopter or USCM support'),
+  lord_sarcophagus_temple: NONE('Weyland-Yutani BG-386 subterranean tomb; enclosed, no air support'),
+  gunnison_sewers_treatment: NONE('2007 Gunnison subterranean sewer tunnels; enclosed, no air support'),
+  caparis_vii_outpost: NONE('Caparis VII mining frontier: remote colonial extraction site; no standing USCM air wing')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

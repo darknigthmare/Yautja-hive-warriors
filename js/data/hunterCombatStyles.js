@@ -27,7 +27,13 @@ const extendedStyles = {
   falconer_predator: ['aerial_scout', 4, .045, .050, .82, .12, .08, .86, .98, 1.00, 2.8, 16, 20, 2.1, 1.08, false, 'Fast skirmisher strikes carry lighter stagger per hit.'],
   ahab_predator: ['elder_titan_slayer', 4, .075, .065, 1.02, .18, .10, 1.05, 1.10, 1.12, 4.0, 22, 16, 2.8, .97, false, 'Deliberate Engineer-hunter spear thrusts punish missed spacing.'],
   scarface_predator: ['exile_enforcer', 4, .065, .065, .98, .17, .11, 1.04, 1.08, 1.15, 3.8, 22, 17, 2.6, 1.00, true, 'High-impact Neonopolis vengeance combos burn stamina rapidly.'],
-  dek_predator: ['badlands_initiate', 5, .048, .058, .86, .13, .09, .90, 1.00, 1.02, 2.9, 16, 20, 2.2, 1.07, false, 'No shoulder plasma caster in reference kit; relies on earned Badlands tools.']
+  dek_predator: ['badlands_initiate', 5, .048, .058, .86, .13, .09, .90, 1.00, 1.02, 2.9, 16, 20, 2.2, 1.07, false, 'No shoulder plasma caster in reference kit; relies on earned Badlands tools.'],
+  classic_predator: ['unchained_survivor', 5, .058, .060, .95, .15, .10, .98, 1.01, 1.05, 3.1, 17, 19, 2.3, 1.02, false, 'Stripped reserve kit leaves no exotic secondary melee reach.'],
+  fugitive_predator: ['evasive_runner', 5, .042, .052, .80, .11, .08, .84, .97, .98, 2.5, 14, 22, 1.9, 1.10, false, 'Light armor framing trades raw heavy stagger for rapid evasion.'],
+  greyback_elder_predator: ['clan_patriarch', 4, .068, .065, .96, .17, .10, 1.02, 1.08, 1.14, 3.9, 21, 17, 2.7, .98, true, 'Measured Elder swordsmanship requires deliberate stamina pacing.'],
+  elder_avp_predator: ['antarctic_hierarch', 4, .072, .068, 1.00, .18, .11, 1.05, 1.11, 1.13, 4.1, 22, 16, 2.8, .96, true, 'Ceremonial polearm arcs expose flanks during long recovery.'],
+  dark_predator: ['elite_infiltrator', 5, .050, .058, .88, .14, .09, .91, 1.04, 1.09, 3.3, 18, 19, 2.2, 1.05, false, 'Relentless BG-386 assassination tempo drains reserves under crowd pressure.'],
+  kok_pilot_predator: ['sky_corsair', 4, .046, .054, .85, .13, .09, .89, 1.01, 1.03, 2.9, 16, 20, 2.1, 1.07, false, 'High-speed aerial raider cadence sacrifices sustained guard stability.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

@@ -197,6 +197,39 @@
       </div>
     </div>
 
+    <!-- LIVING 3D YAUTJA CITADEL HUB SCREEN (HW-DEC-39) -->
+    <div id="citadel-screen" class="ui-screen citadel-hub-screen hidden">
+      <div class="citadel-top-bar glass-panel">
+        <div>
+          <span class="step-label">SANCTUAIRE DU VAISSEAU-MÈRE</span>
+          <h2>CITADELLE YAUTJA 3D</h2>
+          <p id="citadel-standing-bar" class="codex-entry-context" style="margin:2px 0 0;"></p>
+        </div>
+        <button id="btn-close-citadel" class="btn-secondary">← MENU PRINCIPAL</button>
+      </div>
+
+      <div class="citadel-main-layout">
+        <div class="citadel-stations-rail glass-panel" aria-label="Stations de la Citadelle">
+          <span class="step-label">INSPECTER LA SALLE</span>
+          <div id="citadel-station-buttons" class="citadel-station-buttons"></div>
+        </div>
+
+        <div class="citadel-detail-panel glass-panel" aria-live="polite">
+          <span class="step-label">ARCHIVE DE LA CITADELLE</span>
+          <h3 id="citadel-station-title">PROJECTION GALACTIQUE</h3>
+          <p id="citadel-station-desc"></p>
+        </div>
+      </div>
+
+      <div class="citadel-dock glass-panel">
+        <button id="btn-citadel-hunt" class="btn-primary">CHASSE LIBRE</button>
+        <button id="btn-citadel-forge" class="btn-secondary">FORGE &amp; RUNES</button>
+        <button id="btn-citadel-trophies" class="btn-secondary">TROPHÉES &amp; RELIQUES</button>
+        <button id="btn-citadel-challenges" class="btn-secondary">ÉPREUVES DU CLAN</button>
+        <button id="btn-citadel-codex" class="btn-secondary">CODEX</button>
+      </div>
+    </div>
+
     <!-- CHARACTER SELECTION SCREEN -->
     <div id="char-select-menu" class="ui-screen hidden">
       <div class="screen-header">
@@ -280,6 +313,11 @@
       <div class="screen-header">
         <span class="step-label">03 / ARMURERIE</span><h2>PRÉPAREZ VOTRE CHASSE</h2>
         <p>Choisissez une arme principale, une secondaire et deux gadgets maximum.</p>
+      </div>
+
+      <div id="campaign-narrative-banner" class="campaign-narrative-banner glass-panel hidden" aria-live="polite">
+        <span class="step-label" id="campaign-narrative-title"></span>
+        <p id="campaign-narrative-intro"></p>
       </div>
 
       <div class="operation-setup"><label>Arsenal<select id="fidelity-mode-select"><option value="adapted">Adapté : choix libres pour cet affrontement alternatif</option><option value="faithful">Fidèle à l’incarnation : armes et capacités attestées ; en Territoire Comanche 1719, faune d’époque sans ruche ni appui USCM</option></select></label><p class="operation-provenance">Les modèles et la géographie restent des adaptations ; aucune fidélité visuelle 1:1 n’est certifiée.</p></div>
@@ -1794,6 +1832,10 @@
             <button class="laser-btn" style="background:#ff1a1a;" id="btn-laser-red">Rouge Berserker</button>
             <button class="laser-btn" style="background:#39ff14;" id="btn-laser-green">Vert Émeraude</button>
           </div>
+
+          <h3 style="margin-top:20px;">RUNES D'ATTRIBUTS DE LAME (HW-DEC-34)</h3>
+          <p class="operation-provenance">Modificateurs forgés par le clan (Saignement, Cryo, Thermique, Ionique). Actifs en mode Adapté hors opérations stratégiques.</p>
+          <div id="forge-runes-grid" class="trophy-relics-grid"></div>
         </div>
       </div>
     </div>

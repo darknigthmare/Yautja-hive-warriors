@@ -15,10 +15,10 @@ const define = (id, species, source, hp, height, attacks, levels = [], extra = {
 });
 export const BOSS_REGISTRY = Object.freeze({
   // 7 500 PV (author, 23 Nov 2026): at 3 000 the queen fell in 14.5 s, against 37-50 s for the other APEX finals.
-  xenomorph_queen: define('xenomorph_queen', 'xenomorph', 'Aliens (1986) / Alien vs. Predator (2004)', 7500, 6.2, ['tail', 'spit', 'melee'], ['antarctic_pyramid', 'hadleys_hope_colony', 'usm_auriga_labs', 'ryushi_desert_outpost', 'bouvetoya_whaling_station'], { importedModel: 'boss_xenomorph_queen' }),
-  praetorian: define('praetorian', 'xenomorph', 'Praetorian game caste; encounter adaptation', 3000, 5.2, ['tail', 'spit', 'melee'], ['gateway_station_labs']),
+  xenomorph_queen: define('xenomorph_queen', 'xenomorph', 'Aliens (1986) / Alien vs. Predator (2004)', 7500, 6.2, ['tail', 'spit', 'melee'], ['antarctic_pyramid', 'hadleys_hope_colony', 'usm_auriga_labs', 'ryushi_desert_outpost', 'bouvetoya_whaling_station', 'caparis_vii_outpost'], { importedModel: 'boss_xenomorph_queen' }),
+  praetorian: define('praetorian', 'xenomorph', 'Praetorian game caste; encounter adaptation', 3000, 5.2, ['tail', 'spit', 'melee'], ['gateway_station_labs', 'lord_sarcophagus_temple']),
   predalien: define('predalien', 'xenomorph', 'Alien vs. Predator game hybrid', 3000, 5.4, ['tail', 'spit', 'leap', 'melee']),
-  predalien_queen: define('predalien_queen', 'xenomorph', 'AVP: Requiem (2007), gameplay adaptation of the Predalien; queen title is not a film caste', 5000, 5.8, ['tail', 'embryos', 'melee'], ['gunnison_forest', 'gunnison_town']),
+  predalien_queen: define('predalien_queen', 'xenomorph', 'AVP: Requiem (2007), gameplay adaptation of the Predalien; queen title is not a film caste', 5000, 5.8, ['tail', 'embryos', 'melee'], ['gunnison_forest', 'gunnison_town', 'gunnison_sewers_treatment']),
   imperial_queen: define('imperial_queen', 'xenomorph', 'AVP: Extinction game encounter adaptation', 8000, 8.2, ['tail', 'spit', 'slam', 'melee'], ['yautja_prime_arena']),
   empress_matriarch: define('empress_matriarch', 'xenomorph', 'AVP game/comic encounter adaptation; flight is a project mechanic', 6000, 7.5, ['tail', 'spit', 'gale', 'melee'], ['xenomorph_prime']),
   the_offspring: define('the_offspring', 'hybrid', 'Alien: Romulus (2024)', 4500, 6.0, ['shriek', 'melee'], ['romulus_station']),
@@ -34,7 +34,7 @@ export const BOSS_REGISTRY = Object.freeze({
   berserker_super_predator: define('berserker_super_predator', 'yautja', 'Predators (2010), Berserker / Mr. Black', 8800, 5.2, ['plasma', 'charge', 'melee'], ['game_preserve_planet', 'kok_viking_fjord']),
   ultimate_upgrade_predator: define('ultimate_upgrade_predator', 'yautja', 'The Predator (2018), Upgrade Predator', 9200, 6.2, ['charge', 'slam', 'melee'], ['stargazer_facility', 'new_way_city_neonopolis']),
   feral_predator_boss: define('feral_predator_boss', 'yautja', 'Prey (2022), Feral', 8600, 4.6, ['bolt', 'leap', 'melee'], ['prey_comanche_territory'], { shield: true, maskGuidedBolts: true }),
-  apex_gladiator_predator: define('apex_gladiator_predator', 'yautja', 'Predator: Killer of Killers (2025), project gladiator encounter', 9000, 5.8, ['charge', 'leap', 'melee'], ['killer_of_killers_arena']),
+  apex_gladiator_predator: define('apex_gladiator_predator', 'yautja', 'Predator: Killer of Killers (2025), project gladiator encounter', 9000, 5.8, ['charge', 'leap', 'melee'], ['killer_of_killers_arena', 'kok_pacific_airfield']),
   jungle_hunter_boss: define('jungle_hunter_boss', 'yautja', 'Predator (1987), Jungle Hunter', 7500, 4.6, ['plasma', 'leap', 'melee'], ['val_verde_jungle', 'kok_feudal_japan'], { hunterProfile: 'jungle_hunter' }),
   city_hunter_boss: define('city_hunter_boss', 'yautja', 'Predator 2 (1990), City Hunter', 7600, 4.6, ['plasma', 'disc', 'melee'], ['la_rooftops', 'la_slaughterhouse_subway'], { hunterProfile: 'city_hunter' }),
   // Great prey of the Ascension mode (HW-DEC-106): Bible V6 fauna where it exists, otherwise creations.

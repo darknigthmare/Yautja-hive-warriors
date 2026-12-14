@@ -99,6 +99,18 @@ export const LOADING_LORE = Object.freeze({
   new_way_city_neonopolis: { tag: 'NEONOPOLIS · 2030 · ADAPTATION', lines: [
     'Les néons de Borgia Industries éclairent une métropole bâtie sur une technologie volée au clan.',
     'Source : Concrete Jungle (2005). Les six secteurs urbains et le boss sont adaptés à Hive Warriors.'] },
+  kok_pacific_airfield: { tag: 'PACIFIQUE · 1942 · ADAPTATION', lines: [
+    'La piste corallienne fume encore sous les tirs de DCA. Une carlingue brisée marque le début de la traque.',
+    'Adaptation terrestre libre du troisième récit de 2025 ; la horde croisée relève du mode chroniques.'] },
+  lord_sarcophagus_temple: { tag: 'BG-386 · SARCOPHAGE DE LORD · ADAPTATION', lines: [
+    'Sous les échafaudages de Weyland, le tombeau d’un ancien seigneur Yautja veille au-dessus de l’abîme.',
+    'Source : le jeu de 2010. Les passerelles et la crypte en six secteurs sont recomposées pour le jeu.'] },
+  gunnison_sewers_treatment: { tag: 'GUNNISON · ÉGOUTS 2007 · ADAPTATION', lines: [
+    'L’eau noire monte dans les collecteurs. Le liquide dissolvant bleu grésille sur la chitine dissoute.',
+    'Adaptation souterraine libre d’AVP: Requiem ; le tracé des galeries est propre à Hive Warriors.'] },
+  caparis_vii_outpost: { tag: 'CAPARIS VII · COLONIE MINIÈRE · ADAPTATION', lines: [
+    'La pluie acide fouette les portiques de minerai. Les Marines tiennent encore le périmètre intérieur.',
+    'Inspiré du cycle Three World War (Dark Horse). La topologie des six secteurs est une création du jeu.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

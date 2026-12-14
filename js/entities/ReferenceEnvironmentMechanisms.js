@@ -16969,4 +16969,147 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildKokPacificAirfieldProps() {
+    // Predator: Killer of Killers (2025) — 1942 Pacific Island Dispersal Airfield: Quonset hangar & sandbag AA pit.
+    const group = new THREE.Group();
+    group.name = 'kok-pacific-airfield-landmarks';
+    const corrugatedMat = new THREE.MeshStandardMaterial({ color: 0x4b5548, roughness: 0.72, metalness: 0.45 });
+    const sandbagMat = new THREE.MeshStandardMaterial({ color: 0x9c8b6e, roughness: 0.92 });
+    const oliveMat = new THREE.MeshStandardMaterial({ color: 0x3b4a36, roughness: 0.65, metalness: 0.35 });
+    const emberMat = new THREE.MeshBasicMaterial({ color: 0xff7722 });
+
+    // Corrugated Quonset dispersal shelter at (23, 0, -40)
+    const quonset = new THREE.Group();
+    quonset.position.set(23, 0, -40);
+    const arch = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 5.2, 14, 1, false, 0, Math.PI), corrugatedMat);
+    arch.rotation.z = Math.PI / 2;
+    arch.rotation.y = Math.PI / 2;
+    quonset.add(arch);
+    group.add(quonset);
+    this.addBoxCollider(23, -40, 2.8, 2.7, 2.6);
+
+    // Sandbagged anti-aircraft revetment & downed Warhawk wing section at (-22, 0, 39)
+    const aaPit = new THREE.Group();
+    aaPit.position.set(-22, 0, 39);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.42, 8, 16), sandbagMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.42;
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.18, 1.3), oliveMat);
+    wing.position.set(0.4, 0.9, 0);
+    wing.rotation.z = 0.28;
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), emberMat);
+    beacon.position.set(-0.6, 1.15, 0.3);
+    aaPit.add(ring, wing, beacon);
+    group.add(aaPit);
+    this.addBoxCollider(-22, 39, 2.1, 2.1, 1.4);
+
+    this.addReferenceObject(group);
+  }
+
+  buildLordSarcophagusVaultProps() {
+    // Aliens vs. Predator (2010) — Subterranean Sarcophagus of Lord on BG-386: Obsidian tomb dais & ritual braziers.
+    const group = new THREE.Group();
+    group.name = 'lord-sarcophagus-vault-landmarks';
+    const basaltMat = new THREE.MeshStandardMaterial({ color: 0x1e1b26, roughness: 0.62, metalness: 0.35 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 0.38, metalness: 0.82 });
+    const violetFlame = new THREE.MeshBasicMaterial({ color: 0x9988ff });
+
+    // Stepped Sarcophagus Monolith of Lord at (22, 0, -40)
+    const tomb = new THREE.Group();
+    tomb.position.set(22, 0, -40);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.1, 2.8), basaltMat);
+    plinth.position.y = 0.55;
+    const casket = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.95, 1.6), bronzeMat);
+    casket.position.y = 1.55;
+    const runeStrip = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.32), violetFlame);
+    runeStrip.position.y = 2.06;
+    tomb.add(plinth, casket, runeStrip);
+    group.add(tomb);
+    this.addBoxCollider(22, -40, 2.3, 1.5, 2.1);
+
+    // Ceremonial Yautja Brazier Pillar at (-21, 0, 38)
+    const brazier = new THREE.Group();
+    brazier.position.set(-21, 0, 38);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.8, 2.6, 8), basaltMat);
+    shaft.position.y = 1.3;
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.5, 0.45, 8), bronzeMat);
+    bowl.position.y = 2.75;
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.9, 8), violetFlame);
+    flame.position.y = 3.35;
+    brazier.add(shaft, bowl, flame);
+    group.add(brazier);
+    this.addBoxCollider(-21, 38, 1.0, 1.0, 3.2);
+
+    this.addReferenceObject(group);
+  }
+
+  buildGunnisonSewersSluiceProps() {
+    // AVP: Requiem (2007) — Gunnison Municipal Storm Sewers & Wolf's dissolving blue solvent junction.
+    const group = new THREE.Group();
+    group.name = 'gunnison-sewers-sluice-landmarks';
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x2c3532, roughness: 0.9 });
+    const grateMat = new THREE.MeshStandardMaterial({ color: 0x3f4d48, roughness: 0.5, metalness: 0.78 });
+    const solventGlow = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
+
+    // Concrete Sluice Gate Headwall at (22, 0, -39)
+    const sluice = new THREE.Group();
+    sluice.position.set(22, 0, -39);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.6, 1.2), concreteMat);
+    wall.position.y = 1.8;
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.8, 14), grateMat);
+    pipe.rotation.x = Math.PI / 2;
+    pipe.position.y = 1.4;
+    sluice.add(wall, pipe);
+    group.add(sluice);
+    this.addBoxCollider(22, -39, 2.2, 0.9, 3.6);
+
+    // Wolf's Cracked Acid-Solvent Reaction Basin at (-21, 0, 39)
+    const basin = new THREE.Group();
+    basin.position.set(-21, 0, 39);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, 1.1, 12), concreteMat);
+    rim.position.y = 0.55;
+    const pool = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.12, 12), solventGlow);
+    pool.position.y = 1.12;
+    basin.add(rim, pool);
+    group.add(basin);
+    this.addBoxCollider(-21, 39, 1.5, 1.5, 1.2);
+
+    this.addReferenceObject(group);
+  }
+
+  buildCaparisMiningGantryProps() {
+    // Dark Horse AVP: Three World War — Caparis VII Colonial Ore-Mining Gantry & Floodlight Mast.
+    const group = new THREE.Group();
+    group.name = 'caparis-vii-mining-landmarks';
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x364038, roughness: 0.55, metalness: 0.75 });
+    const hazardMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.6, metalness: 0.4 });
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xd9f99d });
+
+    // Ore Crusher Hopper Frame at (23, 0, -40)
+    const hopper = new THREE.Group();
+    hopper.position.set(23, 0, -40);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.2, 2.8), steelMat);
+    base.position.y = 1.1;
+    const chute = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.8, 4), hazardMat);
+    chute.rotation.x = Math.PI;
+    chute.rotation.y = Math.PI / 4;
+    chute.position.y = 3.0;
+    hopper.add(base, chute);
+    group.add(hopper);
+    this.addBoxCollider(23, -40, 2.0, 1.6, 3.8);
+
+    // Colonial Perimeter Floodlight Tower at (-22, 0, 39)
+    const tower = new THREE.Group();
+    tower.position.set(-22, 0, 39);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.45, 4.8, 8), steelMat);
+    mast.position.y = 2.4;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.55, 0.45), lampMat);
+    head.position.y = 4.95;
+    tower.add(mast, head);
+    group.add(tower);
+    this.addBoxCollider(-22, 39, 0.8, 0.8, 4.9);
+
+    this.addReferenceObject(group);
+  }
 }

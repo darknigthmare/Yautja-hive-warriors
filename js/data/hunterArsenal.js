@@ -46,7 +46,19 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   scarface_predator: profile('Predator: Concrete Jungle (2005) — adaptation', ['wristblades', 'combistick', 'smart_disc', 'shuriken', 'plasma_whip', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
     ['https://store.necaonline.com/blogs/behind-the-scenes/closer-look-video-game-appearance-ultimate-scarface-predator'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
   dek_predator: profile('Predator: Badlands (2025) — adaptation', ['wristblades', 'combistick', 'compound_bow', 'crossbow', 'feral_shield'], ['medicomp', 'feral_shield', 'bear_trap'], 'crossbow',
-    ['https://thewaltdisneycompany.com/news/predator-badlands/'], { primary: 'combistick', secondary: 'compound_bow', gadgets: ['medicomp', 'feral_shield'] })
+    ['https://thewaltdisneycompany.com/news/predator-badlands/'], { primary: 'combistick', secondary: 'compound_bow', gadgets: ['medicomp', 'feral_shield'] }),
+  classic_predator: profile('Predators (2010) — Classic Predator', ['wristblades', 'plasma_caster', 'audio_lure'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://en.wikipedia.org/wiki/Predators_(2010_film)'], { primary: 'wristblades', secondary: 'wristblades', gadgets: ['medicomp', 'nuke'] }),
+  fugitive_predator: profile('The Predator (2018) — Fugitive Predator', ['wristblades', 'shuriken', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://en.wikipedia.org/wiki/The_Predator_(film)'], { primary: 'wristblades', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] }),
+  greyback_elder_predator: profile('Predator 2 (1990) / Predator: 1718 — Elder Greyback', ['wristblades', 'katana', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://www.stanwinstonschool.com/blog/predator-2-making-the-predator-suits', 'https://store.necaonline.com/blogs/toy-fair/toy-fair-2018-day-2-reveals-action-figures-from-aliens-series-13-alien-vs-predator-arcade-more'], { primary: 'katana', secondary: 'combistick', gadgets: ['medicomp', 'nuke'] }),
+  elder_avp_predator: profile('Alien vs. Predator (2004) — Antarctic Elder', ['wristblades', 'combistick', 'shuriken', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://www.imdb.com/title/tt0370263/plotsummary/'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'nuke'] }),
+  dark_predator: profile('Aliens vs. Predator (2010) — Dark', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Dark'], { primary: 'wristblades', secondary: 'combistick', gadgets: ['medicomp', 'mines'] }),
+  kok_pilot_predator: profile('Predator: Killer of Killers (2025) — segment aérien', ['wristblades', 'combistick', 'smart_disc', 'netgun', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://www.20thcenturystudios.com/movies/predator-killer-of-killers'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

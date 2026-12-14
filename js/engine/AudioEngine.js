@@ -10682,4 +10682,67 @@ export class AudioEngine {
     thump.start(now); thump.stop(now + 0.19);
     this._emitWhiteNoiseBurst(0.14, 'bandpass', 780, 0.24);
   }
+
+  playCryoBladeFrost() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    for (const freq of [1960, 2940]) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.18, now + 0.16);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain); gain.connect(this.getOut());
+      osc.start(now); osc.stop(now + 0.19);
+    }
+    this._emitWhiteNoiseBurst(0.16, 'highpass', 3600, 0.14);
+  }
+
+  playThermalEdgeSizzle() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+    osc.connect(gain); gain.connect(this.getOut());
+    osc.start(now); osc.stop(now + 0.2);
+    this._emitWhiteNoiseBurst(0.18, 'bandpass', 2600, 0.18);
+  }
+
+  playIonicRuneArc() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(1480, now);
+    osc.frequency.setValueAtTime(740, now + 0.045);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+    osc.connect(gain); gain.connect(this.getOut());
+    osc.start(now); osc.stop(now + 0.18);
+  }
+
+  playCitadelFocusChime() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    for (const [freq, delay] of [[310, 0], [465, 0.06]]) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + delay);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.96, now + delay + 0.28);
+      gain.gain.setValueAtTime(0.18, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.3);
+      osc.connect(gain); gain.connect(this.getOut());
+      osc.start(now + delay); osc.stop(now + delay + 0.32);
+    }
+  }
 }

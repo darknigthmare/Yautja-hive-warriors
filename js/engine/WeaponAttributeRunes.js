@@ -1,0 +1,185 @@
+/* Forged Weapon Attribute Runes (HW-DEC-34 — Armes à attributs).
+ * Runes are purchased once through HonorLedger (`forge:rune:<id>`) and strictly
+ * bypassed in Faithful Reference Mode and BattleSimulation (Contract #3). */
+import { readStored, writeStored } from '../ui/storage.js';
+
+const EQUIPPED_RUNE_KEY = 'yautja_equipped_weapon_rune_v1';
+
+const deepFreeze = value => {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const key of Object.keys(value)) deepFreeze(value[key]);
+  return value;
+};
+
+export const WEAPON_ATTRIBUTE_RUNES = deepFreeze([
+  {
+    id: 'none',
+    name: 'ACIER PUR DU CLAN',
+    shortLabel: 'ACIER PUR',
+    iconId: 'wristblades',
+    cost: 0,
+    tone: 'cyan',
+    summary: 'Alliage Yautja standard sans modificateur élémentaire.',
+    effects: {}
+  },
+  {
+    id: 'serrated_bleed',
+    name: 'DENTELURE HÉMORRAGIQUE',
+    shortLabel: 'RUNE SAIGNEMENT',
+    iconId: 'alpha_sickle',
+    cost: 2500,
+    tone: 'crimson',
+    summary: 'Applique un saignement sur les frappes de mêlée (35 dégâts/s pendant 3 s).',
+    effects: { bleedDps: 35, bleedDuration: 3.0 }
+  },
+  {
+    id: 'cryo_temper',
+    name: 'TREMPE CRYOGÉNIQUE',
+    shortLabel: 'RUNE CRYO',
+    iconId: 'acid_solvent',
+    cost: 3500,
+    tone: 'cyan',
+    summary: 'Ralentit les proies frappées (-28 % vitesse pendant 2,5 s) avec brume cryogénique.',
+    effects: { slowFactor: 0.72, slowDuration: 2.5 }
+  },
+  {
+    id: 'thermal_plasma_edge',
+    name: 'FIL THERMIQUE SURCHAUFFÉ',
+    shortLabel: 'RUNE THERMIQUE',
+    iconId: 'plasma_caster',
+    cost: 4500,
+    tone: 'amber',
+    summary: '+15 % dégâts de mêlée contre cibles blindées, officiers et boss.',
+    effects: { armoredDamageMult: 1.15 }
+  },
+  {
+    id: 'emp_disruptor_edge',
+    name: 'RÉSONATEUR IONIQUE',
+    shortLabel: 'RUNE IONIQUE',
+    iconId: 'emp_mine',
+    cost: 4000,
+    tone: 'cyan',
+    summary: '+25 % dégâts de mêlée contre Synthétiques/Working Joes et arc de perturbation.',
+    effects: { syntheticDamageMult: 1.25, stunSeconds: 0.45 }
+  }
+]);
+
+const RUNE_MAP = Object.freeze(Object.fromEntries(WEAPON_ATTRIBUTE_RUNES.map(r => [r.id, r])));
+
+export function getWeaponRune(runeId) {
+  if (typeof runeId !== 'string' || !Object.hasOwn(RUNE_MAP, runeId)) {
+    return WEAPON_ATTRIBUTE_RUNES[0];
+  }
+  return RUNE_MAP[runeId];
+}
+
+export function isRuneUnlocked(runeId, honorLedger = null) {
+  const rune = getWeaponRune(runeId);
+  if (rune.cost <= 0) return true;
+  if (honorLedger?.getSnapshot?.().recoveryRequired) return false;
+  return Boolean(honorLedger?.hasTransaction?.(`forge:rune:${rune.id}`));
+}
+
+export function readEquippedWeaponRune(honorLedger = null) {
+  const saved = readStored(EQUIPPED_RUNE_KEY, 'none');
+  const rune = getWeaponRune(saved);
+  return isRuneUnlocked(rune.id, honorLedger) ? rune.id : 'none';
+}
+
+export function saveEquippedWeaponRune(runeId, honorLedger = null) {
+  const rune = getWeaponRune(runeId);
+  if (!isRuneUnlocked(rune.id, honorLedger)) return 'none';
+  writeStored(EQUIPPED_RUNE_KEY, rune.id);
+  return rune.id;
+}
+
+export function resolveActiveWeaponRune(player, { isBattleSimulation = false } = {}) {
+  if (!player || isBattleSimulation || player.fidelityMode === 'faithful') {
+    return WEAPON_ATTRIBUTE_RUNES[0];
+  }
+  const id = player.equippedWeaponRune?.id ?? player.equippedWeaponRuneId ?? 'none';
+  return getWeaponRune(id);
+}
+
+export function applyWeaponRuneHit({
+  player,
+  target,
+  baseDamage = 0,
+  targetKind = 'xenomorph',
+  position = null,
+  particles = null,
+  audio = null,
+  isBattleSimulation = false
+} = {}) {
+  const rune = resolveActiveWeaponRune(player, { isBattleSimulation });
+  if (!target || rune.id === 'none') {
+    return { runeId: 'none', bonusDamage: 0, statusApplied: null };
+  }
+  const pos = position ?? target.mesh?.position ?? null;
+  let bonusDamage = 0;
+  let statusApplied = null;
+
+  if (rune.id === 'serrated_bleed') {
+    target._runeBleedTimer = rune.effects.bleedDuration;
+    target._runeBleedDps = rune.effects.bleedDps;
+    statusApplied = 'bleed';
+    if (pos) particles?.emitBlood?.(pos, 6, targetKind === 'xenomorph');
+  } else if (rune.id === 'cryo_temper') {
+    if (Number.isFinite(target.speed)) {
+      if (!Number.isFinite(target._runeBaseSpeed)) target._runeBaseSpeed = target.speed;
+      target.speed = target._runeBaseSpeed * rune.effects.slowFactor;
+    }
+    target._runeCryoTimer = rune.effects.slowDuration;
+    statusApplied = 'cryo';
+    if (pos) particles?.emitCryoFrost?.(pos, 10);
+    audio?.playCryoBladeFrost?.();
+  } else if (rune.id === 'thermal_plasma_edge') {
+    const isArmored = targetKind === 'boss' || Boolean(target.isOfficer || target.maxHp >= 400);
+    if (isArmored && Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.armoredDamageMult - 1));
+    }
+    statusApplied = 'thermal';
+    if (pos) particles?.emitSparks?.(pos, 10);
+    audio?.playThermalEdgeSizzle?.();
+  } else if (rune.id === 'emp_disruptor_edge') {
+    if (targetKind === 'synthetic') {
+      if (Number.isFinite(baseDamage) && baseDamage > 0) {
+        bonusDamage = Math.round(baseDamage * (rune.effects.syntheticDamageMult - 1));
+      }
+      target.isStunned = true;
+      target.stunTimer = Math.max(target.stunTimer || 0, rune.effects.stunSeconds);
+    }
+    statusApplied = 'ionic';
+    if (pos) particles?.emitIonicArc?.(pos, 10);
+    audio?.playIonicRuneArc?.();
+  }
+
+  return { runeId: rune.id, bonusDamage, statusApplied };
+}
+
+export function tickWeaponRuneStatuses(targets, delta, onBleedDeath = null) {
+  if (!Array.isArray(targets) || !Number.isFinite(delta) || delta <= 0) return 0;
+  let bleedDamageTotal = 0;
+  for (const target of targets) {
+    if (!target) continue;
+    if (target._runeCryoTimer > 0) {
+      target._runeCryoTimer = Math.max(0, target._runeCryoTimer - delta);
+      if (target._runeCryoTimer <= 0 && Number.isFinite(target._runeBaseSpeed)) {
+        target.speed = target._runeBaseSpeed;
+      }
+    }
+    if (target._runeBleedTimer > 0 && target.hp > 0) {
+      const tick = Math.min(target._runeBleedTimer, delta);
+      target._runeBleedTimer = Math.max(0, target._runeBleedTimer - delta);
+      const dmg = (target._runeBleedDps || 35) * tick;
+      target.hp -= dmg;
+      bleedDamageTotal += dmg;
+      if (target.hp <= 0) {
+        target._runeBleedTimer = 0;
+        onBleedDeath?.(target);
+      }
+    }
+  }
+  return bleedDamageTotal;
+}

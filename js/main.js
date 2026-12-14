@@ -54,7 +54,7 @@ import { XenomorphHorde } from './entities/XenomorphHorde.js';
 import { BossManager } from './entities/Bosses.js';
 import { YautjaAlliesManager } from './entities/YautjaAllies.js';
 import { YautjaSkimmer } from './entities/YautjaSkimmer.js';
-import { YautjaCitadel } from './entities/YautjaCitadel.js';
+import { YautjaCitadel, CITADEL_STATIONS } from './entities/YautjaCitadel.js';
 import { ColonialMarinesManager } from './entities/ColonialMarines.js';
 import { SyntheticsManager } from './entities/Synthetics.js';
 import { BadBloodManager } from './entities/BadBloodEncounter.js';
@@ -78,6 +78,10 @@ import {
   resolveHuntDifficulty,
   saveStoredHuntDifficulty
 } from './engine/HuntChallenges.js';
+import {
+  applyWeaponRuneHit,
+  tickWeaponRuneStatuses
+} from './engine/WeaponAttributeRunes.js';
 import { LEVELS_DATA } from './data/levelsData.js';
 import { disposeObject } from './engine/SceneResources.js';
 import { createPreyArrowMesh } from './graphics/PreyEquipment.js';
@@ -376,13 +380,22 @@ class GameApp {
   onPresentationScreen(screen) {
     if (!this.menuBackdrop) return;
     if (screen === 'main-menu' && !this.isPlaying) {
+      this.citadel?.hide?.();
       if (this._backdropNeedsRotation) { this._backdropNeedsRotation = false; this.menuBackdrop.rotate().then(() => { if (!this.isPlaying && !this.ui.mainMenu.classList.contains('hidden')) this.menuBackdrop.show(); }); }
       else this.menuBackdrop.show();
       if (!this.boot || this.boot.done) this.music.play('menu');
+    } else if (screen === 'citadel-screen' && !this.isPlaying) {
+      this.menuBackdrop.hide();
+      this.music?.play?.('hub');
+      this.renderer.requestRender();
     } else if (screen === 'in-game-hud') {
       // Nothing of the menu stays alive during play (spec 003, SC-003).
+      this.citadel?.hide?.();
       this.menuBackdrop.dispose(); this._backdropNeedsRotation = true;
-    } else this.menuBackdrop.hide();
+    } else {
+      this.citadel?.hide?.();
+      this.menuBackdrop.hide();
+    }
   }
 
   /** Boss trophy kill: a letterboxed real-time orbit around the hunter and its prey (spec 003, US4).
@@ -734,12 +747,54 @@ class GameApp {
       this.ui.showScreen(this.ui.charSelectMenu);
     });
 
-    document.getElementById('btn-open-citadel').addEventListener('click', () => {
+    const openCitadelHub = (stationId = 'galaxy_map') => {
       this.audio.init();
       this.citadel.buildCitadelRoom(this.ui.trophyStats.skullsCollected);
       this.citadel.show();
+      const station = this.citadel.focusStation(stationId, { camera: this.renderer.camera, immediate: true });
+      const selectStation = id => {
+        const next = this.citadel.focusStation(id);
+        this.audio?.playCitadelFocusChime?.();
+        this.ui.renderCitadelHub(CITADEL_STATIONS, next, selectStation);
+        this.renderer.requestRender();
+      };
+      this.ui.renderCitadelHub(CITADEL_STATIONS, station, selectStation);
+      this.ui.showScreen(this.ui.citadelScreen ?? document.getElementById('citadel-screen'));
       this.renderer.requestRender();
-      this.ui.showAnnouncement('🏰 CITADELLE YAUTJA: STATION DE POLISSAGE DES TROPHÉES AU LASER');
+    };
+
+    document.getElementById('btn-open-citadel').addEventListener('click', () => openCitadelHub('galaxy_map'));
+    document.getElementById('btn-close-citadel')?.addEventListener('click', () => {
+      this.citadel.hide();
+      this.ui.showScreen(this.ui.mainMenu);
+    });
+    document.getElementById('btn-citadel-hunt')?.addEventListener('click', () => {
+      this.citadel.hide();
+      this.missionMode = 'hunt';
+      this.activeChallenge = null;
+      this.campaign.reset?.();
+      this.ui.renderCampaignNarrative(null);
+      this.isCoOp = false;
+      this.renderer.setSplitScreen(false);
+      this.ui.showScreen(this.ui.charSelectMenu);
+    });
+    document.getElementById('btn-citadel-forge')?.addEventListener('click', () => {
+      this.citadel.hide();
+      this.ui.showScreen(document.getElementById('forge-modal'));
+    });
+    document.getElementById('btn-citadel-trophies')?.addEventListener('click', () => {
+      this.citadel.hide();
+      this.ui.updateTrophyRoom();
+      this.ui.showScreen(this.ui.trophyModal);
+    });
+    document.getElementById('btn-citadel-challenges')?.addEventListener('click', () => {
+      this.citadel.hide();
+      this.ui.renderChallengesModal(challengeId => this.startChallengeMission(challengeId), this.forge.honorLedger);
+      this.ui.showScreen(this.ui.challengesModal);
+    });
+    document.getElementById('btn-citadel-codex')?.addEventListener('click', () => {
+      this.citadel.hide();
+      this.codex?.open?.();
     });
 
     document.getElementById('btn-open-story').addEventListener('click', () => {
@@ -788,6 +843,7 @@ class GameApp {
       if (this.missionMode === 'fronts' && BATTLE_OPERATIONS.some(operation=>operation.id===this.operationId)) this.ui.selectedLevel = LEVELS_DATA.find(level => level.id === getBattleOperationScene(this.operationId).levelId);
       // Ascension starts aboard La Lame Patiente (HW-DEC-108); the chosen world is the first target.
       if (this.missionMode === 'ascension') { this.ascensionWorldId = document.getElementById('ascension-world-select').value; this.missionMode = 'ascension_hub'; this.ui.selectedLevel = SHIP_LEVEL; }
+      this.ui.renderCampaignNarrative(null);
       this.ui.showScreen(document.getElementById('loadout-prep-screen'));
     });
 
@@ -1532,6 +1588,7 @@ class GameApp {
   selectChapterLevel(chapter) {
     const level = LEVELS_DATA.find(entry => entry.id === chapter?.levelId);
     if (level) this.ui.selectedLevel = level;
+    this.ui.renderCampaignNarrative?.(chapter);
   }
 
   togglePause(paused = !this.isPaused) {
@@ -2288,7 +2345,7 @@ class GameApp {
       };
     }
     this.player.applyLoadout?.(this.activeLoadout);
-    this.forge.applyStatsToPlayer(this.player);
+    this.forge.applyStatsToPlayer(this.player, { isBattleSimulation: this.missionMode === 'fronts' });
     this.player.huntEnemyDamageMult = this.activeHuntDifficulty?.enemyDamageMult ?? 1.0;
     const skullCount = this.ui.trophyStats?.skullsCollected ?? 0;
     const equippedRelicId = readEquippedTrophyRelic(skullCount);
@@ -2303,7 +2360,7 @@ class GameApp {
     if (this.isCoOp) {
       this.player2 = new Player(this.renderer.scene, PLAYABLE_HUNTERS_DATA.find(character => character.id !== this.ui.selectedChar.id), this.audio, true, this.particles);
       this.player2.applyLoadout?.(this.activeLoadout ?? {});
-      this.forge.applyStatsToPlayer(this.player2);
+      this.forge.applyStatsToPlayer(this.player2, { isBattleSimulation: this.missionMode === 'fronts' });
       this.player2.huntEnemyDamageMult = this.activeHuntDifficulty?.enemyDamageMult ?? 1.0;
       applyTrophyRelicToPlayer(this.player2, equippedRelicId, { trophyCount: skullCount, isBattleSimulation: this.missionMode === 'fronts' });
       this.player2.position.y=this.env.getPlacementElevationAt?.(this.player2.position.x,this.player2.position.z)??this.player.position.y;
@@ -2646,9 +2703,27 @@ class GameApp {
     attack.origin = this.player.position;
     attack=createHunterStealthAttack(this.player,attack,this.horde);
     const hits = this.horde.checkMeleeHits(attack);
-    if (hits.length > 0) this.registerHits(hits);
+    if (hits.length > 0) {
+      if (!this.battleSimulation && this.player?.equippedWeaponRune?.id !== 'none') {
+        for (const h of hits) {
+          if (h?.alien && !h.killed) {
+            const runeHit = applyWeaponRuneHit({ player: this.player, target: h.alien, baseDamage: attack.damage, targetKind: 'xenomorph', particles: this.particles, audio: this.audio, isBattleSimulation: false });
+            if (runeHit.bonusDamage > 0) h.alien.hp -= runeHit.bonusDamage;
+          }
+        }
+      }
+      this.registerHits(hits);
+    }
     this.weather.checkExplosions(this.player.position, 4.0, this.horde, this.particles);
-    this.synthetics.checkHits(attack);
+    const synthHits = this.synthetics.checkHits(attack);
+    if (!this.battleSimulation && this.player?.equippedWeaponRune?.id !== 'none' && Array.isArray(synthHits)) {
+      for (const sh of synthHits) {
+        if (sh?.android && !sh.killed) {
+          const runeHit = applyWeaponRuneHit({ player: this.player, target: sh.android, baseDamage: attack.damage, targetKind: 'synthetic', particles: this.particles, audio: this.audio, isBattleSimulation: false });
+          if (runeHit.bonusDamage > 0) sh.android.hp -= runeHit.bonusDamage;
+        }
+      }
+    }
     if (this.bosses.activeBoss && this.bosses.activeBoss.mesh.position.distanceTo(this.player.position) <= attack.radius + 2) {
       this.hitBossFromPlayer(attack.damage,this.player.position,'light');
     }
@@ -2742,9 +2817,27 @@ class GameApp {
 
     attack.origin = this.player.position;
     const hits = this.horde.checkMeleeHits(attack);
-    if (hits.length > 0) this.registerHits(hits);
+    if (hits.length > 0) {
+      if (!this.battleSimulation && this.player?.equippedWeaponRune?.id !== 'none') {
+        for (const h of hits) {
+          if (h?.alien && !h.killed) {
+            const runeHit = applyWeaponRuneHit({ player: this.player, target: h.alien, baseDamage: attack.damage, targetKind: 'xenomorph', particles: this.particles, audio: this.audio, isBattleSimulation: false });
+            if (runeHit.bonusDamage > 0) h.alien.hp -= runeHit.bonusDamage;
+          }
+        }
+      }
+      this.registerHits(hits);
+    }
     this.weather.checkExplosions(this.player.position, 6.0, this.horde, this.particles);
-    this.synthetics.checkHits(attack);
+    const synthHeavyHits = this.synthetics.checkHits(attack);
+    if (!this.battleSimulation && this.player?.equippedWeaponRune?.id !== 'none' && Array.isArray(synthHeavyHits)) {
+      for (const sh of synthHeavyHits) {
+        if (sh?.android && !sh.killed) {
+          const runeHit = applyWeaponRuneHit({ player: this.player, target: sh.android, baseDamage: attack.damage, targetKind: 'synthetic', particles: this.particles, audio: this.audio, isBattleSimulation: false });
+          if (runeHit.bonusDamage > 0) sh.android.hp -= runeHit.bonusDamage;
+        }
+      }
+    }
     if (this.bosses.activeBoss && this.bosses.activeBoss.mesh.position.distanceTo(this.player.position) <= attack.radius + 2) {
       this.hitBossFromPlayer(attack.damage,this.player.position,'heavy');
     }
@@ -3298,7 +3391,12 @@ class GameApp {
     const from=impactOrigin.clone().add(new THREE.Vector3(0,impactOrigin===origin?1.2:0,0));
     const to=boss.mesh.position.clone().add(new THREE.Vector3(0,1.5,0));
     if(this.env.hasLineOfSight?.(from,to)===false)return null;
-    const event=this.bosses.takeDamage(damage,this.horde,{origin:origin.clone(),attackKind,killerFaction:this.battleSimulation?.config.playerFaction??'player_clan'});
+    let totalDamage = damage;
+    if (!this.battleSimulation && (attackKind === 'light' || attackKind === 'heavy') && this.player?.equippedWeaponRune?.id !== 'none') {
+      const runeHit = applyWeaponRuneHit({ player: this.player, target: boss, baseDamage: damage, targetKind: 'boss', position: to, particles: this.particles, audio: this.audio, isBattleSimulation: false });
+      totalDamage += runeHit.bonusDamage;
+    }
+    const event=this.bosses.takeDamage(totalDamage,this.horde,{origin:origin.clone(),attackKind,killerFaction:this.battleSimulation?.config.playerFaction??'player_clan'});
     const species=boss.definition?.species??boss.species??'xenomorph';
     if(this.particles&&to){
       if(species==='yautja')this.particles.emitYautjaPhosphorBlood?.(to,event?28:14);
@@ -4158,6 +4256,14 @@ class GameApp {
     tacticalPrompt?.classList.toggle('hidden',!tacticalText);if(tacticalPrompt&&tacticalText)tacticalPrompt.textContent=tacticalText;
     if (this.renderer) this.renderer.update(delta);
     if (this.citadel) this.citadel.update(delta);
+    if (!this.battleSimulation && this.horde?.aliens?.length) {
+      tickWeaponRuneStatuses(this.horde.aliens, delta, alien => {
+        this.horde.defeatAlien?.(alien, { cause: 'weapon-rune-bleed', killerFaction: 'player_clan' });
+      });
+    }
+    if (!this.battleSimulation && this.synthetics?.androids?.length) {
+      tickWeaponRuneStatuses(this.synthetics.androids, delta);
+    }
 
     // Update Engineer Black Pathogen Pools (Prometheus 2012)
     if (this.pathogenCooldown > 0) this.pathogenCooldown -= delta;
@@ -5845,15 +5951,18 @@ class GameApp {
       }
     }
     if (isVictory && this.missionMode === 'campaign') {
+      const finishedChapter = this.campaign.getCurrentChapter();
       const progress = this.campaign.completeChapter();
       if (progress.nextChapter) {
         this.pendingChapter = progress.nextChapter;
         title = 'CHAPITRE ACCOMPLI';
-        subtitle = `Prochaine destination : ${progress.nextChapter.title}`;
+        subtitle = finishedChapter?.outroNarrative
+          ? `${finishedChapter.outroNarrative} Prochaine destination : ${progress.nextChapter.title}.`
+          : `Prochaine destination : ${progress.nextChapter.title}`;
         replayLabel = 'CHAPITRE SUIVANT';
       } else {
         title = 'CAMPAGNE ACCOMPLIE !';
-        subtitle = 'Les cinq chasses du clan sont terminées. Votre légende est gravée dans la pierre.';
+        subtitle = finishedChapter?.outroNarrative ?? 'Les cinq chasses du clan sont terminées. Votre légende est gravée dans la pierre.';
         replayLabel = 'RECOMMENCER LA CAMPAGNE';
       }
     }
@@ -6197,6 +6306,10 @@ class GameApp {
     if (this.cinematic?.isActive) {
       this.cinematic.update(delta);
       if (this._cinematicStreaming && (this._streamFrame = ((this._streamFrame ?? 0) + 1) % 8) === 0) this.env.updateBattlefieldVisibility?.([{ x: this.renderer.camera.position.x, z: this.renderer.camera.position.z }]);
+      this.renderer.render();
+    } else if (!this.isPlaying && this.citadel?.citadelGroup?.visible) {
+      this.citadel.update(delta);
+      this.citadel.applyCamera(this.renderer.camera, delta);
       this.renderer.render();
     } else if (!this.isPlaying && this.menuBackdrop?.active) this.menuBackdrop.render(delta);
     else if (sceneIsMoving || this.renderer.needsRender) this.renderer.render();

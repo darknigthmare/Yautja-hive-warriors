@@ -27,6 +27,8 @@ export class ParticleSystem {
     this.sparkMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
     this.goldMat = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
     this.steamMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
+    this.cryoMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.72 });
+    this.ionicMat = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
   }
 
   emitBlood(pos, count = 12, isAcid = true) {
@@ -338,6 +340,56 @@ export class ParticleSystem {
         velocity: vel,
         life: 0.35,
         maxLife: 0.35
+      });
+    }
+  }
+
+  emitCryoFrost(pos, count = 12) {
+    count = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < count; i++) {
+      const mesh = new THREE.Mesh(this.bloodGeo, this.cryoMat);
+      mesh.position.copy(pos).add(new THREE.Vector3(
+        (Math.random() - 0.5) * 1.1,
+        0.6 + Math.random() * 1.4,
+        (Math.random() - 0.5) * 1.1
+      ));
+      this.scene.add(mesh);
+      const vel = new THREE.Vector3(
+        (Math.random() - 0.5) * 3.2,
+        Math.random() * 2.2 + 0.8,
+        (Math.random() - 0.5) * 3.2
+      );
+      this.particles.push({
+        mesh,
+        velocity: vel,
+        life: 0.9,
+        maxLife: 0.9,
+        noGravity: true
+      });
+    }
+  }
+
+  emitIonicArc(pos, count = 12) {
+    count = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < count; i++) {
+      const mat = i % 2 === 0 ? this.ionicMat : this.sparkMat;
+      const mesh = new THREE.Mesh(this.bloodGeo, mat);
+      mesh.position.copy(pos).add(new THREE.Vector3(
+        (Math.random() - 0.5) * 1.0,
+        0.8 + Math.random() * 1.6,
+        (Math.random() - 0.5) * 1.0
+      ));
+      this.scene.add(mesh);
+      const vel = new THREE.Vector3(
+        (Math.random() - 0.5) * 14,
+        Math.random() * 10 + 2,
+        (Math.random() - 0.5) * 14
+      );
+      this.particles.push({
+        mesh,
+        velocity: vel,
+        life: 0.32,
+        maxLife: 0.32
       });
     }
   }

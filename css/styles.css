@@ -4802,3 +4802,118 @@ body.reduced-flashes #critical-health-vignette {
   height: 32px;
   flex-shrink: 0;
 }
+
+/* Living 3D Yautja Citadel Hub (HW-DEC-39) & Campaign Written Narratives */
+.citadel-hub-screen {
+  background: radial-gradient(circle at center, transparent 42%, rgba(2, 8, 14, 0.72) 100%) !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 22px;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.citadel-top-bar,
+.citadel-stations-rail,
+.citadel-detail-panel,
+.citadel-dock {
+  pointer-events: auto;
+}
+
+.citadel-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  gap: 14px;
+}
+
+.citadel-top-bar h2 {
+  margin: 2px 0;
+  font-size: 1.25rem;
+}
+
+.citadel-main-layout {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex: 1;
+}
+
+.citadel-stations-rail {
+  width: 240px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.citadel-station-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.citadel-station-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(8, 18, 26, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  color: #e2e8f0;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.citadel-station-btn.active {
+  border-color: #00e5ff;
+  background: rgba(0, 229, 255, 0.16);
+  color: #ffffff;
+}
+
+.citadel-detail-panel {
+  max-width: 390px;
+  padding: 14px 16px;
+}
+
+.citadel-detail-panel h3 {
+  margin: 4px 0 6px;
+  font-size: 0.96rem;
+  color: #00e5ff;
+}
+
+.citadel-detail-panel p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.citadel-dock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.campaign-narrative-banner {
+  max-width: 860px;
+  margin: 0 auto 14px;
+  padding: 12px 16px;
+  border-left: 3px solid #f59e0b;
+}
+
+.campaign-narrative-banner p {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  line-height: 1.45;
+}

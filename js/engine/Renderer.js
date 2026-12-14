@@ -66,7 +66,15 @@ const PALETTES = {
   // Feudal Japan 1609: indigo moonlit rain over castle eaves and vermilion torii (adaptation).
   kok_feudal_japan: { horizon: 0x383457, zenith: 0x131126, key: 0xded9ff, ground: 0x222030, accent: 0xef4444, clouds: .64, stars: .35, exposure: 1.08 },
   // New Way City / Neonopolis 2030: cybernetic magenta-cyan corporate smog (adaptation).
-  new_way_city: { horizon: 0x4a2159, zenith: 0x1a0926, key: 0xe9d5ff, ground: 0x1d1629, accent: 0xe879f9, clouds: .74, stars: .12, exposure: 1.12 }
+  new_way_city: { horizon: 0x4a2159, zenith: 0x1a0926, key: 0xe9d5ff, ground: 0x1d1629, accent: 0xe879f9, clouds: .74, stars: .12, exposure: 1.12 },
+  // Pacific Island Airfield 1942: tropical afternoon smoke and flak haze over coral runway (adaptation).
+  kok_pacific_1942: { horizon: 0x8fa7b3, zenith: 0x1b3a4a, key: 0xffe4b8, ground: 0x524c3a, accent: 0xff9933, clouds: .55, stars: 0, exposure: 1.11 },
+  // Sarcophagus of Lord (BG-386): subterranean obsidian vault with violet-amber brazier haze (adaptation).
+  lord_sarcophagus: { horizon: 0x342847, zenith: 0x160f1d, key: 0xd8c8ff, ground: 0x1f1a29, accent: 0x9988ff, clouds: .4, stars: .1, exposure: 1.07 },
+  // Gunnison Sewers & Treatment Plant: damp subterranean sodium-teal mist and blue solvent glow (adaptation).
+  gunnison_sewers: { horizon: 0x1b332c, zenith: 0x071510, key: 0xb0dad0, ground: 0x14211d, accent: 0x33ffec, clouds: .3, stars: 0, exposure: 1.05 },
+  // Caparis VII Mining Outpost: industrial olive rain clouds over colonial ore gantries (adaptation).
+  caparis_vii: { horizon: 0x4b594b, zenith: 0x1f281f, key: 0xcfe2cf, ground: 0x262e26, accent: 0x84cc34, clouds: .88, stars: .05, exposure: 1.08 }
 };
 
 export class EngineRenderer {

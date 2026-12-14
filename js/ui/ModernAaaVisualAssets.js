@@ -671,6 +671,191 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <line x1="188" y1="42" x2="188" y2="198" stroke="#ff7733" stroke-width="1.2"/>
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#ff7733" stroke-width="1.5" opacity="0.45"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ff9966" text-anchor="middle" letter-spacing="3">DEK · BADLANDS</text>
+  </svg>`,
+
+  classic_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Classic Predator 2010">
+    <defs>
+      <radialGradient id="cl-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#14261c"/>
+        <stop offset="60%" stop-color="#09130e"/>
+        <stop offset="100%" stop-color="#030705"/>
+      </radialGradient>
+      <linearGradient id="cl-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#c8d3d9"/>
+        <stop offset="50%" stop-color="#6e7f8a"/>
+        <stop offset="100%" stop-color="#222a30"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#cl-bg)" rx="12"/>
+    <polygon points="35,240 65,65 85,65 65,240" fill="#18221c" opacity="0.55"/>
+    <polygon points="205,240 175,65 155,65 175,240" fill="#18221c" opacity="0.55"/>
+    <g fill="#14181a" stroke="#07090a" stroke-width="1.4">
+      <path d="M68 94 C52 128 44 186 50 228 C56 228 60 198 66 162 Z"/>
+      <path d="M172 94 C188 128 196 186 190 228 C184 228 180 198 174 162 Z"/>
+    </g>
+    <polygon points="120,40 156,58 165,96 150,146 120,175 90,146 75,96 84,58" fill="url(#cl-metal)" stroke="#55ddff" stroke-width="1.6"/>
+    <!-- Battle Damage Dent & Crack on Left Cheek -->
+    <polyline points="84,108 98,122 90,138 104,150" stroke="#11161a" stroke-width="3" fill="none"/>
+    <polygon points="94,98 114,103 112,111 92,105" fill="#10171d" stroke="#55ddff" stroke-width="1"/>
+    <polygon points="146,98 126,103 128,111 148,105" fill="#10171d" stroke="#55ddff" stroke-width="1"/>
+    <circle cx="156" cy="84" r="2" fill="#ff2222"/>
+    <circle cx="162" cy="81" r="2" fill="#ff2222"/>
+    <circle cx="160" cy="88" r="2" fill="#ff2222"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#55ddff" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#55ddff" text-anchor="middle" letter-spacing="3">CLASSIC 2010</text>
+  </svg>`,
+
+  fugitive_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Fugitive Predator 2018">
+    <defs>
+      <radialGradient id="fg-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0d2a2c"/>
+        <stop offset="60%" stop-color="#061417"/>
+        <stop offset="100%" stop-color="#020708"/>
+      </radialGradient>
+      <linearGradient id="fg-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#eef5f9"/>
+        <stop offset="45%" stop-color="#8fa3b0"/>
+        <stop offset="100%" stop-color="#263238"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#fg-bg)" rx="12"/>
+    <!-- Lab Stargazer Escape Grid -->
+    <line x1="0" y1="60" x2="240" y2="60" stroke="#33ffcc" stroke-width="0.7" opacity="0.25"/>
+    <line x1="0" y1="120" x2="240" y2="120" stroke="#33ffcc" stroke-width="0.7" opacity="0.25"/>
+    <line x1="0" y1="180" x2="240" y2="180" stroke="#33ffcc" stroke-width="0.7" opacity="0.25"/>
+    <g fill="#121619" stroke="#06080a" stroke-width="1.4">
+      <path d="M70 94 C54 128 46 186 52 228 C58 228 62 198 68 162 Z"/>
+      <path d="M170 94 C186 128 194 186 188 228 C182 228 178 198 172 162 Z"/>
+    </g>
+    <!-- Sleek Faceted Chrome Fugitive Mask -->
+    <polygon points="120,36 154,54 162,96 146,148 120,176 94,148 78,96 86,54" fill="url(#fg-chrome)" stroke="#33ffcc" stroke-width="1.8"/>
+    <polygon points="90,94 116,102 113,111 88,103" fill="#061417" stroke="#33ffcc" stroke-width="1.3"/>
+    <polygon points="150,94 124,102 127,111 152,103" fill="#061417" stroke="#33ffcc" stroke-width="1.3"/>
+    <polyline points="104,72 120,80 136,72" stroke="#263238" stroke-width="2.2" fill="none"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#33ffcc" stroke-width="1.5" opacity="0.45"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#33ffcc" text-anchor="middle" letter-spacing="3">FUGITIVE 2018</text>
+  </svg>`,
+
+  greyback_elder_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Greyback Elder Predator 2">
+    <defs>
+      <radialGradient id="gb-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#332412"/>
+        <stop offset="60%" stop-color="#1a1209"/>
+        <stop offset="100%" stop-color="#080502"/>
+      </radialGradient>
+      <linearGradient id="gb-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f6dca0"/>
+        <stop offset="50%" stop-color="#b58942"/>
+        <stop offset="100%" stop-color="#4a3314"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#gb-bg)" rx="12"/>
+    <!-- Greyed Elder Dreadlocks with Golden Clasps -->
+    <g fill="#646a73" stroke="#2c3036" stroke-width="1.4">
+      <path d="M64 90 C48 128 40 186 46 232 C54 232 58 198 64 162 Z"/>
+      <path d="M76 86 C60 128 54 190 60 236 C67 236 72 198 76 162 Z"/>
+      <path d="M176 90 C192 128 200 186 194 232 C186 232 182 198 176 162 Z"/>
+      <path d="M164 86 C180 128 186 190 180 236 C173 236 168 198 164 162 Z"/>
+    </g>
+    <rect x="48" y="152" width="9" height="6" fill="#ffcc44"/>
+    <rect x="183" y="152" width="9" height="6" fill="#ffcc44"/>
+    <!-- Golden Angel / Greyback Elder Crowned Mask -->
+    <polygon points="120,36 158,56 166,98 150,148 120,176 90,148 74,98 82,56" fill="url(#gb-brass)" stroke="#ffcc44" stroke-width="2"/>
+    <polygon points="92,98 114,104 112,112 90,106" fill="#1c1308" stroke="#ffcc44" stroke-width="1.2"/>
+    <polygon points="148,98 126,104 128,112 150,106" fill="#1c1308" stroke="#ffcc44" stroke-width="1.2"/>
+    <!-- 1715 Flintlock Pistol Silhouette Foreground -->
+    <path d="M36 198 L102 180 L106 188 L54 204 L46 222 L34 218 Z" fill="#b58942" stroke="#f6dca0" stroke-width="1"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#ffcc44" stroke-width="1.5" opacity="0.5"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ffcc44" text-anchor="middle" letter-spacing="3">GREYBACK · 1718</text>
+  </svg>`,
+
+  elder_avp_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Antarctic Elder AVP 2004">
+    <defs>
+      <radialGradient id="ea-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2e1218"/>
+        <stop offset="60%" stop-color="#14080b"/>
+        <stop offset="100%" stop-color="#050203"/>
+      </radialGradient>
+      <linearGradient id="ea-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d7cfc2"/>
+        <stop offset="50%" stop-color="#877b6c"/>
+        <stop offset="100%" stop-color="#332d26"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ea-bg)" rx="12"/>
+    <!-- Crimson Ceremonial Mantle Cape -->
+    <path d="M22 240 Q60 148 120 156 Q180 148 218 240 Z" fill="#8b1a1a" stroke="#dd4444" stroke-width="1.2" opacity="0.85"/>
+    <g fill="#4f545c" stroke="#1e2126" stroke-width="1.4">
+      <path d="M66 92 C50 128 42 186 48 228 C55 228 60 198 66 162 Z"/>
+      <path d="M174 92 C190 128 198 186 192 228 C185 228 180 198 174 162 Z"/>
+    </g>
+    <polygon points="120,36 158,56 168,98 150,148 120,178 90,148 72,98 82,56" fill="url(#ea-mask)" stroke="#dd4444" stroke-width="2"/>
+    <polyline points="110,48 120,66 130,48" stroke="#dd4444" stroke-width="2.4" fill="none"/>
+    <polygon points="92,98 114,104 112,112 90,106" fill="#180b0b" stroke="#ff6655" stroke-width="1.2"/>
+    <polygon points="148,98 126,104 128,112 150,106" fill="#180b0b" stroke="#ff6655" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#dd4444" stroke-width="1.5" opacity="0.5"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ff7766" text-anchor="middle" letter-spacing="3">ELDER · AVP 2004</text>
+  </svg>`,
+
+  dark_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Dark Aliens vs Predator 2010">
+    <defs>
+      <radialGradient id="dr-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#19162e"/>
+        <stop offset="60%" stop-color="#0b0a17"/>
+        <stop offset="100%" stop-color="#030308"/>
+      </radialGradient>
+      <linearGradient id="dr-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7c8499"/>
+        <stop offset="50%" stop-color="#3a3f4d"/>
+        <stop offset="100%" stop-color="#14161c"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#dr-bg)" rx="12"/>
+    <!-- Lord Sarcophagus Pyramid Glyph Background -->
+    <polygon points="120,22 204,196 36,196" fill="none" stroke="#9988ff" stroke-width="1" opacity="0.28"/>
+    <g fill="#0e1015" stroke="#040507" stroke-width="1.4">
+      <path d="M68 94 C52 128 44 186 50 230 C56 230 60 198 66 162 Z"/>
+      <path d="M172 94 C188 128 196 186 190 230 C184 230 180 198 174 162 Z"/>
+    </g>
+    <!-- Ancient Mandibulated Mask of Lord -->
+    <polygon points="120,36 158,56 168,98 150,150 120,180 90,150 72,98 82,56" fill="url(#dr-mask)" stroke="#9988ff" stroke-width="1.9"/>
+    <polygon points="92,98 114,104 112,112 90,106" fill="#090812" stroke="#9988ff" stroke-width="1.2"/>
+    <polygon points="148,98 126,104 128,112 150,106" fill="#090812" stroke="#9988ff" stroke-width="1.2"/>
+    <path d="M92 138 L78 174 L98 156 Z" fill="#b0b8cc" stroke="#3a3f4d"/>
+    <path d="M148 138 L162 174 L142 156 Z" fill="#b0b8cc" stroke="#3a3f4d"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#9988ff" stroke-width="1.5" opacity="0.48"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#b3a6ff" text-anchor="middle" letter-spacing="3">DARK · BG-386</text>
+  </svg>`,
+
+  kok_pilot_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Aviator Hunter Killer of Killers 2025">
+    <defs>
+      <radialGradient id="kp-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2b2416"/>
+        <stop offset="60%" stop-color="#141310"/>
+        <stop offset="100%" stop-color="#050504"/>
+      </radialGradient>
+      <linearGradient id="kp-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9aa89e"/>
+        <stop offset="50%" stop-color="#4e5c53"/>
+        <stop offset="100%" stop-color="#1d2420"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#kp-bg)" rx="12"/>
+    <!-- Pacific Clouds & Flak Bursts -->
+    <circle cx="52" cy="52" r="10" fill="#ff9933" opacity="0.25"/>
+    <circle cx="192" cy="64" r="12" fill="#ff6622" opacity="0.22"/>
+    <g fill="#121613" stroke="#060806" stroke-width="1.4">
+      <path d="M68 94 C52 128 44 186 50 228 C56 228 60 198 66 162 Z"/>
+      <path d="M172 94 C188 128 196 186 190 228 C184 228 180 198 174 162 Z"/>
+    </g>
+    <!-- High-Altitude Aviator Rebreather Bio-Mask -->
+    <polygon points="120,38 158,56 166,98 150,150 120,178 90,150 74,98 82,56" fill="url(#kp-mask)" stroke="#ff9933" stroke-width="1.8"/>
+    <polygon points="90,94 115,102 112,113 88,105" fill="#ff9933" stroke="#ffffff" stroke-width="1"/>
+    <polygon points="150,94 125,102 128,113 152,105" fill="#ff9933" stroke="#ffffff" stroke-width="1"/>
+    <path d="M100 148 Q72 172 64 210" stroke="#37474f" stroke-width="6" fill="none"/>
+    <path d="M140 148 Q168 172 176 210" stroke="#37474f" stroke-width="6" fill="none"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#ff9933" stroke-width="1.5" opacity="0.48"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ffaa55" text-anchor="middle" letter-spacing="3">AVIATOR · 1942</text>
   </svg>`
 };
 
@@ -1493,6 +1678,82 @@ export const BIOME_MINIATURE_ILLUSTRATIONS = {
     <circle cx="160" cy="64" r="9" fill="none" stroke="#22d3ee" stroke-width="2"/>
     <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#e879f9" stroke-width="1" opacity="0.45"/>
     <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#f0abfc" letter-spacing="2">NEONOPOLIS 2030 // BORGIA MOTHER CORE</text>
+  </svg>`,
+
+  kok_pacific_airfield: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Pacific Airfield 1942 Killer of Killers">
+    <defs>
+      <linearGradient id="kpa-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1b3a4a"/>
+        <stop offset="58%" stop-color="#6e5a44"/>
+        <stop offset="100%" stop-color="#221d16"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#kpa-bg)"/>
+    <!-- Flak Smoke Puffs & Coral Runway -->
+    <circle cx="84" cy="48" r="10" fill="#1e293b" opacity="0.55"/><circle cx="228" cy="42" r="13" fill="#1e293b" opacity="0.5"/>
+    <polygon points="96,172 142,108 178,108 224,172" fill="#8c7f6a" opacity="0.75"/>
+    <!-- Quonset Hangar & Downed Warhawk Wing -->
+    <path d="M26 146 A34 26 0 0 1 94 146 Z" fill="#4b5548" stroke="#94a3b8" stroke-width="1.2"/>
+    <polygon points="204,142 276,118 284,128 216,150" fill="#3b4a36" stroke="#f97316" stroke-width="1.3"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fdba74" letter-spacing="2">PACIFIC 1942 // CORAL DISPERSAL STRIP</text>
+  </svg>`,
+
+  lord_sarcophagus_temple: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Sarcophagus of Lord BG-386 AVP 2010">
+    <defs>
+      <linearGradient id="lst-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#120c1c"/>
+        <stop offset="55%" stop-color="#261c38"/>
+        <stop offset="100%" stop-color="#08060d"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#lst-bg)"/>
+    <!-- Stepped Tomb Plinth & Sarcophagus of Lord -->
+    <polygon points="56,156 88,118 232,118 264,156" fill="#1e1b26" stroke="#6d597a" stroke-width="1.3"/>
+    <rect x="112" y="96" width="96" height="22" rx="2" fill="#9a7b4f" stroke="#c4b5fd" stroke-width="1.4"/>
+    <!-- Twin Violet Ritual Braziers -->
+    <rect x="64" y="94" width="14" height="32" fill="#292524"/><polygon points="64,94 71,72 78,94" fill="#a78bfa"/>
+    <rect x="242" y="94" width="14" height="32" fill="#292524"/><polygon points="242,94 249,72 256,94" fill="#a78bfa"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#a78bfa" stroke-width="1" opacity="0.45"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#ddd6fe" letter-spacing="2">BG-386 // SARCOPHAGUS OF LORD</text>
+  </svg>`,
+
+  gunnison_sewers_treatment: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Gunnison Sewers Treatment Plant AVP Requiem">
+    <defs>
+      <linearGradient id="gst-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#071510"/>
+        <stop offset="55%" stop-color="#122b24"/>
+        <stop offset="100%" stop-color="#040b09"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#gst-bg)"/>
+    <!-- Concrete Storm Arch & Flooded Solvent Channel -->
+    <path d="M52 146 A108 86 0 0 1 268 146" fill="none" stroke="#3f4d48" stroke-width="14"/>
+    <rect x="24" y="142" width="272" height="24" fill="#083344" opacity="0.8"/>
+    <ellipse cx="160" cy="152" rx="68" ry="6" fill="#22d3ee" opacity="0.65"/>
+    <line x1="120" y1="68" x2="120" y2="142" stroke="#475569" stroke-width="3"/>
+    <line x1="200" y1="68" x2="200" y2="142" stroke="#475569" stroke-width="3"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#2dd4bf" stroke-width="1" opacity="0.42"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#5eead4" letter-spacing="2">GUNNISON 2007 // STORM SEWER SLUICE</text>
+  </svg>`,
+
+  caparis_vii_outpost: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Caparis VII Mining Outpost Three World War">
+    <defs>
+      <linearGradient id="cvo-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#192219"/>
+        <stop offset="55%" stop-color="#2c3a2c"/>
+        <stop offset="100%" stop-color="#0d120d"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#cvo-bg)"/>
+    <!-- Ore Gantry Crane, Floodlight Mast & USCM Barricades -->
+    <rect x="52" y="54" width="12" height="96" fill="#364038"/><rect x="156" y="54" width="12" height="96" fill="#364038"/>
+    <rect x="44" y="48" width="136" height="12" fill="#b45309" stroke="#f59e0b" stroke-width="1"/>
+    <polygon points="96,60 128,60 118,92 106,92" fill="#475569"/>
+    <line x1="248" y1="42" x2="248" y2="150" stroke="#64748b" stroke-width="4"/>
+    <polygon points="248,46 184,148 236,148" fill="#d9f99d" opacity="0.2"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#84cc16" stroke-width="1" opacity="0.45"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#bef264" letter-spacing="2">CAPARIS VII // THREE WORLD WAR OUTPOST</text>
   </svg>`
 };
 

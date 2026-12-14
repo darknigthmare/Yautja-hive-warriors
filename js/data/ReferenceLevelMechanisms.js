@@ -59,7 +59,15 @@ const PROFILE_DEFINITIONS = {
   // Predator: Killer of Killers (2025): 1609 feudal Japan castle grounds, vermilion Torii and stone lanterns.
   kok_feudal_japan: ['buildKokFeudalJapanProps', 'buildFloodedPuddles', 'buildTacticalCoverObstacles'],
   // Predator: Concrete Jungle (2005): Borgia Industries New Way City / Neonopolis cyber-cathedral spires.
-  new_way_city_neonopolis: ['buildNewWayCityNeonopolisProps', 'buildIndustrialCatwalks', 'buildElectricFloorGrids', 'buildElectricalTransformers', 'buildPlasmaRechargeTerminals']
+  new_way_city_neonopolis: ['buildNewWayCityNeonopolisProps', 'buildIndustrialCatwalks', 'buildElectricFloorGrids', 'buildElectricalTransformers', 'buildPlasmaRechargeTerminals'],
+  // Predator: Killer of Killers (2025): 1942 Pacific coral island dispersal strip, Quonset hut & downed Warhawk.
+  kok_pacific_airfield: ['buildKokPacificAirfieldProps', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Aliens vs. Predator (2010): BG-386 subterranean Sarcophagus of Lord tomb vault & Weyland dig bridge.
+  lord_sarcophagus_temple: ['buildLordSarcophagusVaultProps', 'buildShrineOfTheAncients', 'buildModularPyramidWalls', 'buildIndustrialCatwalks', 'buildPlasmaRechargeTerminals'],
+  // AVP: Requiem (2007): Gunnison flooded concrete storm sewers, sluice gates & Wolf's blue solvent canisters.
+  gunnison_sewers_treatment: ['buildGunnisonSewersSluiceProps', 'buildFloodedPuddles', 'buildSteamConduits', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
+  // Dark Horse Three World War: Caparis VII colonial ore-mining gantries & fortified USCM perimeter.
+  caparis_vii_outpost: ['buildCaparisMiningGantryProps', 'buildFallenMarines', 'buildIndustrialCatwalks', 'buildUSCMSupplyCaches', 'buildElectricalTransformers', 'buildTacticalCoverObstacles']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

@@ -30,7 +30,13 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   falconer_predator: profile('Piqué du Faucon', 'line', 42, 1420, 1660, { width: 5.5, knockback: 22, color: 0x66ffaa }),
   ahab_predator: profile('Harpon des Ingénieurs', 'cone', 44, 1600, 1950, { halfAngleDegrees: 32, color: 0xeebb55, launchVelY: 22 }),
   scarface_predator: profile('Vengeance de Neonopolis', 'nova', 40, 1650, 1850, { launchVelY: 30, knockback: 27, color: 0x44aaff }),
-  dek_predator: profile('Épreuve des Badlands', 'line', 38, 1500, 1720, { width: 6.5, knockback: 28, color: 0xff7733 })
+  dek_predator: profile('Épreuve des Badlands', 'line', 38, 1500, 1720, { width: 6.5, knockback: 28, color: 0xff7733 }),
+  classic_predator: profile('Revanche du Crucifié', 'nova', 39, 1440, 1680, { knockback: 24, color: 0x55ddff }),
+  fugitive_predator: profile('Évasion Supersonique', 'line', 42, 1480, 1660, { width: 6, knockback: 25, color: 0x33ffcc }),
+  greyback_elder_predator: profile('Décret de Greyback (1718)', 'cone', 40, 1680, 1920, { halfAngleDegrees: 46, color: 0xffcc44, launchVelY: 22 }),
+  elder_avp_predator: profile('Sentence de Bouvetøya', 'nova', 44, 1620, 1880, { knockback: 26, color: 0xdd4444 }),
+  dark_predator: profile('Ombre du Sarcophage', 'cone', 42, 1640, 1860, { halfAngleDegrees: 40, color: 0x9988ff, launchVelY: 20 }),
+  kok_pilot_predator: profile('Piqué du Pacifique', 'line', 44, 1540, 1740, { width: 7, knockback: 26, color: 0xff9933 })
 });
 
 export const hunterMusouProfile = characterId =>

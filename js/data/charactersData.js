@@ -247,6 +247,66 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 960, maxHp: 960, moveSpeed: 19.4, meleeDamage: 138, plasmaDamage: 195, plasmaEnergyCost: 16 },
     weapons: { uniqueAbility: 'Musou: Épreuve des Badlands' },
     colors: { skin: 0x7c634c, armor: 0x473425, mask: 0x694e38, plasma: 0xff7733, dreads: 0x18120d }
+  },
+  {
+    id: 'classic_predator',
+    name: 'CLASSIC PREDATOR (PREDATORS 2010)',
+    classTag: 'SURVIVANT LIBÉRÉ',
+    icon: 'hunter_classic_2010',
+    lore: 'Chasseur captif sur la planète-réserve de Predators (2010), libéré pour affronter Berserker. Biomask cabossé de type 1987, lames de poignet et canon plasma d’épaule.',
+    stats: { hp: 1060, maxHp: 1060, moveSpeed: 17.0, meleeDamage: 136, plasmaDamage: 255, plasmaEnergyCost: 19 },
+    weapons: { uniqueAbility: 'Musou: Revanche du Crucifié' },
+    colors: { skin: 0x87775c, armor: 0x3b4248, mask: 0x7a838b, plasma: 0x55ddff, dreads: 0x121212 }
+  },
+  {
+    id: 'fugitive_predator',
+    name: 'FUGITIVE PREDATOR (THE PREDATOR 2018)',
+    classTag: 'ÉCLAIREUR FUGITIF',
+    icon: 'hunter_fugitive_2018',
+    lore: 'Le chasseur échappé du complexe Stargazer dans The Predator (2018), distinct d’Upgrade. Armure chromée fuselée, grande vitesse d’esquive, shuriken et canon plasma.',
+    stats: { hp: 990, maxHp: 990, moveSpeed: 19.6, meleeDamage: 134, plasmaDamage: 240, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Évasion Supersonique' },
+    colors: { skin: 0x8a765e, armor: 0x4f5b66, mask: 0x9aa8b4, plasma: 0x33ffcc, dreads: 0x141414 }
+  },
+  {
+    id: 'greyback_elder_predator',
+    name: 'GREYBACK ELDER (PREDATOR 2 / 1718)',
+    classTag: 'ANCIEN DE LA TRIBU',
+    icon: 'hunter_greyback_1990',
+    lore: 'L’Ancien remettant le pistolet à silex « Raphael Adolini 1715 » dans Predator 2 (1990), relié par NECA à Predator: 1718 (Golden Angel). Lame cérémonielle, Combistick et crinière grisonnante.',
+    stats: { hp: 1220, maxHp: 1220, moveSpeed: 16.2, meleeDamage: 164, plasmaDamage: 270, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Décret de Greyback (1718)' },
+    colors: { skin: 0x8c7b65, armor: 0x5c472c, mask: 0xb89658, plasma: 0xffcc44, dreads: 0x5c6066 }
+  },
+  {
+    id: 'elder_avp_predator',
+    name: 'ANTARCTIC ELDER (AVP 2004)',
+    classTag: 'HIÉRARQUE DU RITE',
+    icon: 'hunter_elder_avp_2004',
+    lore: 'L’Ancien à cape écarlate qui honore Lex Woods au terme d’Alien vs. Predator (2004) ; identité maintenue distincte de Greyback conformément à Yautja_Base.',
+    stats: { hp: 1260, maxHp: 1260, moveSpeed: 15.8, meleeDamage: 160, plasmaDamage: 275, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Sentence de Bouvetøya' },
+    colors: { skin: 0x7d6e59, armor: 0x4a3f35, mask: 0x877b6c, plasma: 0xff5544, dreads: 0x484b50 }
+  },
+  {
+    id: 'dark_predator',
+    name: 'DARK (ALIENS VS. PREDATOR 2010)',
+    classTag: 'ÉLITE DE BG-386',
+    icon: 'hunter_dark_2010',
+    lore: 'Protagoniste de la campagne Yautja d’Aliens vs. Predator (2010) sur BG-386, investi du masque ancestral de Lord dans le sarcophage enfoui. Lames jumelles, Combistick, Smart-Disc et mines.',
+    stats: { hp: 1180, maxHp: 1180, moveSpeed: 18.2, meleeDamage: 156, plasmaDamage: 265, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Ombre du Sarcophage' },
+    colors: { skin: 0x6c6052, armor: 0x262930, mask: 0x4e5463, plasma: 0x9988ff, dreads: 0x0c0d10 }
+  },
+  {
+    id: 'kok_pilot_predator',
+    name: 'AVIATOR HUNTER (KILLER OF KILLERS 2025)',
+    classTag: 'TRAQUEUR DU PACIFIQUE',
+    icon: 'hunter_kok_pilot_2025',
+    lore: 'Chasseur associé au troisième récit aérien (Pacifique, Seconde Guerre mondiale) de Predator: Killer of Killers (2025). Harpon-filet, Smart-Disc et assauts fulgurants.',
+    stats: { hp: 1040, maxHp: 1040, moveSpeed: 19.0, meleeDamage: 146, plasmaDamage: 235, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Piqué du Pacifique' },
+    colors: { skin: 0x756854, armor: 0x38433d, mask: 0x64736a, plasma: 0xff9933, dreads: 0x141614 }
   }
 ];
 

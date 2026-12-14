@@ -5,12 +5,107 @@ import { createSkullTrophy } from '../graphics/SupportModels.js';
 import { createSurfaceMaterial } from '../graphics/SurfaceLibrary.js';
 import { disposeObject } from '../engine/SceneResources.js';
 
+export const CITADEL_STATIONS = Object.freeze([
+  Object.freeze({
+    id: 'galaxy_map',
+    label: 'Carte Stellaire',
+    title: 'PROJECTION GALACTIQUE DES RÉSERVES DE CHASSE',
+    desc: 'Sphère holographique reliant Yautja Prime, LV-426, Xenomorph Prime, la Terre de 1715 et la station Renaissance.',
+    iconId: 'thermal_vision',
+    cameraPos: Object.freeze([0, 7.6, 12.2]),
+    lookAt: Object.freeze([0, 4.2, 0])
+  }),
+  Object.freeze({
+    id: 'engineer_skull',
+    label: 'Crâne d’Ingénieur',
+    title: 'CRÂNE FOSSILE D’INGÉNIEUR (LV-223)',
+    desc: 'Relique osseuse colossale collectée au-delà des tempêtes de silice de LV-223, vénérée par les Anciens chasseurs de titans.',
+    iconId: 'bio_mask',
+    cameraPos: Object.freeze([4.8, 4.6, -2.2]),
+    lookAt: Object.freeze([0, 3.1, -8])
+  }),
+  Object.freeze({
+    id: 'queen_crown',
+    label: 'Couronne de Reine',
+    title: 'COURONNE CHITINEUSE DE MATRIARCHE',
+    desc: 'Crête royale d’une Reine xénomorphe vaincue au corps-à-corps. Les crânes d’élite débloquent les Reliques de trophées.',
+    iconId: 'super_cleaver',
+    cameraPos: Object.freeze([-2.8, 4.4, 5.4]),
+    lookAt: Object.freeze([-8, 3.1, 0])
+  }),
+  Object.freeze({
+    id: 'flintlock_1715',
+    label: 'Pistolet 1715',
+    title: 'PISTOLET « RAPHAEL ADOLINI 1715 »',
+    desc: 'Arme à silex humaine conservée sous stase : remise par l’Elder Greyback dans Predator 2 (1990) ; ses origines diffèrent selon les œuvres dans Yautja_Base.',
+    iconId: 'honor_code',
+    cameraPos: Object.freeze([-1.2, 3.1, -1.0]),
+    lookAt: Object.freeze([-5, 2.1, -5])
+  }),
+  Object.freeze({
+    id: 'laser_polisher',
+    label: 'Polissage Laser',
+    title: 'STATION DE NETTOYAGE & POLISSAGE AU LASER',
+    desc: 'Bras thermique à faisceau bleu dédié à la préparation rituelle des crânes récoltés au combat.',
+    iconId: 'plasma_caster',
+    cameraPos: Object.freeze([3.2, 3.5, 4.8]),
+    lookAt: Object.freeze([8.2, 2.0, 0])
+  }),
+  Object.freeze({
+    id: 'ritual_shrine',
+    label: 'Autel d’Ostéoglyphes',
+    title: 'AUTEL D’INSCRIPTION DES ANCIENS',
+    desc: 'Bloc d’obsidienne où les runes du clan sont gravées au stylet plasma sur le crâne des proies majeures.',
+    iconId: 'shuriken',
+    cameraPos: Object.freeze([-1.4, 3.4, 10.6]),
+    lookAt: Object.freeze([-6, 1.9, 6])
+  })
+]);
+
 export class YautjaCitadel {
   constructor(scene) {
     this.scene = scene;
     this.citadelGroup = new THREE.Group();
     this.scene.add(this.citadelGroup);
     this.citadelGroup.visible = false;
+    this.activeStationId = 'galaxy_map';
+    this._cameraTargetPos = new THREE.Vector3(...CITADEL_STATIONS[0].cameraPos);
+    this._cameraLookTarget = new THREE.Vector3(...CITADEL_STATIONS[0].lookAt);
+    this._currentLookAt = new THREE.Vector3(...CITADEL_STATIONS[0].lookAt);
+    this._orbitPhase = 0;
+  }
+
+  getStation(stationId = this.activeStationId) {
+    return CITADEL_STATIONS.find(s => s.id === stationId) ?? CITADEL_STATIONS[0];
+  }
+
+  focusStation(stationId, { camera = null, immediate = false } = {}) {
+    const station = this.getStation(stationId);
+    this.activeStationId = station.id;
+    this._cameraTargetPos.set(...station.cameraPos);
+    this._cameraLookTarget.set(...station.lookAt);
+    if (immediate && camera) {
+      camera.position.copy(this._cameraTargetPos);
+      this._currentLookAt.copy(this._cameraLookTarget);
+      camera.lookAt(this._currentLookAt);
+    }
+    return station;
+  }
+
+  applyCamera(camera, delta = 0.016) {
+    if (!camera || !this.citadelGroup.visible) return;
+    this._orbitPhase += delta * 0.45;
+    const swayX = Math.sin(this._orbitPhase) * 0.45;
+    const swayY = Math.cos(this._orbitPhase * 0.7) * 0.14;
+    const desired = new THREE.Vector3(
+      this._cameraTargetPos.x + swayX,
+      this._cameraTargetPos.y + swayY,
+      this._cameraTargetPos.z
+    );
+    const alpha = Math.min(1, delta * 3.8);
+    camera.position.lerp(desired, alpha);
+    this._currentLookAt.lerp(this._cameraLookTarget, alpha);
+    camera.lookAt(this._currentLookAt);
   }
 
   buildCitadelRoom(skullCount = 0) {
@@ -30,6 +125,12 @@ export class YautjaCitadel {
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 1, 64), floorMat);
     floor.position.y = -0.5;
     this.citadelGroup.add(floor);
+
+    const sanctumLight = new THREE.PointLight(0x38bdf8, 2.4, 42);
+    sanctumLight.position.set(0, 9, 0);
+    const amberRim = new THREE.PointLight(0xf59e0b, 1.8, 36);
+    amberRim.position.set(-7, 6, 7);
+    this.citadelGroup.add(sanctumLight, amberRim);
 
     // Glowing Neon Holographic Rings
     const ringGeo = new THREE.RingGeometry(21, 21.6, 96);
