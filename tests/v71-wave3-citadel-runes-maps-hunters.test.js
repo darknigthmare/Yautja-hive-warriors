@@ -47,7 +47,7 @@ test('4 Wave 3 canonical maps build connected 6-sector 3D environments and custo
 });
 
 test('WeaponAttributeRunes (HW-DEC-34) unlock via HonorLedger, enforce faithful/BattleSimulation bypass, and drive elemental effects', () => {
-  assert.equal(WEAPON_ATTRIBUTE_RUNES.length, 5);
+  assert.ok(WEAPON_ATTRIBUTE_RUNES.length >= 5);
   assert.equal(getWeaponRune('__proto__').id, 'none');
 
   const mem = new Map();

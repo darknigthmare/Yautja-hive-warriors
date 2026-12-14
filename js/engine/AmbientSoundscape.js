@@ -24,7 +24,8 @@ const LEVEL_BIOME = {
   bouvetoya_whaling_station: 'snow', la_slaughterhouse_subway: 'station', genna_badlands: 'jungle', kok_viking_fjord: 'snow', kok_feudal_japan: 'rain', new_way_city_neonopolis: 'city',
   kok_pacific_airfield: 'plains', lord_sarcophagus_temple: 'arena', gunnison_sewers_treatment: 'hive', caparis_vii_outpost: 'rain',
   camp_golgotha_jaguar: 'station', new_shanghai_snes: 'city', prosperity_wells_ryushi: 'plains', lv363_rift_jungle: 'jungle',
-  phg_overgrowth_jungle: 'jungle', phg_backwater_swamp: 'rain', phg_excavation_mines: 'plains', bloodshed_arena_underground: 'arena'
+  phg_overgrowth_jungle: 'jungle', phg_backwater_swamp: 'rain', phg_excavation_mines: 'plains', bloodshed_arena_underground: 'arena',
+  phg_airstrip_jungle: 'rain', phg_headquarters_compound: 'station', phg_derailed_trainyard: 'plains', alpha_centauri_3_colony: 'station'
 };
 
 export const ambientBiomeFor = levelId => LEVEL_BIOME[levelId] ?? 'plains';

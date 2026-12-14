@@ -252,6 +252,20 @@ const cases = [
       stopAI(boss); tick(manager, target, .5);
       assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
     });
+  }],
+  ['mad_predator_boss', 'berserk-twin-flurry', () => {
+    for (const [jump, expected] of [[false, 58], [true, 0]]) fixture('mad_predator_boss', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0, 'sidestepping avoids the berserk rush');
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .5);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
   }]
 ];
 

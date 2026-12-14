@@ -50,7 +50,13 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   valkyrie_predator: profile('Descente de la Valkyrie', 'line', 40, 1620, 1820, { width: 7.5, knockback: 28, color: 0x38bdf8 }),
   pirate_predator: profile('Bordée du Corsaire', 'cone', 36, 1540, 1720, { halfAngleDegrees: 54, color: 0xf97316, launchVelY: 16 }),
   lord_predator: profile('Foudre du Sarcophage de Lord', 'nova', 34, 1780, 1980, { knockback: 32, color: 0xa78bfa, launchVelY: 22 }),
-  big_mama_predator: profile('Courroux de la Matriarche', 'nova', 32, 1820, 2020, { knockback: 34, color: 0xe11d48, launchVelY: 24 })
+  big_mama_predator: profile('Courroux de la Matriarche', 'nova', 32, 1820, 2020, { knockback: 34, color: 0xe11d48, launchVelY: 24 }),
+  bionic_predator: profile('Surtension Cybernétique', 'cone', 40, 1600, 1800, { halfAngleDegrees: 42, color: 0x06b6d4, launchVelY: 18 }),
+  emissary_predator: profile('Barrage de l’Émissaire', 'line', 42, 1580, 1780, { width: 7.0, knockback: 26, color: 0x84cc16 }),
+  oni_predator: profile('Fureur du Démon Oni', 'cone', 34, 1720, 1900, { halfAngleDegrees: 50, color: 0xef4444, launchVelY: 18 }),
+  hornhead_predator: profile('Charge du Chef Cornu', 'line', 38, 1700, 1880, { width: 8.0, knockback: 32, color: 0xd97706 }),
+  lasershot_predator: profile('Verrouillage Orbital Lasershot', 'cone', 46, 1640, 1860, { halfAngleDegrees: 34, color: 0x3b82f6, launchVelY: 20 }),
+  capcom_warrior_predator: profile('Cyclone d’Arcade 1994', 'nova', 32, 1680, 1860, { knockback: 30, color: 0x10b981, launchVelY: 22 })
 });
 
 export const hunterMusouProfile = characterId =>

@@ -86,7 +86,19 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   lord_predator: profile('Aliens vs. Predator (2010) — Lord (BG-386)', ['wristblades', 'combistick', 'smart_disc', 'shuriken', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
     ['https://avp.fandom.com/wiki/Lord'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'nuke'] }),
   big_mama_predator: profile('AVP: Deadliest of the Species (Dark Horse) — Big Mama', ['wristblades', 'alpha_sickle', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
-    ['https://avp.fandom.com/wiki/Big_Mama'], { primary: 'alpha_sickle', secondary: 'shuriken', gadgets: ['medicomp', 'nuke'] })
+    ['https://avp.fandom.com/wiki/Big_Mama'], { primary: 'alpha_sickle', secondary: 'shuriken', gadgets: ['medicomp', 'nuke'] }),
+  bionic_predator: profile('Predator: Hunting Grounds — Bionic Predator', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    [PHG], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  emissary_predator: profile('Predator: Hunting Grounds — Emissary Predator', ['wristblades', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'mines', 'bear_trap'], 'plasma_caster',
+    [PHG], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] }),
+  oni_predator: profile('Predator: Hunting Grounds — Oni Predator', ['wristblades', 'katana', 'shuriken', 'compound_bow', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    [PHG], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] }),
+  hornhead_predator: profile('AVP: Life and Death (Dark Horse) — Hornhead', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Hornhead'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  lasershot_predator: profile('Kenner Tribute / NECA — Lasershot Clan Leader', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/closer-look-lasershot-predator'], { primary: 'wristblades', secondary: 'combistick', gadgets: ['medicomp', 'mines'] }),
+  capcom_warrior_predator: profile('Alien vs. Predator (Capcom Arcade 1994) — Predator Warrior', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Predator_Warrior_(Capcom)'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

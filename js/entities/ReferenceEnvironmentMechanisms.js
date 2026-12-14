@@ -17395,4 +17395,142 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildPhgAirstripProps() {
+    // Predator: Hunting Grounds — Airstrip: Corrugated control tower & cartel fuel depot shelter.
+    const group = new THREE.Group();
+    group.name = 'phg-airstrip-landmarks';
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x475550, roughness: 0.65, metalness: 0.55 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2, metalness: 0.9 });
+    const beaconMat = new THREE.MeshBasicMaterial({ color: 0xf5a623 });
+
+    // Airstrip Control Tower at (22, 0, -40)
+    const tower = new THREE.Group();
+    tower.position.set(22, 0, -40);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 2.6), steelMat);
+    base.position.y = 1.6;
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 3.2), glassMat);
+    cab.position.y = 3.9;
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.28, 3.6), steelMat);
+    roof.position.y = 4.75;
+    const light = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), beaconMat);
+    light.position.y = 5.1;
+    tower.add(base, cab, roof, light);
+    group.add(tower);
+    this.addBoxCollider(22, -40, 1.8, 1.8, 5.1);
+
+    // Runway Fuel Tank Cistern at (-22, 0, 39)
+    const cistern = new THREE.Group();
+    cistern.position.set(-22, 0, 39);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 3.8, 12), steelMat);
+    drum.rotation.z = Math.PI / 2;
+    drum.position.y = 1.3;
+    cistern.add(drum);
+    group.add(cistern);
+    this.addBoxCollider(-22, 39, 2.0, 1.3, 2.5);
+
+    this.addReferenceObject(group);
+  }
+
+  buildPhgHeadquartersProps() {
+    // Predator: Hunting Grounds — Headquarters: Reinforced concrete radar bunker & helipad beacon.
+    const group = new THREE.Group();
+    group.name = 'phg-headquarters-landmarks';
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x3b444f, roughness: 0.85, metalness: 0.25 });
+    const radarMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4, metalness: 0.8 });
+    const cyanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    // Concrete Command Bunker & Dish at (23, 0, -39)
+    const bunker = new THREE.Group();
+    bunker.position.set(23, 0, -39);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 3.2), concreteMat);
+    body.position.y = 1.4;
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.8, 8), radarMat);
+    mast.position.y = 3.6;
+    const dish = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.6, 12), radarMat);
+    dish.rotation.x = Math.PI / 3;
+    dish.position.set(0, 4.4, 0.35);
+    bunker.add(body, mast, dish);
+    group.add(bunker);
+    this.addBoxCollider(23, -39, 2.2, 1.7, 4.6);
+
+    // Helipad Perimeter Beacon Pylon at (-21, 0, 38)
+    const pylon = new THREE.Group();
+    pylon.position.set(-21, 0, 38);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.6, 1.4), concreteMat);
+    post.position.y = 1.8;
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), cyanMat);
+    lamp.position.y = 3.95;
+    pylon.add(post, lamp);
+    group.add(pylon);
+    this.addBoxCollider(-21, 38, 1.0, 1.0, 4.1);
+
+    this.addReferenceObject(group);
+  }
+
+  buildPhgDerailedProps() {
+    // Predator: Hunting Grounds — Derailed: Overturned armored freight car & railway signal gantry.
+    const group = new THREE.Group();
+    group.name = 'phg-derailed-landmarks';
+    const rustMat = new THREE.MeshStandardMaterial({ color: 0x5c3a28, roughness: 0.78, metalness: 0.55 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.52, metalness: 0.78 });
+    const signalMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+    // Tilted Derailed Freight Wagon at (22, 0, -40)
+    const car = new THREE.Group();
+    car.position.set(22, 0, -40);
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.4, 2.2), rustMat);
+    hull.position.y = 1.3;
+    hull.rotation.z = 0.22;
+    car.add(hull);
+    group.add(car);
+    this.addBoxCollider(22, -40, 2.3, 1.3, 2.8);
+
+    // Broken Railway Signal Gantry at (-22, 0, 39)
+    const gantry = new THREE.Group();
+    gantry.position.set(-22, 0, 39);
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.9, 4.6, 0.9), steelMat);
+    pole.position.y = 2.3;
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.1, 0.55), signalMat);
+    lamp.position.set(0.55, 4.1, 0);
+    gantry.add(pole, lamp);
+    group.add(gantry);
+    this.addBoxCollider(-22, 39, 1.0, 1.0, 4.6);
+
+    this.addReferenceObject(group);
+  }
+
+  buildAlphaCentauri3Props() {
+    // Alien vs Predator: The Last of His Clan (Game Boy, 1993) — Alpha Centauri 3 Bio-Dome & Reactor Core.
+    const group = new THREE.Group();
+    group.name = 'alpha-centauri3-landmarks';
+    const alloyMat = new THREE.MeshStandardMaterial({ color: 0x2f2547, roughness: 0.44, metalness: 0.78 });
+    const domeMat = new THREE.MeshStandardMaterial({ color: 0x4c3a75, roughness: 0.25, metalness: 0.45 });
+    const violetMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa });
+
+    // Breached Colonial Bio-Dome at (23, 0, -40)
+    const dome = new THREE.Group();
+    dome.position.set(23, 0, -40);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.3, 1.2, 12), alloyMat);
+    ring.position.y = 0.6;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(2.05, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), domeMat);
+    cap.position.y = 1.2;
+    dome.add(ring, cap);
+    group.add(dome);
+    this.addBoxCollider(23, -40, 2.2, 2.2, 3.2);
+
+    // Overheating Colony Fusion Pillar at (-21, 0, 38)
+    const core = new THREE.Group();
+    core.position.set(-21, 0, 38);
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.1, 4.0, 10), alloyMat);
+    pillar.position.y = 2.0;
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.1, 8, 18), violetMat);
+    halo.rotation.x = Math.PI / 2;
+    halo.position.y = 2.8;
+    core.add(pillar, halo);
+    group.add(core);
+    this.addBoxCollider(-21, 38, 1.3, 1.3, 4.0);
+
+    this.addReferenceObject(group);
+  }
 }

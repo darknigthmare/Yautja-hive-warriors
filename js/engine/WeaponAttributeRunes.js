@@ -62,6 +62,26 @@ export const WEAPON_ATTRIBUTE_RUNES = deepFreeze([
     tone: 'cyan',
     summary: '+25 % dégâts de mêlée contre Synthétiques/Working Joes et arc de perturbation.',
     effects: { syntheticDamageMult: 1.25, stunSeconds: 0.45 }
+  },
+  {
+    id: 'acid_proof_alloy',
+    name: 'ALLIAGE DLEX ANTI-ACIDE',
+    shortLabel: 'ALLIAGE DLEX',
+    iconId: 'shield',
+    cost: 4200,
+    tone: 'amber',
+    summary: '+30 % résistance aux projections d’acide et +12 % dégâts contre xénomorphes.',
+    effects: { acidResistanceBonus: 0.30, xenoDamageMult: 1.12 }
+  },
+  {
+    id: 'vampiric_trophy_edge',
+    name: 'TRANCHANT DU SANG-MARQUÉ',
+    shortLabel: 'SANG-MARQUÉ',
+    iconId: 'honor_code',
+    cost: 5000,
+    tone: 'crimson',
+    summary: 'Chaque frappe de mêlée régénère +12 PV et +8 endurance (hors opérations stratégiques).',
+    effects: { healOnHit: 12, staminaOnHit: 8 }
   }
 ]);
 
@@ -153,6 +173,23 @@ export function applyWeaponRuneHit({
     statusApplied = 'ionic';
     if (pos) particles?.emitIonicArc?.(pos, 10);
     audio?.playIonicRuneArc?.();
+  } else if (rune.id === 'acid_proof_alloy') {
+    if (targetKind === 'xenomorph' && Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.xenoDamageMult - 1));
+    }
+    statusApplied = 'dlex';
+    if (pos) particles?.emitSparks?.(pos, 8);
+    audio?.playWristbladeClash?.();
+  } else if (rune.id === 'vampiric_trophy_edge') {
+    if (Number.isFinite(player.hp) && Number.isFinite(player.maxHp)) {
+      player.hp = Math.min(player.maxHp, player.hp + rune.effects.healOnHit);
+    }
+    if (Number.isFinite(player.stamina) && Number.isFinite(player.maxStamina)) {
+      player.stamina = Math.min(player.maxStamina, player.stamina + rune.effects.staminaOnHit);
+    }
+    statusApplied = 'siphon';
+    if (pos) particles?.emitYautjaPhosphorBlood?.(pos, 6);
+    audio?.playHealthPickup?.();
   }
 
   return { runeId: rune.id, bonusDamage, statusApplied };

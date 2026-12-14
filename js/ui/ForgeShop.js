@@ -25,7 +25,7 @@ export class ForgeShop {
     let storage; try { storage = globalThis.localStorage; } catch { /* Private browsing can deny storage access. */ }
     this.honorLedger = new HonorLedger({ storage, earned: Math.floor(readStoredNumber('yautja_total_kos') * 100), spent: Math.floor(this.upgrades.spentHonor) });
     this.restorePurchasedUpgrades();
-    if (!['#00d2ff', '#ff1a1a', '#39ff14'].includes(this.upgrades.laserColor)) this.upgrades.laserColor = DEFAULT_UPGRADES.laserColor;
+    if (!['#00d2ff', '#ff1a1a', '#39ff14', '#f59e0b', '#a855f7'].includes(this.upgrades.laserColor)) this.upgrades.laserColor = DEFAULT_UPGRADES.laserColor;
     this.shopModal = document.getElementById('forge-modal');
     document.addEventListener('ui-screen-change', event => {
       if (event.detail.screen === 'forge-modal') this.render();
@@ -98,7 +98,7 @@ export class ForgeShop {
     const notice = this.renderSaveStatus();
     const balanceEl = document.getElementById('forge-honor-balance');
     if (balanceEl) balanceEl.textContent = notice.blocked ? 'À RÉCUPÉRER' : `${balance.toLocaleString('fr-FR')} PTS`;
-    for (const [type, id] of [['hp', 'btn-buy-hp'], ['damage', 'btn-buy-dmg']]) {
+    for (const [type, id] of [['hp', 'btn-buy-hp'], ['damage', 'btn-buy-dmg'], ['plasma', 'btn-buy-plasma']]) {
       const btn = document.getElementById(id);
       if (!btn) continue;
       const level = this.upgrades[`${type}Level`];
@@ -109,7 +109,7 @@ export class ForgeShop {
       btn.title = notice.blocked ? 'La sauvegarde d’honneur doit être relue avant un achat'
         : balance < cost ? `Il manque ${(cost - balance).toLocaleString('fr-FR')} points d’honneur` : 'Acheter cette amélioration';
     }
-    for (const [color, id] of [['#00d2ff', 'btn-laser-cyan'], ['#ff1a1a', 'btn-laser-red'], ['#39ff14', 'btn-laser-green']]) {
+    for (const [color, id] of [['#00d2ff', 'btn-laser-cyan'], ['#ff1a1a', 'btn-laser-red'], ['#39ff14', 'btn-laser-green'], ['#f59e0b', 'btn-laser-amber'], ['#a855f7', 'btn-laser-violet']]) {
       const btn = document.getElementById(id);
       if (btn) btn.setAttribute('aria-pressed', String(color === this.upgrades.laserColor));
     }
@@ -177,7 +177,7 @@ export class ForgeShop {
     this.save();
   }
   selectLaserColor(colorHex) {
-    if (!['#00d2ff', '#ff1a1a', '#39ff14'].includes(colorHex)) return;
+    if (!['#00d2ff', '#ff1a1a', '#39ff14', '#f59e0b', '#a855f7'].includes(colorHex)) return;
     this.upgrades.laserColor = colorHex;
     this.save();
     window.game?.ui.showAnnouncement('Couleur du laser enregistrée.');
@@ -188,8 +188,11 @@ export class ForgeShop {
     player.hp += hpBonus;
     const damageMultiplier = 1 + this.upgrades.damageLevel * 0.25;
     player.meleeDamage *= damageMultiplier;
-    player.plasmaDamage *= damageMultiplier;
+    player.plasmaDamage *= damageMultiplier * (1 + (this.upgrades.plasmaLevel ?? 0) * 0.20);
     player.equippedWeaponRuneId = readEquippedWeaponRune(this.honorLedger);
     player.equippedWeaponRune = resolveActiveWeaponRune(player, { isBattleSimulation });
+    if (player.equippedWeaponRune?.effects?.acidResistanceBonus) {
+      player.acidResistance = Math.min(0.85, (player.acidResistance || 0) + player.equippedWeaponRune.effects.acidResistanceBonus);
+    }
   }
 }

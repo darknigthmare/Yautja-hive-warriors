@@ -135,6 +135,18 @@ export const LOADING_LORE = Object.freeze({
   bloodshed_arena_underground: { tag: 'BLOODSHED · FOSSE CLANDESTINE · ADAPTATION', lines: [
     'Projecteurs rouges, cages d’acier et braseros : dans l’arène clandestine, seul le plus fort quitte la fosse.',
     'Inspiré de l’arène de Bloodshed (Marvel). La géométrie des six secteurs et le duel contre le Roi Grendel sont adaptés.'] },
+  phg_airstrip_jungle: { tag: 'AIRSTRIP · PISTE CLANDESTINE · ADAPTATION', lines: [
+    'La tour de contrôle en tôle veille sur une piste envahie par la boue et les dépôts de carburant.',
+    'Adaptation jouable inspirée de la carte Airstrip (Predator: Hunting Grounds).'] },
+  phg_headquarters_compound: { tag: 'HEADQUARTERS · QG FORTIFIÉ · ADAPTATION', lines: [
+    'Tours radar, bunkers de béton et héliport : le périmètre militaire est verrouillé sous la brume.',
+    'Adaptation jouable inspirée de Headquarters (Predator: Hunting Grounds).'] },
+  phg_derailed_trainyard: { tag: 'DERAILED · CONVOI DÉRAILLÉ · ADAPTATION', lines: [
+    'Les wagons blindés éventrés barrent la gorge. Quelque chose de fou rôde entre les rails tordus.',
+    'Adaptation jouable inspirée de Derailed (PHG) avec le duel crossover contre le Mad Predator (Capcom 1994).'] },
+  alpha_centauri_3_colony: { tag: 'ALPHA CENTAURI 3 · AVP 1993 · ADAPTATION', lines: [
+    'Dômes coloniaux éventrés sous un ciel violet : le dernier chasseur du clan s’avance vers la Reine.',
+    'Hommage jouable à Alien vs Predator: The Last of His Clan (Game Boy, 1993).'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

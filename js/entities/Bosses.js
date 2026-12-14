@@ -441,6 +441,7 @@ export class BossManager {
         if (charge.kind === 'leap' && boss.pattern?.mechanic === 'landing-aftershock') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .65, radius: 7, innerRadius: 0, damage: 55, color: 0xffb36b });
         if (charge.kind === 'charge' && boss.pattern?.mechanic === 'warlord-shockwave') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 7.5, innerRadius: 0, damage: 55, color: 0xf59e0b });
         if (charge.kind === 'leap' && boss.pattern?.mechanic === 'regenerative-pounce') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .4, radius: 6.5, innerRadius: 0, damage: 50, color: 0xf43f5e });
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'berserk-twin-flurry') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .42, radius: 7.0, innerRadius: 0, damage: 58, color: 0xef4444 });
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -1271,6 +1272,59 @@ export class BossManager {
     return group;
   }
 
+  /* === ALIEN VS. PREDATOR (CAPCOM ARCADE 1994): Mad Predator Berserk Boss Mesh === */
+
+  buildMadPredatorMesh(scale = 3.0) {
+    const group = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0x4b2824, roughness: 0.62, metalness: 0.2 });
+    const armorMat = new THREE.MeshStandardMaterial({ color: 0x26171a, roughness: 0.35, metalness: 0.85 });
+    const crimsonMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.94 });
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.48, metalness: 0.12 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.48 * scale, 1.85 * scale, 1.0 * scale), armorMat);
+    torso.position.y = 2.35 * scale;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.82 * scale, 0.94 * scale, 0.9 * scale), skinMat);
+    head.position.set(0, 3.5 * scale, 0.18 * scale);
+    group.add(head);
+
+    // Cracked half bio-mask & glowing berserk optic
+    const halfMask = new THREE.Mesh(new THREE.BoxGeometry(0.46 * scale, 0.72 * scale, 0.34 * scale), armorMat);
+    halfMask.position.set(-0.22 * scale, 3.55 * scale, 0.52 * scale);
+    group.add(halfMask);
+
+    const optic = new THREE.Mesh(new THREE.SphereGeometry(0.09 * scale, 8, 8), crimsonMat);
+    optic.position.set(0.2 * scale, 3.6 * scale, 0.65 * scale);
+    group.add(optic);
+
+    [-0.96, 0.96].forEach(ax => {
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.36 * scale, 8, 8), boneMat);
+      pauldron.position.set(ax * scale, 3.12 * scale, 0.04 * scale);
+      group.add(pauldron);
+
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.42 * scale, 1.45 * scale, 0.44 * scale), skinMat);
+      arm.position.set(ax * scale, 2.2 * scale, 0.08 * scale);
+      group.add(arm);
+
+      const glaive = new THREE.Mesh(new THREE.BoxGeometry(0.08 * scale, 1.68 * scale, 0.24 * scale), bladeMat);
+      glaive.position.set(ax * 1.12 * scale, 1.88 * scale, 0.54 * scale);
+      group.add(glaive);
+    });
+
+    [-0.45, 0.45].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5 * scale, 1.88 * scale, 0.54 * scale), armorMat);
+      leg.position.set(lx * scale, 0.94 * scale, 0);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -1590,6 +1644,9 @@ export class BossManager {
     }
     if (type === 'kalisk_apex_boss') {
       return this.buildKaliskApexMesh(2.8);
+    }
+    if (type === 'mad_predator_boss') {
+      return this.buildMadPredatorMesh(3.0);
     }
 
     const group = new THREE.Group();

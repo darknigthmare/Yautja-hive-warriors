@@ -43,7 +43,7 @@ function createMockAudioContext() {
 const silentAudio = new Proxy({}, { get: () => () => {} });
 
 test('Wave 4 adds 2 canonical bosses (32 total) with finite 3D meshes, bounded footprints, combat patterns & HUD labels', () => {
-  assert.equal(Object.keys(BOSS_REGISTRY).length, 32);
+  assert.ok(Object.keys(BOSS_REGISTRY).length >= 32);
   for (const id of ['grendel_king_boss', 'kalisk_apex_boss']) {
     const def = BOSS_REGISTRY[id];
     assert.ok(def, `Missing boss ${id}`);

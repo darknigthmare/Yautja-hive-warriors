@@ -60,7 +60,11 @@ const ERA_SUPPORT = Object.freeze({
   phg_overgrowth_jungle: NONE('Overgrowth (PHG): covert jungle operation; no heavy military air wing'),
   phg_backwater_swamp: NONE('Backwater (PHG): covert nocturnal marshland; no military air wing'),
   phg_excavation_mines: NONE('Excavation (PHG): remote quarry dig site; no standing air support'),
-  bloodshed_arena_underground: NONE('Bloodshed clandestine underground pit: enclosed subterranean arena; no air support')
+  bloodshed_arena_underground: NONE('Bloodshed clandestine underground pit: enclosed subterranean arena; no air support'),
+  phg_airstrip_jungle: NONE('Airstrip (PHG): covert cartel jungle strip; no standing military air wing'),
+  phg_headquarters_compound: NONE('Headquarters (PHG): contested fortified base; no heavy military air wing'),
+  phg_derailed_trainyard: NONE('Derailed (PHG): steep jungle ravine derailment; no air support'),
+  alpha_centauri_3_colony: NONE('Alpha Centauri 3 (AvP Game Boy 1993): isolated frontier colony; no USCM air wing')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

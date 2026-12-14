@@ -447,6 +447,66 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1360, maxHp: 1360, moveSpeed: 15.6, meleeDamage: 180, plasmaDamage: 280, plasmaEnergyCost: 21 },
     weapons: { uniqueAbility: 'Musou: Courroux de la Matriarche' },
     colors: { skin: 0x6c4c48, armor: 0x4a192c, mask: 0x9c5a6c, plasma: 0xe11d48, dreads: 0x17080e }
+  },
+  {
+    id: 'bionic_predator',
+    name: 'BIONIC (HUNTING GROUNDS)',
+    classTag: 'AUGMENTÉ CYBERNÉTIQUE',
+    icon: 'hunter_bionic_phg',
+    lore: 'Classe DLC Bionic de Predator: Hunting Grounds, au châssis cybernétique renforcé et à l’optique intégrée. Précision soutenue au plasma et lames à haute cadence.',
+    stats: { hp: 1180, maxHp: 1180, moveSpeed: 18.0, meleeDamage: 156, plasmaDamage: 285, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Surtension Cybernétique' },
+    colors: { skin: 0x606b74, armor: 0x1e293b, mask: 0x94a3b8, plasma: 0x06b6d4, dreads: 0x0f172a }
+  },
+  {
+    id: 'emissary_predator',
+    name: 'EMISSARY (HUNTING GROUNDS)',
+    classTag: 'ÉMISSAIRE TACTIQUE',
+    icon: 'hunter_emissary_phg',
+    lore: 'Classe DLC Emissary de Predator: Hunting Grounds, inspirée des chasseurs en armure tactique militaire. Contrôle de secteur, Combistick et mines.',
+    stats: { hp: 1200, maxHp: 1200, moveSpeed: 17.4, meleeDamage: 158, plasmaDamage: 265, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Barrage de l’Émissaire' },
+    colors: { skin: 0x6a6e58, armor: 0x36402a, mask: 0x64754e, plasma: 0x84cc16, dreads: 0x141810 }
+  },
+  {
+    id: 'oni_predator',
+    name: 'ONI (HUNTING GROUNDS)',
+    classTag: 'DÉMON DE GUERRE ONI',
+    icon: 'hunter_oni_phg',
+    lore: 'Classe DLC Oni de Predator: Hunting Grounds, distincte du Samurai PHG et du chasseur 1609 de Killer of Killers. Masque démoniaque cornu, katana et shuriken.',
+    stats: { hp: 1100, maxHp: 1100, moveSpeed: 18.8, meleeDamage: 162, plasmaDamage: 250, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Fureur du Démon Oni' },
+    colors: { skin: 0x733a36, armor: 0x3b1212, mask: 0x991b1b, plasma: 0xef4444, dreads: 0x140606 }
+  },
+  {
+    id: 'hornhead_predator',
+    name: 'HORNHEAD (LIFE AND DEATH)',
+    classTag: 'CHEF DE CLAN CORNU',
+    icon: 'hunter_hornhead_dh',
+    lore: 'Chef de clan Yautja d’Aliens vs. Predator: Life and Death (Dark Horse), reconnaissable à son bio-masque orné de cornes rituelles et à son commandement sur LV-223.',
+    stats: { hp: 1260, maxHp: 1260, moveSpeed: 16.8, meleeDamage: 168, plasmaDamage: 275, plasmaEnergyCost: 19 },
+    weapons: { uniqueAbility: 'Musou: Charge du Chef Cornu' },
+    colors: { skin: 0x755c44, armor: 0x452d19, mask: 0xb47b3a, plasma: 0xd97706, dreads: 0x170f08 }
+  },
+  {
+    id: 'lasershot_predator',
+    name: 'LASERSHOT (HOMMAGE KENNER / NECA)',
+    classTag: 'CHEF CYBER-VISEUR',
+    icon: 'hunter_lasershot_kenner',
+    lore: 'Chef de clan cybernétique issu de la lignée hommage Kenner / NECA documentée dans Yautja_Base. Optique de visée électronique, Combistick et tir plasma de précision.',
+    stats: { hp: 1160, maxHp: 1160, moveSpeed: 17.6, meleeDamage: 154, plasmaDamage: 305, plasmaEnergyCost: 14 },
+    weapons: { uniqueAbility: 'Musou: Verrouillage Orbital Lasershot' },
+    colors: { skin: 0x627380, armor: 0x1d3557, mask: 0x60a5fa, plasma: 0x3b82f6, dreads: 0x0c1624 }
+  },
+  {
+    id: 'capcom_warrior_predator',
+    name: 'PREDATOR WARRIOR (CAPCOM ARCADE 1994)',
+    classTag: 'COMBATTANT D’ARCADE 94',
+    icon: 'hunter_capcom_warrior',
+    lore: 'Combattant Yautja jouable du classique arcade Alien vs. Predator (Capcom, 1994). Combos aériens au Combistick, Smart-Disc et cadence offensive soutenue.',
+    stats: { hp: 1150, maxHp: 1150, moveSpeed: 18.6, meleeDamage: 164, plasmaDamage: 265, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Cyclone d’Arcade 1994' },
+    colors: { skin: 0x6e7c58, armor: 0x1e3a2f, mask: 0x52b788, plasma: 0x10b981, dreads: 0x0d1914 }
   }
 ];
 

@@ -971,6 +971,11 @@ class GameApp {
       if (cost > 0) this.ui.showAnnouncement('⚔️ DÉGÂTS DÉVASTATEURS BOOSTÉS !');
     });
 
+    document.getElementById('btn-buy-plasma')?.addEventListener('click', () => {
+      const cost = this.forge.buyUpgrade('plasma');
+      if (cost > 0) this.ui.showAnnouncement('⚡ SURCHARGE PLASMA FORGÉE (+20% PUISSANCE) !');
+    });
+
     document.getElementById('btn-laser-cyan').addEventListener('click', () => {
       this.forge.selectLaserColor('#00d2ff');
       if (this.player) this.player.setLaserColor(0x00d2ff);
@@ -984,6 +989,16 @@ class GameApp {
     document.getElementById('btn-laser-green').addEventListener('click', () => {
       this.forge.selectLaserColor('#39ff14');
       if (this.player) this.player.setLaserColor(0x39ff14);
+    });
+
+    document.getElementById('btn-laser-amber')?.addEventListener('click', () => {
+      this.forge.selectLaserColor('#f59e0b');
+      if (this.player) this.player.setLaserColor(0xf59e0b);
+    });
+
+    document.getElementById('btn-laser-violet')?.addEventListener('click', () => {
+      this.forge.selectLaserColor('#a855f7');
+      if (this.player) this.player.setLaserColor(0xa855f7);
     });
 
     // Hotkeys
@@ -5700,6 +5715,7 @@ class GameApp {
         else if (bType === 'hold_predalien') bossTitle = 'PREDALIEN DE LA CALE (CRÉATION)';
         else if (bType === 'grendel_king_boss') bossTitle = 'ROI GRENDEL — SEIGNEUR D’ARÈNE (KILLER OF KILLERS 2025)';
         else if (bType === 'kalisk_apex_boss') bossTitle = 'KALISK — PRÉDATEUR APEX DE GENNA (BADLANDS 2025)';
+        else if (bType === 'mad_predator_boss') bossTitle = 'MAD PREDATOR — CHASSEUR ENRAGÉ (CAPCOM ARCADE 1994)';
 
         this.ui.showAnnouncement(`👑 SURGISSEMENT DU BOSS APEX : ${bossTitle} !`);
         // Shift Morale towards Hive (-25%) upon Apex Boss appearance

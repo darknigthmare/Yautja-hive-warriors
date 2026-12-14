@@ -47,7 +47,13 @@ const extendedStyles = {
   valkyrie_predator: ['winged_raider', 4, .056, .060, .92, .15, .10, .96, 1.07, 1.12, 3.6, 20, 18, 2.5, 1.04, true, 'Aggressive aerial-charge axe strikes consume stamina rapidly.'],
   pirate_predator: ['corsair_cutlass', 5, .044, .054, .84, .12, .08, .88, 1.00, 1.05, 2.9, 16, 20, 2.1, 1.07, false, 'Fast boarding slashes trade heavy stagger for relentless mobility.'],
   lord_predator: ['ancient_hierarch', 4, .076, .068, 1.02, .18, .11, 1.06, 1.12, 1.17, 4.2, 23, 16, 2.9, .96, true, 'Ceremonial BG-386 lord strikes carry high stamina cost and long recovery.'],
-  big_mama_predator: ['matriarch_titan', 3, .102, .084, 1.16, .21, .12, 1.20, 1.13, 1.25, 4.9, 28, 14, 3.6, .92, true, 'Towering matriarch power swings demand deliberate timing against flanks.']
+  big_mama_predator: ['matriarch_titan', 3, .102, .084, 1.16, .21, .12, 1.20, 1.13, 1.25, 4.9, 28, 14, 3.6, .92, true, 'Towering matriarch power swings demand deliberate timing against flanks.'],
+  bionic_predator: ['cyber_augment', 5, .048, .056, .88, .14, .09, .91, 1.03, 1.09, 3.2, 18, 19, 2.2, 1.05, false, 'Cybernetic precision strikes rely on energy pacing during long crowds.'],
+  emissary_predator: ['tactical_emissary', 4, .058, .060, .93, .15, .10, .96, 1.05, 1.10, 3.5, 19, 18, 2.4, 1.02, false, 'Balanced military-plate kit trades extreme burst for steady zone control.'],
+  oni_predator: ['demon_blade', 5, .039, .048, .80, .11, .08, .86, 1.04, 1.11, 3.3, 19, 19, 2.3, 1.07, false, 'Ferocious Oni katana flurries expose narrow guard recovery windows.'],
+  hornhead_predator: ['horned_patriarch', 4, .068, .064, .97, .17, .10, 1.02, 1.09, 1.15, 3.9, 22, 17, 2.7, .99, true, 'Heavy LV-223 clan-leader thrusts require deliberate spacing on recovery.'],
+  lasershot_predator: ['target_director', 4, .054, .058, .91, .15, .10, .95, 1.04, 1.08, 3.3, 18, 19, 2.3, 1.03, false, 'Precision targeting chassis excels at mid-range control over heavy brawls.'],
+  capcom_warrior_predator: ['arcade_brawler', 5, .045, .058, .86, .13, .09, .90, 1.08, 1.12, 3.2, 18, 20, 2.1, 1.06, false, 'Relentless 1994 arcade spear combos drain stamina under prolonged crowd pressure.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

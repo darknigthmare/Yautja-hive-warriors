@@ -83,7 +83,15 @@ const PROFILE_DEFINITIONS = {
   // Predator: Hunting Grounds — Excavation stepped quarry crusher, ore hoppers & catwalks.
   phg_excavation_mines: ['buildPhgExcavationProps', 'buildIndustrialCatwalks', 'buildElectricalTransformers', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
   // Marvel Bloodshed — Clandestine underground fighting pit, iron cage posts & warlord braziers.
-  bloodshed_arena_underground: ['buildBloodshedArenaProps', 'buildShrineOfTheAncients', 'buildElectricFloorGrids', 'buildTacticalCoverObstacles']
+  bloodshed_arena_underground: ['buildBloodshedArenaProps', 'buildShrineOfTheAncients', 'buildElectricFloorGrids', 'buildTacticalCoverObstacles'],
+  // Predator: Hunting Grounds — Airstrip runway control tower, corrugated hangar & fuel drums.
+  phg_airstrip_jungle: ['buildPhgAirstripProps', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Predator: Hunting Grounds — Headquarters fortified radar bunker, catwalks & transformers.
+  phg_headquarters_compound: ['buildPhgHeadquartersProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildElectricalTransformers', 'buildTacticalCoverObstacles'],
+  // Predator: Hunting Grounds — Derailed crashed freight wagon, signal gantry & explosive fuel drums.
+  phg_derailed_trainyard: ['buildPhgDerailedProps', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Game Boy (1993) — Alpha Centauri 3 colonial bio-domes, blast doors & Queen hive resin.
+  alpha_centauri_3_colony: ['buildAlphaCentauri3Props', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildBiomechanicalWallResin', 'buildEggNurseries']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

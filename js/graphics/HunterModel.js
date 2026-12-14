@@ -383,6 +383,18 @@ export function buildHunterModel(owner) {
         add(head, taperedSweep([[side * 0.11, -0.14, 0.17], [side * 0.16, -0.20, 0.26], [side * 0.13, -0.24, 0.30]], [0.024, 0.018, 0.004], { longitudinal: 12, radial: 8 }), bone);
       }
     }
+    if (id === 'bionic_predator' || id === 'lasershot_predator') {
+      add(head, new THREE.CylinderGeometry(0.044, 0.044, 0.06, 12), metal, [0.085, 0.05, 0.195], [1, 1, 1], [Math.PI / 2, 0, 0]);
+      add(head, sphere(12, 10), light, [0.085, 0.05, 0.228], [0.026, 0.026, 0.014]);
+    }
+    if (id === 'emissary_predator' || id === 'capcom_warrior_predator') {
+      add(head, plateGeometry([[-0.16, 0.02], [0, 0.07], [0.16, 0.02], [0.13, -0.03], [-0.13, -0.03]], 0.015, 0.004), dark, [0, 0.115, 0.185]);
+    }
+    if (id === 'oni_predator' || id === 'hornhead_predator') {
+      for (const side of [-1, 1]) {
+        add(head, taperedSweep([[side * 0.12, 0.14, 0.08], [side * 0.22, 0.25, 0.12], [side * 0.24, 0.31, 0.18]], [0.032, 0.022, 0.004], { longitudinal: 14, radial: 8 }), bone);
+      }
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {

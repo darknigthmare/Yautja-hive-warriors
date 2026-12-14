@@ -1187,6 +1187,114 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <polygon points="150,96 126,104 128,112 152,105" fill="#1f0511" stroke="#fda4af" stroke-width="1.2"/>
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#e11d48" stroke-width="1.5" opacity="0.52"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fda4af" text-anchor="middle" letter-spacing="3">BIG MAMA · CLAN</text>
+  </svg>`,
+
+  bionic_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Bionic Predator Hunting Grounds">
+    <defs>
+      <radialGradient id="bn-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0f2936"/><stop offset="60%" stop-color="#08161f"/><stop offset="100%" stop-color="#02070a"/>
+      </radialGradient>
+      <linearGradient id="bn-chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#bn-bg)" rx="12"/>
+    <polygon points="120,34 158,54 166,98 150,150 120,178 90,150 74,98 82,54" fill="url(#bn-chrome)" stroke="#06b6d4" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#0f172a" stroke="#06b6d4" stroke-width="1.2"/>
+    <circle cx="140" cy="104" r="13" fill="#083344" stroke="#22d3ee" stroke-width="2.2"/><circle cx="140" cy="104" r="5" fill="#67e8f9"/>
+    <line x1="120" y1="36" x2="120" y2="176" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#06b6d4" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#67e8f9" text-anchor="middle" letter-spacing="3">BIONIC · PHG</text>
+  </svg>`,
+
+  emissary_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Emissary Predator Hunting Grounds">
+    <defs>
+      <radialGradient id="em-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#222b18"/><stop offset="60%" stop-color="#11170c"/><stop offset="100%" stop-color="#050803"/>
+      </radialGradient>
+      <linearGradient id="em-olive" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a3b18a"/><stop offset="50%" stop-color="#586944"/><stop offset="100%" stop-color="#242e1b"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#em-bg)" rx="12"/>
+    <polygon points="120,38 158,56 166,100 148,150 120,178 92,150 74,100 82,56" fill="url(#em-olive)" stroke="#84cc16" stroke-width="1.8"/>
+    <rect x="84" y="92" width="72" height="18" rx="3" fill="#0f172a" stroke="#bef264" stroke-width="1.4"/>
+    <line x1="94" y1="101" x2="146" y2="101" stroke="#84cc16" stroke-width="2" opacity="0.8"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#84cc16" stroke-width="1.5" opacity="0.5"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bef264" text-anchor="middle" letter-spacing="3">EMISSARY · PHG</text>
+  </svg>`,
+
+  oni_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Oni Predator Hunting Grounds">
+    <defs>
+      <radialGradient id="on-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#450a0a"/><stop offset="60%" stop-color="#210404"/><stop offset="100%" stop-color="#080101"/>
+      </radialGradient>
+      <linearGradient id="on-lacq" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#dc2626"/><stop offset="50%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#240707"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#on-bg)" rx="12"/>
+    <path d="M84 56 Q62 24 78 12 Q94 34 102 48 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+    <path d="M156 56 Q178 24 162 12 Q146 34 138 48 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+    <polygon points="120,38 158,56 166,100 148,150 120,178 92,150 74,100 82,56" fill="url(#on-lacq)" stroke="#f87171" stroke-width="1.9"/>
+    <polygon points="90,94 115,104 112,113 88,104" fill="#fbbf24" stroke="#ffffff" stroke-width="0.9"/>
+    <polygon points="150,94 125,104 128,113 152,104" fill="#fbbf24" stroke="#ffffff" stroke-width="0.9"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#ef4444" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fca5a5" text-anchor="middle" letter-spacing="3">ONI · PHG</text>
+  </svg>`,
+
+  hornhead_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Hornhead Predator Life and Death">
+    <defs>
+      <radialGradient id="hh-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#38210d"/><stop offset="60%" stop-color="#1b0f06"/><stop offset="100%" stop-color="#080401"/>
+      </radialGradient>
+      <linearGradient id="hh-bronze" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fcd34d"/><stop offset="50%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#hh-bg)" rx="12"/>
+    <polygon points="82,62 42,18 68,68" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <polygon points="158,62 198,18 172,68" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <polygon points="120,38 158,58 166,100 148,150 120,178 92,150 74,100 82,58" fill="url(#hh-bronze)" stroke="#f59e0b" stroke-width="1.9"/>
+    <polygon points="92,98 114,104 112,112 90,106" fill="#1c0d04" stroke="#fde68a" stroke-width="1.2"/>
+    <polygon points="148,98 126,104 128,112 150,106" fill="#1c0d04" stroke="#fde68a" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#d97706" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fde68a" text-anchor="middle" letter-spacing="3">HORNHEAD · LV223</text>
+  </svg>`,
+
+  lasershot_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Lasershot Clan Leader Kenner NECA">
+    <defs>
+      <radialGradient id="ls-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#132547"/><stop offset="60%" stop-color="#091326"/><stop offset="100%" stop-color="#02050c"/>
+      </radialGradient>
+      <linearGradient id="ls-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#93c5fd"/><stop offset="50%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ls-bg)" rx="12"/>
+    <polygon points="120,34 158,54 166,98 150,150 120,178 90,150 74,98 82,54" fill="url(#ls-blue)" stroke="#60a5fa" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#0c1933" stroke="#93c5fd" stroke-width="1.2"/>
+    <circle cx="142" cy="102" r="14" fill="#1e1b4b" stroke="#f43f5e" stroke-width="2.2"/><circle cx="142" cy="102" r="6" fill="#fb7185"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#93c5fd" text-anchor="middle" letter-spacing="3">LASERSHOT · CLAN</text>
+  </svg>`,
+
+  capcom_warrior_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Predator Warrior Capcom Arcade 1994">
+    <defs>
+      <radialGradient id="cw-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0f2e24"/><stop offset="60%" stop-color="#071813"/><stop offset="100%" stop-color="#020806"/>
+      </radialGradient>
+      <linearGradient id="cw-jade" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a7f3d0"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#064e3b"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#cw-bg)" rx="12"/>
+    <polygon points="120,36 158,56 166,98 148,150 120,178 92,150 74,98 82,56" fill="url(#cw-jade)" stroke="#34d399" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#042f2e" stroke="#a7f3d0" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#042f2e" stroke="#a7f3d0" stroke-width="1.2"/>
+    <line x1="42" y1="194" x2="198" y2="38" stroke="#6ee7b7" stroke-width="2" opacity="0.45"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#10b981" stroke-width="1.5" opacity="0.5"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#6ee7b7" text-anchor="middle" letter-spacing="3">WARRIOR · CPS2 94</text>
   </svg>`
 };
 
@@ -2223,6 +2331,66 @@ export const BIOME_MINIATURE_ILLUSTRATIONS = {
     <polygon points="146,152 160,112 174,152" fill="#e8203c"/>
     <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#e8203c" stroke-width="1" opacity="0.5"/>
     <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fda4af" letter-spacing="2">BLOODSHED // CLANDESTINE IRON PIT</text>
+  </svg>`,
+
+  phg_airstrip_jungle: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Airstrip Jungle Runway Hunting Grounds">
+    <defs>
+      <linearGradient id="air-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#192b23"/><stop offset="55%" stop-color="#3c5446"/><stop offset="100%" stop-color="#0d1712"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#air-bg)"/>
+    <polygon points="84,170 134,110 186,110 236,170" fill="#475569" opacity="0.78"/>
+    <rect x="34" y="64" width="44" height="86" fill="#374151" stroke="#f5a623" stroke-width="1.3"/>
+    <rect x="28" y="50" width="56" height="18" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+    <circle cx="56" cy="42" r="4" fill="#f5a623"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f5a623" stroke-width="1" opacity="0.45"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fde68a" letter-spacing="2">AIRSTRIP // PHG CARTEL RUNWAY</text>
+  </svg>`,
+
+  phg_headquarters_compound: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Headquarters Fortified Compound Hunting Grounds">
+    <defs>
+      <linearGradient id="hq-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#15202b"/><stop offset="55%" stop-color="#2e4052"/><stop offset="100%" stop-color="#0a1016"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#hq-bg)"/>
+    <rect x="46" y="88" width="136" height="66" fill="#334155" stroke="#38bdf8" stroke-width="1.3"/>
+    <line x1="114" y1="54" x2="114" y2="88" stroke="#94a3b8" stroke-width="3"/>
+    <polygon points="100,56 128,46 122,64" fill="#cbd5e1"/>
+    <ellipse cx="242" cy="142" rx="42" ry="12" fill="none" stroke="#38bdf8" stroke-width="2"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.45"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#7dd3fc" letter-spacing="2">HEADQUARTERS // PHG BASTION</text>
+  </svg>`,
+
+  phg_derailed_trainyard: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Derailed Freight Ravine Hunting Grounds">
+    <defs>
+      <linearGradient id="drl-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#20241b"/><stop offset="55%" stop-color="#484737"/><stop offset="100%" stop-color="#11130e"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#drl-bg)"/>
+    <!-- Tilted Freight Car & Red Signal -->
+    <polygon points="48,140 176,112 184,144 56,164" fill="#5c3a28" stroke="#ef4444" stroke-width="1.4"/>
+    <line x1="242" y1="48" x2="242" y2="156" stroke="#64748b" stroke-width="4"/>
+    <circle cx="242" cy="60" r="6" fill="#ef4444"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#ef4444" stroke-width="1" opacity="0.45"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fca5a5" letter-spacing="2">DERAILED // PHG FREIGHT GORGE</text>
+  </svg>`,
+
+  alpha_centauri_3_colony: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Alpha Centauri 3 Colony AvP 1993">
+    <defs>
+      <linearGradient id="ac3-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#150f26"/><stop offset="55%" stop-color="#302252"/><stop offset="100%" stop-color="#080612"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#ac3-bg)"/>
+    <!-- Colonial Bio-Dome & Violet Fusion Core -->
+    <path d="M52 148 A58 50 0 0 1 168 148 Z" fill="#3b2c63" stroke="#a78bfa" stroke-width="1.6"/>
+    <rect x="218" y="68" width="34" height="82" fill="#231a3d" stroke="#c4b5fd" stroke-width="1.4"/>
+    <ellipse cx="235" cy="108" rx="22" ry="6" fill="none" stroke="#a78bfa" stroke-width="2"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#a78bfa" stroke-width="1" opacity="0.48"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#ddd6fe" letter-spacing="2">ALPHA CENTAURI 3 // LAST OF HIS CLAN</text>
   </svg>`
 };
 
