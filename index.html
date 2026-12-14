@@ -273,6 +273,12 @@
         </div>
 
         <div class="char-carousel-selector">
+          <div id="char-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les chasseurs par origine">
+            <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (30)</button>
+            <button type="button" class="filter-pill-btn" data-filter="film" aria-pressed="false">FILMS</button>
+            <button type="button" class="filter-pill-btn" data-filter="game" aria-pressed="false">JEUX</button>
+            <button type="button" class="filter-pill-btn" data-filter="comic" aria-pressed="false">COMICS &amp; ÉTENDU</button>
+          </div>
           <div class="carousel-list" id="char-list-buttons"></div>
         </div>
       </div>
@@ -299,6 +305,12 @@
         <button id="btn-reset-campaign-arc" class="btn-secondary">RÉINITIALISER UNIQUEMENT CET ARC</button>
         <p id="operation-provenance" class="operation-provenance">Terrains et affrontements adaptés de la franchise.</p>
         <button id="btn-resume-operation" class="btn-secondary hidden">REPRENDRE L’OPÉRATION SAUVEGARDÉE</button>
+      </div>
+      <div id="level-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les terrains par continuité">
+        <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (40)</button>
+        <button type="button" class="filter-pill-btn" data-filter="predator" aria-pressed="false">PREDATOR</button>
+        <button type="button" class="filter-pill-btn" data-filter="alien" aria-pressed="false">ALIEN</button>
+        <button type="button" class="filter-pill-btn" data-filter="avp" aria-pressed="false">AVP &amp; ÉTENDU</button>
       </div>
       <div class="levels-grid" id="levels-grid-container"></div>
 
@@ -1732,14 +1744,18 @@
           <button aria-label="Fermer et revenir" id="btn-close-codex" class="btn-close">✕</button>
         </div>
         <div class="codex-nav-tabs">
-          <button class="codex-tab-btn active" data-tab="ranks">Chasseurs Yautja</button>
+          <button class="codex-tab-btn active" data-tab="ranks">Rangs &amp; Clans</button>
+          <button class="codex-tab-btn" data-tab="hunters">Chasseurs (30)</button>
           <button class="codex-tab-btn" data-tab="code">Chasse et honneur</button>
           <button class="codex-tab-btn" data-tab="xenomorphs">Cycle Alien</button>
           <button class="codex-tab-btn" data-tab="engineers">Organismes et technologies</button>
-          <button class="codex-tab-btn" data-tab="bosses">Grands Adversaires</button>
+          <button class="codex-tab-btn" data-tab="bosses">Grands Adversaires (32)</button>
           <button class="codex-tab-btn" data-tab="armory">Arsenal (36)</button>
-          <button class="codex-tab-btn" data-tab="atlas">Atlas des Terrains</button>
+          <button class="codex-tab-btn" data-tab="atlas">Atlas des Terrains (40)</button>
           <button class="codex-tab-btn" data-tab="yautja_base">Référentiel Yautja_Base</button>
+        </div>
+        <div class="codex-search-row">
+          <input id="codex-search-input" type="search" placeholder="Filtrer l’onglet actif (chasseur, boss, terrain, arme, fiche Yautja_Base)…" aria-label="Rechercher dans le Codex">
         </div>
         <div class="codex-body" id="codex-content-container">
           <!-- Populated dynamically via LoreCodex.js -->
@@ -1869,6 +1885,11 @@
           <div id="trophy-relics-grid" class="trophy-relics-grid"></div>
         </div>
 
+        <div id="trophy-leaderboard-section" class="trophy-leaderboard-section">
+          <h3 class="trophy-relics-heading">HALL DES RECORDS LOCAUX (RANGS D’HONNEUR S–C)</h3>
+          <div id="trophy-leaderboard-list" class="trophy-leaderboard-list"></div>
+        </div>
+
         <div class="trophies-list" id="trophies-container"></div>
       </div>
     </div>
@@ -1954,6 +1975,7 @@
       <div class="glass-panel modal-card end-game-card">
         <h1 id="end-title">VICTOIRE GLORIEUSE !</h1>
         <p id="end-subtitle">La Ruche Xenomorphe a été complètement anéantie dans l'honneur Yautja.</p>
+        <div id="end-hunt-grade" class="end-hunt-grade hidden" role="status" aria-live="polite"></div>
 
         <section id="battle-debrief" class="battle-debrief hidden" aria-label="Bilan des forces et des objectifs"></section>
         <div class="end-stats">

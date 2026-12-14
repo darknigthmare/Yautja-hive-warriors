@@ -29,6 +29,7 @@ export class ParticleSystem {
     this.steamMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
     this.cryoMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.72 });
     this.ionicMat = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+    this.finisherMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
   }
 
   emitBlood(pos, count = 12, isAcid = true) {
@@ -433,6 +434,25 @@ export class ParticleSystem {
     this.scene.add(core);
 
     this.addDecal([scorch, core], 7, 2.2);
+  }
+
+  emitSwapFinisherShockwave(pos, count = 18) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const angle = (i / Math.max(1, budget)) * Math.PI * 2;
+      const mat = i % 2 === 0 ? this.finisherMat : this.sparkMat;
+      const mesh = new THREE.Mesh(this.bloodGeo, mat);
+      mesh.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 0.8, 1.15, Math.sin(angle) * 0.8));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3(Math.cos(angle) * 14, 2.4 + Math.random() * 2.5, Math.sin(angle) * 14),
+        life: 0.52,
+        maxLife: 0.52,
+        noGravity: true
+      });
+    }
   }
 
   addDecal(meshes, hold, fade) {

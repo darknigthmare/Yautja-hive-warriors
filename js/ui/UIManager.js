@@ -8,6 +8,7 @@ import { PLAYABLE_HUNTERS_DATA } from '../data/charactersData.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
 import { getHunterIllustration, getBiomeIllustration, getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
 import { computeYautjaStanding } from '../engine/YautjaRankProgression.js';
+import { readHuntRecords } from '../engine/HuntLeaderboard.js';
 import {
   BOSS_TROPHY_RELICS,
   HUNT_CHALLENGES,
@@ -23,7 +24,7 @@ import { debriefConsequences, combatReadabilityState } from './TacticalPresentat
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
 
 const bossDisplayNames = {
-  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER'
+  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA'
 };
 export const bossHUDLabel = boss => boss?.profileName ?? bossDisplayNames[boss?.type] ?? 'ADVERSAIRE';
 
@@ -311,17 +312,47 @@ export class UIManager {
     }
   }
 
-  initCharacterSelect() {
+  _hunterFilterBucket(char) {
+    const src = `${char?.reference?.sourceWork ?? ''} ${char?.classTag ?? ''}`.toLowerCase();
+    if (/hunting grounds|concrete jungle|avp\s*\(2010\)|avp2|2001/.test(src)) return 'game';
+    if (/dark horse|comic|omnibus|kenner|neca|bad blood|fire and stone|life and death|1989|1718/.test(src)) return 'comic';
+    return 'film';
+  }
+
+  initCharacterSelect(filter = this._charFilter ?? 'all') {
+    this._charFilter = filter;
     const listContainer = document.getElementById('char-list-buttons');
     if (!listContainer) return;
 
+    const filterBar = document.getElementById('char-filter-bar');
+    if (filterBar && !filterBar.dataset?.bound) {
+      if (filterBar.dataset) filterBar.dataset.bound = '1';
+      filterBar.querySelectorAll?.('.filter-pill-btn')?.forEach(pill => {
+        pill.addEventListener?.('click', () => {
+          const chosen = pill.dataset?.filter || 'all';
+          filterBar.querySelectorAll?.('.filter-pill-btn')?.forEach(p => {
+            const active = (p.dataset?.filter || 'all') === chosen;
+            p.classList?.toggle?.('active', active);
+            p.setAttribute?.('aria-pressed', String(active));
+          });
+          this.initCharacterSelect(chosen);
+        });
+      });
+    }
+
+    const visibleHunters = filter === 'all'
+      ? PLAYABLE_HUNTERS_DATA
+      : PLAYABLE_HUNTERS_DATA.filter(c => this._hunterFilterBucket(c) === filter);
+    const currentId = this.selectedChar?.id ?? visibleHunters[0]?.id ?? PLAYABLE_HUNTERS_DATA[0].id;
+
     listContainer.innerHTML = '';
-    PLAYABLE_HUNTERS_DATA.forEach((char, index) => {
+    visibleHunters.forEach((char, index) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.dataset.hunterId = char.id;
-      btn.setAttribute('aria-pressed', String(index === 0));
-      btn.className = `char-btn-card tactical-square-slot ${index === 0 ? 'active' : ''}`;
+      if (btn.dataset) btn.dataset.hunterId = char.id;
+      const isSelected = char.id === currentId || (!visibleHunters.some(h => h.id === currentId) && index === 0);
+      btn.setAttribute?.('aria-pressed', String(isSelected));
+      btn.className = `char-btn-card tactical-square-slot ${isSelected ? 'active' : ''}`;
       btn.innerHTML = `
         <span class="slot-bracket-corner top-left"></span>
         <span class="slot-bracket-corner bottom-right"></span>
@@ -332,17 +363,18 @@ export class UIManager {
         </div>
       `;
 
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.char-btn-card').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
-        btn.classList.add('active');
-        btn.setAttribute('aria-pressed', 'true');
+      btn.addEventListener?.('click', () => {
+        document.querySelectorAll?.('.char-btn-card')?.forEach(c => { c.classList?.remove?.('active'); c.setAttribute?.('aria-pressed', 'false'); });
+        btn.classList?.add?.('active');
+        btn.setAttribute?.('aria-pressed', 'true');
         this.selectCharacter(char);
       });
 
-      listContainer.appendChild(btn);
+      listContainer.appendChild?.(btn);
     });
 
-    this.selectCharacter(PLAYABLE_HUNTERS_DATA[0]);
+    const chosenChar = visibleHunters.find(h => h.id === currentId) ?? visibleHunters[0] ?? PLAYABLE_HUNTERS_DATA[0];
+    this.selectCharacter(chosenChar);
   }
 
   selectCharacter(char) {
@@ -390,11 +422,21 @@ export class UIManager {
       scarface_predator: 'combistick',
       dek_predator: 'combistick',
       greyback_elder_predator: 'katana',
-      elder_avp_predator: 'combistick'
+      elder_avp_predator: 'combistick',
+      broken_tusk_predator: 'combistick',
+      enforcer_predator: 'combistick',
+      bad_blood_predator: 'super_cleaver',
+      prince_predator: 'combistick',
+      upgrade_predator: 'super_cleaver',
+      kok_viking_hunter: 'viking_axe',
+      kok_samurai_hunter: 'katana',
+      stalker_kenner_predator: 'combistick'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
       dek_predator: 'crossbow',
+      kok_viking_hunter: 'crossbow',
+      kok_samurai_hunter: 'crossbow',
       wolf_predator: 'dual_plasma'
     })[char.id] || 'plasma_cannon';
     const abilityId = ({
@@ -418,7 +460,15 @@ export class UIManager {
       greyback_elder_predator: 'katana',
       elder_avp_predator: 'combistick',
       dark_predator: 'plasma_mines',
-      kok_pilot_predator: 'netgun'
+      kok_pilot_predator: 'netgun',
+      broken_tusk_predator: 'honor_code',
+      enforcer_predator: 'smart_disc',
+      bad_blood_predator: 'super_cleaver',
+      prince_predator: 'netgun',
+      upgrade_predator: 'bio_mask',
+      kok_viking_hunter: 'shield',
+      kok_samurai_hunter: 'katana',
+      stalker_kenner_predator: 'thermal_vision'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');
@@ -429,20 +479,48 @@ export class UIManager {
     if (abilityEl) abilityEl.innerHTML = `<div class="slot-icon-container">${getDedicatedTacticalIcon(abilityId)}</div><span class="weapon-tag-label">${cleanLabel(char.weapons.uniqueAbility)}</span>`;
   }
 
-  initLevelSelect() {
+  _levelFilterBucket(lvl) {
+    const c = String(lvl?.continuity ?? '').toLowerCase();
+    if (c === 'predator') return 'predator';
+    if (c === 'alien') return 'alien';
+    return 'avp';
+  }
+
+  initLevelSelect(filter = this._levelFilter ?? 'all') {
+    this._levelFilter = filter;
     const gridContainer = document.getElementById('levels-grid-container');
     if (!gridContainer) return;
 
+    const filterBar = document.getElementById('level-filter-bar');
+    if (filterBar && !filterBar.dataset?.bound) {
+      if (filterBar.dataset) filterBar.dataset.bound = '1';
+      filterBar.querySelectorAll?.('.filter-pill-btn')?.forEach(pill => {
+        pill.addEventListener?.('click', () => {
+          const chosen = pill.dataset?.filter || 'all';
+          filterBar.querySelectorAll?.('.filter-pill-btn')?.forEach(p => {
+            const active = (p.dataset?.filter || 'all') === chosen;
+            p.classList?.toggle?.('active', active);
+            p.setAttribute?.('aria-pressed', String(active));
+          });
+          this.initLevelSelect(chosen);
+        });
+      });
+    }
+
+    const visibleLevels = filter === 'all'
+      ? LEVELS_DATA
+      : LEVELS_DATA.filter(l => this._levelFilterBucket(l) === filter);
+
     gridContainer.innerHTML = '';
-    LEVELS_DATA.forEach(lvl => {
+    visibleLevels.forEach(lvl => {
       const card = document.createElement('button');
       card.type = 'button';
-      card.dataset.levelId = lvl.id;
+      if (card.dataset) card.dataset.levelId = lvl.id;
       card.disabled = Boolean(this._operationLevelBound);
       const selected = lvl.id === this.selectedLevel?.id;
-      card.setAttribute('aria-pressed', String(selected));
+      card.setAttribute?.('aria-pressed', String(selected));
       card.className = `level-card tactical-square-slot ${selected ? 'selected' : ''}`;
-      if (lvl.accentColor) card.style.borderTopColor = typeof lvl.accentColor === 'number' ? `#${lvl.accentColor.toString(16).padStart(6, '0')}` : lvl.accentColor;
+      if (lvl.accentColor && card.style) card.style.borderTopColor = typeof lvl.accentColor === 'number' ? `#${lvl.accentColor.toString(16).padStart(6, '0')}` : lvl.accentColor;
       card.innerHTML = `
         <span class="slot-bracket-corner top-left"></span>
         <span class="slot-bracket-corner bottom-right"></span>
@@ -454,12 +532,12 @@ export class UIManager {
         ${this.legendaryChronicles && lvl.sourceWork ? '<span class="level-layout-summary">Chronique légendaire — vous êtes Blooded</span>' : ''}
       `;
 
-      card.addEventListener('click', () => {
+      card.addEventListener?.('click', () => {
         if (card.disabled) return;
         this.selectedLevel = lvl;
       });
 
-      gridContainer.appendChild(card);
+      gridContainer.appendChild?.(card);
     });
   }
 
@@ -745,6 +823,10 @@ export class UIManager {
     }
     if (player.equippedWeaponRune?.id && player.equippedWeaponRune.id !== 'none') {
       chips.push({ id: 'rune', icon: player.equippedWeaponRune.iconId || 'wristblades', label: player.equippedWeaponRune.shortLabel, tone: player.equippedWeaponRune.tone || 'cyan' });
+    }
+    if (player.weaponSwapFinisherReady) {
+      const sec = Math.max(1, Math.ceil(player.weaponSwapFinisherTimer ?? 2));
+      chips.push({ id: 'swap_finisher', icon: 'wristblades', label: `FINITION COMBO ${sec}S`, tone: 'amber' });
     }
     const gameRef = globalThis.window?.game;
     if (gameRef && !gameRef.battleSimulation && gameRef.activeHuntDifficulty?.id && gameRef.activeHuntDifficulty.id !== 'standard') {
@@ -1227,6 +1309,33 @@ export class UIManager {
           this.updateTrophyRoom();
         });
         relicsGrid.appendChild(btn);
+      }
+    }
+
+    const leaderboardEl = document.getElementById('trophy-leaderboard-list');
+    if (leaderboardEl && typeof document?.createElement === 'function') {
+      const records = readHuntRecords();
+      leaderboardEl.innerHTML = '';
+      if (!records.length) {
+        const empty = document.createElement('p');
+        empty.className = 'codex-entry-context';
+        empty.textContent = 'Aucune chasse consignée pour l’instant. Terminez une mission pour enregistrer votre rang S–C.';
+        leaderboardEl.appendChild?.(empty);
+      } else {
+        records.slice(0, 8).forEach((rec, idx) => {
+          const row = document.createElement('div');
+          row.className = 'trophy-leaderboard-row';
+          row.innerHTML = `
+            <span class="trophy-leaderboard-grade" style="color:${rec.gradeColor};border-color:${rec.gradeColor};">${rec.grade}</span>
+            <div>
+              <strong>#${idx + 1} · ${rec.hunterName}</strong>
+              <div style="font-size:0.75rem;color:#94a3b8;">${rec.levelName} · ${rec.isVictory ? 'VICTOIRE' : 'CHUTE'} · ${rec.durationFormatted}</div>
+            </div>
+            <span style="color:#fbbf24;font-weight:700;">${rec.score.toLocaleString('fr-FR')} PTS</span>
+            <span style="font-size:0.76rem;color:#94a3b8;">${rec.kos} K.O. · ${rec.maxCombo}×</span>
+          `;
+          leaderboardEl.appendChild?.(row);
+        });
       }
     }
 

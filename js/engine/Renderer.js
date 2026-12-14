@@ -74,7 +74,15 @@ const PALETTES = {
   // Gunnison Sewers & Treatment Plant: damp subterranean sodium-teal mist and blue solvent glow (adaptation).
   gunnison_sewers: { horizon: 0x1b332c, zenith: 0x071510, key: 0xb0dad0, ground: 0x14211d, accent: 0x33ffec, clouds: .3, stars: 0, exposure: 1.05 },
   // Caparis VII Mining Outpost: industrial olive rain clouds over colonial ore gantries (adaptation).
-  caparis_vii: { horizon: 0x4b594b, zenith: 0x1f281f, key: 0xcfe2cf, ground: 0x262e26, accent: 0x84cc34, clouds: .88, stars: .05, exposure: 1.08 }
+  caparis_vii: { horizon: 0x4b594b, zenith: 0x1f281f, key: 0xcfe2cf, ground: 0x262e26, accent: 0x84cc34, clouds: .88, stars: .05, exposure: 1.08 },
+  // Camp Golgotha (AvP Jaguar 1994): dim emerald emergency deck lighting over steel bulkheads (adaptation).
+  camp_golgotha: { horizon: 0x243b38, zenith: 0x101d1b, key: 0xb5ded9, ground: 0x1a2624, accent: 0x22fa92, clouds: 0, stars: .85, exposure: 1.07 },
+  // New Shanghai 2422 (AvP SNES 1993): crimson-violet megacity smog over rain-slicked avenues (adaptation).
+  new_shanghai: { horizon: 0x4d265c, zenith: 0x1f0a29, key: 0xf0d6ff, ground: 0x24172b, accent: 0xf43f8e, clouds: .78, stars: .12, exposure: 1.11 },
+  // Prosperity Wells on Ryushi (AVP Omnibus): warm ochre canyon dust over frontier ranch corrals (adaptation).
+  prosperity_wells: { horizon: 0xb37f4c, zenith: 0x362211, key: 0xffe2b5, ground: 0x543a24, accent: 0xf59e0b, clouds: .4, stars: .15, exposure: 1.12 },
+  // LV-363 Rift Jungle (AVP: Rift War): bioluminescent emerald canopy storm over ancient hunting ruins (adaptation).
+  lv363_rift: { horizon: 0x274c3b, zenith: 0x0d2118, key: 0xc2f0dc, ground: 0x182b22, accent: 0x4be3a8, clouds: .82, stars: .2, exposure: 1.09 }
 };
 
 export class EngineRenderer {

@@ -31,9 +31,9 @@ function createMockAudioContext() {
   };
 }
 
-test('4 new canonical maps (36 total) build connected 6-sector 3D environments and custom landmark colliders cleanly', () => {
+test('4 Wave 3 canonical maps build connected 6-sector 3D environments and custom landmark colliders cleanly', () => {
   const newIds = ['kok_pacific_airfield', 'lord_sarcophagus_temple', 'gunnison_sewers_treatment', 'caparis_vii_outpost'];
-  assert.equal(LEVELS_DATA.length, 36);
+  assert.ok(LEVELS_DATA.length >= 36);
   for (const id of newIds) {
     const level = LEVELS_DATA.find(l => l.id === id);
     assert.ok(level, `Missing level ${id}`);

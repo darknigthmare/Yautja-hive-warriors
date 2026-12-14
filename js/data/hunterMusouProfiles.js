@@ -36,7 +36,15 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   greyback_elder_predator: profile('Décret de Greyback (1718)', 'cone', 40, 1680, 1920, { halfAngleDegrees: 46, color: 0xffcc44, launchVelY: 22 }),
   elder_avp_predator: profile('Sentence de Bouvetøya', 'nova', 44, 1620, 1880, { knockback: 26, color: 0xdd4444 }),
   dark_predator: profile('Ombre du Sarcophage', 'cone', 42, 1640, 1860, { halfAngleDegrees: 40, color: 0x9988ff, launchVelY: 20 }),
-  kok_pilot_predator: profile('Piqué du Pacifique', 'line', 44, 1540, 1740, { width: 7, knockback: 26, color: 0xff9933 })
+  kok_pilot_predator: profile('Piqué du Pacifique', 'line', 44, 1540, 1740, { width: 7, knockback: 26, color: 0xff9933 }),
+  broken_tusk_predator: profile('Serment de Dachande', 'cone', 42, 1660, 1900, { halfAngleDegrees: 44, color: 0xf5a623, launchVelY: 22 }),
+  enforcer_predator: profile('Sentence de l’Arbitre', 'line', 40, 1620, 1880, { width: 6, knockback: 25, color: 0xe2e8f0 }),
+  bad_blood_predator: profile('Massacre du Renégat', 'nova', 36, 1760, 1920, { launchVelY: 32, knockback: 30, color: 0xdc2626 }),
+  prince_predator: profile('Assaut de LV-1201', 'nova', 40, 1560, 1780, { knockback: 24, color: 0x22d3ee }),
+  upgrade_predator: profile('Écrasement Exo-Dermique', 'nova', 38, 1820, 2050, { launchVelY: 38, knockback: 32, color: 0xef4444 }),
+  kok_viking_hunter: profile('Brise-Bouclier du Fjord', 'line', 36, 1680, 1840, { width: 7.5, knockback: 30, color: 0x34d399 }),
+  kok_samurai_hunter: profile('Éclair de Sengoku', 'cone', 34, 1740, 1860, { halfAngleDegrees: 52, color: 0xf43f5e, launchVelY: 16 }),
+  stalker_kenner_predator: profile('Traque Phosphorescente', 'cone', 42, 1520, 1740, { halfAngleDegrees: 38, color: 0x4ade80, launchVelY: 20 })
 });
 
 export const hunterMusouProfile = characterId =>

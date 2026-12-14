@@ -17112,4 +17112,145 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildCampGolgothaProps() {
+    // Alien vs Predator (Atari Jaguar, 1994) — Camp Golgotha Orbital Military Deck: Security Keycard Lift & Reactor Bulkhead.
+    const group = new THREE.Group();
+    group.name = 'camp-golgotha-jaguar-landmarks';
+    const bulkheadMat = new THREE.MeshStandardMaterial({ color: 0x263532, roughness: 0.48, metalness: 0.82 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.78 });
+    const beaconMat = new THREE.MeshBasicMaterial({ color: 0x22fa92 });
+
+    // Security Deck Elevator Shaft at (22, 0, -40)
+    const lift = new THREE.Group();
+    lift.position.set(22, 0, -40);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 4.4, 2.8), bulkheadMat);
+    frame.position.y = 2.2;
+    const gate = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.2, 0.25), trimMat);
+    gate.position.set(0, 1.6, 1.38);
+    const keyLight = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.16), beaconMat);
+    keyLight.position.set(1.3, 2.2, 1.46);
+    lift.add(frame, gate, keyLight);
+    group.add(lift);
+    this.addBoxCollider(22, -40, 1.9, 1.6, 4.4);
+
+    // Orbital Cryo-Reactor Condenser Pillar at (-22, 0, 39)
+    const reactor = new THREE.Group();
+    reactor.position.set(-22, 0, 39);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 3.8, 12), bulkheadMat);
+    core.position.y = 1.9;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.28, 0.1, 8, 18), beaconMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 2.6;
+    reactor.add(core, ring);
+    group.add(reactor);
+    this.addBoxCollider(-22, 39, 1.4, 1.4, 3.8);
+
+    this.addReferenceObject(group);
+  }
+
+  buildNewShanghaiProps() {
+    // Alien vs. Predator (SNES, 1993) — New Shanghai 2422 Megacity: Neon Holo-Billboard & Overpass Pylon.
+    const group = new THREE.Group();
+    group.name = 'new-shanghai-snes-landmarks';
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x251b33, roughness: 0.72, metalness: 0.35 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x3f2e56, roughness: 0.42, metalness: 0.75 });
+    const neonPink = new THREE.MeshBasicMaterial({ color: 0xf43f8e });
+    const neonCyan = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    // 2422 Corporate Holo-Kiosk Pylon at (23, 0, -39)
+    const pylon = new THREE.Group();
+    pylon.position.set(23, 0, -39);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 5.0, 2.2), concreteMat);
+    base.position.y = 2.5;
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.4, 0.14), neonPink);
+    panel.position.set(0, 3.2, 1.15);
+    const crown = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.25, 2.4), neonCyan);
+    crown.position.y = 5.1;
+    pylon.add(base, panel, crown);
+    group.add(pylon);
+    this.addBoxCollider(23, -39, 1.6, 1.4, 5.1);
+
+    // Armored Metro Overpass Support Column at (-21, 0, 38)
+    const col = new THREE.Group();
+    col.position.set(-21, 0, 38);
+    const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.2, 4.6, 8), steelMat);
+    pier.position.y = 2.3;
+    const strip = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.08, 8, 16), neonCyan);
+    strip.rotation.x = Math.PI / 2;
+    strip.position.y = 3.2;
+    col.add(pier, strip);
+    group.add(col);
+    this.addBoxCollider(-21, 38, 1.3, 1.3, 4.6);
+
+    this.addReferenceObject(group);
+  }
+
+  buildProsperityWellsProps() {
+    // Dark Horse AVP Omnibus — Prosperity Wells on Ryushi: Chigusa Water Derrick & Corral Watchpost.
+    const group = new THREE.Group();
+    group.name = 'prosperity-wells-ryushi-landmarks';
+    const rustMat = new THREE.MeshStandardMaterial({ color: 0x7c4a26, roughness: 0.78, metalness: 0.45 });
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: 0.88 });
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+    // Chigusa Extraction Wellhead Derrick at (22, 0, -40)
+    const derrick = new THREE.Group();
+    derrick.position.set(22, 0, -40);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.2, 3.8), concreteMat);
+    pad.position.y = 0.6;
+    const tower = new THREE.Mesh(new THREE.ConeGeometry(1.5, 4.6, 4), rustMat);
+    tower.rotation.y = Math.PI / 4;
+    tower.position.y = 3.5;
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), lampMat);
+    beacon.position.y = 5.85;
+    derrick.add(pad, tower, beacon);
+    group.add(derrick);
+    this.addBoxCollider(22, -40, 2.0, 2.0, 5.8);
+
+    // Fortified Rhynth Corral Silo at (-22, 0, 39)
+    const silo = new THREE.Group();
+    silo.position.set(-22, 0, 39);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.55, 3.2, 12), rustMat);
+    drum.position.y = 1.6;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.55, 0.9, 12), concreteMat);
+    cap.position.y = 3.65;
+    silo.add(drum, cap);
+    group.add(silo);
+    this.addBoxCollider(-22, 39, 1.6, 1.6, 4.1);
+
+    this.addReferenceObject(group);
+  }
+
+  buildLV363RiftProps() {
+    // Aliens vs. Predators: Rift War — LV-363 Jungle Ruins: Fractured Yautja Rift Monolith & Bioluminescent Cairn.
+    const group = new THREE.Group();
+    group.name = 'lv363-rift-jungle-landmarks';
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x1d2e25, roughness: 0.72, metalness: 0.25 });
+    const glyphMat = new THREE.MeshBasicMaterial({ color: 0x4be3a8 });
+
+    // Fractured Rift Hunting Monolith at (23, 0, -40)
+    const monolith = new THREE.Group();
+    monolith.position.set(23, 0, -40);
+    const obelisk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5.2, 1.8), stoneMat);
+    obelisk.position.y = 2.6;
+    const riftRune = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.6, 1.88), glyphMat);
+    riftRune.position.y = 2.7;
+    monolith.add(obelisk, riftRune);
+    group.add(monolith);
+    this.addBoxCollider(23, -40, 1.4, 1.2, 5.2);
+
+    // Ancient Trophy Cairn Pillar at (-21, 0, 38)
+    const cairn = new THREE.Group();
+    cairn.position.set(-21, 0, 38);
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.45, 2.8, 7), stoneMat);
+    plinth.position.y = 1.4;
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), glyphMat);
+    orb.position.y = 3.25;
+    cairn.add(plinth, orb);
+    group.add(cairn);
+    this.addBoxCollider(-21, 38, 1.4, 1.4, 3.8);
+
+    this.addReferenceObject(group);
+  }
 }

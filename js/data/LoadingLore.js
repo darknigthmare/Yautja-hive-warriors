@@ -111,6 +111,18 @@ export const LOADING_LORE = Object.freeze({
   caparis_vii_outpost: { tag: 'CAPARIS VII · COLONIE MINIÈRE · ADAPTATION', lines: [
     'La pluie acide fouette les portiques de minerai. Les Marines tiennent encore le périmètre intérieur.',
     'Inspiré du cycle Three World War (Dark Horse). La topologie des six secteurs est une création du jeu.'] },
+  camp_golgotha_jaguar: { tag: 'CAMP GOLGOTHA · AVP JAGUAR 1994 · ADAPTATION', lines: [
+    'Les coursives métalliques de Camp Golgotha clignotent sous l’alarme. La ruche occupe les sous-ponts.',
+    'Inspiré du classique Atari Jaguar (1994). Les six secteurs reliés sont une adaptation jouable.'] },
+  new_shanghai_snes: { tag: 'NEW SHANGHAI · 2422 · AVP SNES · ADAPTATION', lines: [
+    'Sous les néons brisés de New Shanghai, la mégapole de 2422 brûle sous une infestation généralisée.',
+    'Hommage jouable au beat’em up de 1993 ; l’architecture et le boss prédalien sont adaptés au jeu.'] },
+  prosperity_wells_ryushi: { tag: 'PROSPERITY WELLS · RYUSHI · ADAPTATION', lines: [
+    'Les puits d’extraction de Prosperity Wells encerclent le corral principal où Machiko Noguchi a tenu tête à la ruche.',
+    'Inspiré de l’Omnibus AVP (Dark Horse). La disposition en six secteurs est propre à Hive Warriors.'] },
+  lv363_rift_jungle: { tag: 'LV-363 · RUINES DE LA FAILLE · ADAPTATION', lines: [
+    'Jungle dense, monolithes brisés et créatures issues d’une faille de chasse ancienne sur LV-363.',
+    'Inspiré d’Aliens vs. Predators: Rift War. La topologie et le combat final contre l’Impératrice sont adaptés.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

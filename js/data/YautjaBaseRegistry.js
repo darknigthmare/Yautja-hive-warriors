@@ -139,7 +139,15 @@ const EXTENDED_HIVE_CHARACTER_BINDINGS = Object.freeze({
   greyback_elder_predator: ['yautja-film-elder', 'yautja-print-golden-angel'],
   elder_avp_predator: ['yautja-film-elder-avp'],
   dark_predator: ['yautja-game-2010-dark'],
-  kok_pilot_predator: ['yautja-film-killer-pilot']
+  kok_pilot_predator: ['yautja-film-killer-pilot'],
+  broken_tusk_predator: ['yautja-print-broken-tusk', 'yautja-print-dachande'],
+  enforcer_predator: ['yautja-print-enforcer'],
+  bad_blood_predator: ['yautja-print-bad-blood'],
+  prince_predator: ['yautja-game-avp2-prince'],
+  upgrade_predator: ['yautja-film-upgrade'],
+  kok_viking_hunter: ['yautja-film-killer-viking'],
+  kok_samurai_hunter: ['yautja-film-killer-samurai'],
+  stalker_kenner_predator: ['yautja-print-stalker']
 });
 
 export function resolveYautjaBaseLocal(localId, collection) {

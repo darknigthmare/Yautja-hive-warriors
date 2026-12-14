@@ -82,6 +82,10 @@ import {
   applyWeaponRuneHit,
   tickWeaponRuneStatuses
 } from './engine/WeaponAttributeRunes.js';
+import {
+  recordHuntResult,
+  formatHuntDuration
+} from './engine/HuntLeaderboard.js';
 import { LEVELS_DATA } from './data/levelsData.js';
 import { disposeObject } from './engine/SceneResources.js';
 import { createPreyArrowMesh } from './graphics/PreyEquipment.js';
@@ -168,7 +172,10 @@ class GameApp {
 
     this.weaponWheel = new WeaponWheel((weaponId) => {
       const owner = this.weaponWheel.inputOwner ?? this.player;
-      if (owner?.selectWeapon?.(weaponId)) this.ui.showAnnouncement(`ARME SÉLECTIONNÉE : ${weaponId.toUpperCase()}`);
+      if (owner?.selectWeapon?.(weaponId)) {
+        this.ui.showAnnouncement(`ARME SÉLECTIONNÉE : ${weaponId.toUpperCase()}`);
+        this.armWeaponSwapFinisherIfCombo(owner);
+      }
       else this.ui.showAnnouncement(owner?.getArsenalState?.().lastRefusal?.message ?? 'Cette arme ne fait pas partie de cet arsenal.');
     }, () => this.player);
 
@@ -218,6 +225,10 @@ class GameApp {
     this.score = 0;
     this.sessionSkulls = 0;
     this.comboHits = 0;
+    this.sessionMaxCombo = 0;
+    this.missionStartedAt = 0;
+    this.weaponSwapFinisherReady = false;
+    this.weaponSwapFinisherTimer = 0;
     this.announcedMilestones = {};
     this.nukeCountingDown = false;
     this.motionTrackerTimer = 0;
@@ -2290,6 +2301,10 @@ class GameApp {
     this._sessionDefeats = options.resumeOperation?.sessionDefeats ?? 0;
     this.comboHits = 0;
     this.comboTimer = 0;
+    this.sessionMaxCombo = 0;
+    this.missionStartedAt = performance.now();
+    this.weaponSwapFinisherReady = false;
+    this.weaponSwapFinisherTimer = 0;
     this.bossSpawned = false;
     this.horde.deadCount = 0;
     this.announcedMilestones = {};
@@ -2695,10 +2710,37 @@ class GameApp {
     return true;
   }
 
+  armWeaponSwapFinisherIfCombo(owner = this.player) {
+    if (this.battleSimulation || owner !== this.player || !this.player || this.comboHits < 2) return false;
+    this.weaponSwapFinisherReady = true;
+    this.weaponSwapFinisherTimer = 2.4;
+    this.player.weaponSwapFinisherReady = true;
+    this.player.weaponSwapFinisherTimer = 2.4;
+    this.audio?.playWeaponSwapFinisherChime?.();
+    this.ui?.showAnnouncement?.('TRANSITION D’ARME ARMÉE — PROCHAINE FRAPPE +35 % DÉGÂTS (2,4 S)');
+    return true;
+  }
+
+  consumeWeaponSwapFinisher(attack) {
+    if (!this.weaponSwapFinisherReady || this.battleSimulation || !attack) return false;
+    this.weaponSwapFinisherReady = false;
+    this.weaponSwapFinisherTimer = 0;
+    if (this.player) {
+      this.player.weaponSwapFinisherReady = false;
+      this.player.weaponSwapFinisherTimer = 0;
+    }
+    attack.damage *= 1.35;
+    attack.isSwapFinisher = true;
+    this.particles?.emitSwapFinisherShockwave?.(this.player?.position, 18);
+    this.ui?.showAnnouncement?.('FINITION DE TRANSITION D’ARME (+35 % DÉGÂTS)');
+    return true;
+  }
+
   resolveLightAttack(attack) {
     if (this.vanguardFrenzyActive) {
       attack.damage *= 1.35;
     }
+    this.consumeWeaponSwapFinisher(attack);
 
     attack.origin = this.player.position;
     attack=createHunterStealthAttack(this.player,attack,this.horde);
@@ -2814,6 +2856,7 @@ class GameApp {
     if (this.vanguardFrenzyActive) {
       attack.damage *= 1.35;
     }
+    this.consumeWeaponSwapFinisher(attack);
 
     attack.origin = this.player.position;
     const hits = this.horde.checkMeleeHits(attack);
@@ -3822,6 +3865,7 @@ class GameApp {
     this._sessionDefeats = (this._sessionDefeats ?? 0) + 1;
     this.score += event.scoreValue ?? 150;
     this.comboHits++; this.comboTimer = 2.5;
+    this.sessionMaxCombo = Math.max(this.sessionMaxCombo ?? 0, this.comboHits);
     const honorMult = this.battleSimulation ? 1 : (this.activeHuntDifficulty?.honorMult ?? 1);
     const earnedHonor = Math.max(1, Math.round((event.honorValue ?? 100) * honorMult));
     this.forge.honorLedger?.earn({ ...reward, amount: earnedHonor, kind: 'combat', trophy: event.trophyName });
@@ -3845,6 +3889,7 @@ class GameApp {
         if (this.missionMode === 'ascension_rite' && !this.riteFirstBlood) { this.riteFirstBlood = true; this.ui.showAnnouncement('PREMIER SANG — LA MARQUE T’ATTEND AU BOUT DE LA PYRAMIDE.'); }
       } else {
         this.comboHits++;
+        this.sessionMaxCombo = Math.max(this.sessionMaxCombo ?? 0, this.comboHits);
         this.comboTimer = 2.5;
         this.score += 25;
         const hitMusouGain = Math.round(2 * (this.player.relicMusouGainMult ?? 1));
@@ -5623,10 +5668,21 @@ class GameApp {
         else if (bType === 'nostromo_drone') bossTitle = 'XÉNOMORPHE DU NOSTROMO (ALIEN 1979)';
         else if (bType === 'paradise_neomorph') bossTitle = 'NÉOMORPHE DE PARADISE (ALIEN: COVENANT 2017)';
         else if (bType === 'hold_predalien') bossTitle = 'PREDALIEN DE LA CALE (CRÉATION)';
+        else if (bType === 'grendel_king_boss') bossTitle = 'ROI GRENDEL — SEIGNEUR D’ARÈNE (KILLER OF KILLERS 2025)';
+        else if (bType === 'kalisk_apex_boss') bossTitle = 'KALISK — PRÉDATEUR APEX DE GENNA (BADLANDS 2025)';
 
         this.ui.showAnnouncement(`👑 SURGISSEMENT DU BOSS APEX : ${bossTitle} !`);
         // Shift Morale towards Hive (-25%) upon Apex Boss appearance
         this.shiftBattlefieldMorale(-25.0);
+      }
+    }
+
+    if (this.weaponSwapFinisherTimer > 0) {
+      this.weaponSwapFinisherTimer = Math.max(0, this.weaponSwapFinisherTimer - delta);
+      if (this.player) this.player.weaponSwapFinisherTimer = this.weaponSwapFinisherTimer;
+      if (this.weaponSwapFinisherTimer <= 0) {
+        this.weaponSwapFinisherReady = false;
+        if (this.player) this.player.weaponSwapFinisherReady = false;
       }
     }
 
@@ -5926,6 +5982,20 @@ class GameApp {
     }
     this.isPlaying = false;
     this.isPaused = false;
+    const huntDurationSec = Math.max(1, Math.round((performance.now() - (this.missionStartedAt || performance.now())) / 1000));
+    const huntRecord = recordHuntResult({
+      hunterId: this.ui.selectedChar?.id,
+      hunterName: this.ui.selectedChar?.name,
+      levelId: this.ui.selectedLevel?.id,
+      levelName: this.ui.selectedLevel?.name,
+      difficultyId: this.activeHuntDifficulty?.id ?? 'standard',
+      isVictory,
+      kos: this._sessionDefeats ?? this.horde.deadCount,
+      skulls: this.sessionSkulls,
+      maxCombo: Math.max(this.sessionMaxCombo ?? 0, this.comboHits ?? 0),
+      durationSec: huntDurationSec
+    });
+    if (huntRecord) this.audio?.playLeaderboardGradeFanfare?.(huntRecord.grade);
     this.ui.recordEndSession(this._sessionDefeats ?? this.horde.deadCount, this.sessionSkulls, this.score, this.rewardSessionId??this.missionRun);
 
     let title = isVictory ? 'VICTOIRE GLORIEUSE !' : 'CHASSE TERMINÉE';
@@ -5972,6 +6042,13 @@ class GameApp {
       this.ui.renderBattleDebrief(debrief);
       document.getElementById('end-title').innerText = title;
       document.getElementById('end-subtitle').innerText = subtitle;
+      const gradeBadge = document.getElementById('end-hunt-grade');
+      if (gradeBadge && huntRecord) {
+        gradeBadge.innerText = `${huntRecord.gradeLabel} · ${huntRecord.score.toLocaleString('fr-FR')} PTS · ${formatHuntDuration(huntRecord.durationSec)}`;
+        gradeBadge.style.borderColor = huntRecord.gradeColor;
+        gradeBadge.style.color = huntRecord.gradeColor;
+        gradeBadge.classList.remove('hidden');
+      }
       document.getElementById('btn-replay').innerText = replayLabel;
       this.ui.showScreen(this.ui.gameOverScreen);
     };
@@ -6147,7 +6224,10 @@ class GameApp {
   selectWeaponSlice(index) {
     const ids = ['wristblades', 'combistick', 'smart_disc', 'crossbow', 'shuriken', 'compound_bow', 'katana', 'viking_axe'];
     const id = ids[index - 1];
-    if (id && this.player?.selectWeapon?.(id)) this.ui.showAnnouncement(`ARME : ${id.toUpperCase()}`);
+    if (id && this.player?.selectWeapon?.(id)) {
+      this.ui.showAnnouncement(`ARME : ${id.toUpperCase()}`);
+      this.armWeaponSwapFinisherIfCombo(this.player);
+    }
     this.toggleWeaponWheel(false);
   }
 

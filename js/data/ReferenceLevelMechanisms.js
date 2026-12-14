@@ -67,7 +67,15 @@ const PROFILE_DEFINITIONS = {
   // AVP: Requiem (2007): Gunnison flooded concrete storm sewers, sluice gates & Wolf's blue solvent canisters.
   gunnison_sewers_treatment: ['buildGunnisonSewersSluiceProps', 'buildFloodedPuddles', 'buildSteamConduits', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
   // Dark Horse Three World War: Caparis VII colonial ore-mining gantries & fortified USCM perimeter.
-  caparis_vii_outpost: ['buildCaparisMiningGantryProps', 'buildFallenMarines', 'buildIndustrialCatwalks', 'buildUSCMSupplyCaches', 'buildElectricalTransformers', 'buildTacticalCoverObstacles']
+  caparis_vii_outpost: ['buildCaparisMiningGantryProps', 'buildFallenMarines', 'buildIndustrialCatwalks', 'buildUSCMSupplyCaches', 'buildElectricalTransformers', 'buildTacticalCoverObstacles'],
+  // Atari Jaguar (1994): Camp Golgotha military orbital station bulkheads, security lift & hive breach.
+  camp_golgotha_jaguar: ['buildCampGolgothaProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildElectricalTransformers', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
+  // SNES (1993): New Shanghai 2422 neon megacity avenues, corporate towers & Predalien nest.
+  new_shanghai_snes: ['buildNewShanghaiProps', 'buildIndustrialCatwalks', 'buildElectricFloorGrids', 'buildElectricalTransformers', 'buildExplosiveBarrels'],
+  // Dark Horse AVP Omnibus: Prosperity Wells frontier drilling derrick & fortified Chigusa corral.
+  prosperity_wells_ryushi: ['buildProsperityWellsProps', 'buildElectricalTransformers', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles', 'buildBiomechanicalWallResin'],
+  // AVP: Rift War: LV-363 jungle hunting monoliths, rift cairns & Empress resin hive.
+  lv363_rift_jungle: ['buildLV363RiftProps', 'buildShrineOfTheAncients', 'buildBiomechanicalWallResin', 'buildEggNurseries', 'buildAcidTrenches']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

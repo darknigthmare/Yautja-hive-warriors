@@ -24,6 +24,8 @@ export const BOSS_COMBAT_PATTERNS = Object.freeze({
   apex_gladiator_predator: pattern('landing-aftershock', 'Le bond est suivi d’un impact de réception.', 'Évitez le point annoncé, puis sautez l’onde qui suit.'),
   jungle_hunter_boss: pattern('laser-committed-plasma', 'Le triple laser conserve la visée pendant la préparation.', 'Rompez la ligne laser, puis attaquez pendant la récupération.', { weapons: Object.freeze(['plasma']) }),
   city_hunter_boss: pattern('returning-disc', 'Le disque alterne avec le plasma et revient vers son propriétaire.', 'Évitez le trajet aller et le retour ; ne traversez pas trop tôt.', { weapons: Object.freeze(['disc', 'plasma']) }),
+  grendel_king_boss: pattern('warlord-shockwave', 'Le Roi Grendel charge puis écrase ses gantelets de guerre pour déclencher une onde radiale.', 'Sortez de l’axe de sa charge puis sautez par-dessus l’onde de choc à l’impact.'),
+  kalisk_apex_boss: pattern('regenerative-pounce', 'Le Kalisk de Genna verrouille son bond puis saisit la zone de réception avec ses mandibules.', 'Esquivez latéralement le bond et punissez ses flancs pendant sa récupération.'),
   // Great prey of the Ascension mode: reads taken from the campaign bible (Bible V6 lines where they exist).
   vara_kesh_reaper: pattern('branch-pounce', 'Le Faucheur se ramasse sur une branche forte avant de bondir.', 'Attirez-le sur un passage dégagé, esquivez le bond et frappez à la réception.'),
   eshra_hydra: pattern('many-heads', 'Les têtes frappent tour à tour depuis la brume.', 'Restez hors de portée de la tête qui se dresse ; chaque tête abattue l’affaiblit.'),

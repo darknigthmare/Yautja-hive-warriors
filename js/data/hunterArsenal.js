@@ -58,7 +58,23 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   dark_predator: profile('Aliens vs. Predator (2010) — Dark', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
     ['https://avp.fandom.com/wiki/Dark'], { primary: 'wristblades', secondary: 'combistick', gadgets: ['medicomp', 'mines'] }),
   kok_pilot_predator: profile('Predator: Killer of Killers (2025) — segment aérien', ['wristblades', 'combistick', 'smart_disc', 'netgun', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
-    ['https://www.20thcenturystudios.com/movies/predator-killer-of-killers'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] })
+    ['https://www.20thcenturystudios.com/movies/predator-killer-of-killers'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  broken_tusk_predator: profile('Aliens vs. Predator (Dark Horse 1989) — Broken Tusk / Dachande', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/shipping-this-week-predator-series-18-aliens-ultimate-warriors-chucky-body-knocker-and-ultimate-chucky-restock-1'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  enforcer_predator: profile('Predator: Bad Blood (Dark Horse / NECA) — Enforcer', ['wristblades', 'combistick', 'smart_disc', 'shuriken', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/shipping-this-week-nightmare-on-elm-street-accessory-set-ultimate-bad-blood-enforcer-predator-2-pack-1'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  bad_blood_predator: profile('Predator: Bad Blood (Dark Horse / NECA) — Bad Blood', ['wristblades', 'alpha_sickle', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/shipping-this-week-nightmare-on-elm-street-accessory-set-ultimate-bad-blood-enforcer-predator-2-pack-1'], { primary: 'alpha_sickle', secondary: 'combistick', gadgets: ['medicomp', 'bear_trap'] }),
+  prince_predator: profile('Aliens versus Predator 2 (2001) — Prince', ['wristblades', 'combistick', 'smart_disc', 'netgun', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Prince'], { primary: 'wristblades', secondary: 'combistick', gadgets: ['medicomp', 'mines'] }),
+  upgrade_predator: profile('The Predator (2018) — Upgrade Predator (adaptation jouable)', ['wristblades', 'alpha_sickle', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://en.wikipedia.org/wiki/The_Predator_(film)'], { primary: 'wristblades', secondary: 'alpha_sickle', gadgets: ['medicomp', 'mines'] }),
+  kok_viking_hunter: profile('Predator: Killer of Killers (2025) — segment viking (841)', ['wristblades', 'viking_axe', 'combistick', 'crossbow', 'feral_shield'], ['medicomp', 'feral_shield', 'bear_trap'], 'crossbow',
+    ['https://www.20thcenturystudios.com/movies/predator-killer-of-killers'], { primary: 'viking_axe', secondary: 'combistick', gadgets: ['medicomp', 'feral_shield'] }),
+  kok_samurai_hunter: profile('Predator: Killer of Killers (2025) — segment japonais (1609)', ['wristblades', 'katana', 'shuriken', 'compound_bow', 'crossbow'], ['medicomp', 'bear_trap'], 'crossbow',
+    ['https://www.20thcenturystudios.com/movies/predator-killer-of-killers'], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] }),
+  stalker_kenner_predator: profile('Kenner Tribute / NECA Series 16 — Stalker Predator', ['wristblades', 'combistick', 'smart_disc', 'compound_bow', 'plasma_caster'], ['medicomp', 'mines', 'bear_trap'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/closer-look-predator-series-16-action-figures-a-kenner-tribute'], { primary: 'combistick', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

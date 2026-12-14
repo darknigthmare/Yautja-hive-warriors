@@ -10745,4 +10745,41 @@ export class AudioEngine {
       osc.start(now + delay); osc.stop(now + delay + 0.32);
     }
   }
+
+  playWeaponSwapFinisherChime() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    // Metallic resonance + harmonic power-surge signalling an armed Weapon-Swap Finisher
+    for (const [freq, delay] of [[520, 0], [780, 0.04], [1170, 0.08]]) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now + delay);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.15, now + delay + 0.14);
+      gain.gain.setValueAtTime(0.18, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.16);
+      osc.connect(gain); gain.connect(this.getOut());
+      osc.start(now + delay); osc.stop(now + delay + 0.17);
+    }
+  }
+
+  playLeaderboardGradeFanfare(grade = 'B') {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const notes = grade === 'S'
+      ? [[440, 0], [554, 0.09], [659, 0.18], [880, 0.28]]
+      : grade === 'A'
+        ? [[392, 0], [494, 0.1], [587, 0.2]]
+        : [[330, 0], [392, 0.12]];
+    for (const [freq, delay] of notes) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + delay);
+      gain.gain.setValueAtTime(0.22, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.34);
+      osc.connect(gain); gain.connect(this.getOut());
+      osc.start(now + delay); osc.stop(now + delay + 0.36);
+    }
+  }
 }

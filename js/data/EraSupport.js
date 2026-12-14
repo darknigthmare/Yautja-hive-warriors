@@ -52,7 +52,11 @@ const ERA_SUPPORT = Object.freeze({
   kok_pacific_airfield: NONE('1942 Pacific airfield: historical era, no modern helicopter or USCM support'),
   lord_sarcophagus_temple: NONE('Weyland-Yutani BG-386 subterranean tomb; enclosed, no air support'),
   gunnison_sewers_treatment: NONE('2007 Gunnison subterranean sewer tunnels; enclosed, no air support'),
-  caparis_vii_outpost: NONE('Caparis VII mining frontier: remote colonial extraction site; no standing USCM air wing')
+  caparis_vii_outpost: NONE('Caparis VII mining frontier: remote colonial extraction site; no standing USCM air wing'),
+  camp_golgotha_jaguar: NONE('Camp Golgotha orbital installation (AvP Jaguar 1994): interior military decks; no air support'),
+  new_shanghai_snes: NONE('New Shanghai 2422 (AvP SNES 1993): occupied megacity; no USCM air wing'),
+  prosperity_wells_ryushi: NONE('Prosperity Wells on Ryushi (AVP Omnibus): frontier ranching settlement; no military air wing'),
+  lv363_rift_jungle: NONE('LV-363 jungle ruins (AVP: Rift War): uncharted exoplanet; no human military command')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

@@ -1727,7 +1727,7 @@ export class Player {
   applyLoadout(config = {}) {
     const resolved = resolveHunterLoadout(this.data.id, config);
     this.fidelityMode = resolved.fidelityMode;
-    this.loadout = { primary: resolved.primary, secondary: resolved.secondary, gadgets: resolved.gadgets };
+    this.loadout = { primary: resolved.primary, secondary: resolved.secondary, gadgets: resolved.gadgets, ranged: resolved.ranged };
     this.tacticalLoadout = { ...this.loadout, fidelityMode: this.fidelityMode };
     this.preferredSecondaryWeapon = resolved.secondary;
     this.activePrimary = resolved.primary; this.activeSecondary = resolved.secondary;
@@ -1780,7 +1780,7 @@ export class Player {
     }
     const actions = { smart_disc: 'throwSmartDisc', shuriken: 'throwShuriken', compound_bow: 'fireCompoundBow', crossbow: 'fireRangedShot' };
     const actionMethod = actions[this.activeWeapon] ?? 'lightAttack';
-    const bolt = this.activeWeapon === 'crossbow' || (this.fidelityMode === 'faithful' && (this.data.id === 'feral_predator' || this.data.id === 'dek_predator'));
+    const bolt = this.activeWeapon === 'crossbow' || (this.fidelityMode === 'faithful' && this.loadout?.ranged === 'crossbow');
     const projectile = actionMethod !== 'lightAttack';
     const cooldowns = { smart_disc: this.smartDiscCooldown, shuriken: this.shurikenCooldown, compound_bow: this.compoundBowCooldown, crossbow: this.feralBoltCooldown };
     return { id: this.activeWeapon, fidelityMode: this.fidelityMode, action: actionMethod === 'lightAttack' ? 'melee' : 'projectile', actionMethod,
@@ -1799,7 +1799,7 @@ export class Player {
   }
 
   _syncArsenalVisuals() {
-    const referenceNoShoulderCaster = (this.data.id === 'feral_predator' || this.data.id === 'dek_predator') && this.fidelityMode === 'faithful';
+    const referenceNoShoulderCaster = this.loadout?.ranged === 'crossbow' && this.fidelityMode === 'faithful';
     if (this._plasmaCasterVisual) this._plasmaCasterVisual.visible = !referenceNoShoulderCaster;
     if (this._feralFoldedShield) this._feralFoldedShield.visible = referenceNoShoulderCaster && this.loadout.gadgets.includes('feral_shield') && !this.isBlocking;
     if (this.shieldMesh && this.fidelityMode === 'faithful') this.shieldMesh.visible = this.isBlocking && this.loadout.gadgets.includes('feral_shield');
@@ -1883,7 +1883,7 @@ export class Player {
   }
 
   fireRangedShot(isCharged = false) {
-    const bolt = ((this.data.id === 'feral_predator' || this.data.id === 'dek_predator') && this.fidelityMode === 'faithful') || this.activeWeapon === 'crossbow';
+    const bolt = (this.loadout?.ranged === 'crossbow' && this.fidelityMode === 'faithful') || this.activeWeapon === 'crossbow';
     if (!bolt) return this.firePlasmaShot(isCharged);
     if (this._disposed || this.hp <= 0 || this.isFacehuggerLatched || this.feralBoltAmmo <= 0 || this.feralBoltCooldown > 0 || !this.canUseArsenalEquipment('crossbow')) return null;
     // The ranged shortcut also selects the visible physical tool, so state,

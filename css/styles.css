@@ -4917,3 +4917,127 @@ body.reduced-flashes #critical-health-vignette {
   color: #e2e8f0;
   line-height: 1.45;
 }
+
+/* Wave 4 Menu Filter Pills, Searchable 9-Tab Codex & Hunt Hall of Records */
+.filter-pill-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter-pill-btn {
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(10, 22, 26, 0.82);
+  color: #cbd5e1;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.filter-pill-btn:hover {
+  border-color: #90bba3;
+  color: #ffffff;
+}
+
+.filter-pill-btn.active {
+  border-color: #b8dc85;
+  background: rgba(44, 65, 45, 0.9);
+  color: #eef8e2;
+}
+
+.codex-search-row {
+  margin: 10px 0 14px;
+}
+
+#codex-search-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 5px;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  background: rgba(7, 16, 22, 0.9);
+  color: #eef5f9;
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+#codex-search-input:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 2px;
+}
+
+.codex-hunter-card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.codex-hunter-portrait {
+  width: 88px;
+  height: 88px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+}
+
+.codex-hunter-portrait svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.trophy-leaderboard-section {
+  margin: 16px 0;
+}
+
+.trophy-leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trophy-leaderboard-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1.4fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: rgba(14, 28, 26, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.84rem;
+  color: #d8e4dc;
+}
+
+.trophy-leaderboard-grade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  border: 1.5px solid currentColor;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.end-hunt-grade {
+  display: inline-block;
+  margin: 8px auto 14px;
+  padding: 8px 16px;
+  border-radius: 5px;
+  border: 1.5px solid #fbbf24;
+  background: rgba(15, 23, 42, 0.85);
+  color: #fbbf24;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}

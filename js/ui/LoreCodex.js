@@ -9,9 +9,10 @@ import {
   getYautjaBaseReviewIssues
 } from '../data/YautjaBaseRegistry.js';
 import { BOSS_REGISTRY } from '../data/BossRegistry.js';
-import { ULTIMATE_YAUTJA_ARMORY } from '../data/charactersData.js';
+import { PLAYABLE_HUNTERS_DATA, ULTIMATE_YAUTJA_ARMORY } from '../data/charactersData.js';
+import { hunterMusouProfile } from '../data/hunterMusouProfiles.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
-import { getBiomeIllustration, getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
+import { getBiomeIllustration, getDedicatedTacticalIcon, getHunterIllustration } from './ModernAaaVisualAssets.js';
 
 export const LORE_SOURCES = Object.freeze({
   "X-S01": {
@@ -421,8 +422,20 @@ export class LoreCodexManager {
   constructor() {
     this.modal = document.getElementById('codex-modal');
     this.contentBox = document.getElementById('codex-content-container');
+    this.searchInput = document.getElementById('codex-search-input');
+    this.searchQuery = '';
     this.activeTab = 'ranks';
     this.setupListeners();
+  }
+
+  _normalizeQuery(text) {
+    return String(text ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  }
+
+  matchesSearch(...fields) {
+    const q = this._normalizeQuery(this.searchQuery);
+    if (!q) return true;
+    return this._normalizeQuery(fields.filter(Boolean).join(' ')).includes(q);
   }
 
   setupListeners() {
@@ -434,6 +447,13 @@ export class LoreCodexManager {
     const btnClose = document.getElementById('btn-close-codex');
     if (btnClose) {
       btnClose.addEventListener('click', () => this.close());
+    }
+
+    if (this.searchInput) {
+      this.searchInput.addEventListener('input', () => {
+        this.searchQuery = this.searchInput.value ?? '';
+        this.renderTabContent();
+      });
     }
 
     document.querySelectorAll('.codex-tab-btn').forEach(btn => {
@@ -468,6 +488,10 @@ export class LoreCodexManager {
       this.renderYautjaBaseTab();
       return;
     }
+    if (this.activeTab === 'hunters') {
+      this.renderHuntersTab();
+      return;
+    }
     if (this.activeTab === 'bosses') {
       this.renderBossesTab();
       return;
@@ -481,7 +505,9 @@ export class LoreCodexManager {
       return;
     }
 
-    const list = LORE_ENTRIES[this.activeTab] || [];
+    const list = (LORE_ENTRIES[this.activeTab] || []).filter(item =>
+      this.matchesSearch(item.title, item.desc, item.scope, item.id)
+    );
     list.forEach(item => {
       const card = document.createElement('div');
       card.className = 'codex-entry-card tactical-square-slot';
@@ -553,6 +579,21 @@ export class LoreCodexManager {
       'yautja-film-elder-avp',
       'yautja-game-2010-dark',
       'yautja-film-killer-pilot',
+      'yautja-print-broken-tusk',
+      'yautja-print-dachande',
+      'yautja-print-enforcer',
+      'yautja-print-bad-blood',
+      'yautja-game-avp2-prince',
+      'yautja-film-upgrade',
+      'yautja-film-killer-viking',
+      'yautja-film-killer-samurai',
+      'yautja-print-stalker',
+      'yautja-film-grendel-king',
+      'yautja-film-kalisk',
+      'yautja-game-jaguar-camp-golgotha',
+      'yautja-game-snes-new-shanghai',
+      'yautja-print-prosperity',
+      'yautja-print-lv363',
       'yautja-film-sewers-avpr',
       'yautja-game-2010-lord-sarcophagus',
       'yautja-print-caparis',
@@ -588,6 +629,7 @@ export class LoreCodexManager {
     for (const id of featuredIds) {
       const dossier = getYautjaBaseDossierSummary(id);
       if (!dossier) continue;
+      if (!this.matchesSearch(dossier.name, dossier.id, dossier.summary, dossier.notes, dossier.continuity)) continue;
       const card = document.createElement('div');
       card.className = 'codex-entry-card tactical-square-slot';
       const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';
@@ -658,6 +700,43 @@ export class LoreCodexManager {
     }
   }
 
+  renderHuntersTab() {
+    for (const hunter of PLAYABLE_HUNTERS_DATA) {
+      const musou = hunterMusouProfile(hunter.id);
+      const ybRef = hunter.yautjaBaseRefs?.[0] ?? null;
+      if (!this.matchesSearch(hunter.name, hunter.id, hunter.classTag, hunter.lore, hunter.reference?.sourceWork, musou?.name, ybRef?.id)) continue;
+
+      const card = document.createElement('div');
+      card.className = 'codex-entry-card tactical-square-slot codex-hunter-card';
+      const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';
+      const cBR = document.createElement('span'); cBR.className = 'slot-bracket-corner bottom-right';
+      card.appendChild(cTL); card.appendChild(cBR);
+
+      const portrait = document.createElement('div');
+      portrait.className = 'codex-hunter-portrait miniature-illustration-frame';
+      portrait.innerHTML = getHunterIllustration(hunter.id);
+      card.appendChild(portrait);
+
+      const body = document.createElement('div');
+      const title = document.createElement('h3');
+      title.innerText = `${hunter.name.toUpperCase()} — ${hunter.classTag}`;
+      body.appendChild(title);
+
+      const context = document.createElement('p');
+      context.className = 'codex-entry-context';
+      const ybInfo = ybRef ? `Yautja_Base : ${ybRef.id} (${ybRef.verification})` : 'Adaptation de jeu';
+      context.textContent = `${hunter.reference?.sourceWork ?? 'Chroniques Yautja'} · Musou : ${musou?.name ?? 'Surcharge'} · ${ybInfo} · Non certifié 1:1`;
+      body.appendChild(context);
+
+      const desc = document.createElement('p');
+      desc.innerText = `${hunter.lore} Arsenal : ${hunter.weapons?.primary ?? 'Lames'} · ${hunter.weapons?.special ?? 'Canon plasma'}.`;
+      body.appendChild(desc);
+
+      card.appendChild(body);
+      this.contentBox.appendChild(card);
+    }
+  }
+
   renderBossesTab() {
     const speciesLabels = {
       xenomorph: 'XÉNOMORPHE',
@@ -669,6 +748,7 @@ export class LoreCodexManager {
       fauna: 'GRANDE PROIE (ASCENSION)'
     };
     for (const boss of Object.values(BOSS_REGISTRY)) {
+      if (!this.matchesSearch(boss.label, boss.id, boss.species, boss.source, (boss.levels ?? []).join(' '))) continue;
       const card = document.createElement('div');
       card.className = 'codex-entry-card tactical-square-slot';
       const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';
@@ -695,6 +775,7 @@ export class LoreCodexManager {
 
   renderArmoryTab() {
     for (const item of ULTIMATE_YAUTJA_ARMORY) {
+      if (!this.matchesSearch(item.name, item.id, item.origin, item.yautjaBaseStatus)) continue;
       const card = document.createElement('div');
       card.className = 'codex-entry-card tactical-square-slot codex-armory-card';
       const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';
@@ -729,6 +810,7 @@ export class LoreCodexManager {
 
   renderAtlasTab() {
     for (const lvl of LEVELS_DATA) {
+      if (!this.matchesSearch(lvl.name, lvl.id, lvl.sourceWork, lvl.continuity, lvl.era, lvl.bossType, lvl.desc)) continue;
       const card = document.createElement('div');
       card.className = 'codex-entry-card tactical-square-slot codex-atlas-card';
       const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';

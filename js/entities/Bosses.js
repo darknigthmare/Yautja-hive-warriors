@@ -439,6 +439,8 @@ export class BossManager {
         boss.charge = null; boss.isLeaping = false; boss.exposedUntil = this.time + 1.4;
         if (charge.kind === 'leap' && boss.pattern?.mechanic === 'spore-cloud') this._releaseSporeCloud(boss);
         if (charge.kind === 'leap' && boss.pattern?.mechanic === 'landing-aftershock') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .65, radius: 7, innerRadius: 0, damage: 55, color: 0xffb36b });
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'warlord-shockwave') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 7.5, innerRadius: 0, damage: 55, color: 0xf59e0b });
+        if (charge.kind === 'leap' && boss.pattern?.mechanic === 'regenerative-pounce') this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .4, radius: 6.5, innerRadius: 0, damage: 50, color: 0xf43f5e });
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -478,7 +480,7 @@ export class BossManager {
       else if (distance <= 6 && boss.specialCooldown <= 0 && choose('constrict')) boss.pressureAction = 'constrict';
       else if (distance <= 16 && boss.shriekCooldown <= 0 && choose('shriek')) boss.pressureAction = 'shriek';
       else if (distance > 6 && distance < 24 && boss.specialCooldown <= 0 && (choose('charge') || choose('leap'))) boss.pressureAction =
-        boss.pattern?.mechanic === 'landing-aftershock' && choose('leap') ? 'leap' : choose('charge') ? 'charge' : 'leap';
+        ['landing-aftershock', 'regenerative-pounce'].includes(boss.pattern?.mechanic) && choose('leap') ? 'leap' : choose('charge') ? 'charge' : 'leap';
       else if (distance > 5 && distance < 28 && boss.regurgitateCooldown <= 0 && choose('embryos')) boss.pressureAction = 'embryos';
       else if (distance > 7 && distance < 35 && boss.spitCooldown <= 0) {
         const sequence = boss.pattern.weapons ?? ['bolt', 'plasma', 'disc', 'spit'];
@@ -1110,6 +1112,165 @@ export class BossManager {
     return group;
   }
 
+  /* === PREDATOR: KILLER OF KILLERS (2025): Grendel King Warlord Boss Mesh === */
+
+  buildGrendelKingMesh(scale = 3.2) {
+    const group = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 0.68, metalness: 0.2 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.34, metalness: 0.88 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.32, metalness: 0.85 });
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.48, metalness: 0.12 });
+    const cloakMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.84, metalness: 0.08 });
+    const visorMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+    // 1. Armored Warlord Torso & Heavy Spiked Pauldrons
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.55 * scale, 1.9 * scale, 1.05 * scale), ironMat);
+    torso.position.y = 2.4 * scale;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(1.32 * scale, 1.1 * scale, 0.28 * scale), bronzeMat);
+    chestPlate.position.set(0, 2.6 * scale, 0.56 * scale);
+    group.add(chestPlate);
+
+    [-1.0, 1.0].forEach(px => {
+      const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.76 * scale, 0.52 * scale, 0.86 * scale), bronzeMat);
+      pauldron.position.set(px * scale, 3.15 * scale, 0);
+      group.add(pauldron);
+      const trophy = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.55 * scale, 5), boneMat);
+      trophy.position.set(px * 1.12 * scale, 3.62 * scale, 0.05 * scale);
+      trophy.rotation.z = px < 0 ? 0.3 : -0.3;
+      group.add(trophy);
+    });
+
+    // 2. Crimson War-Cape Plates
+    const cape = new THREE.Mesh(new THREE.BoxGeometry(1.5 * scale, 1.95 * scale, 0.16 * scale), cloakMat);
+    cape.position.set(0, 1.85 * scale, -0.58 * scale);
+    group.add(cape);
+
+    // 3. Horned Iron Warlord Crown & Bio-Mask
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.84 * scale, 0.96 * scale, 0.92 * scale), ironMat);
+    head.position.set(0, 3.55 * scale, 0.18 * scale);
+    group.add(head);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.56 * scale, 0.14 * scale, 0.1 * scale), visorMat);
+    visor.position.set(0, 3.62 * scale, 0.66 * scale);
+    group.add(visor);
+
+    [-0.36, 0, 0.36].forEach((cx, idx) => {
+      const crownHorn = new THREE.Mesh(new THREE.ConeGeometry((idx === 1 ? 0.12 : 0.09) * scale, (idx === 1 ? 0.78 : 0.62) * scale, 5), boneMat);
+      crownHorn.position.set(cx * scale, 4.22 * scale, 0.12 * scale);
+      crownHorn.rotation.z = cx < 0 ? 0.38 : cx > 0 ? -0.38 : 0;
+      group.add(crownHorn);
+    });
+
+    // 4. Twin War-Gauntlets & Heavy Cleaver Forearms
+    [-0.98, 0.98].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.45 * scale, 1.48 * scale, 0.46 * scale), skinMat);
+      arm.position.set(ax * scale, 2.25 * scale, 0.05 * scale);
+      group.add(arm);
+
+      const gauntlet = new THREE.Mesh(new THREE.BoxGeometry(0.52 * scale, 0.65 * scale, 0.56 * scale), bronzeMat);
+      gauntlet.position.set(ax * scale, 1.62 * scale, 0.16 * scale);
+      group.add(gauntlet);
+
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08 * scale, 1.55 * scale, 0.24 * scale), ironMat);
+      blade.position.set(ax * 1.1 * scale, 1.82 * scale, 0.52 * scale);
+      group.add(blade);
+    });
+
+    // 5. Armored Greaves & Heavy Legs
+    [-0.46, 0.46].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.54 * scale, 1.92 * scale, 0.58 * scale), ironMat);
+      leg.position.set(lx * scale, 0.96 * scale, 0);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    group.castShadow = true;
+    return group;
+  }
+
+  /* === PREDATOR: BADLANDS (2025): Kalisk Apex Predator of Genna Boss Mesh === */
+
+  buildKaliskApexMesh(scale = 2.8) {
+    const group = new THREE.Group();
+    const carapaceMat = new THREE.MeshStandardMaterial({ color: 0x3b182a, roughness: 0.38, metalness: 0.45 });
+    const fleshMat = new THREE.MeshStandardMaterial({ color: 0x58233a, roughness: 0.62, metalness: 0.15 });
+    const crestMat = new THREE.MeshStandardMaterial({ color: 0x1e0e19, roughness: 0.28, metalness: 0.68 });
+    const fangMat = new THREE.MeshStandardMaterial({ color: 0xfef2f2, roughness: 0.32, metalness: 0.1 });
+    const bioGlowMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+
+    // 1. Hunched Armored Apex Body & Dorsal Ridge
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.5 * scale, 1.55 * scale, 1.75 * scale), carapaceMat);
+    torso.position.set(0, 2.05 * scale, 0);
+    torso.castShadow = true;
+    group.add(torso);
+
+    for (let s = 0; s < 4; s++) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.16 * scale, 0.72 * scale, 5), crestMat);
+      spike.position.set(0, (2.95 - s * 0.14) * scale, (0.45 - s * 0.42) * scale);
+      spike.rotation.x = -0.35;
+      group.add(spike);
+    }
+
+    // 2. Armored Crest Head & Bioluminescent Eye-Nodes + Sweeping Mandibles
+    const head = new THREE.Mesh(new THREE.BoxGeometry(1.05 * scale, 0.92 * scale, 1.18 * scale), crestMat);
+    head.position.set(0, 2.62 * scale, 1.05 * scale);
+    group.add(head);
+
+    const crestPlate = new THREE.Mesh(new THREE.BoxGeometry(1.28 * scale, 0.38 * scale, 0.88 * scale), carapaceMat);
+    crestPlate.position.set(0, 3.12 * scale, 0.82 * scale);
+    crestPlate.rotation.x = -0.25;
+    group.add(crestPlate);
+
+    [-0.36, -0.14, 0.14, 0.36].forEach(ex => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.065 * scale, 6, 6), bioGlowMat);
+      eye.position.set(ex * scale, 2.74 * scale, 1.66 * scale);
+      group.add(eye);
+    });
+
+    [-0.48, 0.48].forEach(mx => {
+      const mandible = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.75 * scale, 5), fangMat);
+      mandible.position.set(mx * scale, 2.28 * scale, 1.62 * scale);
+      mandible.rotation.set(Math.PI / 2.6, 0, mx > 0 ? -0.45 : 0.45);
+      group.add(mandible);
+    });
+
+    // 3. Multi-Limbed Stalker Arms (Upper Claws & Lower Grasping Limbs)
+    [-0.95, 0.95].forEach(ax => {
+      const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.38 * scale, 1.55 * scale, 0.44 * scale), fleshMat);
+      upperArm.position.set(ax * scale, 1.95 * scale, 0.45 * scale);
+      upperArm.rotation.x = 0.25;
+      group.add(upperArm);
+
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.78 * scale, 4), fangMat);
+      claw.position.set(ax * scale, 1.15 * scale, 0.82 * scale);
+      claw.rotation.x = Math.PI / 3;
+      group.add(claw);
+
+      const lowerArm = new THREE.Mesh(new THREE.BoxGeometry(0.28 * scale, 1.05 * scale, 0.32 * scale), carapaceMat);
+      lowerArm.position.set(ax * 0.85 * scale, 1.52 * scale, -0.05 * scale);
+      group.add(lowerArm);
+    });
+
+    // 4. Muscular Hind Legs & Bioluminescent Tail Spine
+    [-0.55, 0.55].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.48 * scale, 1.65 * scale, 0.62 * scale), fleshMat);
+      leg.position.set(lx * scale, 0.82 * scale, -0.35 * scale);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.08 * scale, 1.65 * scale, 6), carapaceMat);
+    tail.position.set(0, 1.45 * scale, -1.25 * scale);
+    tail.rotation.x = Math.PI / 2.6;
+    group.add(tail);
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -1423,6 +1584,12 @@ export class BossManager {
     }
     if (type === 'apex_gladiator_predator') {
       return this.buildApexGladiatorMesh(3.2);
+    }
+    if (type === 'grendel_king_boss') {
+      return this.buildGrendelKingMesh(3.2);
+    }
+    if (type === 'kalisk_apex_boss') {
+      return this.buildKaliskApexMesh(2.8);
     }
 
     const group = new THREE.Group();

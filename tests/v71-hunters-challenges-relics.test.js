@@ -29,10 +29,10 @@ import {
 
 const silentAudio = new Proxy({}, { get: () => () => {} });
 
-test('22 playable hunters preserve original 7 indices, bind to Yautja_Base, and have 22 unique Musous and 240x240 SVGs', () => {
+test('30 playable hunters preserve original 7 indices, bind to Yautja_Base, and have 30 unique Musous and 240x240 SVGs', () => {
   assert.equal(CHARACTERS_DATA.length, 7);
-  assert.equal(EXTENDED_HUNTERS_DATA.length, 15);
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 22);
+  assert.equal(EXTENDED_HUNTERS_DATA.length, 23);
+  assert.equal(PLAYABLE_HUNTERS_DATA.length, 30);
 
   for (let i = 0; i < 7; i++) {
     assert.equal(PLAYABLE_HUNTERS_DATA[i].id, CHARACTERS_DATA[i].id);
@@ -64,8 +64,8 @@ test('22 playable hunters preserve original 7 indices, bind to Yautja_Base, and 
     svgBodies.add(svg);
   }
 
-  assert.equal(musouNames.size, 22, 'Every playable hunter must have a distinct Musou');
-  assert.equal(svgBodies.size, 22, 'Every playable hunter must have a distinct 240x240 SVG portrait');
+  assert.equal(musouNames.size, 30, 'Every playable hunter must have a distinct Musou');
+  assert.equal(svgBodies.size, 30, 'Every playable hunter must have a distinct 240x240 SVG portrait');
   assert.equal(findPlayableHunter('dek_predator').id, 'dek_predator');
   assert.equal(findPlayableHunter('unknown_id').id, 'jungle_hunter');
 });

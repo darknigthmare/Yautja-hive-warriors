@@ -33,7 +33,15 @@ const extendedStyles = {
   greyback_elder_predator: ['clan_patriarch', 4, .068, .065, .96, .17, .10, 1.02, 1.08, 1.14, 3.9, 21, 17, 2.7, .98, true, 'Measured Elder swordsmanship requires deliberate stamina pacing.'],
   elder_avp_predator: ['antarctic_hierarch', 4, .072, .068, 1.00, .18, .11, 1.05, 1.11, 1.13, 4.1, 22, 16, 2.8, .96, true, 'Ceremonial polearm arcs expose flanks during long recovery.'],
   dark_predator: ['elite_infiltrator', 5, .050, .058, .88, .14, .09, .91, 1.04, 1.09, 3.3, 18, 19, 2.2, 1.05, false, 'Relentless BG-386 assassination tempo drains reserves under crowd pressure.'],
-  kok_pilot_predator: ['sky_corsair', 4, .046, .054, .85, .13, .09, .89, 1.01, 1.03, 2.9, 16, 20, 2.1, 1.07, false, 'High-speed aerial raider cadence sacrifices sustained guard stability.']
+  kok_pilot_predator: ['sky_corsair', 4, .046, .054, .85, .13, .09, .89, 1.01, 1.03, 2.9, 16, 20, 2.1, 1.07, false, 'High-speed aerial raider cadence sacrifices sustained guard stability.'],
+  broken_tusk_predator: ['clan_mentor', 4, .062, .062, .94, .16, .10, .98, 1.09, 1.13, 3.7, 20, 18, 2.5, 1.01, true, 'Disciplined Ryushi spear leadership demands clean spacing on flanks.'],
+  enforcer_predator: ['clan_arbiter', 5, .052, .056, .89, .14, .09, .93, 1.05, 1.11, 3.4, 18, 19, 2.3, 1.04, false, 'Precise Bad Blood execution chains punish missed heavy timing.'],
+  bad_blood_predator: ['feral_renegade', 3, .088, .078, 1.12, .20, .12, 1.16, 1.07, 1.24, 4.7, 26, 14, 3.3, .95, true, 'Reckless renegade cleaves expose wide recovery windows.'],
+  prince_predator: ['prime_veteran', 5, .054, .058, .90, .15, .10, .94, 1.04, 1.08, 3.3, 18, 19, 2.3, 1.04, false, 'Versatile LV-1201 kit lacks heavy hyperarmor on finishers.'],
+  upgrade_predator: ['apex_colossus', 3, .110, .088, 1.20, .22, .12, 1.24, 1.14, 1.28, 5.2, 30, 13, 3.8, .91, true, 'Massive exo-dermal frame moves slower with costly heavy recovery.'],
+  kok_viking_hunter: ['fjord_raider', 3, .105, .082, 1.15, .21, .11, 1.18, 1.10, 1.21, 4.8, 27, 14, 3.5, .93, true, 'Historical 841 axe assaults omit shoulder plasma in reference mode.'],
+  kok_samurai_hunter: ['shinobi_blade', 5, .038, .046, .78, .10, .08, .84, 1.02, 1.07, 3.1, 18, 20, 2.2, 1.09, false, 'Ultra-fast 1609 blade cadence trades raw poise for agility.'],
+  stalker_kenner_predator: ['night_stalker', 5, .048, .055, .86, .13, .09, .90, 1.03, 1.06, 3.0, 17, 20, 2.2, 1.06, false, 'Ambush-oriented bow and spear kit favors hit-and-fade engagement.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

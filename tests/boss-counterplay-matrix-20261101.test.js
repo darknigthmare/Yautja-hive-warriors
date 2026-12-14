@@ -224,7 +224,35 @@ const cases = [
     assert.equal(manager.weaponProjectiles.length, 0);
     const avoided = player(0, 0, 12); manager.fireBossWeapon(avoided, 'disc'); avoided.position.x = 10;
     tick(manager, avoided, 3); assert.equal(avoided.hits.length, 0);
-  })]
+  })],
+  ['grendel_king_boss', 'warlord-shockwave', () => {
+    for (const [jump, expected] of [[false, 55], [true, 0]]) fixture('grendel_king_boss', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0, 'sidestepping avoids the charge itself');
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
+  }],
+  ['kalisk_apex_boss', 'regenerative-pounce', () => {
+    for (const [jump, expected] of [[false, 50], [true, 0]]) fixture('kalisk_apex_boss', (manager, boss) => {
+      const target = player(0, 0, 12);
+      prepare(manager, target, 'leap'); target.position.x = 12;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'leap');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0, 'lateral dodge avoids the pounce');
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .5);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
+  }]
 ];
 
 // Ascension great prey (HW-DEC-106): the same real selector, measured dodge for each warned attack.

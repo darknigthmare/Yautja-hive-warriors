@@ -165,7 +165,7 @@ export function buildHunterModel(owner) {
   const root = new THREE.Group(); root.name = `hunter-${owner.data.id}`;
   const colors = owner.data.colors;
   const id = owner.data.id;
-  const primitive = ['alpha_predator', 'feral_predator', 'dek_predator'].includes(id);
+  const primitive = ['alpha_predator', 'feral_predator', 'dek_predator', 'bad_blood_predator', 'kok_viking_hunter'].includes(id);
   const samurai = id === 'samurai_predator';
   const heavy = id === 'viking_predator';
   const wolf = id === 'wolf_predator';
@@ -331,6 +331,34 @@ export function buildHunterModel(owner) {
         tube(head, dark, [[side * 0.08, -0.18, 0.19], [side * 0.18, -0.23, 0.12], [side * 0.21, -0.32, 0.02]], 0.014, 10, 6);
       }
     }
+    if (id === 'broken_tusk_predator') {
+      add(head, taperedSweep([[-0.11, -0.15, 0.17], [-0.17, -0.21, 0.28], [-0.14, -0.16, 0.34]], [0.028, 0.02, 0.004], { longitudinal: 14, radial: 8 }), bone);
+      add(head, new THREE.CylinderGeometry(0.024, 0.028, 0.06, 8), bone, [0.12, -0.17, 0.21], [1, 1, 1], [0.9, 0, 0]);
+    }
+    if (id === 'enforcer_predator') {
+      add(head, plateGeometry([[-0.12, 0.03], [0, 0.08], [0.12, 0.03], [0.09, -0.02], [-0.09, -0.02]], 0.016, 0.004), bone, [0, 0.11, 0.19]);
+    }
+    if (id === 'bad_blood_predator') {
+      for (const side of [-1, 1]) {
+        add(head, new THREE.ConeGeometry(0.022, 0.09, 6), bone, [side * 0.14, 0.16, 0.14], [1, 1, 1], [0.35, 0, side * -0.4]);
+      }
+    }
+    if (id === 'prince_predator' || id === 'stalker_kenner_predator') {
+      add(head, round(0.04, 0.14, 0.025, 0.008), metal, [0, 0.11, 0.20]);
+    }
+    if (id === 'upgrade_predator') {
+      for (const side of [-1, 1]) {
+        add(head, round(0.07, 0.16, 0.05, 0.014), dark, [side * 0.17, -0.04, 0.14], [1, 1, 1], [0, side * 0.32, 0]);
+      }
+    }
+    if (id === 'kok_viking_hunter') {
+      for (const side of [-1, 1]) {
+        add(head, taperedSweep([[side * 0.14, 0.15, 0.04], [side * 0.26, 0.22, 0.08], [side * 0.32, 0.16, 0.15]], [0.034, 0.024, 0.004], { longitudinal: 14, radial: 8 }), bone);
+      }
+    }
+    if (id === 'kok_samurai_hunter') {
+      add(head, plateGeometry([[-0.15, 0.01], [0, 0.09], [0.15, 0.01], [0.11, -0.015], [-0.11, -0.015]], 0.014, 0.003), metal, [0, 0.14, 0.18]);
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {
@@ -400,7 +428,7 @@ export function buildHunterModel(owner) {
     return arm;
   }
   owner.leftArm = buildArm(-1); owner.rightArm = buildArm(1);
-  if (id === 'feral_predator' || id === 'dek_predator') {
+  if (id === 'feral_predator' || id === 'dek_predator' || id === 'kok_viking_hunter') {
     // Folded shield ribs: Prime1 MMPR-07DXS_a12 shows these on the left
     // gauntlet. Keep this separate from the handheld bolt-gun silhouette.
     // Local dimensions remain an interpretation, not a measured film prop.
@@ -478,8 +506,13 @@ export function buildHunterModel(owner) {
     if (side < 0) owner.leftLeg = leg; else owner.rightLeg = leg;
   }
 
+  if (id === 'bad_blood_predator' || id === 'upgrade_predator') {
+    for (const side of [-1, 1]) {
+      add(root, sphere(12, 10), bone, [side * 0.36, 3.45, 0.14], [0.09, 0.11, 0.09]);
+    }
+  }
   const cannonCount = wolf ? 2 : 1;
-  const cannonParent = (id === 'feral_predator' || id === 'dek_predator') ? new THREE.Group() : root;
+  const cannonParent = ['feral_predator', 'dek_predator', 'kok_viking_hunter', 'kok_samurai_hunter'].includes(id) ? new THREE.Group() : root;
   if (cannonParent !== root) { cannonParent.name = 'adapted-feral-plasma-caster'; root.add(cannonParent); owner._plasmaCasterVisual = cannonParent; }
   for (let cannon = 0; cannon < cannonCount; cannon++) {
     const side = cannon === 0 ? -1 : 1;

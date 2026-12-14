@@ -307,6 +307,86 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1040, maxHp: 1040, moveSpeed: 19.0, meleeDamage: 146, plasmaDamage: 235, plasmaEnergyCost: 17 },
     weapons: { uniqueAbility: 'Musou: Piqué du Pacifique' },
     colors: { skin: 0x756854, armor: 0x38433d, mask: 0x64736a, plasma: 0xff9933, dreads: 0x141614 }
+  },
+  {
+    id: 'broken_tusk_predator',
+    name: 'BROKEN TUSK / DACHANDE (AVP 1989)',
+    classTag: 'MENTOR DE RYUSHI',
+    icon: 'hunter_broken_tusk_1989',
+    lore: 'Chef de chasse de la bande dessinée fondatrice Aliens vs. Predator (Dark Horse, 1989) lié au parcours de Machiko Noguchi sur Ryushi. Combistick, Smart-Disc et discipline exemplaire.',
+    stats: { hp: 1220, maxHp: 1220, moveSpeed: 17.0, meleeDamage: 162, plasmaDamage: 260, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Serment de Dachande' },
+    colors: { skin: 0x877052, armor: 0x52402b, mask: 0xa6895a, plasma: 0xf5a623, dreads: 0x1a1510 }
+  },
+  {
+    id: 'enforcer_predator',
+    name: 'ENFORCER PREDATOR (BAD BLOOD)',
+    classTag: 'ARBITRE DU CLAN',
+    icon: 'hunter_enforcer_dh',
+    lore: 'L’Exécuteur mandaté pour traquer le renégat Bad Blood dans la série Dark Horse Predator: Bad Blood et le coffret NECA. Biomask blanc-acier, Combistick et shuriken de précision.',
+    stats: { hp: 1140, maxHp: 1140, moveSpeed: 18.0, meleeDamage: 156, plasmaDamage: 255, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Sentence de l’Arbitre' },
+    colors: { skin: 0x7d6d58, armor: 0x3c4552, mask: 0xd8e0e8, plasma: 0x38bdf8, dreads: 0x12151a }
+  },
+  {
+    id: 'bad_blood_predator',
+    name: 'BAD BLOOD (DARK HORSE / NECA)',
+    classTag: 'RENÉGAT SANGLANT',
+    icon: 'hunter_bad_blood_dh',
+    lore: 'L’individu nommé Bad Blood dans le comic homonyme de Dark Horse : chasseur hors-la-loi orné de crânes de ses pairs et d’une faucille brutale. Kit adapté au jeu.',
+    stats: { hp: 1300, maxHp: 1300, moveSpeed: 16.0, meleeDamage: 176, plasmaDamage: 240, plasmaEnergyCost: 21 },
+    weapons: { uniqueAbility: 'Musou: Massacre du Renégat' },
+    colors: { skin: 0x61423a, armor: 0x2b1616, mask: 0x5c2424, plasma: 0xdc2626, dreads: 0x140808 }
+  },
+  {
+    id: 'prince_predator',
+    name: 'PRINCE (AVP2 2001)',
+    classTag: 'VÉTÉRAN DE LV-1201',
+    icon: 'hunter_prince_2001',
+    lore: 'Protagoniste de la campagne Yautja d’Aliens versus Predator 2 (2001) sur LV-1201. Arsenal polyvalent combinant lames de poignet, Combistick, filet et Smart-Disc.',
+    stats: { hp: 1120, maxHp: 1120, moveSpeed: 17.8, meleeDamage: 152, plasmaDamage: 255, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Assaut de LV-1201' },
+    colors: { skin: 0x80725c, armor: 0x2c3e4c, mask: 0x6b8294, plasma: 0x22d3ee, dreads: 0x11151a }
+  },
+  {
+    id: 'upgrade_predator',
+    name: 'UPGRADE PREDATOR (THE PREDATOR 2018)',
+    classTag: 'COLOSSE EXO-DERMIQUE',
+    icon: 'hunter_upgrade_2018',
+    lore: 'Le chasseur génétiquement augmenté de The Predator (2018), distinct du Fugitive. Carapace exo-dermique lourde, puissance de frappe colossale et endurance de colosse.',
+    stats: { hp: 1400, maxHp: 1400, moveSpeed: 14.8, meleeDamage: 185, plasmaDamage: 285, plasmaEnergyCost: 24 },
+    weapons: { uniqueAbility: 'Musou: Écrasement Exo-Dermique' },
+    colors: { skin: 0x4a3b34, armor: 0x1e2024, mask: 0x363940, plasma: 0xef4444, dreads: 0x0b0c0e }
+  },
+  {
+    id: 'kok_viking_hunter',
+    name: 'FJORD HUNTER 841 (KILLER OF KILLERS)',
+    classTag: 'PILLARD BORÉAL 841',
+    icon: 'hunter_kok_viking_841',
+    lore: 'Le chasseur du récit scandinave de 841 dans Predator: Killer of Killers (2025), distinct de la classe Viking de Hunting Grounds et du Roi Grendel. Hache lourde et bouclier.',
+    stats: { hp: 1320, maxHp: 1320, moveSpeed: 15.4, meleeDamage: 174, plasmaDamage: 215, plasmaEnergyCost: 22 },
+    weapons: { uniqueAbility: 'Musou: Brise-Bouclier du Fjord' },
+    colors: { skin: 0x685a4a, armor: 0x2a3636, mask: 0x596b6b, plasma: 0x34d399, dreads: 0x101414 }
+  },
+  {
+    id: 'kok_samurai_hunter',
+    name: 'SENGOKU HUNTER 1609 (KILLER OF KILLERS)',
+    classTag: 'OMBRE DE SENGOKU 1609',
+    icon: 'hunter_kok_samurai_1609',
+    lore: 'Le chasseur du récit japonais de 1609 dans Predator: Killer of Killers (2025), distinct de la classe Samurai de Hunting Grounds. Katana, shuriken et rapidité d’exécution.',
+    stats: { hp: 1020, maxHp: 1020, moveSpeed: 19.6, meleeDamage: 154, plasmaDamage: 205, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Éclair de Sengoku' },
+    colors: { skin: 0x7c6a58, armor: 0x291824, mask: 0x522638, plasma: 0xf43f5e, dreads: 0x120b10 }
+  },
+  {
+    id: 'stalker_kenner_predator',
+    name: 'STALKER (HOMMAGE KENNER / NECA)',
+    classTag: 'TRAQUEUR PHOSPHORESCENT',
+    icon: 'hunter_stalker_kenner',
+    lore: 'Déclinaison Stalker issue de la série hommage Kenner / NECA Series 16 documentée dans Yautja_Base (distincte des membres de la Tribu perdue). Combistick, arc et pièges nocturnes.',
+    stats: { hp: 1080, maxHp: 1080, moveSpeed: 18.4, meleeDamage: 148, plasmaDamage: 245, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Traque Phosphorescente' },
+    colors: { skin: 0x5c7558, armor: 0x28362a, mask: 0x8ad682, plasma: 0x4ade80, dreads: 0x0e140e }
   }
 ];
 
