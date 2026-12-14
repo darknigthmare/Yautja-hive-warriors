@@ -153,6 +153,18 @@ export const LOADING_LORE = Object.freeze({
   human_sphere_rage_war: { tag: 'SPHÈRE HUMAINE · RAGE WAR · ADAPTATION', lines: [
     'Les sas orbitaux de la Sphère Humaine cèdent sous l’assaut conjoint des synthétiques et du Roi Hybride.',
     'Adaptation jouable inspirée de la trilogie Rage War (Titan Books).'] },
+  new_way_city_1930: { tag: 'NEW WAY CITY · 1930 · CONCRETE JUNGLE · ADAPTATION', lines: [
+    'La pluie ruisselle sur les docks de 1930 où Scarface fut condamné à l’exil. Un colosse cybernétique attend au bout du quai.',
+    'Adaptation jouable inspirée de Predator: Concrete Jungle (2005).'] },
+  cod_ghosts_mayan_ruins: { tag: 'RUINES MAYAS · CROSSOVER · ADAPTATION', lines: [
+    'Sous la canopée mexicaine, la pyramide à degrés dissimule une traque mortelle entre pierre moussue et laser tribal.',
+    'Adaptation jouable librement inspirée de la carte Ruins documentée dans Yautja_Base.'] },
+  midnight_colony_world: { tag: 'MIDNIGHT · FOREVER MIDNIGHT · ADAPTATION', lines: [
+    'La nuit perpétuelle enveloppe les crêtes d’obsidienne de Midnight. Seuls les spectres thermiques trahissent la proie.',
+    'Adaptation jouable inspirée du roman Predator: Forever Midnight.'] },
+  felicity_mining_outpost: { tag: 'FELICITY · FLESH AND BLOOD · ADAPTATION', lines: [
+    'Les tours de forage rouillées de Felicity grondent encore au-dessus des galeries où la ruche s’est réveillée.',
+    'Adaptation jouable inspirée du roman Predator: Flesh and Blood.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

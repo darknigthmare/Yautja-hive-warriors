@@ -82,6 +82,26 @@ export const WEAPON_ATTRIBUTE_RUNES = deepFreeze([
     tone: 'crimson',
     summary: 'Chaque frappe de mêlée régénère +12 PV et +8 endurance (hors opérations stratégiques).',
     effects: { healOnHit: 12, staminaOnHit: 8 }
+  },
+  {
+    id: 'kinetic_shock_edge',
+    name: 'LAME À ONDE CINÉTIQUE',
+    shortLabel: 'ONDE CINÉTIQUE',
+    iconId: 'combistick',
+    cost: 4800,
+    tone: 'cyan',
+    summary: '+10 % dégâts de mêlée et micro-étourdissement cinétique (0,35 s) sur cibles non-boss.',
+    effects: { kineticDamageMult: 1.10, stunSeconds: 0.35 }
+  },
+  {
+    id: 'solar_overcharge_core',
+    name: 'NOYAU SOLAIRE D’HONNEUR',
+    shortLabel: 'NOYAU SOLAIRE',
+    iconId: 'plasma_caster',
+    cost: 5500,
+    tone: 'amber',
+    summary: 'Chaque frappe de mêlée génère +6 énergie Musou et +5 énergie Plasma (hors opérations).',
+    effects: { musouOnHit: 6, plasmaOnHit: 5 }
   }
 ]);
 
@@ -190,6 +210,27 @@ export function applyWeaponRuneHit({
     statusApplied = 'siphon';
     if (pos) particles?.emitYautjaPhosphorBlood?.(pos, 6);
     audio?.playHealthPickup?.();
+  } else if (rune.id === 'kinetic_shock_edge') {
+    if (Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.kineticDamageMult - 1));
+    }
+    if (targetKind !== 'boss') {
+      target.isStunned = true;
+      target.stunTimer = Math.max(target.stunTimer || 0, rune.effects.stunSeconds);
+    }
+    statusApplied = 'kinetic';
+    if (pos) particles?.emitKineticShockRing?.(pos, 14);
+    audio?.playKineticShockPulse?.();
+  } else if (rune.id === 'solar_overcharge_core') {
+    if (Number.isFinite(player.musouEnergy) && Number.isFinite(player.maxMusouEnergy)) {
+      player.musouEnergy = Math.min(player.maxMusouEnergy, player.musouEnergy + rune.effects.musouOnHit);
+    }
+    if (Number.isFinite(player.energy) && Number.isFinite(player.maxEnergy)) {
+      player.energy = Math.min(player.maxEnergy, player.energy + rune.effects.plasmaOnHit);
+    }
+    statusApplied = 'solar';
+    if (pos) particles?.emitSparks?.(pos, 10);
+    audio?.playThermalEdgeSizzle?.();
   }
 
   return { runeId: rune.id, bonusDamage, statusApplied };

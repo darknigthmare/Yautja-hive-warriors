@@ -95,7 +95,15 @@ const PROFILE_DEFINITIONS = {
   // Marvel Crossover — Wakanda vibranium kinetic pylons, ceremonial dais & tactical cover.
   wakanda_crossover_hunt: ['buildWakandaCrossoverProps', 'buildShrineOfTheAncients', 'buildElectricFloorGrids', 'buildTacticalCoverObstacles'],
   // Titan Books Rage War — Human Sphere orbital armored docks, blast doors, catwalks & transformers.
-  human_sphere_rage_war: ['buildHumanSphereProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildElectricalTransformers', 'buildSpecimenStasisTanks']
+  human_sphere_rage_war: ['buildHumanSphereProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildElectricalTransformers', 'buildSpecimenStasisTanks'],
+  // Predator: Concrete Jungle (2005) — 1930 New Way City Prohibition waterfront warehouse, dock gantry & flooded rain puddles.
+  new_way_city_1930: ['buildNewWay1930Props', 'buildFloodedPuddles', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Call of Duty: Ghosts Crossover — Mexican Mayan stepped pyramid ruins, ceremonial altar & tactical cover.
+  cod_ghosts_mayan_ruins: ['buildMayanRuinsProps', 'buildShrineOfTheAncients', 'buildTacticalCoverObstacles'],
+  // Predator: Forever Midnight — Eternal twilight colony beacon spire, obsidian monoliths & tactical cover.
+  midnight_colony_world: ['buildMidnightColonyProps', 'buildElectricalTransformers', 'buildTacticalCoverObstacles'],
+  // Predator: Flesh and Blood — Felicity mining derrick, ore silo, catwalks & subterranean hive resin.
+  felicity_mining_outpost: ['buildFelicityMiningProps', 'buildIndustrialCatwalks', 'buildElectricalTransformers', 'buildBiomechanicalWallResin', 'buildEggNurseries']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

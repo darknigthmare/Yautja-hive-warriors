@@ -10867,4 +10867,44 @@ export class AudioEngine {
     overtone.connect(oGain); oGain.connect(this.getOut());
     overtone.start(now + 0.08); overtone.stop(now + 0.68);
   }
+
+  playCyberJuggernautSlam() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    // Heavy Borgia cyber-exoskeleton ground impact + cyan plasma surge
+    const sub = this.ctx.createOscillator();
+    const sGain = this.ctx.createGain();
+    sub.type = 'sawtooth';
+    sub.frequency.setValueAtTime(110, now);
+    sub.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+    sGain.gain.setValueAtTime(0.36, now);
+    sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+    sub.connect(sGain); sGain.connect(this.getOut());
+    sub.start(now); sub.stop(now + 0.48);
+
+    const arc = this.ctx.createOscillator();
+    const aGain = this.ctx.createGain();
+    arc.type = 'square';
+    arc.frequency.setValueAtTime(980, now + 0.04);
+    arc.frequency.exponentialRampToValueAtTime(280, now + 0.3);
+    aGain.gain.setValueAtTime(0.18, now + 0.04);
+    aGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    arc.connect(aGain); aGain.connect(this.getOut());
+    arc.start(now + 0.04); arc.stop(now + 0.36);
+  }
+
+  playKineticShockPulse() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    // Crisp kinetic shockwave pulse for kinetic_shock_edge weapon rune
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+    gain.gain.setValueAtTime(0.26, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.connect(gain); gain.connect(this.getOut());
+    osc.start(now); osc.stop(now + 0.22);
+  }
 }

@@ -59,7 +59,13 @@ const extendedStyles = {
   blazer_extinction_predator: ['thermal_blazer', 4, .062, .060, .95, .16, .10, .99, 1.03, 1.09, 3.6, 20, 18, 2.5, 1.00, false, 'Dual incendiary casters dominate ranged corridors at the cost of close guard.'],
   hydra_extinction_predator: ['multi_lock_hydra', 4, .056, .058, .92, .15, .10, .96, 1.05, 1.08, 3.4, 19, 18, 2.4, 1.02, false, 'Volley-focused LV-742 specialist lacks heavy melee hyperarmor.'],
   amazon_predator: ['canopy_huntress', 5, .042, .052, .81, .11, .08, .85, 1.00, 1.03, 2.7, 15, 21, 2.0, 1.10, false, 'High-velocity canopy strikes sacrifice raw stagger against armored bosses.'],
-  witch_predator: ['ritual_hexblade', 5, .046, .054, .85, .13, .09, .89, 1.03, 1.08, 3.0, 17, 19, 2.2, 1.07, false, 'Deceptive curved-blade flurries expose flanks when overcommitted.']
+  witch_predator: ['ritual_hexblade', 5, .046, .054, .85, .13, .09, .89, 1.03, 1.08, 3.0, 17, 19, 2.2, 1.07, false, 'Deceptive curved-blade flurries expose flanks when overcommitted.'],
+  spartan_predator: ['elder_instructor', 4, .062, .062, .94, .16, .10, .98, 1.09, 1.14, 3.7, 21, 18, 2.6, 1.01, true, 'Disciplined BG-386 instructor spear drills demand measured cadence.'],
+  smiley_predator: ['trophy_stalker', 5, .044, .056, .86, .13, .09, .90, 1.06, 1.11, 3.2, 18, 19, 2.2, 1.06, false, 'Relentless skull-painted rush slashes trade guard poise for bleed pressure.'],
+  top_knot_predator: ['clan_usurper', 4, .058, .060, .92, .15, .10, .96, 1.08, 1.14, 3.6, 20, 18, 2.5, 1.02, false, 'Ambitious broad-blade duels leave brief openings after heavy thrusts.'],
+  exiled_predator: ['banished_hook', 5, .045, .054, .84, .12, .08, .88, 1.04, 1.09, 3.1, 17, 20, 2.1, 1.07, false, 'Hooking skirmish strikes excel at isolation rather than prolonged tanking.'],
+  jotun_predator: ['frost_colossus', 3, .098, .082, 1.16, .21, .12, 1.20, 1.12, 1.24, 4.8, 27, 14, 3.5, .93, true, 'Heavy prosthetic-arm cleaves commit deeply with punishing windup.'],
+  hive_wars_predator: ['nest_purger', 4, .056, .058, .91, .15, .10, .95, 1.07, 1.12, 3.5, 19, 18, 2.4, 1.03, false, 'Anti-hive spear sweeps clear swarms efficiently at steady stamina drain.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

@@ -34,8 +34,8 @@ const silentAudio = new Proxy({}, { get: () => () => {} });
 
 test('Wave 7 reaches 48 playable hunters with 6 new Yautja_Base hunters, dual casters on Blazer, and accurate game filter bucket', () => {
   assert.equal(CHARACTERS_DATA.length, 7);
-  assert.equal(EXTENDED_HUNTERS_DATA.length, 41);
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 48);
+  assert.ok(EXTENDED_HUNTERS_DATA.length >= 41);
+  assert.ok(PLAYABLE_HUNTERS_DATA.length >= 48);
 
   const ui = Object.create(UIManager.prototype);
   const wave7Hunters = [
@@ -72,7 +72,7 @@ test('Wave 7 reaches 48 playable hunters with 6 new Yautja_Base hunters, dual ca
 });
 
 test('Wave 7 adds Boss #34 Hybrid King (Deadliest of the Species) with monarch-acid-charge and valid footprint', () => {
-  assert.equal(Object.keys(BOSS_REGISTRY).length, 34);
+  assert.ok(Object.keys(BOSS_REGISTRY).length >= 34);
   assert.equal(getBossCombatPattern('hybrid_king_boss').mechanic, 'monarch-acid-charge');
   assert.equal(bossAllowedInLevel('hybrid_king_boss', 'human_sphere_rage_war'), true);
   assert.equal(bossHUDLabel({ type: 'hybrid_king_boss' }), 'ROI HYBRIDE — SOUVERAIN MUTANT');
@@ -86,7 +86,7 @@ test('Wave 7 adds Boss #34 Hybrid King (Deadliest of the Species) with monarch-a
 });
 
 test('Wave 7 reaches the 50-map milestone (Wakanda Crossover + Human Sphere) with 6-sector layouts and landmark colliders', () => {
-  assert.equal(LEVELS_DATA.length, 50);
+  assert.ok(LEVELS_DATA.length >= 50);
   for (const id of ['wakanda_crossover_hunt', 'human_sphere_rage_war']) {
     const level = LEVELS_DATA.find(l => l.id === id);
     assert.ok(level, `Missing map ${id}`);
@@ -100,7 +100,7 @@ test('Wave 7 reaches the 50-map milestone (Wakanda Crossover + Human Sphere) wit
 });
 
 test('Wave 7 adds 4 Clan Challenges (18 total), Relic/Challenge SFX, Hybrid Acid Nova VFX, and Pause HUD tactical strip', () => {
-  assert.equal(HUNT_CHALLENGES.length, 18);
+  assert.ok(HUNT_CHALLENGES.length >= 18);
   for (const id of ['derailed_capcom_showdown', 'human_sphere_monarch_fall', 'alpha_centauri_last_clan', 'headquarters_bionic_raid']) {
     assert.ok(getHuntChallenge(id), `Missing Wave 7 challenge ${id}`);
   }

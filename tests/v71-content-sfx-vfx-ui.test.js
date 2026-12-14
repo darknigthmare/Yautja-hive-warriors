@@ -206,7 +206,7 @@ test('ModernAaaVisualAssets provides 8 unique hunter portraits, 26 unique panora
     assert.ok(svg.startsWith('<svg') && svg.includes('viewBox="0 0 240 240"'));
   }
 
-  assert.equal(LEVELS_DATA.length, 50);
+  assert.equal(LEVELS_DATA.length, 54);
   const levelSvgs = new Set();
   const emojiRegex = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
 
@@ -218,7 +218,7 @@ test('ModernAaaVisualAssets provides 8 unique hunter portraits, 26 unique panora
     assert.equal(levelSvgs.has(svg), false, `Duplicate panoramic SVG miniature on level ${lvl.id}`);
     levelSvgs.add(svg);
   }
-  assert.equal(levelSvgs.size, 50);
+  assert.equal(levelSvgs.size, 54);
 
   for (const char of CHARACTERS_DATA) {
     assert.equal(emojiRegex.test(char.icon), false, `Character ${char.id} icon must be emoji-free`);
@@ -324,8 +324,8 @@ test('YautjaRankProgression, 8-tab LoreCodex encyclopedia, and SandboxEditor cov
 
     const sandbox = new SandboxEditor(() => {});
     assert.equal(sandbox.config.bossType, 'xenomorph_queen');
-    assert.equal(selects['select-sandbox-level'].options.length, 51); // 1 default + 50 maps
-    assert.equal(selects['select-sandbox-hunter'].options.length, 49); // 1 default + 48 playable hunters
+    assert.equal(selects['select-sandbox-level'].options.length, 55); // 1 default + 54 maps
+    assert.equal(selects['select-sandbox-hunter'].options.length, 55); // 1 default + 54 playable hunters
     assert.ok(selects['select-sandbox-boss'].options.some(o => o.value === 'trilobite_prime'));
     assert.ok(selects['select-sandbox-boss'].options.some(o => o.value === 'none'));
 
@@ -339,7 +339,7 @@ test('YautjaRankProgression, 8-tab LoreCodex encyclopedia, and SandboxEditor cov
 
     codex.activeTab = 'bosses';
     codex.renderTabContent();
-    assert.equal(codex.contentBox.children.length, 34);
+    assert.equal(codex.contentBox.children.length, 35);
 
     codex.activeTab = 'armory';
     codex.renderTabContent();
@@ -347,7 +347,7 @@ test('YautjaRankProgression, 8-tab LoreCodex encyclopedia, and SandboxEditor cov
 
     codex.activeTab = 'atlas';
     codex.renderTabContent();
-    assert.equal(codex.contentBox.children.length, 50);
+    assert.equal(codex.contentBox.children.length, 54);
   } finally {
     globalThis.document = prevDoc;
   }

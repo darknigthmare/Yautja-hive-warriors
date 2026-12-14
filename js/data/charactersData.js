@@ -567,6 +567,66 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1100, maxHp: 1100, moveSpeed: 18.8, meleeDamage: 156, plasmaDamage: 265, plasmaEnergyCost: 16 },
     weapons: { uniqueAbility: 'Musou: Danse Rituelle de la Sorcière' },
     colors: { skin: 0x5e5368, armor: 0x2b1d3d, mask: 0xa855f7, plasma: 0xc084fc, dreads: 0x100a17 }
+  },
+  {
+    id: 'spartan_predator',
+    name: 'SPARTAN (AVP 2010 — BG-386)',
+    classTag: 'INSTRUCTEUR ÉLITE',
+    icon: 'hunter_spartan_2010',
+    lore: 'Ancien instructeur d’Aliens vs. Predator (2010) supervisant l’épreuve de Dark avant l’expédition de BG-386. Armure cérémonielle bronze-or, Combistick et Smart-Disc.',
+    stats: { hp: 1260, maxHp: 1260, moveSpeed: 17.0, meleeDamage: 166, plasmaDamage: 285, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Discipline de l’Instructeur de BG-386' },
+    colors: { skin: 0x70604c, armor: 0x5c4620, mask: 0xd4a343, plasma: 0xeab308, dreads: 0x1a140c }
+  },
+  {
+    id: 'smiley_predator',
+    name: 'SMILEY (CIVILIZED BEASTS)',
+    classTag: 'TRAQUEUR AU CRÂNE PEINT',
+    icon: 'hunter_smiley_dh',
+    lore: 'Chef de chasse d’Aliens vs. Predator: Civilized Beasts (Dark Horse), surnommé Smiley par les colons en raison du crâne xénomorphe peint sur son masque.',
+    stats: { hp: 1180, maxHp: 1180, moveSpeed: 18.4, meleeDamage: 164, plasmaDamage: 265, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Sourire du Crâne Xénomorphe' },
+    colors: { skin: 0x6b7054, armor: 0x2c3626, mask: 0xd9e0cf, plasma: 0x84cc16, dreads: 0x12170e }
+  },
+  {
+    id: 'top_knot_predator',
+    name: 'TOP-KNOT (AVP: WAR / MACHIKO)',
+    classTag: 'CHEF DE CLAN RIVAL',
+    icon: 'hunter_top_knot_dh',
+    lore: 'Rival de Broken Tusk et chef de clan redouté du cycle Machiko Noguchi (Dark Horse). Coiffure haute nouée, lame longue, Smart-Disc et duels sans concession.',
+    stats: { hp: 1240, maxHp: 1240, moveSpeed: 17.4, meleeDamage: 170, plasmaDamage: 270, plasmaEnergyCost: 18 },
+    weapons: { uniqueAbility: 'Musou: Défi de la Crête de Top-Knot' },
+    colors: { skin: 0x735948, armor: 0x451a24, mask: 0xb9425a, plasma: 0xf43f5e, dreads: 0x18090c }
+  },
+  {
+    id: 'exiled_predator',
+    name: 'EXILED (HUNTING GROUNDS)',
+    classTag: 'CHASSEUR BANNI',
+    icon: 'hunter_exiled_phg',
+    lore: 'Classe DLC Exiled de Predator: Hunting Grounds, paria nomade armé d’un crochet-lame de chasse et d’un arc composite pour survivre en solitaire.',
+    stats: { hp: 1140, maxHp: 1140, moveSpeed: 18.6, meleeDamage: 158, plasmaDamage: 255, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Entaille du Banni' },
+    colors: { skin: 0x6e5a47, armor: 0x432818, mask: 0xc26d3a, plasma: 0xf97316, dreads: 0x1a0e07 }
+  },
+  {
+    id: 'jotun_predator',
+    name: 'JOTUN (HUNTING GROUNDS)',
+    classTag: 'COLOSSE À PROTHÈSE',
+    icon: 'hunter_jotun_phg',
+    lore: 'Classe DLC Jotun de Predator: Hunting Grounds, guerrier brutal doté d’une prothèse de combat remplaçant sa main, conçu pour briser les lignes lourdes.',
+    stats: { hp: 1380, maxHp: 1380, moveSpeed: 15.4, meleeDamage: 184, plasmaDamage: 260, plasmaEnergyCost: 20 },
+    weapons: { uniqueAbility: 'Musou: Marteau de Givre du Jotun' },
+    colors: { skin: 0x5c6875, armor: 0x1f3246, mask: 0x93c5fd, plasma: 0x60a5fa, dreads: 0x0b141f }
+  },
+  {
+    id: 'hive_wars_predator',
+    name: 'HIVE WARS (HOMMAGE KENNER / NECA)',
+    classTag: 'PURGEUR DE RUCHE',
+    icon: 'hunter_hive_wars_kenner',
+    lore: 'Chasseur anti-ruche de la série hommage Kenner / NECA documentée dans Yautja_Base. Blindage cobalt anti-acide, Combistick et Shuriken déployable.',
+    stats: { hp: 1220, maxHp: 1220, moveSpeed: 17.6, meleeDamage: 166, plasmaDamage: 280, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Purge Cobalt de la Ruche' },
+    colors: { skin: 0x546478, armor: 0x172554, mask: 0x3b82f6, plasma: 0x2563eb, dreads: 0x080f26 }
   }
 ];
 

@@ -180,6 +180,7 @@ export class ForgeShop {
     if (!['#00d2ff', '#ff1a1a', '#39ff14', '#f59e0b', '#a855f7'].includes(colorHex)) return;
     this.upgrades.laserColor = colorHex;
     this.save();
+    this.audioEngine?.playWristComputerBeep?.();
     window.game?.ui.showAnnouncement('Couleur du laser enregistrée.');
   }
   applyStatsToPlayer(player, { isBattleSimulation = false } = {}) {

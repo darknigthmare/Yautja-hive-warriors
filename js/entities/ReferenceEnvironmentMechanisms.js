@@ -17603,4 +17603,145 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildNewWay1930Props() {
+    // Predator: Concrete Jungle (2005) — 1930 New Way City Prohibition Docks: Brick Warehouse Facade & Harbor Crane Bollard.
+    const group = new THREE.Group();
+    group.name = 'new-way-1930-landmarks';
+    const brickMat = new THREE.MeshStandardMaterial({ color: 0x3b2d30, roughness: 0.85, metalness: 0.12 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.52, metalness: 0.78 });
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xf5b942 });
+
+    // Prohibition Brick Warehouse Pier at (22, 0, -40)
+    const pier = new THREE.Group();
+    pier.position.set(22, 0, -40);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(4.0, 4.4, 2.6), brickMat);
+    block.position.y = 2.2;
+    const lampPost = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 4.2, 8), ironMat);
+    lampPost.position.set(-2.3, 2.1, 1.0);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), lampMat);
+    bulb.position.set(-2.3, 4.35, 1.0);
+    pier.add(block, lampPost, bulb);
+    group.add(pier);
+    this.addBoxCollider(22, -40, 2.2, 1.5, 4.4);
+
+    // Dock Cargo Bollard & Crate Stack at (-22, 0, 39)
+    const crates = new THREE.Group();
+    crates.position.set(-22, 0, 39);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 2.4), ironMat);
+    base.position.y = 1.1;
+    const topCrate = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.5), brickMat);
+    topCrate.position.set(0.2, 2.8, 0);
+    crates.add(base, topCrate);
+    group.add(crates);
+    this.addBoxCollider(-22, 39, 1.5, 1.4, 3.4);
+
+    this.addReferenceObject(group);
+  }
+
+  buildMayanRuinsProps() {
+    // Call of Duty: Ghosts — Mexican Mayan Ruins: Stepped Stone Altar & Mossy Serpent Stele.
+    const group = new THREE.Group();
+    group.name = 'mayan-ruins-landmarks';
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x5c5b4b, roughness: 0.9, metalness: 0.05 });
+    const mossMat = new THREE.MeshStandardMaterial({ color: 0x2f4d2e, roughness: 0.92, metalness: 0.02 });
+    const jadeMat = new THREE.MeshBasicMaterial({ color: 0x4de898 });
+
+    // Stepped Mayan Stone Temple Base at (23, 0, -39)
+    const temple = new THREE.Group();
+    temple.position.set(23, 0, -39);
+    const tier1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.5, 4.2), stoneMat);
+    tier1.position.y = 0.75;
+    const tier2 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 2.8), stoneMat);
+    tier2.position.y = 2.25;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 1.4), mossMat);
+    cap.position.y = 3.5;
+    const glyph = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 1.5), jadeMat);
+    glyph.position.y = 3.5;
+    temple.add(tier1, tier2, cap, glyph);
+    group.add(temple);
+    this.addBoxCollider(23, -39, 2.2, 2.2, 4.0);
+
+    // Carved Jungle Stele at (-21, 0, 38)
+    const stele = new THREE.Group();
+    stele.position.set(-21, 0, 38);
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.2, 1.1), stoneMat);
+    pillar.position.y = 2.1;
+    const vine = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.7, 1.2), mossMat);
+    vine.position.y = 3.6;
+    stele.add(pillar, vine);
+    group.add(stele);
+    this.addBoxCollider(-21, 38, 1.1, 1.0, 4.2);
+
+    this.addReferenceObject(group);
+  }
+
+  buildMidnightColonyProps() {
+    // Predator: Forever Midnight — Eternal Twilight Beacon Spire & Obsidian Sensor Monolith.
+    const group = new THREE.Group();
+    group.name = 'midnight-colony-landmarks';
+    const obsMat = new THREE.MeshStandardMaterial({ color: 0x181f38, roughness: 0.42, metalness: 0.72 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.48, metalness: 0.8 });
+    const beaconMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
+
+    // Twilight Navigation Spire at (22, 0, -40)
+    const spire = new THREE.Group();
+    spire.position.set(22, 0, -40);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 1.1, 5.4, 8), obsMat);
+    mast.position.y = 2.7;
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.12, 8, 16), beaconMat);
+    halo.rotation.x = Math.PI / 2;
+    halo.position.y = 4.6;
+    spire.add(mast, halo);
+    group.add(spire);
+    this.addBoxCollider(22, -40, 1.4, 1.4, 5.4);
+
+    // Colonial Thermal Shelter Hub at (-22, 0, 39)
+    const hub = new THREE.Group();
+    hub.position.set(-22, 0, 39);
+    const shell = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.8, 2.4), steelMat);
+    shell.position.y = 1.4;
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 2.48), beaconMat);
+    strip.position.y = 2.2;
+    hub.add(shell, strip);
+    group.add(hub);
+    this.addBoxCollider(-22, 39, 1.8, 1.4, 2.8);
+
+    this.addReferenceObject(group);
+  }
+
+  buildFelicityMiningProps() {
+    // Predator: Flesh and Blood — Felicity Mining Outpost: Ore Drilling Derrick & Rusted Crusher Silo.
+    const group = new THREE.Group();
+    group.name = 'felicity-mining-landmarks';
+    const rustMat = new THREE.MeshStandardMaterial({ color: 0x6b3f28, roughness: 0.76, metalness: 0.55 });
+    const alloyMat = new THREE.MeshStandardMaterial({ color: 0x3f434a, roughness: 0.45, metalness: 0.82 });
+    const warnMat = new THREE.MeshBasicMaterial({ color: 0xf2b534 });
+
+    // Heavy Mining Derrick Frame at (23, 0, -39)
+    const derrick = new THREE.Group();
+    derrick.position.set(23, 0, -39);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.4, 3.0), rustMat);
+    base.position.y = 1.2;
+    const drill = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.65, 4.8, 8), alloyMat);
+    drill.position.y = 3.2;
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.6), warnMat);
+    lamp.position.y = 5.75;
+    derrick.add(base, drill, lamp);
+    group.add(derrick);
+    this.addBoxCollider(23, -39, 2.0, 1.7, 5.6);
+
+    // Pressurized Ore Silo at (-21, 0, 38)
+    const silo = new THREE.Group();
+    silo.position.set(-21, 0, 38);
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 4.0, 12), rustMat);
+    tank.position.y = 2.0;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.48, 0.35, 12), warnMat);
+    collar.position.y = 3.4;
+    silo.add(tank, collar);
+    group.add(silo);
+    this.addBoxCollider(-21, 38, 1.6, 1.6, 4.0);
+
+    this.addReferenceObject(group);
+  }
 }

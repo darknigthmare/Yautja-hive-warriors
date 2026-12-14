@@ -28,6 +28,7 @@ export const BOSS_COMBAT_PATTERNS = Object.freeze({
   kalisk_apex_boss: pattern('regenerative-pounce', 'Le Kalisk de Genna verrouille son bond puis saisit la zone de réception avec ses mandibules.', 'Esquivez latéralement le bond et punissez ses flancs pendant sa récupération.'),
   mad_predator_boss: pattern('berserk-twin-flurry', 'Le Mad Predator enragé enchaîne une ruée puis libère une décharge de lames circulaires à l’arrêt.', 'Esquivez l’axe de la ruée puis sautez la décharge radiale avant de contre-attaquer.'),
   hybrid_king_boss: pattern('monarch-acid-charge', 'Le Roi Hybride charge puis libère une onde corrosive au point d’impact.', 'Quittez la trajectoire de sa charge et sautez par-dessus l’onde acide finale.'),
+  stone_heart_boss: pattern('cyber-juggernaut-slam', 'Stone Heart fonce avec son exosquelette Borgia puis déclenche une onde cyber-électrique au sol.', 'Esquivez l’axe de sa ruée cybernétique et sautez l’onde de choc énergétique à l’impact.'),
   // Great prey of the Ascension mode: reads taken from the campaign bible (Bible V6 lines where they exist).
   vara_kesh_reaper: pattern('branch-pounce', 'Le Faucheur se ramasse sur une branche forte avant de bondir.', 'Attirez-le sur un passage dégagé, esquivez le bond et frappez à la réception.'),
   eshra_hydra: pattern('many-heads', 'Les têtes frappent tour à tour depuis la brume.', 'Restez hors de portée de la tête qui se dresse ; chaque tête abattue l’affaiblit.'),

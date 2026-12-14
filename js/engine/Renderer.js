@@ -102,7 +102,15 @@ const PALETTES = {
   // Wakanda Crossover Hunting Grounds (Marvel): royal violet dusk over luminous vibranium pylons (adaptation).
   wakanda_hunt: { horizon: 0x523478, zenith: 0x1c1230, key: 0xe9d8ff, ground: 0x271e38, accent: 0xb084fa, clouds: .48, stars: .4, exposure: 1.11 },
   // Human Sphere Orbital Front (Rage War): cold cobalt starlight over armored space docks (adaptation).
-  human_sphere: { horizon: 0x223b5e, zenith: 0x0b1629, key: 0xcce4ff, ground: 0x1a2638, accent: 0x55d4ff, clouds: 0, stars: .95, exposure: 1.09 }
+  human_sphere: { horizon: 0x223b5e, zenith: 0x0b1629, key: 0xcce4ff, ground: 0x1a2638, accent: 0x55d4ff, clouds: 0, stars: .95, exposure: 1.09 },
+  // New Way City 1930 (Concrete Jungle): noir rain clouds and warm streetlamp haze over Prohibition docks (adaptation).
+  new_way_1930: { horizon: 0x3b3340, zenith: 0x161419, key: 0xffe4b8, ground: 0x201e24, accent: 0xe4b048, clouds: .86, stars: .05, exposure: 1.06 },
+  // Mexican Mayan Ruins (Ghosts Crossover): emerald jungle mist over sun-dappled stepped pyramids (adaptation).
+  mayan_ruins: { horizon: 0x4c7351, zenith: 0x1a3019, key: 0xf4e8c4, ground: 0x2d3a24, accent: 0x4de898, clouds: .52, stars: 0, exposure: 1.1 },
+  // Forever Midnight Colony World: eternal sapphire twilight over obsidian ridges and spectral beacons (adaptation).
+  midnight_world: { horizon: 0x1c2954, zenith: 0x080c1f, key: 0xbddaff, ground: 0x161c2e, accent: 0x60a5fa, clouds: .44, stars: .92, exposure: 1.07 },
+  // Felicity Mining Outpost (Flesh and Blood): rust-ochre dust storm over frontier ore derricks (adaptation).
+  felicity_outpost: { horizon: 0x855538, zenith: 0x291a12, key: 0xfbe0ba, ground: 0x422d20, accent: 0xf2b534, clouds: .5, stars: .12, exposure: 1.1 }
 };
 
 export class EngineRenderer {

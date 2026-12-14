@@ -150,6 +150,10 @@ class GameApp {
     this.bosses.onHybridAcidNova = (pos) => {
       if (pos) this.particles?.emitHybridAcidNova?.(pos, 22);
     };
+    this.bosses.onStoneHeartShockwave = (pos) => {
+      if (pos) this.particles?.emitCyberJuggernautBurst?.(pos, 22);
+      this.audio?.playCyberJuggernautSlam?.();
+    };
     this.allies = new YautjaAlliesManager(this.renderer.scene, this.audio);
     this.skimmer = new YautjaSkimmer(this.renderer.scene, this.audio);
     this.marines = new ColonialMarinesManager(this.renderer.scene, this.audio);
@@ -5721,6 +5725,7 @@ class GameApp {
         else if (bType === 'kalisk_apex_boss') bossTitle = 'KALISK — PRÉDATEUR APEX DE GENNA (BADLANDS 2025)';
         else if (bType === 'mad_predator_boss') bossTitle = 'MAD PREDATOR — CHASSEUR ENRAGÉ (CAPCOM ARCADE 1994)';
         else if (bType === 'hybrid_king_boss') bossTitle = 'ROI HYBRIDE — SOUVERAIN MUTANT (DEADLIEST OF THE SPECIES)';
+        else if (bType === 'stone_heart_boss') bossTitle = 'STONE HEART — COLOSSE CYBERNÉTIQUE (CONCRETE JUNGLE 2005)';
 
         this.ui.showAnnouncement(`👑 SURGISSEMENT DU BOSS APEX : ${bossTitle} !`);
         // Shift Morale towards Hive (-25%) upon Apex Boss appearance

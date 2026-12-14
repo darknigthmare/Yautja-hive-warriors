@@ -1399,6 +1399,117 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <polygon points="120,44 128,68 120,80 112,68" fill="#f0abfc"/>
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#a855f7" stroke-width="1.5" opacity="0.52"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#e9d5ff" text-anchor="middle" letter-spacing="3">WITCH · PHG</text>
+  </svg>`,
+
+  spartan_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Spartan Predator AvP 2010">
+    <defs>
+      <radialGradient id="sp-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#3a2c10"/><stop offset="60%" stop-color="#1c1508"/><stop offset="100%" stop-color="#070502"/>
+      </radialGradient>
+      <linearGradient id="sp-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#5c4620"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#sp-bg)" rx="12"/>
+    <polygon points="120,24 134,54 106,54" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+    <polygon points="120,38 158,62 166,104 150,154 120,180 90,154 74,104 82,62" fill="url(#sp-mask)" stroke="#fde047" stroke-width="1.9"/>
+    <polygon points="90,98 114,106 112,114 88,107" fill="#1c1406" stroke="#fef08a" stroke-width="1.2"/>
+    <polygon points="150,98 126,106 128,114 152,107" fill="#1c1406" stroke="#fef08a" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#eab308" stroke-width="1.5" opacity="0.54"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fef08a" text-anchor="middle" letter-spacing="3">SPARTAN · BG-386</text>
+  </svg>`,
+
+  smiley_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Smiley Predator Dark Horse">
+    <defs>
+      <radialGradient id="sm-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#1d2c16"/><stop offset="60%" stop-color="#0f170b"/><stop offset="100%" stop-color="#040703"/>
+      </radialGradient>
+      <linearGradient id="sm-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f1f5e8"/><stop offset="55%" stop-color="#a3b18a"/><stop offset="100%" stop-color="#344e41"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#sm-bg)" rx="12"/>
+    <polygon points="120,30 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#sm-mask)" stroke="#84cc16" stroke-width="1.9"/>
+    <path d="M90,136 Q120,158 150,136" fill="none" stroke="#1a2414" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="138" x2="100" y2="152" stroke="#1a2414" stroke-width="2.4"/>
+    <line x1="114" y1="143" x2="114" y2="156" stroke="#1a2414" stroke-width="2.4"/>
+    <line x1="126" y1="143" x2="126" y2="156" stroke="#1a2414" stroke-width="2.4"/>
+    <line x1="140" y1="138" x2="140" y2="152" stroke="#1a2414" stroke-width="2.4"/>
+    <polygon points="90,94 114,102 112,110 88,103" fill="#0f170b" stroke="#bef264" stroke-width="1.2"/>
+    <polygon points="150,94 126,102 128,110 152,103" fill="#0f170b" stroke="#bef264" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#84cc16" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#d9f99d" text-anchor="middle" letter-spacing="3">SMILEY · AVP</text>
+  </svg>`,
+
+  top_knot_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Top-Knot Predator Dark Horse">
+    <defs>
+      <radialGradient id="tk-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#3c111c"/><stop offset="60%" stop-color="#1d080e"/><stop offset="100%" stop-color="#080204"/>
+      </radialGradient>
+      <linearGradient id="tk-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fda4af"/><stop offset="50%" stop-color="#be123c"/><stop offset="100%" stop-color="#4c0519"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#tk-bg)" rx="12"/>
+    <polygon points="120,16 132,48 108,48" fill="#fb7185" stroke="#881337" stroke-width="1.6"/>
+    <polygon points="120,34 156,58 164,100 148,152 120,178 92,152 76,100 84,58" fill="url(#tk-mask)" stroke="#fb7185" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1e060d" stroke="#fecdd3" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1e060d" stroke="#fecdd3" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f43f5e" stroke-width="1.5" opacity="0.54"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fecdd3" text-anchor="middle" letter-spacing="3">TOP-KNOT · WAR</text>
+  </svg>`,
+
+  exiled_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Exiled Predator Hunting Grounds">
+    <defs>
+      <radialGradient id="ex-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#3a1c0b"/><stop offset="60%" stop-color="#1c0d05"/><stop offset="100%" stop-color="#070301"/>
+      </radialGradient>
+      <linearGradient id="ex-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fed7aa"/><stop offset="50%" stop-color="#c2410c"/><stop offset="100%" stop-color="#431407"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ex-bg)" rx="12"/>
+    <polygon points="120,30 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#ex-mask)" stroke="#fb923c" stroke-width="1.9"/>
+    <line x1="94" y1="62" x2="146" y2="144" stroke="#431407" stroke-width="3.2" opacity="0.78"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1c0c04" stroke="#ffedd5" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1c0c04" stroke="#ffedd5" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f97316" stroke-width="1.5" opacity="0.52"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fed7aa" text-anchor="middle" letter-spacing="3">EXILED · PHG</text>
+  </svg>`,
+
+  jotun_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Jotun Predator Hunting Grounds">
+    <defs>
+      <radialGradient id="jt-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#132944"/><stop offset="60%" stop-color="#091526"/><stop offset="100%" stop-color="#03070e"/>
+      </radialGradient>
+      <linearGradient id="jt-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#dbeafe"/><stop offset="50%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1e3a5f"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#jt-bg)" rx="12"/>
+    <polygon points="120,28 164,58 172,104 154,158 120,184 86,158 68,104 76,58" fill="url(#jt-mask)" stroke="#93c5fd" stroke-width="2.1"/>
+    <polygon points="88,96 114,104 112,113 86,106" fill="#091526" stroke="#eff6ff" stroke-width="1.3"/>
+    <polygon points="152,96 126,104 128,113 154,106" fill="#091526" stroke="#eff6ff" stroke-width="1.3"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#60a5fa" stroke-width="1.5" opacity="0.54"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bfdbfe" text-anchor="middle" letter-spacing="3">JOTUN · PHG</text>
+  </svg>`,
+
+  hive_wars_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Hive Wars Predator Kenner NECA">
+    <defs>
+      <radialGradient id="hw-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0d1b4c"/><stop offset="60%" stop-color="#070e2a"/><stop offset="100%" stop-color="#020512"/>
+      </radialGradient>
+      <linearGradient id="hw-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#93c5fd"/><stop offset="50%" stop-color="#2563eb"/><stop offset="100%" stop-color="#172554"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#hw-bg)" rx="12"/>
+    <polygon points="120,28 158,54 166,100 150,152 120,180 90,152 74,100 82,54" fill="url(#hw-mask)" stroke="#60a5fa" stroke-width="2.0"/>
+    <polygon points="104,50 120,76 136,50" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.3"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#060c24" stroke="#bfdbfe" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#060c24" stroke="#bfdbfe" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.54"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#93c5fd" text-anchor="middle" letter-spacing="3">HIVE WARS · NECA</text>
   </svg>`
 };
 
@@ -2527,6 +2638,65 @@ export const BIOME_MINIATURE_ILLUSTRATIONS = {
     <ellipse cx="236" cy="96" rx="34" ry="8" fill="none" stroke="#7dd3fc" stroke-width="1.2"/>
     <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#55d4ff" stroke-width="1" opacity="0.48"/>
     <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#bae6fd" letter-spacing="2">HUMAN SPHERE // RAGE WAR ORBITAL</text>
+  </svg>`,
+
+  new_way_city_1930: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="New Way City 1930 Prohibition Docks">
+    <defs>
+      <linearGradient id="nwc30-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#161419"/><stop offset="55%" stop-color="#3b3340"/><stop offset="100%" stop-color="#0b090d"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#nwc30-bg)"/>
+    <rect x="34" y="64" width="110" height="90" fill="#2a2228" stroke="#e4b048" stroke-width="1.2"/>
+    <rect x="190" y="78" width="94" height="76" fill="#201d24" stroke="#9ca3af" stroke-width="1.1"/>
+    <circle cx="164" cy="70" r="9" fill="#f5b942" opacity="0.85"/>
+    <line x1="164" y1="79" x2="164" y2="154" stroke="#64748b" stroke-width="2.2"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#e4b048" stroke-width="1" opacity="0.48"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fde68a" letter-spacing="2">NEW WAY CITY 1930 // PROHIBITION DOCKS</text>
+  </svg>`,
+
+  cod_ghosts_mayan_ruins: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Mayan Jungle Ruins Crossover">
+    <defs>
+      <linearGradient id="myr-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1a3019"/><stop offset="55%" stop-color="#416645"/><stop offset="100%" stop-color="#0d1a0d"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#myr-bg)"/>
+    <polygon points="74,154 96,118 224,118 246,154" fill="#5c5b4b" stroke="#4de898" stroke-width="1.2"/>
+    <polygon points="106,118 124,84 196,84 214,118" fill="#4f4f40" stroke="#4de898" stroke-width="1.2"/>
+    <rect x="136" y="62" width="48" height="22" fill="#3b4d37" stroke="#86efac" stroke-width="1.2"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#4de898" stroke-width="1" opacity="0.48"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#bbf7d0" letter-spacing="2">MAYAN RUINS // JUNGLE TEMPLE</text>
+  </svg>`,
+
+  midnight_colony_world: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Forever Midnight Colony World">
+    <defs>
+      <linearGradient id="mdn-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#080c1f"/><stop offset="55%" stop-color="#1c2954"/><stop offset="100%" stop-color="#040712"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#mdn-bg)"/>
+    <polygon points="18,154 78,76 138,154" fill="#181f38" stroke="#60a5fa" stroke-width="1.2"/>
+    <rect x="214" y="54" width="16" height="100" fill="#1e293b" stroke="#60a5fa" stroke-width="1.3"/>
+    <circle cx="222" cy="52" r="11" fill="#60a5fa" opacity="0.72"/>
+    <circle cx="96" cy="46" r="2.2" fill="#dbeafe"/>
+    <circle cx="156" cy="36" r="1.8" fill="#dbeafe"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#60a5fa" stroke-width="1" opacity="0.48"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#bfdbfe" letter-spacing="2">MIDNIGHT // FOREVER TWILIGHT COLONY</text>
+  </svg>`,
+
+  felicity_mining_outpost: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Felicity Mining Outpost Flesh and Blood">
+    <defs>
+      <linearGradient id="flc-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#291a12"/><stop offset="55%" stop-color="#7a4c32"/><stop offset="100%" stop-color="#170e09"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#flc-bg)"/>
+    <polygon points="56,154 74,58 104,58 122,154" fill="#6b3f28" stroke="#f2b534" stroke-width="1.3"/>
+    <rect x="192" y="76" width="54" height="78" rx="6" fill="#4f3222" stroke="#f2b534" stroke-width="1.4"/>
+    <line x1="192" y1="96" x2="246" y2="96" stroke="#f2b534" stroke-width="3"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f2b534" stroke-width="1" opacity="0.48"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fde68a" letter-spacing="2">FELICITY // FRONTIER MINING DERRICKS</text>
   </svg>`
 };
 

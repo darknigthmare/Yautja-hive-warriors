@@ -145,6 +145,24 @@ export const BOSS_TROPHY_RELICS = deepFreeze([
     requiredTrophies: 20,
     summary: '+200 PV max, +20% régénération d’endurance et +15% résistance acide.',
     bonuses: { maxHpBonus: 200, staminaRegenMult: 1.20, acidResistanceBonus: 0.15 }
+  },
+  {
+    id: 'mad_predator_mask',
+    name: 'MASQUE ENRAGÉ DU MAD PREDATOR',
+    shortLabel: 'MASQUE ENRAGÉ',
+    iconId: 'wristblades',
+    requiredTrophies: 14,
+    summary: '+14% dégâts de mêlée et +8% vitesse de déplacement (trophée Capcom 1994).',
+    bonuses: { meleeDamageMult: 1.14, moveSpeedMult: 1.08 }
+  },
+  {
+    id: 'hybrid_king_crown',
+    name: 'COURONNE DU ROI HYBRIDE',
+    shortLabel: 'COURONNE HYBRIDE',
+    iconId: 'honor_code',
+    requiredTrophies: 24,
+    summary: '+220 PV max, +18% résistance acide et +12% recharge Musou.',
+    bonuses: { maxHpBonus: 220, acidResistanceBonus: 0.18, musouGainMult: 1.12 }
   }
 ]);
 
@@ -198,6 +216,9 @@ export function applyTrophyRelicToPlayer(player, relicId, { trophyCount = 0, isB
   }
   if (b.staminaRegenMult) {
     player.relicStaminaRegenMult = b.staminaRegenMult;
+  }
+  if (b.moveSpeedMult && Number.isFinite(player.moveSpeed)) {
+    player.moveSpeed = +(player.moveSpeed * b.moveSpeedMult).toFixed(2);
   }
   return relic;
 }
@@ -489,6 +510,70 @@ export const HUNT_CHALLENGES = deepFreeze([
       forbidMedicomp: false,
       forceFaithful: false,
       minHpRatio: 0.40
+    }
+  },
+  {
+    id: 'new_way_1930_stone_heart',
+    title: 'EXIL DES DOCKS 1930 (STONE HEART)',
+    subtitle: 'Affronter Stone Heart avec Scarface sans canon plasma ni frappe orbitale',
+    characterId: 'scarface_predator',
+    levelId: 'new_way_city_1930',
+    difficultyId: 'apex',
+    honorReward: 5800,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.25
+    }
+  },
+  {
+    id: 'mayan_ruins_spartan_trial',
+    title: 'ÉPREUVE DES RUINES MAYAS (SPARTAN)',
+    subtitle: 'Maîtriser le temple mexicain avec Spartan en kit de référence sans orbitale',
+    characterId: 'spartan_predator',
+    levelId: 'cod_ghosts_mayan_ruins',
+    difficultyId: 'veteran',
+    honorReward: 4000,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'midnight_eclipse_jotun',
+    title: 'ÉCLIPSE DE MIDNIGHT (JOTUN)',
+    subtitle: 'Survivre à la nuit perpétuelle avec Jotun en rang Ancien sans Médicomp',
+    characterId: 'jotun_predator',
+    levelId: 'midnight_colony_world',
+    difficultyId: 'apex',
+    honorReward: 5600,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'felicity_hive_purge',
+    title: 'PURGE MINIÈRE DE FELICITY (HIVE WARS)',
+    subtitle: 'Nettoyer la colonie de Felicity avec Hive Wars en gardant au moins 35% de PV',
+    characterId: 'hive_wars_predator',
+    levelId: 'felicity_mining_outpost',
+    difficultyId: 'veteran',
+    honorReward: 4500,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.35
     }
   }
 ]);

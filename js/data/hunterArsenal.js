@@ -110,7 +110,19 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   amazon_predator: profile('Predator: Hunting Grounds — Amazon Predator', ['wristblades', 'compound_bow', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
     [PHG], { primary: 'wristblades', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] }),
   witch_predator: profile('Predator: Hunting Grounds — Witch Predator', ['wristblades', 'katana', 'alpha_sickle', 'shuriken', 'plasma_caster'], ['medicomp', 'mines', 'bear_trap'], 'plasma_caster',
-    [PHG], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] })
+    [PHG], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] }),
+  spartan_predator: profile('Aliens vs. Predator (2010) — Spartan (Ancien de BG-386)', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Spartan'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  smiley_predator: profile('AVP: Civilized Beasts (Dark Horse) — Smiley', ['wristblades', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Smiley'], { primary: 'wristblades', secondary: 'combistick', gadgets: ['medicomp', 'nuke'] }),
+  top_knot_predator: profile('AVP: War / Cycle Machiko (Dark Horse) — Top-Knot', ['wristblades', 'katana', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Top-Knot'], { primary: 'katana', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  exiled_predator: profile('Predator: Hunting Grounds — Exiled Predator', ['wristblades', 'alpha_sickle', 'compound_bow', 'smart_disc', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    [PHG], { primary: 'alpha_sickle', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] }),
+  jotun_predator: profile('Predator: Hunting Grounds — Jotun Predator', ['wristblades', 'viking_axe', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster',
+    [PHG], { primary: 'viking_axe', secondary: 'combistick', gadgets: ['medicomp', 'bear_trap'] }),
+  hive_wars_predator: profile('Kenner Tribute / NECA — Hive Wars Predator', ['wristblades', 'combistick', 'smart_disc', 'shuriken', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/hive-wars-predator'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

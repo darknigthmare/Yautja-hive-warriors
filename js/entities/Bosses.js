@@ -446,6 +446,10 @@ export class BossManager {
           this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 7.8, innerRadius: 0, damage: 60, color: 0x84cc16 });
           this.onHybridAcidNova?.(boss.mesh.position);
         }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'cyber-juggernaut-slam') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .44, radius: 8.0, innerRadius: 0, damage: 64, color: 0x06b6d4 });
+          this.onStoneHeartShockwave?.(boss.mesh.position);
+        }
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -1391,6 +1395,63 @@ export class BossManager {
     return group;
   }
 
+  /* === PREDATOR: CONCRETE JUNGLE (2005): Stone Heart Cyber-Augmented Yautja Juggernaut Boss === */
+
+  buildStoneHeartMesh(scale = 3.1) {
+    const group = new THREE.Group();
+    const cyberAlloyMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.28, metalness: 0.88 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0x4b5349, roughness: 0.65, metalness: 0.12 });
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
+    const bladeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.72 * scale, 1.92 * scale, 1.18 * scale), cyberAlloyMat);
+    torso.position.y = 2.42 * scale;
+    torso.castShadow = true;
+    group.add(torso);
+
+    // Borgia Industries cyber-reactor chest implant
+    const chestCore = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * scale, 0.28 * scale, 0.24 * scale, 12), coreMat);
+    chestCore.position.set(0, 2.58 * scale, 0.62 * scale);
+    chestCore.rotation.x = Math.PI / 2;
+    group.add(chestCore);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.86 * scale, 0.94 * scale, 0.98 * scale), skinMat);
+    head.position.set(0, 3.62 * scale, 0.12 * scale);
+    group.add(head);
+
+    const cyberVisor = new THREE.Mesh(new THREE.BoxGeometry(0.92 * scale, 0.34 * scale, 0.42 * scale), cyberAlloyMat);
+    cyberVisor.position.set(0, 3.68 * scale, 0.48 * scale);
+    group.add(cyberVisor);
+
+    const optic = new THREE.Mesh(new THREE.BoxGeometry(0.62 * scale, 0.12 * scale, 0.1 * scale), coreMat);
+    optic.position.set(0, 3.68 * scale, 0.72 * scale);
+    group.add(optic);
+
+    [-1.12, 1.12].forEach(ax => {
+      const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.62 * scale, 0.56 * scale, 0.72 * scale), cyberAlloyMat);
+      pauldron.position.set(ax * scale, 3.2 * scale, 0.04 * scale);
+      group.add(pauldron);
+
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.48 * scale, 1.54 * scale, 0.52 * scale), cyberAlloyMat);
+      arm.position.set(ax * scale, 2.18 * scale, 0.14 * scale);
+      group.add(arm);
+
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.1 * scale, 0.24 * scale, 1.15 * scale), bladeMat);
+      blade.position.set(ax * 1.12 * scale, 1.58 * scale, 0.72 * scale);
+      group.add(blade);
+    });
+
+    [-0.5, 0.5].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.58 * scale, 1.9 * scale, 0.62 * scale), cyberAlloyMat);
+      leg.position.set(lx * scale, 0.95 * scale, 0);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -1716,6 +1777,9 @@ export class BossManager {
     }
     if (type === 'hybrid_king_boss') {
       return this.buildHybridKingMesh(3.2);
+    }
+    if (type === 'stone_heart_boss') {
+      return this.buildStoneHeartMesh(3.1);
     }
 
     const group = new THREE.Group();

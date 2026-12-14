@@ -62,7 +62,13 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   blazer_extinction_predator: profile('Fournaise Double Blazer', 'cone', 44, 1660, 1880, { halfAngleDegrees: 46, color: 0xf97316, launchVelY: 18 }),
   hydra_extinction_predator: profile('Salve Multi-Verrouillage Hydra', 'cone', 46, 1620, 1840, { halfAngleDegrees: 54, color: 0x38bdf8, launchVelY: 16 }),
   amazon_predator: profile('Flèche de la Canopée', 'line', 44, 1540, 1740, { width: 6.5, knockback: 24, color: 0x22c55e }),
-  witch_predator: profile('Danse Rituelle de la Sorcière', 'nova', 30, 1640, 1820, { knockback: 28, color: 0xc084fc, launchVelY: 20 })
+  witch_predator: profile('Danse Rituelle de la Sorcière', 'nova', 30, 1640, 1820, { knockback: 28, color: 0xc084fc, launchVelY: 20 }),
+  spartan_predator: profile('Discipline de l’Instructeur de BG-386', 'cone', 40, 1680, 1900, { halfAngleDegrees: 42, color: 0xeab308, launchVelY: 20 }),
+  smiley_predator: profile('Sourire du Crâne Xénomorphe', 'line', 38, 1660, 1860, { width: 7.0, knockback: 28, color: 0x84cc16 }),
+  top_knot_predator: profile('Défi de la Crête de Top-Knot', 'cone', 36, 1720, 1920, { halfAngleDegrees: 48, color: 0xf43f5e, launchVelY: 22 }),
+  exiled_predator: profile('Entaille du Banni', 'line', 40, 1580, 1780, { width: 6.5, knockback: 26, color: 0xf97316 }),
+  jotun_predator: profile('Marteau de Givre du Jotun', 'nova', 34, 1800, 2000, { knockback: 36, color: 0x60a5fa, launchVelY: 32 }),
+  hive_wars_predator: profile('Purge Cobalt de la Ruche', 'nova', 38, 1700, 1900, { knockback: 30, color: 0x2563eb, launchVelY: 24 })
 });
 
 export const hunterMusouProfile = characterId =>

@@ -66,7 +66,11 @@ const ERA_SUPPORT = Object.freeze({
   phg_derailed_trainyard: NONE('Derailed (PHG): steep jungle ravine derailment; no air support'),
   alpha_centauri_3_colony: NONE('Alpha Centauri 3 (AvP Game Boy 1993): isolated frontier colony; no USCM air wing'),
   wakanda_crossover_hunt: NONE('Wakanda crossover hunting grounds (Marvel): sovereign defensive shield; no USCM support'),
-  human_sphere_rage_war: NONE('Human Sphere orbital station (Rage War): enclosed deep-space dock; no planetary air support')
+  human_sphere_rage_war: NONE('Human Sphere orbital station (Rage War): enclosed deep-space dock; no planetary air support'),
+  new_way_city_1930: NONE('New Way City 1930 (Concrete Jungle): Prohibition-era docks; no futuristic military support'),
+  cod_ghosts_mayan_ruins: NONE('Mayan Ruins crossover (Ghosts): dense jungle temple; no USCM support'),
+  midnight_colony_world: NONE('Midnight (Forever Midnight): isolated nocturnal colony; no USCM air wing'),
+  felicity_mining_outpost: NONE('Felicity (Flesh and Blood): frontier mining outpost; no USCM air wing')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

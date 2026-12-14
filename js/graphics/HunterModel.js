@@ -406,6 +406,17 @@ export function buildHunterModel(owner) {
         add(head, plateGeometry([[0, 0], [side * 0.11, 0.09], [side * 0.13, 0.01], [side * 0.03, -0.03]], 0.011, 0.003), bone, [side * 0.13, 0.12, 0.08]);
       }
     }
+    if (id === 'spartan_predator' || id === 'top_knot_predator') {
+      add(head, plateGeometry([[-0.035, 0], [0.035, 0], [0.022, 0.16], [-0.022, 0.16]], 0.025, 0.005), metal, [0, 0.16, 0.06], [1, 1, 1], [-0.24, 0, 0]);
+    }
+    if (id === 'smiley_predator' || id === 'exiled_predator') {
+      add(head, plateGeometry([[-0.11, -0.02], [0.11, -0.02], [0.08, -0.09], [-0.08, -0.09]], 0.012, 0.003), bone, [0, -0.07, 0.215]);
+    }
+    if (id === 'jotun_predator' || id === 'hive_wars_predator') {
+      for (const side of [-1, 1]) {
+        add(head, round(0.055, 0.12, 0.04, 0.01), metal, [side * 0.17, 0.05, 0.14], [1, 1, 1], [0, side * 0.25, 0]);
+      }
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {

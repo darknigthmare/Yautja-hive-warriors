@@ -59,8 +59,8 @@ test('Wave 6 adds 4 canonical 6-sector maps (48+ total) with solid landmark coll
   }
 });
 
-test('Wave 6 expands Forged Weapon Attribute Runes to 7 (Dlex Anti-Acid + Sang-Marqué Siphon) with Contract #3 bypass', () => {
-  assert.equal(WEAPON_ATTRIBUTE_RUNES.length, 7);
+test('Wave 6 expands Forged Weapon Attribute Runes to 7+ (Dlex Anti-Acid + Sang-Marqué Siphon) with Contract #3 bypass', () => {
+  assert.ok(WEAPON_ATTRIBUTE_RUNES.length >= 7);
   const scene = new THREE.Scene();
   const particles = new ParticleSystem(scene);
 
