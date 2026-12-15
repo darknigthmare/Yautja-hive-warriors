@@ -30,6 +30,7 @@ export const BOSS_COMBAT_PATTERNS = Object.freeze({
   hybrid_king_boss: pattern('monarch-acid-charge', 'Le Roi Hybride charge puis libère une onde corrosive au point d’impact.', 'Quittez la trajectoire de sa charge et sautez par-dessus l’onde acide finale.'),
   stone_heart_boss: pattern('cyber-juggernaut-slam', 'Stone Heart fonce avec son exosquelette Borgia puis déclenche une onde cyber-électrique au sol.', 'Esquivez l’axe de sa ruée cybernétique et sautez l’onde de choc énergétique à l’impact.'),
   predator_king_boss: pattern('sovereign-plasma-cleave', 'Le Predator King charge avec son armure de vibranium puis projette une onde souveraine radiale.', 'Dérobez-vous sur le flanc de sa ruée puis sautez l’onde souveraine au moment de l’impact.'),
+  super_last_hunt_boss: pattern('apex-plasma-barrage', 'Le Super Predator fonce sous surcharge thermique puis libère une nova cramoisie au point d’arrêt.', 'Esquivez latéralement sa charge puis sautez par-dessus la nova thermique finale.'),
   // Great prey of the Ascension mode: reads taken from the campaign bible (Bible V6 lines where they exist).
   vara_kesh_reaper: pattern('branch-pounce', 'Le Faucheur se ramasse sur une branche forte avant de bondir.', 'Attirez-le sur un passage dégagé, esquivez le bond et frappez à la réception.'),
   eshra_hydra: pattern('many-heads', 'Les têtes frappent tour à tour depuis la brume.', 'Restez hors de portée de la tête qui se dresse ; chaque tête abattue l’affaiblit.'),

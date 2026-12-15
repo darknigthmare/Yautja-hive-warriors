@@ -434,6 +434,12 @@ export function buildHunterModel(owner) {
         add(head, plateGeometry([[0, 0], [side * 0.12, 0.10], [side * 0.14, 0.02], [side * 0.04, -0.03]], 0.012, 0.003), metal, [side * 0.13, 0.13, 0.09]);
       }
     }
+    if (id === 'captured_phg_predator' || id === 'jaguar_warrior_predator') {
+      add(head, plateGeometry([[-0.12, 0.02], [0, 0.08], [0.12, 0.02], [0.09, -0.02], [-0.09, -0.02]], 0.014, 0.004), dark, [0, 0.12, 0.19]);
+    }
+    if (id === 'father_phg_predator' || id === 'last_clan_gb_predator') {
+      add(head, plateGeometry([[-0.15, 0.02], [0, 0.12], [0.15, 0.02], [0.10, -0.02], [-0.10, -0.02]], 0.016, 0.004), metal, [0, 0.14, 0.19]);
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {

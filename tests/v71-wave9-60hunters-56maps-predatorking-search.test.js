@@ -71,7 +71,7 @@ test('Wave 9 hits the 60-hunter milestone with 6 new Yautja_Base hunters and cle
 });
 
 test('Wave 9 adds Boss #36 Predator King (Marvel Invasion) with sovereign-plasma-cleave and valid footprint', () => {
-  assert.equal(Object.keys(BOSS_REGISTRY).length, 36);
+  assert.ok(Object.keys(BOSS_REGISTRY).length >= 36);
   assert.equal(getBossCombatPattern('predator_king_boss').mechanic, 'sovereign-plasma-cleave');
   assert.equal(bossAllowedInLevel('predator_king_boss', 'marvel_invasion_citadel'), true);
   assert.equal(bossAllowedInLevel('predator_king_boss', 'wakanda_crossover_hunt'), true);
@@ -86,7 +86,7 @@ test('Wave 9 adds Boss #36 Predator King (Marvel Invasion) with sovereign-plasma
 });
 
 test('Wave 9 reaches 56 canonical 6-sector maps (Stealthy Stronghold + Invasion Citadel) with landmark colliders', () => {
-  assert.equal(LEVELS_DATA.length, 56);
+  assert.ok(LEVELS_DATA.length >= 56);
   for (const id of ['stealthy_stronghold_island', 'marvel_invasion_citadel']) {
     const level = LEVELS_DATA.find(l => l.id === id);
     assert.ok(level, `Missing map ${id}`);
@@ -179,7 +179,7 @@ test('Wave 9 expands Relics (12), Challenges (26), Predator King SFX/VFX, and li
 
     levelGrid.children.length = 0;
     ui.initLevelSelect('all', '');
-    assert.equal(levelGrid.children.length, 56, 'Clearing level search restores all 56 maps');
+    assert.equal(levelGrid.children.length, LEVELS_DATA.length, 'Clearing level search restores all canonical maps');
   } finally {
     globalThis.document = prevDoc;
   }

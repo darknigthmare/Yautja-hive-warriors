@@ -5123,16 +5123,40 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
 
 #loadout-prep-screen {
   background-image:
-    linear-gradient(160deg, rgba(6, 10, 12, 0.90) 0%, rgba(9, 16, 18, 0.84) 55%, rgba(5, 8, 10, 0.95) 100%),
-    url('/menu/acid-trench-foundry.jpg');
+    linear-gradient(160deg, rgba(6, 10, 12, 0.88) 0%, rgba(12, 14, 18, 0.80) 55%, rgba(5, 8, 10, 0.94) 100%),
+    url('/assets/aaa/backdrops/forge-citadel.jpg');
   background-size: cover;
   background-position: center;
 }
 
 #forge-modal {
   background-image:
-    radial-gradient(circle at 50% 45%, rgba(16, 12, 10, 0.72) 0%, rgba(4, 6, 9, 0.94) 85%),
-    url('/menu/acid-trench-foundry.jpg');
+    radial-gradient(circle at 50% 45%, rgba(18, 11, 8, 0.68) 0%, rgba(4, 6, 9, 0.94) 85%),
+    url('/assets/aaa/backdrops/forge-citadel.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+#challenges-modal {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(14, 16, 22, 0.72) 0%, rgba(4, 7, 11, 0.95) 85%),
+    url('/menu/yautja-prime-arena.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+#sandbox-modal {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(7, 18, 16, 0.72) 0%, rgba(3, 8, 10, 0.95) 85%),
+    url('/menu/xenomorph-prime-keyart.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+#codex-modal {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(8, 14, 22, 0.76) 0%, rgba(3, 6, 10, 0.96) 85%),
+    url('/menu/space-jockey-derelict.jpg');
   background-size: cover;
   background-position: center;
 }
@@ -5317,4 +5341,84 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
 .level-card:hover .aaa-raster-artwork,
 .char-btn-card:hover .aaa-raster-artwork {
   transform: scale(1.05);
+}
+
+/* =========================================================================
+   v72.1 AAA PRO IN-GAME HUD & MAIN MENU TELEMETRY POLISH
+   Brushed titanium & carbon-hex plates with gold/cyan bevel accents.
+   ========================================================================= */
+
+.menu-aaa-telemetry-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  background-image:
+    linear-gradient(135deg, rgba(10, 20, 26, 0.92) 0%, rgba(6, 12, 18, 0.96) 100%),
+    url('/assets/textures/yautja-carbon-hex-ui.png');
+  background-size: cover, 120px 120px;
+  border: 1px solid rgba(232, 188, 98, 0.42);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.12);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: #e6d3a3;
+  text-transform: uppercase;
+}
+
+#in-game-hud .hud-top-left,
+#in-game-hud .minimap-card,
+#in-game-hud #battlefield-objective,
+#in-game-hud .hud-bottom-right,
+#in-game-hud #battlefield-morale-container,
+#in-game-hud #hud-hive-pressure-container {
+  background-image:
+    linear-gradient(150deg, rgba(8, 16, 22, 0.90) 0%, rgba(4, 9, 14, 0.94) 100%),
+    url('/assets/textures/yautja-titanium-ui.jpg');
+  background-size: cover, 240px 240px;
+  background-blend-mode: normal, overlay;
+  border: 1px solid rgba(0, 229, 255, 0.30);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(232, 248, 255, 0.14),
+    inset 0 0 18px rgba(0, 229, 255, 0.08);
+}
+
+#in-game-hud #hud-boss-container,
+#in-game-hud #colossal-boss-hud {
+  background-image:
+    linear-gradient(145deg, rgba(24, 9, 12, 0.92) 0%, rgba(10, 5, 8, 0.96) 100%),
+    url('/assets/textures/yautja-carbon-hex-ui.png');
+  background-size: cover, 140px 140px;
+  border: 1px solid rgba(244, 63, 94, 0.56);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.78),
+    0 0 22px rgba(244, 63, 94, 0.22),
+    inset 0 1px 0 rgba(254, 205, 211, 0.18);
+}
+
+#weapon-wheel-overlay #wheel-items-container,
+#yautja-radial-weapon-wheel .wheel-center-reticle {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(12, 26, 34, 0.92) 0%, rgba(5, 11, 16, 0.96) 100%),
+    url('/assets/textures/yautja-carbon-hex-ui.png');
+  background-size: cover, 140px 140px;
+  border: 1px solid rgba(232, 188, 98, 0.45);
+  box-shadow: 0 0 36px rgba(0, 229, 255, 0.18), inset 0 0 20px rgba(232, 188, 98, 0.12);
+}
+
+#pause-menu .modal-card,
+#game-over-screen .modal-card {
+  background-image:
+    linear-gradient(160deg, rgba(10, 18, 24, 0.92) 0%, rgba(5, 9, 14, 0.96) 100%),
+    url('/assets/textures/yautja-titanium-ui.jpg');
+  background-size: cover, 280px 280px;
+  border: 1px solid rgba(232, 188, 98, 0.44);
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.84),
+    inset 0 1px 0 rgba(255, 244, 214, 0.16);
 }

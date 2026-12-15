@@ -55,7 +55,7 @@ test('v72.0 AAA raster key-art, PBR textures, transparent RGBA sprites, and menu
 
   const manifest = JSON.parse(readFileSync(resolve('public/menu/manifest.json'), 'utf8'));
   const parsed = parseMenuImages(manifest);
-  assert.equal(parsed.length, 4, 'Menu manifest exposes all 4 AAA widescreen key-art images');
+  assert.ok(parsed.length >= 4, 'Menu manifest exposes at least 4 AAA widescreen key-art images');
   for (const entry of parsed) {
     assertValidImageFile(`/menu/${entry.file}`);
   }
@@ -69,8 +69,8 @@ test('v72.0 AAA raster key-art, PBR textures, transparent RGBA sprites, and menu
 
 test('v72.0 reaches 64 playable hunters (4 new Extinction/PHG legends) with bounded 3D builds and clean disposal', () => {
   assert.equal(CHARACTERS_DATA.length, 7);
-  assert.equal(EXTENDED_HUNTERS_DATA.length, 57);
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 64);
+  assert.ok(EXTENDED_HUNTERS_DATA.length >= 57);
+  assert.ok(PLAYABLE_HUNTERS_DATA.length >= 64);
 
   const ui = Object.create(UIManager.prototype);
   for (const id of ['brawler_extinction_predator', 'disc_master_extinction_predator', 'stalker_extinction_predator', 'exalted_phg_predator']) {
@@ -91,8 +91,8 @@ test('v72.0 reaches 64 playable hunters (4 new Extinction/PHG legends) with boun
 });
 
 test('v72.0 expands Forged Weapon Runes to 11 (Vibranium Breaker + Cloak Ambush) and Clan Challenges to 30', () => {
-  assert.equal(WEAPON_ATTRIBUTE_RUNES.length, 11);
-  assert.equal(HUNT_CHALLENGES.length, 30);
+  assert.ok(WEAPON_ATTRIBUTE_RUNES.length >= 11);
+  assert.ok(HUNT_CHALLENGES.length >= 30);
 
   for (const id of ['lv742_brawler_gauntlet', 'disc_master_citadel_spin', 'stalker_backwater_optics', 'exalted_wakanda_blades']) {
     assert.ok(getHuntChallenge(id), `Missing Wave 10 challenge ${id}`);

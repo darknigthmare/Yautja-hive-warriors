@@ -17814,4 +17814,74 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildJaguarDecksProps() {
+    // Atari Jaguar (1994) — Camp Golgotha Lower Decks: Armored Security Lift Shaft & Emerald Terminal Hub.
+    const group = new THREE.Group();
+    group.name = 'jaguar-decks-landmarks';
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x223831, roughness: 0.48, metalness: 0.8 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x13201c, roughness: 0.56, metalness: 0.72 });
+    const emeraldMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+
+    // Security Elevator Bulkhead at (22, 0, -40)
+    const lift = new THREE.Group();
+    lift.position.set(22, 0, -40);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(3.6, 4.4, 2.2), steelMat);
+    frame.position.y = 2.2;
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.4, 0.25), darkMat);
+    door.position.set(0, 1.7, 1.05);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.2, 0.3), emeraldMat);
+    strip.position.set(0, 3.65, 1.08);
+    lift.add(frame, door, strip);
+    group.add(lift);
+    this.addBoxCollider(22, -40, 2.0, 1.3, 4.4);
+
+    // Emerald Deck Relay Core at (-22, 0, 39)
+    const hub = new THREE.Group();
+    hub.position.set(-22, 0, 39);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.2, 3.4, 8), steelMat);
+    col.position.y = 1.7;
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.5, 8), emeraldMat);
+    lamp.position.y = 3.65;
+    hub.add(col, lamp);
+    group.add(hub);
+    this.addBoxCollider(-22, 39, 1.4, 1.4, 3.9);
+
+    this.addReferenceObject(group);
+  }
+
+  buildLastHuntCitadelProps() {
+    // Marvel Predator: The Last Hunt — Frozen Preserve Stasis Pod Bank & Crimson Tracking Beacon.
+    const group = new THREE.Group();
+    group.name = 'last-hunt-citadel-landmarks';
+    const iceSteelMat = new THREE.MeshStandardMaterial({ color: 0x2f4360, roughness: 0.38, metalness: 0.76 });
+    const frostMat = new THREE.MeshStandardMaterial({ color: 0x94b8db, roughness: 0.3, metalness: 0.25 });
+    const crimsonMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+
+    // Frozen Cryo-Stasis Bank at (23, 0, -39)
+    const vault = new THREE.Group();
+    vault.position.set(23, 0, -39);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.6, 2.4), iceSteelMat);
+    housing.position.y = 1.8;
+    const cryoTube = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 2.6, 10), frostMat);
+    cryoTube.position.set(0, 1.9, 1.25);
+    const seal = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.25, 2.5), crimsonMat);
+    seal.position.y = 3.4;
+    vault.add(housing, cryoTube, seal);
+    group.add(vault);
+    this.addBoxCollider(23, -39, 2.1, 1.5, 3.6);
+
+    // Crimson Tracking Pylon at (-21, 0, 38)
+    const pylon = new THREE.Group();
+    pylon.position.set(-21, 0, 38);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.6, 5.0, 1.6), iceSteelMat);
+    shaft.position.y = 2.5;
+    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), crimsonMat);
+    beacon.position.y = 5.45;
+    pylon.add(shaft, beacon);
+    group.add(pylon);
+    this.addBoxCollider(-21, 38, 1.2, 1.2, 5.4);
+
+    this.addReferenceObject(group);
+  }
 }

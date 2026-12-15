@@ -171,6 +171,12 @@ export const LOADING_LORE = Object.freeze({
   marvel_invasion_citadel: { tag: 'CITADELLE D’INVASION · PREDATOR KING · ADAPTATION', lines: [
     'Les pylônes souverains pulsent sous l’assaut orbital : le Predator King attend sur son esplanade de vibranium.',
     'Adaptation jouable inspirée du crossover d’invasion Marvel documenté dans Yautja_Base.'] },
+  avp_jaguar_colony_decks: { tag: 'CAMP GOLGOTHA · SOUS-PONTS · JAGUAR 1994 · ADAPTATION', lines: [
+    'Les alarmes émeraude balaient les sas de sécurité des ponts inférieurs : la Reine a scellé le réacteur.',
+    'Hommage jouable aux niveaux souterrains d’Alien vs Predator (Atari Jaguar, 1994).'] },
+  last_hunt_frozen_citadel: { tag: 'THE LAST HUNT · RÉSERVE GLACÉE · ADAPTATION', lines: [
+    'Sous le blizzard saphir, les caissons de stase cramoisis marquent le bastion du Super Predator.',
+    'Adaptation jouable inspirée de Marvel Predator: The Last Hunt (cycle Theta).'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

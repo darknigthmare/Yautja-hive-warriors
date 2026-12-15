@@ -181,7 +181,11 @@ const EXTENDED_HIVE_CHARACTER_BINDINGS = Object.freeze({
   brawler_extinction_predator: ['yautja-game-extinction-brawler'],
   disc_master_extinction_predator: ['yautja-game-extinction-disc-master'],
   stalker_extinction_predator: ['yautja-game-extinction-stalker'],
-  exalted_phg_predator: ['yautja-game-phg-class-exalted']
+  exalted_phg_predator: ['yautja-game-phg-class-exalted'],
+  captured_phg_predator: ['yautja-game-phg-class-captured'],
+  father_phg_predator: ['yautja-game-phg-class-father'],
+  last_clan_gb_predator: ['yautja-game-gb-last-predator'],
+  jaguar_warrior_predator: ['yautja-game-jaguar-young-warrior']
 });
 
 export function resolveYautjaBaseLocal(localId, collection) {

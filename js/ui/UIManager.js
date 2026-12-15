@@ -6,6 +6,7 @@ import { readStored, readStoredNumber, writeStored } from './storage.js';
 import * as THREE from 'three';
 import { PLAYABLE_HUNTERS_DATA } from '../data/charactersData.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
+import { BOSS_REGISTRY } from '../data/BossRegistry.js';
 import {
   getHunterIllustration,
   getBiomeIllustration,
@@ -30,7 +31,7 @@ import { debriefConsequences, combatReadabilityState } from './TacticalPresentat
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
 
 const bossDisplayNames = {
-  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT',stone_heart_boss:'STONE HEART — COLOSSE CYBERNÉTIQUE',predator_king_boss:'PREDATOR KING — SOUVERAIN DE L’INVASION'
+  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT',stone_heart_boss:'STONE HEART — COLOSSE CYBERNÉTIQUE',predator_king_boss:'PREDATOR KING — SOUVERAIN DE L’INVASION',super_last_hunt_boss:'SUPER PREDATOR — PRÉDATEUR ULTIME'
 };
 export const bossHUDLabel = boss => boss?.profileName ?? bossDisplayNames[boss?.type] ?? 'ADVERSAIRE';
 
@@ -169,6 +170,17 @@ export class UIManager {
     this.initHudAndForgeIcons();
     this.setupAccessibility();
     this.setupSettings();
+    this.updateMainMenuTelemetry();
+  }
+
+  updateMainMenuTelemetry() {
+    const bar = document.getElementById?.('menu-aaa-telemetry-bar');
+    if (!bar) return;
+    const standing = this.getHunterStanding?.();
+    const skulls = this.trophyStats?.skullsCollected ?? 0;
+    const bossCount = Object.keys(BOSS_REGISTRY).length;
+    const rankSegment = standing ? `${standing.rankLabel} (NV.${standing.hunterLevel}) · ${skulls} CRÂNES · ` : '';
+    bar.textContent = `${rankSegment}${PLAYABLE_HUNTERS_DATA.length} CHASSEURS · ${LEVELS_DATA.length} TERRAINS · ${bossCount} BOSS · ${HUNT_CHALLENGES.length} ÉPREUVES`;
   }
 
   initHudAndForgeIcons() {
@@ -320,7 +332,7 @@ export class UIManager {
 
   _hunterFilterBucket(char) {
     const src = `${char?.reference?.continuity ?? char?.reference?.sourceWork ?? ''} ${char?.name ?? ''} ${char?.classTag ?? ''}`.toLowerCase();
-    if (/hunting grounds|concrete jungle|avp\s*\(?2010\)?|aliens vs\. predator \(2010\)|bg-386|avp2|2001|extinction|primal hunt|capcom|arcade/.test(src)) return 'game';
+    if (/hunting grounds|concrete jungle|avp\s*\(?2010\)?|aliens vs\. predator \(2010\)|bg-386|avp2|2001|extinction|primal hunt|capcom|arcade|game boy|atari|jaguar/.test(src)) return 'game';
     if (/dark horse|comic|omnibus|kenner|neca|bad blood|fire and stone|life and death|deadliest of the species|1989|1718/.test(src)) return 'comic';
     return 'film';
   }
@@ -482,7 +494,11 @@ export class UIManager {
       brawler_extinction_predator: 'wristblades',
       disc_master_extinction_predator: 'wristblades',
       stalker_extinction_predator: 'combistick',
-      exalted_phg_predator: 'katana'
+      exalted_phg_predator: 'katana',
+      captured_phg_predator: 'combistick',
+      father_phg_predator: 'katana',
+      last_clan_gb_predator: 'wristblades',
+      jaguar_warrior_predator: 'combistick'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
@@ -555,7 +571,11 @@ export class UIManager {
       brawler_extinction_predator: 'alpha_sickle',
       disc_master_extinction_predator: 'smart_disc',
       stalker_extinction_predator: 'compound_bow',
-      exalted_phg_predator: 'shuriken'
+      exalted_phg_predator: 'shuriken',
+      captured_phg_predator: 'combistick',
+      father_phg_predator: 'smart_disc',
+      last_clan_gb_predator: 'shuriken',
+      jaguar_warrior_predator: 'thermal_vision'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');
@@ -1380,6 +1400,7 @@ export class UIManager {
       rankBanner.textContent = `RANG DU CLAN : ${standing.rankLabel} (${standing.rankFrLabel}) · NIVEAU ${standing.hunterLevel} · ${standing.xp} XP${standing.nextRankLabel ? ` · PROCHAIN RANG : ${standing.nextRankLabel} (${standing.nextProgressPct}%)` : ' · SOMMET ATTEINT'}`;
       rankBanner.style.color = standing.color;
     }
+    this.updateMainMenuTelemetry();
 
     const relicsGrid = document.getElementById('trophy-relics-grid');
     const skullCount = this.trophyStats.skullsCollected ?? 0;

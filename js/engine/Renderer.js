@@ -114,7 +114,11 @@ const PALETTES = {
   // Stealthy Stronghold (Crossover): lush island canopy haze over fortified perimeter walls (adaptation).
   stealthy_stronghold: { horizon: 0x42705d, zenith: 0x123326, key: 0xf0f2c4, ground: 0x233827, accent: 0x34e498, clouds: .56, stars: 0, exposure: 1.1 },
   // Invasion Citadel (Marvel Crossover): imperial violet-crimson sky over vibranium throne bastions (adaptation).
-  invasion_citadel: { horizon: 0x69266e, zenith: 0x260c2e, key: 0xf2d4ff, ground: 0x281633, accent: 0xc084fc, clouds: .46, stars: .62, exposure: 1.12 }
+  invasion_citadel: { horizon: 0x69266e, zenith: 0x260c2e, key: 0xf2d4ff, ground: 0x281633, accent: 0xc084fc, clouds: .46, stars: .62, exposure: 1.12 },
+  // Camp Golgotha Lower Decks (Atari Jaguar 1994): dim emerald security lights over armored bulkheads (adaptation).
+  jaguar_decks: { horizon: 0x163d30, zenith: 0x061914, key: 0xbaf0dc, ground: 0x142620, accent: 0x34d399, clouds: 0, stars: .82, exposure: 1.06 },
+  // The Last Hunt Frozen Citadel (Marvel Theta): glacial sapphire blizzard over crimson stasis beacons (adaptation).
+  last_hunt_citadel: { horizon: 0x395880, zenith: 0x162238, key: 0xd8f0ff, ground: 0x26344a, accent: 0xf43f5e, clouds: .78, stars: .45, exposure: 1.09 }
 };
 
 export class EngineRenderer {

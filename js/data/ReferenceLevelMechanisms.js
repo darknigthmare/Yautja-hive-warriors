@@ -107,7 +107,11 @@ const PROFILE_DEFINITIONS = {
   // Stealthy Stronghold Crossover — Walled jungle enclosure, crashed Yautja pod, watchtower & cover.
   stealthy_stronghold_island: ['buildStealthyStrongholdProps', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
   // Marvel Invasion Citadel — Sovereign vibranium obelisks, orbital throne dais & tactical cover.
-  marvel_invasion_citadel: ['buildInvasionCitadelProps', 'buildShrineOfTheAncients', 'buildElectricFloorGrids', 'buildTacticalCoverObstacles']
+  marvel_invasion_citadel: ['buildInvasionCitadelProps', 'buildShrineOfTheAncients', 'buildElectricFloorGrids', 'buildTacticalCoverObstacles'],
+  // Atari Jaguar (1994) Lower Decks — Sealed security elevator bulkhead, terminal core, catwalks & hive resin.
+  avp_jaguar_colony_decks: ['buildJaguarDecksProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
+  // Marvel The Last Hunt — Frozen preserve stasis vault, crimson tracking spire & tactical cover.
+  last_hunt_frozen_citadel: ['buildLastHuntCitadelProps', 'buildCryoMedBays', 'buildSpecimenStasisTanks', 'buildTacticalCoverObstacles']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

@@ -454,6 +454,10 @@ export class BossManager {
           this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 8.2, innerRadius: 0, damage: 66, color: 0xc084fc });
           this.onPredatorKingWave?.(boss.mesh.position);
         }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'apex-plasma-barrage') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .44, radius: 8.0, innerRadius: 0, damage: 65, color: 0xf43f5e });
+          this.onSuperLastHuntNova?.(boss.mesh.position);
+        }
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -1513,6 +1517,63 @@ export class BossManager {
     return group;
   }
 
+  /* === MARVEL PREDATOR: THE LAST HUNT: Super Predator Nemesis Boss === */
+
+  buildSuperLastHuntMesh(scale = 3.2) {
+    const group = new THREE.Group();
+    const obsidianMat = new THREE.MeshStandardMaterial({ color: 0x1c1722, roughness: 0.34, metalness: 0.82 });
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.5, metalness: 0.14 });
+    const crimsonMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.7 * scale, 1.96 * scale, 1.16 * scale), obsidianMat);
+    torso.position.y = 2.44 * scale;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const bonePlate = new THREE.Mesh(new THREE.BoxGeometry(1.18 * scale, 1.04 * scale, 0.32 * scale), boneMat);
+    bonePlate.position.set(0, 2.58 * scale, 0.62 * scale);
+    group.add(bonePlate);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.86 * scale, 0.96 * scale, 1.0 * scale), obsidianMat);
+    head.position.set(0, 3.68 * scale, 0.12 * scale);
+    group.add(head);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.7 * scale, 0.16 * scale, 0.12 * scale), crimsonMat);
+    visor.position.set(0, 3.72 * scale, 0.64 * scale);
+    group.add(visor);
+
+    [-0.36, 0.36].forEach(hx => {
+      const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.1 * scale, 0.68 * scale, 5), boneMat);
+      tusk.position.set(hx * scale, 4.24 * scale, 0.22 * scale);
+      tusk.rotation.x = 0.45;
+      group.add(tusk);
+    });
+
+    [-1.12, 1.12].forEach(ax => {
+      const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.6 * scale, 0.54 * scale, 0.68 * scale), boneMat);
+      pauldron.position.set(ax * scale, 3.22 * scale, 0.04 * scale);
+      group.add(pauldron);
+
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.46 * scale, 1.54 * scale, 0.5 * scale), obsidianMat);
+      arm.position.set(ax * scale, 2.2 * scale, 0.14 * scale);
+      group.add(arm);
+
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.1 * scale, 0.22 * scale, 1.2 * scale), crimsonMat);
+      blade.position.set(ax * 1.12 * scale, 1.54 * scale, 0.74 * scale);
+      group.add(blade);
+    });
+
+    [-0.5, 0.5].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.56 * scale, 1.92 * scale, 0.6 * scale), obsidianMat);
+      leg.position.set(lx * scale, 0.96 * scale, 0);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -1844,6 +1905,9 @@ export class BossManager {
     }
     if (type === 'predator_king_boss') {
       return this.buildPredatorKingMesh(3.25);
+    }
+    if (type === 'super_last_hunt_boss') {
+      return this.buildSuperLastHuntMesh(3.2);
     }
 
     const group = new THREE.Group();

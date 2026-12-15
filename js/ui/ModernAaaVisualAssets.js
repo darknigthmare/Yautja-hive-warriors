@@ -1690,6 +1690,81 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <polygon points="150,96 126,104 128,112 152,105" fill="#210510" stroke="#ffe4e6" stroke-width="1.2"/>
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f43f5e" stroke-width="1.5" opacity="0.54"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fecdd3" text-anchor="middle" letter-spacing="3">EXALTED · PHG</text>
+  </svg>`,
+
+  captured_phg_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Captured Predator Hunting Grounds">
+    <defs>
+      <radialGradient id="cap-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#1e293b"/><stop offset="60%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/>
+      </radialGradient>
+      <linearGradient id="cap-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#cap-bg)" rx="12"/>
+    <path d="M24 196 Q70 176 92 148 M216 196 Q170 176 148 148" stroke="#94a3b8" stroke-width="4" stroke-dasharray="8 4" fill="none" opacity="0.72"/>
+    <polygon points="120,30 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#cap-mask)" stroke="#94a3b8" stroke-width="1.9"/>
+    <path d="M90 66 L152 134" stroke="#38bdf8" stroke-width="2" opacity="0.8"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.54"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bae6fd" text-anchor="middle" letter-spacing="3">CAPTURED · PHG</text>
+  </svg>`,
+
+  father_phg_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Father Elder Hunting Grounds">
+    <defs>
+      <radialGradient id="fth-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#3b2609"/><stop offset="60%" stop-color="#1e1305"/><stop offset="100%" stop-color="#090501"/>
+      </radialGradient>
+      <linearGradient id="fth-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#d97706"/><stop offset="100%" stop-color="#451a03"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#fth-bg)" rx="12"/>
+    <polygon points="120,18 142,42 98,42" fill="#f59e0b" opacity="0.82"/>
+    <polygon points="120,28 158,56 166,100 150,152 120,180 90,152 74,100 82,56" fill="url(#fth-mask)" stroke="#fbbf24" stroke-width="2"/>
+    <path d="M98 70 Q120 82 142 70" stroke="#451a03" stroke-width="2.6" fill="none"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1c0d02" stroke="#fef08a" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1c0d02" stroke="#fef08a" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.58"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fde68a" text-anchor="middle" letter-spacing="3">FATHER ELDER · PHG</text>
+  </svg>`,
+
+  last_clan_gb_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Last of His Clan Game Boy 1993">
+    <defs>
+      <radialGradient id="lcg-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#2e1b4d"/><stop offset="60%" stop-color="#170d29"/><stop offset="100%" stop-color="#07030e"/>
+      </radialGradient>
+      <linearGradient id="lcg-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ddd6fe"/><stop offset="50%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#2e1065"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#lcg-bg)" rx="12"/>
+    <polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#lcg-mask)" stroke="#a78bfa" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1e1038" stroke="#e9d5ff" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1e1038" stroke="#e9d5ff" stroke-width="1.2"/>
+    <circle cx="152" cy="78" r="2.2" fill="#f43f5e"/><circle cx="158" cy="75" r="2.2" fill="#f43f5e"/><circle cx="156" cy="82" r="2.2" fill="#f43f5e"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#a78bfa" stroke-width="1.5" opacity="0.56"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#ddd6fe" text-anchor="middle" letter-spacing="2">LAST CLAN · 1993</text>
+  </svg>`,
+
+  jaguar_warrior_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Young Warrior Atari Jaguar 1994">
+    <defs>
+      <radialGradient id="jag-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0b3626"/><stop offset="60%" stop-color="#061d15"/><stop offset="100%" stop-color="#020a07"/>
+      </radialGradient>
+      <linearGradient id="jag-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a7f3d0"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#064e3b"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#jag-bg)" rx="12"/>
+    <line x1="20" y1="40" x2="220" y2="40" stroke="#34d399" stroke-width="1" stroke-dasharray="6 4" opacity="0.35"/>
+    <line x1="20" y1="196" x2="220" y2="196" stroke="#34d399" stroke-width="1" stroke-dasharray="6 4" opacity="0.35"/>
+    <polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#jag-mask)" stroke="#34d399" stroke-width="1.9"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#042f2e" stroke="#a7f3d0" stroke-width="1.2"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#042f2e" stroke="#a7f3d0" stroke-width="1.2"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#34d399" stroke-width="1.5" opacity="0.56"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#a7f3d0" text-anchor="middle" letter-spacing="2">GOLGOTHA · 1994</text>
   </svg>`
 };
 
@@ -2908,6 +2983,37 @@ export const BIOME_MINIATURE_ILLUSTRATIONS = {
     <polygon points="140,154 160,82 180,154" fill="#d9a226" opacity="0.85"/>
     <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#c084fc" stroke-width="1" opacity="0.5"/>
     <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#f3e8ff" letter-spacing="2">INVASION CITADEL // PREDATOR KING</text>
+  </svg>`,
+
+  avp_jaguar_colony_decks: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Camp Golgotha Lower Decks Jaguar 1994">
+    <defs>
+      <linearGradient id="jgd-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#041712"/><stop offset="55%" stop-color="#0b3629"/><stop offset="100%" stop-color="#020a08"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#jgd-bg)"/>
+    <rect x="34" y="42" width="66" height="114" fill="#132c24" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="220" y="42" width="66" height="114" fill="#132c24" stroke="#34d399" stroke-width="1.4"/>
+    <line x1="112" y1="68" x2="208" y2="68" stroke="#34d399" stroke-width="2" stroke-dasharray="8 4"/>
+    <polygon points="134,156 160,92 186,156" fill="#0f3d2e" stroke="#6ee7b7" stroke-width="1.5"/>
+    <circle cx="160" cy="84" r="7" fill="#34d399"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#34d399" stroke-width="1" opacity="0.5"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#a7f3d0" letter-spacing="2">CAMP GOLGOTHA // LOWER DECKS 1994</text>
+  </svg>`,
+
+  last_hunt_frozen_citadel: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Frozen Citadel The Last Hunt">
+    <defs>
+      <linearGradient id="lhc-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0e1b30"/><stop offset="55%" stop-color="#223a5e"/><stop offset="100%" stop-color="#070d18"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#lhc-bg)"/>
+    <polygon points="24,158 76,56 118,158" fill="#1e3452" stroke="#93c5fd" stroke-width="1.4"/>
+    <polygon points="202,158 244,50 296,158" fill="#1e3452" stroke="#93c5fd" stroke-width="1.4"/>
+    <polygon points="134,158 160,64 186,158" fill="#2c1624" stroke="#f43f5e" stroke-width="1.6"/>
+    <circle cx="160" cy="60" r="6" fill="#f43f5e"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f43f5e" stroke-width="1" opacity="0.52"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fecdd3" letter-spacing="2">THE LAST HUNT // FROZEN CITADEL</text>
   </svg>`
 };
 
@@ -3573,7 +3679,15 @@ export const AAA_RASTER_ASSETS = Object.freeze({
     mainMenuHero: '/menu/yautja-hero-keyart.jpg',
     antarcticPyramid: '/menu/antarctic-pyramid-keyart.jpg',
     spaceJockeyDerelict: '/menu/space-jockey-derelict.jpg',
-    acidTrenchFoundry: '/menu/acid-trench-foundry.jpg'
+    acidTrenchFoundry: '/menu/acid-trench-foundry.jpg',
+    xenomorphPrime: '/menu/xenomorph-prime-keyart.jpg',
+    yautjaPrimeArena: '/menu/yautja-prime-arena.jpg',
+    forgeCitadel: '/menu/yautja-forge-citadel.jpg'
+  }),
+  backdrops: Object.freeze({
+    forgeCitadel: '/assets/aaa/backdrops/forge-citadel.jpg',
+    challengesArena: '/menu/yautja-prime-arena.jpg',
+    sandboxHive: '/menu/xenomorph-prime-keyart.jpg'
   }),
   textures: Object.freeze({
     yautjaTitaniumUi: '/assets/textures/yautja-titanium-ui.jpg',
@@ -3601,11 +3715,18 @@ export const AAA_RASTER_ASSETS = Object.freeze({
     val_verde_jungle: '/assets/aaa/biomes/val_verde_jungle.jpg',
     antarctic_pyramid: '/assets/aaa/biomes/antarctic_pyramid.jpg',
     bouvetoya_whaling_station: '/assets/aaa/biomes/antarctic_pyramid.jpg',
+    last_hunt_frozen_citadel: '/assets/aaa/biomes/antarctic_pyramid.jpg',
     lv426_derelict: '/assets/aaa/biomes/lv426_derelict.jpg',
     lv223_engineer_structures: '/assets/aaa/biomes/lv426_derelict.jpg',
     hadleys_hope_colony: '/assets/aaa/biomes/hadleys_hope_colony.jpg',
     charon_rogue_base: '/assets/aaa/biomes/hadleys_hope_colony.jpg',
-    fiorina_161_foundry: '/assets/aaa/biomes/hadleys_hope_colony.jpg'
+    fiorina_161_foundry: '/assets/aaa/biomes/hadleys_hope_colony.jpg',
+    xenomorph_prime: '/assets/aaa/biomes/xenomorph_prime.jpg',
+    lv363_rift_jungle: '/assets/aaa/biomes/xenomorph_prime.jpg',
+    yautja_prime_arena: '/assets/aaa/biomes/yautja_prime_arena.jpg',
+    ryushi_desert_outpost: '/assets/aaa/biomes/yautja_prime_arena.jpg',
+    prosperity_wells_ryushi: '/assets/aaa/biomes/yautja_prime_arena.jpg',
+    yautja_clan_ship: '/assets/aaa/backdrops/forge-citadel.jpg'
   })
 });
 

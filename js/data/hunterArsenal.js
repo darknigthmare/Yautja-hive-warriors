@@ -142,7 +142,15 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   stalker_extinction_predator: profile('AvP: Extinction (2003) — Stalker', ['wristblades', 'combistick', 'compound_bow', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster',
     ['https://gamingalexandria.com/ps2/Aliens%20Versus%20Predator%20Extinction/Aliens%20Versus%20Predator%20Extinction%20-%20Manual.pdf'], { primary: 'combistick', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] }),
   exalted_phg_predator: profile('Predator: Hunting Grounds — Exalted Predator', ['wristblades', 'katana', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'bear_trap', 'mines'], 'plasma_caster',
-    [PHG], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] })
+    [PHG], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] }),
+  captured_phg_predator: profile('Predator: Hunting Grounds — Captured Predator', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    [PHG], { primary: 'wristblades', secondary: 'combistick', gadgets: ['medicomp', 'nuke'] }),
+  father_phg_predator: profile('Predator: Hunting Grounds — Father Predator (Elder)', ['wristblades', 'katana', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    [PHG], { primary: 'katana', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  last_clan_gb_predator: profile('Alien vs Predator: The Last of His Clan (Game Boy 1993)', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Alien_vs_Predator:_The_Last_of_His_Clan'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  jaguar_warrior_predator: profile('Alien vs Predator (Atari Jaguar 1994) — Young Warrior', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Alien_vs_Predator_(Atari_Jaguar)'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

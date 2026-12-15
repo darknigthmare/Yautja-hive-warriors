@@ -6,7 +6,7 @@ const LABELS = Object.freeze({ xenomorph_queen: 'Reine xénomorphe', praetorian:
   predalien_matriarch_titan: 'Titan prédalien', rogue_king_prime: 'Roi de Charon', fiorina_runner: 'Runner de Fiorina', nostromo_drone: 'Xénomorphe du Nostromo', paradise_neomorph: 'Néomorphe de Paradise', hold_predalien: 'Predalien de la cale', awakened_engineer: 'Ingénieur éveillé', trilobite_prime: 'Trilobite',
   berserker_super_predator: 'Berserker', ultimate_upgrade_predator: 'Upgrade Predator', feral_predator_boss: 'Feral', apex_gladiator_predator: 'Gladiateur de l’arène',
   jungle_hunter_boss: 'Jungle Hunter', city_hunter_boss: 'City Hunter',
-  grendel_king_boss: 'Roi Grendel', kalisk_apex_boss: 'Kalisk de Genna', mad_predator_boss: 'Mad Predator (Capcom 94)', hybrid_king_boss: 'Roi Hybride (Deadliest)', stone_heart_boss: 'Stone Heart (Concrete Jungle)', predator_king_boss: 'Predator King (Crossover)',
+  grendel_king_boss: 'Roi Grendel', kalisk_apex_boss: 'Kalisk de Genna', mad_predator_boss: 'Mad Predator (Capcom 94)', hybrid_king_boss: 'Roi Hybride (Deadliest)', stone_heart_boss: 'Stone Heart (Concrete Jungle)', predator_king_boss: 'Predator King (Crossover)', super_last_hunt_boss: 'Super Predator (The Last Hunt)',
   vara_kesh_reaper: 'Faucheur de Vara-Kesh', eshra_hydra: 'Hydre d’Eshra', kharuun_sand_maw: 'Gueule des sables', terek_va_hive_mind: 'Esprit de ruche des profondeurs',
   nereth_jaw: 'Mâchoire de Nereth', oshara_swimmer: 'Nageur d’Oshara', rukh_tal_spur: 'Éperon de Rukh Tal', dharos_watcher: 'Guetteur de Dharos' });
 const define = (id, species, source, hp, height, attacks, levels = [], extra = {}) => Object.freeze({
@@ -16,7 +16,7 @@ const define = (id, species, source, hp, height, attacks, levels = [], extra = {
 });
 export const BOSS_REGISTRY = Object.freeze({
   // 7 500 PV (author, 23 Nov 2026): at 3 000 the queen fell in 14.5 s, against 37-50 s for the other APEX finals.
-  xenomorph_queen: define('xenomorph_queen', 'xenomorph', 'Aliens (1986) / Alien vs. Predator (2004)', 7500, 6.2, ['tail', 'spit', 'melee'], ['antarctic_pyramid', 'hadleys_hope_colony', 'usm_auriga_labs', 'ryushi_desert_outpost', 'bouvetoya_whaling_station', 'caparis_vii_outpost', 'camp_golgotha_jaguar', 'prosperity_wells_ryushi', 'alpha_centauri_3_colony'], { importedModel: 'boss_xenomorph_queen' }),
+  xenomorph_queen: define('xenomorph_queen', 'xenomorph', 'Aliens (1986) / Alien vs. Predator (2004)', 7500, 6.2, ['tail', 'spit', 'melee'], ['antarctic_pyramid', 'hadleys_hope_colony', 'usm_auriga_labs', 'ryushi_desert_outpost', 'bouvetoya_whaling_station', 'caparis_vii_outpost', 'camp_golgotha_jaguar', 'prosperity_wells_ryushi', 'alpha_centauri_3_colony', 'avp_jaguar_colony_decks'], { importedModel: 'boss_xenomorph_queen' }),
   praetorian: define('praetorian', 'xenomorph', 'Praetorian game caste; encounter adaptation', 3000, 5.2, ['tail', 'spit', 'melee'], ['gateway_station_labs', 'lord_sarcophagus_temple']),
   predalien: define('predalien', 'xenomorph', 'Alien vs. Predator game hybrid', 3000, 5.4, ['tail', 'spit', 'leap', 'melee']),
   predalien_queen: define('predalien_queen', 'xenomorph', 'AVP: Requiem (2007), gameplay adaptation of the Predalien; queen title is not a film caste', 5000, 5.8, ['tail', 'embryos', 'melee'], ['gunnison_forest', 'gunnison_town', 'gunnison_sewers_treatment', 'felicity_mining_outpost']),
@@ -44,6 +44,7 @@ export const BOSS_REGISTRY = Object.freeze({
   hybrid_king_boss: define('hybrid_king_boss', 'hybrid', 'AVP: Deadliest of the Species (Dark Horse), Hybrid King sovereign encounter; acid charge shockwave is a gameplay adaptation', 9400, 6.4, ['charge', 'spit', 'slam', 'melee'], ['human_sphere_rage_war', 'alpha_centauri_3_colony']),
   stone_heart_boss: define('stone_heart_boss', 'yautja', 'Predator: Concrete Jungle (2005), Stone Heart cyber-augmented Yautja juggernaut; cyber shockwave slam is a gameplay adaptation', 9600, 5.8, ['charge', 'slam', 'plasma', 'melee'], ['new_way_city_1930', 'new_way_city_neonopolis']),
   predator_king_boss: define('predator_king_boss', 'yautja', 'Marvel Crossover Invasion, Predator King sovereign warlord; vibranium plasma cleave shockwave is a gameplay adaptation', 9800, 6.2, ['charge', 'slam', 'plasma', 'melee'], ['marvel_invasion_citadel', 'wakanda_crossover_hunt']),
+  super_last_hunt_boss: define('super_last_hunt_boss', 'yautja', 'Marvel Predator: The Last Hunt, Super Predator apex nemesis; crimson overload charge is a gameplay adaptation', 9700, 6.0, ['charge', 'slam', 'plasma', 'melee'], ['last_hunt_frozen_citadel', 'game_preserve_planet']),
   // Great prey of the Ascension mode (HW-DEC-106): Bible V6 fauna where it exists, otherwise creations.
   vara_kesh_reaper: define('vara_kesh_reaper', 'fauna', 'Bible V6 FAU-21 (Yautja : La Longue Chasse)', 2500, 3.4, ['leap', 'melee'], [], { ascension: true, faunaLook: { color: 0x3a4a20, size: 2.8 } }),
   eshra_hydra: define('eshra_hydra', 'fauna', 'Création Hive Warriors (Eshra)', 3000, 3.6, ['melee'], [], { ascension: true, creation: true, faunaLook: { color: 0x2e3326, size: 3 } }),

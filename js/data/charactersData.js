@@ -727,6 +727,46 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1160, maxHp: 1160, moveSpeed: 19.0, meleeDamage: 168, plasmaDamage: 270, plasmaEnergyCost: 16 },
     weapons: { uniqueAbility: 'Musou: Lames Exaltées du Trophée' },
     colors: { skin: 0x6e545c, armor: 0x421524, mask: 0xfb7185, plasma: 0xf43f5e, dreads: 0x18070d }
+  },
+  {
+    id: 'captured_phg_predator',
+    name: 'CAPTURED (HUNTING GROUNDS)',
+    classTag: 'PRISONNIER LIBÉRÉ',
+    icon: 'hunter_captured_phg',
+    lore: 'Classe Captured de Predator: Hunting Grounds, inspirée du chasseur enchaîné sur la planète de chasse : bio-masque marqué au combat, lames et Combistick.',
+    stats: { hp: 1180, maxHp: 1180, moveSpeed: 18.2, meleeDamage: 164, plasmaDamage: 275, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Bris des Chaînes de la Réserve' },
+    colors: { skin: 0x6d6552, armor: 0x2d3740, mask: 0x94a3b8, plasma: 0x38bdf8, dreads: 0x111518 }
+  },
+  {
+    id: 'father_phg_predator',
+    name: 'FATHER ELDER (HUNTING GROUNDS)',
+    classTag: 'PATRIARCHE DU CODEX',
+    icon: 'hunter_father_phg',
+    lore: 'Chef Elder Father de Predator: Hunting Grounds, gardien strict du Codex Yautja. Armure dorée-bronze cérémonielle, katana ancien et Smart-Disc.',
+    stats: { hp: 1320, maxHp: 1320, moveSpeed: 16.4, meleeDamage: 176, plasmaDamage: 290, plasmaEnergyCost: 18 },
+    weapons: { uniqueAbility: 'Musou: Décret Sacré du Père Ancien' },
+    colors: { skin: 0x73634b, armor: 0x4a3519, mask: 0xf59e0b, plasma: 0xfbbf24, dreads: 0x1a130a }
+  },
+  {
+    id: 'last_clan_gb_predator',
+    name: 'DERNIER DU CLAN (GAME BOY 1993)',
+    classTag: 'SURVIVANT D’ALPHA CENTAURI',
+    icon: 'hunter_last_clan_gb',
+    lore: 'Protagoniste d’Alien vs Predator: The Last of His Clan (Game Boy, 1993), dernier guerrier de son clan lancé seul contre la Reine d’Alpha Centauri 3.',
+    stats: { hp: 1200, maxHp: 1200, moveSpeed: 18.0, meleeDamage: 166, plasmaDamage: 270, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Dernière Vengeance d’Alpha Centauri' },
+    colors: { skin: 0x605872, armor: 0x2a1f45, mask: 0xa78bfa, plasma: 0xa78bfa, dreads: 0x120c1f }
+  },
+  {
+    id: 'jaguar_warrior_predator',
+    name: 'JEUNE GUERRIER (ATARI JAGUAR 1994)',
+    classTag: 'INITIÉ DE CAMP GOLGOTHA',
+    icon: 'hunter_jaguar_1994',
+    lore: 'Protagoniste Yautja d’Alien vs Predator (Atari Jaguar, 1994), accomplissant son épreuve d’honneur dans les coursives infestées de Camp Golgotha.',
+    stats: { hp: 1160, maxHp: 1160, moveSpeed: 18.4, meleeDamage: 164, plasmaDamage: 275, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Épreuve de Camp Golgotha 1994' },
+    colors: { skin: 0x5d705c, armor: 0x1a382c, mask: 0x34d399, plasma: 0x34d399, dreads: 0x0a1712 }
   }
 ];
 

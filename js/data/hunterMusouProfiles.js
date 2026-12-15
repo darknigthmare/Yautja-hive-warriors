@@ -78,7 +78,11 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   brawler_extinction_predator: profile('Brise-Essaim du Brawler', 'nova', 32, 1780, 1960, { knockback: 34, color: 0xf97316, launchVelY: 28 }),
   disc_master_extinction_predator: profile('Orbite Tranchante du Disc Master', 'nova', 40, 1620, 1840, { knockback: 26, color: 0x38bdf8, launchVelY: 18 }),
   stalker_extinction_predator: profile('Visée Spectrale du Stalker LV-742', 'line', 48, 1660, 1900, { width: 6.0, knockback: 26, color: 0x22c55e }),
-  exalted_phg_predator: profile('Lames Exaltées du Trophée', 'cone', 36, 1740, 1940, { halfAngleDegrees: 52, color: 0xf43f5e, launchVelY: 22 })
+  exalted_phg_predator: profile('Lames Exaltées du Trophée', 'cone', 36, 1740, 1940, { halfAngleDegrees: 52, color: 0xf43f5e, launchVelY: 22 }),
+  captured_phg_predator: profile('Bris des Chaînes de la Réserve', 'nova', 36, 1660, 1860, { knockback: 30, color: 0x38bdf8, launchVelY: 24 }),
+  father_phg_predator: profile('Décret Sacré du Père Ancien', 'cone', 42, 1780, 1980, { halfAngleDegrees: 44, color: 0xfbbf24, launchVelY: 22 }),
+  last_clan_gb_predator: profile('Dernière Vengeance d’Alpha Centauri', 'line', 44, 1680, 1880, { width: 7.0, knockback: 28, color: 0xa78bfa }),
+  jaguar_warrior_predator: profile('Épreuve de Camp Golgotha 1994', 'nova', 36, 1640, 1860, { knockback: 28, color: 0x34d399, launchVelY: 22 })
 });
 
 export const hunterMusouProfile = characterId =>

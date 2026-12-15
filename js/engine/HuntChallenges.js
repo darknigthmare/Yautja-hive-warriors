@@ -181,6 +181,24 @@ export const BOSS_TROPHY_RELICS = deepFreeze([
     requiredTrophies: 28,
     summary: '+250 PV max, +12% dégâts de mêlée et +15% recharge Musou.',
     bonuses: { maxHpBonus: 250, meleeDamageMult: 1.12, musouGainMult: 1.15 }
+  },
+  {
+    id: 'super_last_hunt_trophy',
+    name: 'TROPHÉE DU SUPER PREDATOR (THE LAST HUNT)',
+    shortLabel: 'TROPHÉE LAST HUNT',
+    iconId: 'bio_mask',
+    requiredTrophies: 26,
+    summary: '+180 PV max, +12% dégâts plasma et +10% vitesse de déplacement.',
+    bonuses: { maxHpBonus: 180, plasmaDamageMult: 1.12, moveSpeedMult: 1.10 }
+  },
+  {
+    id: 'ancient_elder_crest',
+    name: 'BLASON DU PATRIARCHE DU CODEX',
+    shortLabel: 'BLASON ANCIEN',
+    iconId: 'honor_code',
+    requiredTrophies: 32,
+    summary: '+300 PV max, +15% dégâts de mêlée et +20% régénération d’endurance.',
+    bonuses: { maxHpBonus: 300, meleeDamageMult: 1.15, staminaRegenMult: 1.20 }
   }
 ]);
 
@@ -723,6 +741,70 @@ export const HUNT_CHALLENGES = deepFreeze([
       forbidMedicomp: false,
       forceFaithful: false,
       minHpRatio: 0.25
+    }
+  },
+  {
+    id: 'jaguar_lower_decks_trial',
+    title: 'SOUS-PONTS DE GOLGOTHA (JAGUAR 1994)',
+    subtitle: 'Accomplir l’épreuve du Jeune Guerrier en kit de référence (PV ≥ 30%)',
+    characterId: 'jaguar_warrior_predator',
+    levelId: 'avp_jaguar_colony_decks',
+    difficultyId: 'veteran',
+    honorReward: 4400,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'last_hunt_apex_duel',
+    title: 'DUEL GLACIAL (THE LAST HUNT)',
+    subtitle: 'Vaincre le Super Predator avec Father Elder sans Médicomp en rang Ancien',
+    characterId: 'father_phg_predator',
+    levelId: 'last_hunt_frozen_citadel',
+    difficultyId: 'apex',
+    honorReward: 6600,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'captured_preserve_breakout',
+    title: 'ÉVASION DE LA RÉSERVE (CAPTURED)',
+    subtitle: 'Briser ses chaînes sur la planète de chasse sans canon plasma ni orbitale',
+    characterId: 'captured_phg_predator',
+    levelId: 'game_preserve_planet',
+    difficultyId: 'veteran',
+    honorReward: 4200,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.25
+    }
+  },
+  {
+    id: 'last_clan_1993_vengeance',
+    title: 'SERMENT DU DERNIER DU CLAN (1993)',
+    subtitle: 'Purger Alpha Centauri 3 en rang Ancien en kit de référence (PV ≥ 35%)',
+    characterId: 'last_clan_gb_predator',
+    levelId: 'alpha_centauri_3_colony',
+    difficultyId: 'apex',
+    honorReward: 5800,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.35
     }
   }
 ]);

@@ -10932,4 +10932,29 @@ export class AudioEngine {
     ring.connect(ringGain); ringGain.connect(this.getOut());
     ring.start(now + 0.05); ring.stop(now + 0.62);
   }
+
+  playSuperPredatorOverload() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    // Crimson thermal overload roar + metallic sub-drop for Super Predator (The Last Hunt)
+    const sub = this.ctx.createOscillator();
+    const sGain = this.ctx.createGain();
+    sub.type = 'sawtooth';
+    sub.frequency.setValueAtTime(160, now);
+    sub.frequency.exponentialRampToValueAtTime(42, now + 0.56);
+    sGain.gain.setValueAtTime(0.35, now);
+    sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    sub.connect(sGain); sGain.connect(this.getOut());
+    sub.start(now); sub.stop(now + 0.62);
+
+    const whine = this.ctx.createOscillator();
+    const wGain = this.ctx.createGain();
+    whine.type = 'triangle';
+    whine.frequency.setValueAtTime(440, now + 0.04);
+    whine.frequency.exponentialRampToValueAtTime(1240, now + 0.34);
+    wGain.gain.setValueAtTime(0.18, now + 0.04);
+    wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    whine.connect(wGain); wGain.connect(this.getOut());
+    whine.start(now + 0.04); whine.stop(now + 0.4);
+  }
 }

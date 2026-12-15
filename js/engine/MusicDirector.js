@@ -50,7 +50,8 @@ export const WORLD_VARIATIONS = Object.freeze({
   phg_airstrip_jungle: { transpose: 4, accents: [0, 3, 7, 10, 14] }, phg_headquarters_compound: { transpose: -5, accents: [0, 4, 8, 11, 15] }, phg_derailed_trainyard: { transpose: -1, accents: [0, 2, 6, 9, 12] }, alpha_centauri_3_colony: { transpose: 7, accents: [0, 3, 6, 11, 14] },
   wakanda_crossover_hunt: { transpose: 3, accents: [0, 2, 5, 8, 11, 14] }, human_sphere_rage_war: { transpose: -8, accents: [0, 3, 7, 10, 13] },
   new_way_city_1930: { transpose: -4, accents: [0, 3, 6, 9, 12] }, cod_ghosts_mayan_ruins: { transpose: 2, accents: [0, 2, 5, 9, 12, 15] }, midnight_colony_world: { transpose: -6, accents: [0, 4, 7, 11, 14] }, felicity_mining_outpost: { transpose: 5, accents: [0, 3, 7, 10, 14] },
-  stealthy_stronghold_island: { transpose: 1, accents: [0, 3, 5, 9, 12] }, marvel_invasion_citadel: { transpose: -7, accents: [0, 2, 6, 9, 13] }
+  stealthy_stronghold_island: { transpose: 1, accents: [0, 3, 5, 9, 12] }, marvel_invasion_citadel: { transpose: -7, accents: [0, 2, 6, 9, 13] },
+  avp_jaguar_colony_decks: { transpose: -3, accents: [0, 4, 7, 10, 14] }, last_hunt_frozen_citadel: { transpose: 6, accents: [0, 2, 7, 11, 15] }
 });
 const DEFAULT_VARIATION = Object.freeze({ transpose: 0, accents: [0, 3, 6, 10, 12] });
 

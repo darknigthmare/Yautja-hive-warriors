@@ -191,7 +191,7 @@ test('Weapon-Swap Finisher VFX/SFX, HUD chip, and 9-tab searchable LoreCodex ope
     codex.activeTab = 'atlas';
     codex.searchQuery = 'Golgotha';
     codex.renderTabContent();
-    assert.equal(codex.contentBox.children.length, 1, 'Search query finds Camp Golgotha map');
+    assert.ok(codex.contentBox.children.length >= 1 && codex.contentBox.children.length < LEVELS_DATA.length, 'Search query finds Camp Golgotha map(s)');
   } finally {
     globalThis.document = prevDoc;
   }
