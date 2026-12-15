@@ -122,7 +122,11 @@ const PALETTES = {
   // San Drad Streets (Capcom Arcade 1994): violet neon rain over barricaded cyberpunk boulevards (adaptation).
   san_drad_1994: { horizon: 0x4b266e, zenith: 0x1c122e, key: 0xe8d4ff, ground: 0x241e33, accent: 0xc084fc, clouds: .64, stars: .38, exposure: 1.09 },
   // Lava Planet Caldera (Kenner/NECA): volcanic ember ash sky over fractured obsidian ridges (adaptation).
-  lava_caldera: { horizon: 0x993416, zenith: 0x3b1208, key: 0xffd2a6, ground: 0x361c16, accent: 0xf97316, clouds: .58, stars: .22, exposure: 1.12 }
+  lava_caldera: { horizon: 0x993416, zenith: 0x3b1208, key: 0xffd2a6, ground: 0x361c16, accent: 0xf97316, clouds: .58, stars: .22, exposure: 1.12 },
+  // Capcom Air Base Hangar (1994): steel floodlights over amber tarmac quarantine bays (adaptation).
+  capcom_hangar: { horizon: 0x314a68, zenith: 0x162436, key: 0xdeeeff, ground: 0x222e3d, accent: 0xf59e0b, clouds: .35, stars: .5, exposure: 1.08 },
+  // Hish-Qu-Ten Hunting Rift (Forever Midnight): crimson-violet twilight over ritual stone spires (adaptation).
+  hish_rift: { horizon: 0x6e283b, zenith: 0x2b1620, key: 0xffd9e2, ground: 0x2e1b24, accent: 0xf43f5e, clouds: .52, stars: .68, exposure: 1.1 }
 };
 
 export class EngineRenderer {

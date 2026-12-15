@@ -166,6 +166,10 @@ class GameApp {
       if (pos) this.particles?.emitRazorVioletSlash?.(pos, 20);
       this.audio?.playRazorClawsSlash?.();
     };
+    this.bosses.onChrysalisShellImpact = (pos) => {
+      if (pos) this.particles?.emitChrysalisAmberShock?.(pos, 22);
+      this.audio?.playChrysalisShellImpact?.();
+    };
     this.allies = new YautjaAlliesManager(this.renderer.scene, this.audio);
     this.skimmer = new YautjaSkimmer(this.renderer.scene, this.audio);
     this.marines = new ColonialMarinesManager(this.renderer.scene, this.audio);
@@ -5741,6 +5745,7 @@ class GameApp {
         else if (bType === 'predator_king_boss') bossTitle = 'PREDATOR KING — SOUVERAIN DE L’INVASION (CROSSOVER MARVEL)';
         else if (bType === 'super_last_hunt_boss') bossTitle = 'SUPER PREDATOR — PRÉDATEUR ULTIME (THE LAST HUNT)';
         else if (bType === 'razor_claws_boss') bossTitle = 'RAZOR CLAWS — FAUCHEUR BIOMÉCANIQUE (CAPCOM ARCADE 1994)';
+        else if (bType === 'chrysalis_boss') bossTitle = 'CHRYSALIS — CUIRASSÉ DE LA RUCHE (CAPCOM ARCADE 1994)';
 
         this.ui.showAnnouncement(`👑 SURGISSEMENT DU BOSS APEX : ${bossTitle} !`);
         // Shift Morale towards Hive (-25%) upon Apex Boss appearance

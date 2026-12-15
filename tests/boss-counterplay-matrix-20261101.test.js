@@ -336,6 +336,20 @@ const cases = [
       stopAI(boss); tick(manager, target, .55);
       assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
     });
+  }],
+  ['chrysalis_boss', 'chrysalis-shell-roll', () => {
+    for (const [jump, expected] of [[false, 64], [true, 0]]) fixture('chrysalis_boss', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0, 'sidestepping avoids the Chrysalis armored shell roll');
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
   }]
 ];
 

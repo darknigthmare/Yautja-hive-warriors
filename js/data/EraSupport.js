@@ -76,7 +76,9 @@ const ERA_SUPPORT = Object.freeze({
   avp_jaguar_colony_decks: NONE('Camp Golgotha lower decks (Atari Jaguar 1994): sealed interior station decks; no air support'),
   last_hunt_frozen_citadel: NONE('Frozen Preserve Citadel (The Last Hunt): hostile off-world preserve; no USCM support'),
   capcom_san_drad_city: NONE('San Drad (AvP Capcom Arcade 1994): infested urban quarantine zone; no standard USCM air wing'),
-  lava_planet_caldera: NONE('Lava Planet Caldera (Kenner/NECA): extreme volcanic ash atmosphere; no planetary air wing')
+  lava_planet_caldera: NONE('Lava Planet Caldera (Kenner/NECA): extreme volcanic ash atmosphere; no planetary air wing'),
+  capcom_air_base_hangar: NONE('Air Base Hangar (AvP Capcom Arcade 1994): grounded quarantine tarmac; no external air wing'),
+  hish_prime_hunting_rift: NONE('Hish-Qu-Ten Hunting Rift (Forever Midnight): isolated clan hunting rift; no USCM support')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

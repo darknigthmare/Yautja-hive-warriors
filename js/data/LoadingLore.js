@@ -183,6 +183,12 @@ export const LOADING_LORE = Object.freeze({
   lava_planet_caldera: { tag: 'LAVA PLANET · CALDEIRA VOLCANIQUE · ADAPTATION', lines: [
     'Les failles de magma éclairent les monolithes d’obsidienne où seuls les chasseurs cuirassés résistent.',
     'Adaptation jouable inspirée du chasseur Lava Planet (Kenner / NECA).'] },
+  capcom_air_base_hangar: { tag: 'BASE AÉRIENNE · HANGAR · CAPCOM ARCADE 1994 · ADAPTATION', lines: [
+    'Les portes de hangar se verrouillent sur le tarmac en alerte ; Chrysalis charge entre les carcasses de transports.',
+    'Hommage jouable au hangar d’Alien vs. Predator (Capcom Arcade, 1994).'] },
+  hish_prime_hunting_rift: { tag: 'HISH-QU-TEN · FAILLE DE CHASSE · ADAPTATION', lines: [
+    'Sous un ciel crépusculaire cramoisi, les obélisques Hish-Qu-Ten délimitent l’enclos des proies hybrides.',
+    'Adaptation jouable inspirée du cycle littéraire Hish-Qu-Ten documenté dans Yautja_Base.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

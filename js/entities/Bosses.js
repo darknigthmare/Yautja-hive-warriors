@@ -462,6 +462,10 @@ export class BossManager {
           this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .44, radius: 7.9, innerRadius: 0, damage: 62, color: 0xa855f7 });
           this.onRazorClawsSlash?.(boss.mesh.position);
         }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'chrysalis-shell-roll') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 8.1, innerRadius: 0, damage: 64, color: 0xf59e0b });
+          this.onChrysalisShellImpact?.(boss.mesh.position);
+        }
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -1629,6 +1633,52 @@ export class BossManager {
     return group;
   }
 
+  /* === AVP CAPCOM ARCADE (1994): Chrysalis Armored-Shell Juggernaut Boss === */
+
+  buildChrysalisMesh(scale = 3.0) {
+    const group = new THREE.Group();
+    const shellMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.32, metalness: 0.68 });
+    const plateMat = new THREE.MeshStandardMaterial({ color: 0x78532a, roughness: 0.4, metalness: 0.52 });
+    const emberMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+    const carapace = new THREE.Mesh(new THREE.BoxGeometry(1.88 * scale, 2.02 * scale, 1.82 * scale), shellMat);
+    carapace.position.set(0, 2.38 * scale, -0.08 * scale);
+    carapace.castShadow = true;
+    group.add(carapace);
+
+    const dorsalRidge = new THREE.Mesh(new THREE.BoxGeometry(1.12 * scale, 0.56 * scale, 1.62 * scale), plateMat);
+    dorsalRidge.position.set(0, 3.52 * scale, -0.16 * scale);
+    group.add(dorsalRidge);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.92 * scale, 0.84 * scale, 1.85 * scale), shellMat);
+    head.position.set(0, 3.06 * scale, 0.72 * scale);
+    group.add(head);
+
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.76 * scale, 0.14 * scale, 0.22 * scale), emberMat);
+    seam.position.set(0, 3.12 * scale, 1.62 * scale);
+    group.add(seam);
+
+    [-1.18, 1.18].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.56 * scale, 1.64 * scale, 0.64 * scale), plateMat);
+      arm.position.set(ax * scale, 2.04 * scale, 0.22 * scale);
+      group.add(arm);
+
+      const claw = new THREE.Mesh(new THREE.BoxGeometry(0.24 * scale, 0.42 * scale, 0.92 * scale), emberMat);
+      claw.position.set(ax * 1.04 * scale, 1.24 * scale, 0.72 * scale);
+      group.add(claw);
+    });
+
+    [-0.58, 0.58].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.62 * scale, 1.82 * scale, 0.68 * scale), shellMat);
+      leg.position.set(lx * scale, 0.91 * scale, -0.06 * scale);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -1966,6 +2016,9 @@ export class BossManager {
     }
     if (type === 'razor_claws_boss') {
       return this.buildRazorClawsMesh(2.9);
+    }
+    if (type === 'chrysalis_boss') {
+      return this.buildChrysalisMesh(3.0);
     }
 
     const group = new THREE.Group();

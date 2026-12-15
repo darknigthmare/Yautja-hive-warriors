@@ -31,7 +31,7 @@ import { debriefConsequences, combatReadabilityState } from './TacticalPresentat
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
 
 const bossDisplayNames = {
-  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT',stone_heart_boss:'STONE HEART — COLOSSE CYBERNÉTIQUE',predator_king_boss:'PREDATOR KING — SOUVERAIN DE L’INVASION',super_last_hunt_boss:'SUPER PREDATOR — PRÉDATEUR ULTIME',razor_claws_boss:'RAZOR CLAWS — FAUCHEUR BIOMÉCANIQUE'
+  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT',stone_heart_boss:'STONE HEART — COLOSSE CYBERNÉTIQUE',predator_king_boss:'PREDATOR KING — SOUVERAIN DE L’INVASION',super_last_hunt_boss:'SUPER PREDATOR — PRÉDATEUR ULTIME',razor_claws_boss:'RAZOR CLAWS — FAUCHEUR BIOMÉCANIQUE',chrysalis_boss:'CHRYSALIS — CUIRASSÉ DE LA RUCHE'
 };
 export const bossHUDLabel = boss => boss?.profileName ?? bossDisplayNames[boss?.type] ?? 'ADVERSAIRE';
 
@@ -502,7 +502,11 @@ export class UIManager {
       mkx_predator: 'wristblades',
       kwei_predator: 'combistick',
       lava_planet_predator: 'alpha_sickle',
-      viper_predator: 'wristblades'
+      viper_predator: 'wristblades',
+      cracked_tusk_predator: 'combistick',
+      ghost_predator: 'katana',
+      scavage_predator: 'alpha_sickle',
+      spiked_tail_predator: 'combistick'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
@@ -510,7 +514,8 @@ export class UIManager {
       kok_viking_hunter: 'crossbow',
       kok_samurai_hunter: 'crossbow',
       wolf_predator: 'dual_plasma',
-      blazer_extinction_predator: 'dual_plasma'
+      blazer_extinction_predator: 'dual_plasma',
+      spiked_tail_predator: 'dual_plasma'
     })[char.id] || 'plasma_cannon';
     const abilityId = ({
       feral_predator: 'shield',
@@ -583,7 +588,11 @@ export class UIManager {
       mkx_predator: 'smart_disc',
       kwei_predator: 'combistick',
       lava_planet_predator: 'alpha_sickle',
-      viper_predator: 'shuriken'
+      viper_predator: 'shuriken',
+      cracked_tusk_predator: 'smart_disc',
+      ghost_predator: 'cloak_state',
+      scavage_predator: 'viking_axe',
+      spiked_tail_predator: 'plasma_caster'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');

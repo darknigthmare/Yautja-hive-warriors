@@ -115,7 +115,11 @@ const PROFILE_DEFINITIONS = {
   // AvP Capcom Arcade (1994) San Drad — Neon barricade turret post, crashed armored transport & street cover.
   capcom_san_drad_city: ['buildSanDrad1994Props', 'buildElectricalTransformers', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
   // Kenner/NECA Lava Planet Caldera — Obsidian magma vent obelisks, thermal forge shrine & cover.
-  lava_planet_caldera: ['buildLavaCalderaProps', 'buildShrineOfTheAncients', 'buildTacticalCoverObstacles']
+  lava_planet_caldera: ['buildLavaCalderaProps', 'buildShrineOfTheAncients', 'buildTacticalCoverObstacles'],
+  // AvP Capcom Arcade (1994) Air Base Hangar — Armored hangar gantry, amber landing beacon, catwalks & cover.
+  capcom_air_base_hangar: ['buildCapcomHangarProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Hish-Qu-Ten Hunting Rift — Ritual crimson-stone monoliths, clan hunt spire & tactical cover.
+  hish_prime_hunting_rift: ['buildHishRiftProps', 'buildShrineOfTheAncients', 'buildTacticalCoverObstacles']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

@@ -17951,4 +17951,70 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildCapcomHangarProps() {
+    // AvP Capcom Arcade (1994) Air Base Hangar — Armored Cargo Gantry & Amber Tarmac Beacon.
+    const group = new THREE.Group();
+    group.name = 'capcom-hangar-landmarks';
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x2c3c4f, roughness: 0.44, metalness: 0.8 });
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x3f4e5e, roughness: 0.56, metalness: 0.65 });
+    const amberMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+    // Cargo Hangar Blast Gantry at (22, 0, -40)
+    const gantry = new THREE.Group();
+    gantry.position.set(22, 0, -40);
+    const bulk = new THREE.Mesh(new THREE.BoxGeometry(4.0, 4.2, 2.2), steelMat);
+    bulk.position.y = 2.1;
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.24, 2.3), amberMat);
+    stripe.position.y = 3.7;
+    gantry.add(bulk, stripe);
+    group.add(gantry);
+    this.addBoxCollider(22, -40, 2.1, 1.3, 4.2);
+
+    // Tarmac Fuel & Beacon Rig at (-22, 0, 39)
+    const rig = new THREE.Group();
+    rig.position.set(-22, 0, 39);
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 3.2, 8), hullMat);
+    tank.position.y = 1.6;
+    const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), amberMat);
+    lamp.position.y = 3.55;
+    rig.add(tank, lamp);
+    group.add(rig);
+    this.addBoxCollider(-22, 39, 1.4, 1.4, 3.6);
+
+    this.addReferenceObject(group);
+  }
+
+  buildHishRiftProps() {
+    // Hish-Qu-Ten Hunting Rift — Ritual Crimson-Stone Obelisk & Clan Trophy Pillar.
+    const group = new THREE.Group();
+    group.name = 'hish-rift-landmarks';
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x3b222c, roughness: 0.62, metalness: 0.28 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x855a30, roughness: 0.44, metalness: 0.72 });
+    const crimsonMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+
+    // Ritual Obelisk at (23, 0, -39)
+    const obelisk = new THREE.Group();
+    obelisk.position.set(23, 0, -39);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.8, 5.2, 1.8), stoneMat);
+    shaft.position.y = 2.6;
+    const glyph = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.4, 1.92), crimsonMat);
+    glyph.position.y = 2.7;
+    obelisk.add(shaft, glyph);
+    group.add(obelisk);
+    this.addBoxCollider(23, -39, 1.4, 1.4, 5.2);
+
+    // Clan Trophy Pillar at (-21, 0, 38)
+    const pillar = new THREE.Group();
+    pillar.position.set(-21, 0, 38);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, 3.0, 8), bronzeMat);
+    base.position.y = 1.5;
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.58, 0), crimsonMat);
+    orb.position.y = 3.55;
+    pillar.add(base, orb);
+    group.add(pillar);
+    this.addBoxCollider(-21, 38, 1.6, 1.6, 3.8);
+
+    this.addReferenceObject(group);
+  }
 }

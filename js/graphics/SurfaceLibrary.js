@@ -231,7 +231,13 @@ export const PBR_SURFACE_TEXTURES = Object.freeze({
   soil: Object.freeze({ map: '/assets/textures/volcanic-ash-soil-albedo.png', normalMap: '/assets/textures/volcanic-ash-soil-normal.png' }),
   bark: Object.freeze({ map: '/assets/textures/jungle-ancient-bark-albedo.png', normalMap: '/assets/textures/jungle-ancient-bark-normal.png' }),
   bone: Object.freeze({ map: '/assets/textures/trophy-carved-bone-albedo.png', normalMap: '/assets/textures/trophy-carved-bone-normal.png' }),
-  skin: Object.freeze({ map: '/assets/textures/yautja-scaled-hide-albedo.png', normalMap: '/assets/textures/yautja-scaled-hide-normal.png' })
+  skin: Object.freeze({ map: '/assets/textures/yautja-scaled-hide-albedo.png', normalMap: '/assets/textures/yautja-scaled-hide-normal.png' }),
+  wood: Object.freeze({ map: '/assets/textures/sawn-timber-wood-albedo.png', normalMap: '/assets/textures/sawn-timber-wood-normal.png' }),
+  humanSkin: Object.freeze({ map: '/assets/textures/dermal-human-skin-albedo.png', normalMap: '/assets/textures/dermal-human-skin-normal.png' }),
+  fabric: Object.freeze({ map: '/assets/textures/tactical-weave-fabric-albedo.png', normalMap: '/assets/textures/tactical-weave-fabric-normal.png' }),
+  leather: Object.freeze({ map: '/assets/textures/hunter-harness-leather-albedo.png', normalMap: '/assets/textures/hunter-harness-leather-normal.png' }),
+  leaf: Object.freeze({ map: '/assets/textures/jungle-canopy-leaf-albedo.png', normalMap: '/assets/textures/jungle-canopy-leaf-normal.png' }),
+  net: Object.freeze({ map: '/assets/textures/yautja-mesh-net-albedo.png', normalMap: '/assets/textures/yautja-mesh-net-normal.png' })
 });
 
 const rasterPbrCache = new Map();

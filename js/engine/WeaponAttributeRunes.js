@@ -142,6 +142,26 @@ export const WEAPON_ATTRIBUTE_RUNES = deepFreeze([
     tone: 'cyan',
     summary: '+14 % dégâts contre xénomorphes et ralentissement neurotoxique (-22 % pendant 2,5 s).',
     effects: { xenoDamageMult: 1.14, slowFactor: 0.78, slowDuration: 2.5 }
+  },
+  {
+    id: 'ghost_phase_edge',
+    name: 'LAME DE PHASE SPECTRALE (GHOST)',
+    shortLabel: 'PHASE GHOST',
+    iconId: 'cloak_state',
+    cost: 5900,
+    tone: 'cyan',
+    summary: '+15 % dégâts de mêlée et régénération +6 endurance sur chaque frappe phasée.',
+    effects: { phaseDamageMult: 1.15, staminaOnHit: 6 }
+  },
+  {
+    id: 'chrysalis_shell_breaker',
+    name: 'BRISE-CARAPACE CHRYSALIS',
+    shortLabel: 'BRISE-COQUE',
+    iconId: 'tri_maul',
+    cost: 6000,
+    tone: 'amber',
+    summary: '+22 % dégâts de mêlée contre boss et cibles blindées avec onde de choc ambrée.',
+    effects: { armoredDamageMult: 1.22 }
   }
 ]);
 
@@ -306,6 +326,24 @@ export function applyWeaponRuneHit({
     statusApplied = 'venom';
     if (pos) particles?.emitAcidSmoke?.(pos, 8);
     audio?.playCryoBladeFrost?.();
+  } else if (rune.id === 'ghost_phase_edge') {
+    if (Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.phaseDamageMult - 1));
+    }
+    if (Number.isFinite(player.stamina) && Number.isFinite(player.maxStamina)) {
+      player.stamina = Math.min(player.maxStamina, player.stamina + rune.effects.staminaOnHit);
+    }
+    statusApplied = 'phase';
+    if (pos) particles?.emitCloakSparkFlicker?.(pos, 10);
+    audio?.playKineticShockPulse?.();
+  } else if (rune.id === 'chrysalis_shell_breaker') {
+    const isHeavy = targetKind === 'boss' || Boolean(target.isOfficer || target.maxHp >= 400);
+    if (isHeavy && Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.armoredDamageMult - 1));
+    }
+    statusApplied = 'shell_breaker';
+    if (pos) particles?.emitKineticShockRing?.(pos, 14);
+    audio?.playChrysalisShellImpact?.();
   }
 
   return { runeId: rune.id, bonusDamage, statusApplied };

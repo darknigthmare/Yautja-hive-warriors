@@ -86,7 +86,11 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   mkx_predator: profile('Fatalité Plasma d’Outworld', 'cone', 38, 1760, 1980, { halfAngleDegrees: 48, color: 0xef4444, launchVelY: 24 }),
   kwei_predator: profile('Serment Fraternel de Genna', 'line', 46, 1720, 1920, { width: 7.2, knockback: 30, color: 0x38bdf8 }),
   lava_planet_predator: profile('Éruption Magmatique de la Caldeira', 'nova', 38, 1820, 2020, { knockback: 34, color: 0xf97316, launchVelY: 28 }),
-  viper_predator: profile('Morsure Neuro-Venin de la Vipère', 'cone', 34, 1680, 1900, { halfAngleDegrees: 54, color: 0x22c55e, launchVelY: 20 })
+  viper_predator: profile('Morsure Neuro-Venin de la Vipère', 'cone', 34, 1680, 1900, { halfAngleDegrees: 54, color: 0x22c55e, launchVelY: 20 }),
+  cracked_tusk_predator: profile('Estocade du Croc Brisé', 'line', 46, 1740, 1940, { width: 7.0, knockback: 30, color: 0xf59e0b }),
+  ghost_predator: profile('Déluge Spectral du Fantôme', 'nova', 38, 1660, 1880, { knockback: 26, color: 0xe2e8f0, launchVelY: 20 }),
+  scavage_predator: profile('Fauchage Osseux de Scavage', 'cone', 36, 1800, 2000, { halfAngleDegrees: 52, color: 0xd97706, launchVelY: 26 }),
+  spiked_tail_predator: profile('Salve Biomécanique Spiked Tail', 'line', 48, 1760, 1960, { width: 6.8, knockback: 32, color: 0x38bdf8 })
 });
 
 export const hunterMusouProfile = characterId =>

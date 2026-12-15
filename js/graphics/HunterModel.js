@@ -448,6 +448,12 @@ export function buildHunterModel(owner) {
         add(head, taperedSweep([[side * 0.11, -0.13, 0.17], [side * 0.16, -0.19, 0.25], [side * 0.13, -0.25, 0.29]], [0.024, 0.018, 0.004], { longitudinal: 12, radial: 8 }), bone);
       }
     }
+    if (id === 'cracked_tusk_predator' || id === 'scavage_predator') {
+      add(head, plateGeometry([[-0.12, -0.02], [0.12, -0.02], [0.09, -0.10], [-0.09, -0.10]], 0.013, 0.003), bone, [0, -0.08, 0.215]);
+    }
+    if (id === 'ghost_predator' || id === 'spiked_tail_predator') {
+      add(head, plateGeometry([[-0.035, 0], [0.035, 0], [0.024, 0.16], [-0.024, 0.16]], 0.026, 0.005), metal, [0, 0.155, 0.05], [1, 1, 1], [-0.22, 0, 0]);
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {

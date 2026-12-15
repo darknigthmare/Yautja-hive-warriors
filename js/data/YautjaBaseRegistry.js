@@ -189,7 +189,11 @@ const EXTENDED_HIVE_CHARACTER_BINDINGS = Object.freeze({
   mkx_predator: ['yautja-game-mkx-guest'],
   kwei_predator: ['yautja-film-kwei'],
   lava_planet_predator: ['yautja-print-lava-planet'],
-  viper_predator: ['yautja-print-viper']
+  viper_predator: ['yautja-print-viper'],
+  cracked_tusk_predator: ['yautja-print-cracked-tusk'],
+  ghost_predator: ['yautja-print-ghost'],
+  scavage_predator: ['yautja-print-scavage'],
+  spiked_tail_predator: ['yautja-print-spiked-tail']
 });
 
 export function resolveYautjaBaseLocal(localId, collection) {

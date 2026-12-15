@@ -158,7 +158,15 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   lava_planet_predator: profile('Kenner Tribute / NECA — Lava Planet Predator', ['wristblades', 'alpha_sickle', 'combistick', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
     ['https://store.necaonline.com/blogs/news/lava-planet-predator'], { primary: 'alpha_sickle', secondary: 'combistick', gadgets: ['medicomp', 'mines'] }),
   viper_predator: profile('Kenner Tribute / NECA — Viper Predator', ['wristblades', 'katana', 'shuriken', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
-    ['https://store.necaonline.com/blogs/news/viper-predator'], { primary: 'wristblades', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] })
+    ['https://store.necaonline.com/blogs/news/viper-predator'], { primary: 'wristblades', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] }),
+  cracked_tusk_predator: profile('Kenner Tribute / NECA — Cracked Tusk Predator', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/cracked-tusk-predator'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  ghost_predator: profile('Kenner Tribute / NECA — Ghost Predator', ['wristblades', 'katana', 'shuriken', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/ghost-predator'], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] }),
+  scavage_predator: profile('Kenner Tribute / NECA — Scavage Predator', ['wristblades', 'alpha_sickle', 'viking_axe', 'plasma_caster'], ['medicomp', 'bear_trap', 'nuke'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/scavage-predator'], { primary: 'alpha_sickle', secondary: 'viking_axe', gadgets: ['medicomp', 'bear_trap'] }),
+  spiked_tail_predator: profile('Kenner Tribute / NECA — Spiked Tail Predator', ['wristblades', 'combistick', 'plasma_caster', 'dual_caster'], ['medicomp', 'mines', 'nuke'], 'dual_caster',
+    ['https://store.necaonline.com/blogs/news/spiked-tail-predator'], { primary: 'combistick', secondary: 'wristblades', gadgets: ['medicomp', 'mines'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

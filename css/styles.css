@@ -5422,3 +5422,26 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
     0 26px 70px rgba(0, 0, 0, 0.84),
     inset 0 1px 0 rgba(255, 244, 214, 0.16);
 }
+
+#options-modal {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(8, 16, 24, 0.78) 0%, rgba(3, 6, 10, 0.96) 85%),
+    url('/menu/antarctic-pyramid-keyart.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+#pause-menu {
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(6, 12, 18, 0.74) 0%, rgba(2, 5, 9, 0.92) 85%),
+    url('/assets/textures/yautja-carbon-hex-ui.png');
+  background-size: cover, 160px 160px;
+}
+
+#game-over-screen {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(16, 10, 12, 0.72) 0%, rgba(3, 5, 9, 0.95) 85%),
+    url('/menu/yautja-prime-arena.jpg');
+  background-size: cover;
+  background-position: center;
+}

@@ -10982,4 +10982,29 @@ export class AudioEngine {
     shriek.connect(hGain); hGain.connect(this.getOut());
     shriek.start(now + 0.03); shriek.stop(now + 0.32);
   }
+
+  playChrysalisShellImpact() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    // Heavy seismic armored-shell crash + chitin crunch for Chrysalis (AvP Capcom 1994)
+    const impact = this.ctx.createOscillator();
+    const iGain = this.ctx.createGain();
+    impact.type = 'triangle';
+    impact.frequency.setValueAtTime(145, now);
+    impact.frequency.exponentialRampToValueAtTime(34, now + 0.52);
+    iGain.gain.setValueAtTime(0.38, now);
+    iGain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+    impact.connect(iGain); iGain.connect(this.getOut());
+    impact.start(now); impact.stop(now + 0.58);
+
+    const crunch = this.ctx.createOscillator();
+    const cGain = this.ctx.createGain();
+    crunch.type = 'sawtooth';
+    crunch.frequency.setValueAtTime(320, now + 0.02);
+    crunch.frequency.exponentialRampToValueAtTime(95, now + 0.30);
+    cGain.gain.setValueAtTime(0.20, now + 0.02);
+    cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    crunch.connect(cGain); cGain.connect(this.getOut());
+    crunch.start(now + 0.02); crunch.stop(now + 0.34);
+  }
 }

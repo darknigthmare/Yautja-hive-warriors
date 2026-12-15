@@ -111,13 +111,13 @@ function bakePbrPair(size, name, sampler, normalStrength) {
     for (let x = 0; x < size; x++) {
       const u = x / size;
       const v = y / size;
-      const { h, r, g, b } = sampler(u, v, x, y);
+      const { h, r, g, b, a = 1 } = sampler(u, v, x, y);
       heights[y * size + x] = h;
       const i = (y * size + x) * 4;
       albedo[i] = Math.round(clamp(r) * 255);
       albedo[i + 1] = Math.round(clamp(g) * 255);
       albedo[i + 2] = Math.round(clamp(b) * 255);
-      albedo[i + 3] = 255;
+      albedo[i + 3] = Math.round(clamp(a) * 255);
     }
   }
   const normal = heightToNormalRgba(size, heights, normalStrength);
@@ -483,6 +483,116 @@ bakeSprite(256, 'sandbox-hive-emblem.png', (u, v) => {
   const alpha = clamp(hexRim + innerRing * 0.85 + sweep + core);
   if (alpha < 0.02) return [0, 0, 0, 0];
   return [clamp(0.16 + core * 0.45), clamp(0.95), clamp(0.48 + core * 0.45), alpha];
+});
+
+// 8. v72.3 Final 6 Seamless PBR Surface Pairs (14/14 100% SurfaceLibrary coverage)
+// 8A. Sawn Timber Wood Planks
+bakePbrPair(512, 'sawn-timber-wood', (u, v) => {
+  const warp = (fbmTile(u, v, 1201) - 0.5) * 0.03;
+  const ring = Math.pow(0.5 + 0.5 * Math.sin(TAU * ((u + warp) * 18)), 1.4);
+  const grain = tileNoise(u, v, 96, 12, 1217);
+  const seam = smooth(clamp((Math.abs(((u * 4) % 1) - 0.5) - 0.015) * 38));
+  const h = (0.34 + ring * 0.34 + grain * 0.14) * (0.45 + 0.55 * seam);
+  const base = 0.28 + h * 0.34;
+  return { h, r: clamp(base * 1.10), g: clamp(base * 0.88), b: clamp(base * 0.62) };
+}, 2.8);
+
+// 8B. Organic Dermal Skin Pore Micro-Surface
+bakePbrPair(512, 'dermal-human-skin', (u, v) => {
+  const broad = fbmTile(u, v, 1301);
+  const pore = Math.pow(tileNoise(u, v, 112, 112, 1319), 7);
+  const fine = tileNoise(u, v, 64, 64, 1327);
+  const h = 0.48 + broad * 0.16 + fine * 0.08 - pore * 0.22;
+  const tone = 0.62 + broad * 0.14 - pore * 0.10;
+  return { h, r: clamp(tone * 1.06), g: clamp(tone * 0.88), b: clamp(tone * 0.76) };
+}, 2.4);
+
+// 8C. Ballistic Tactical Woven Fabric
+bakePbrPair(512, 'tactical-weave-fabric', (u, v) => {
+  const warp = Math.pow(0.5 + 0.5 * Math.cos(TAU * u * 64), 2);
+  const weft = Math.pow(0.5 + 0.5 * Math.cos(TAU * v * 64), 2);
+  const cross = Math.cos(TAU * u * 32) * Math.cos(TAU * v * 32);
+  const wear = fbmTile(u, v, 1409);
+  const h = 0.42 + (warp + weft) * 0.20 + cross * (warp - weft) * 0.10;
+  const base = 0.24 + h * 0.24 + (wear - 0.5) * 0.06;
+  return { h, r: clamp(base * 0.92), g: clamp(base * 1.04), b: clamp(base * 0.94) };
+}, 3.2);
+
+// 8D. Harness Grain Leather
+bakePbrPair(512, 'hunter-harness-leather', (u, v) => {
+  const pebble = tileNoise(u, v, 56, 56, 1511);
+  const crease = Math.pow(1 - Math.abs(pebble - 0.5) * 2, 7);
+  const wear = fbmTile(u, v, 1523);
+  const h = 0.44 + (pebble - 0.5) * 0.34 - crease * 0.24 + (wear - 0.5) * 0.12;
+  const base = 0.24 + h * 0.28;
+  return { h, r: clamp(base * 1.14), g: clamp(base * 0.86), b: clamp(base * 0.66) };
+}, 3.4);
+
+// 8E. Jungle Canopy Leaf Cutout (RGBA Alpha-Tested)
+bakePbrPair(512, 'jungle-canopy-leaf', (u, v) => {
+  const width = Math.pow(Math.sin(v * Math.PI), 0.7) * 0.47;
+  const inside = Math.abs(u - 0.5) < width ? 1 : 0;
+  const midrib = Math.exp(-Math.abs(u - 0.5) * 140);
+  const veins = Math.pow(Math.max(0, Math.cos(TAU * (v * 12 + Math.abs(u - 0.5) * 7))), 20);
+  const broad = fbmTile(u, v, 1601);
+  const h = 0.3 + broad * 0.22 + midrib * 0.32 + veins * 0.14;
+  const shade = 0.24 + broad * 0.22 + midrib * 0.18 + veins * 0.12;
+  return { h, r: clamp(shade * 0.72), g: clamp(shade * 1.16), b: clamp(shade * 0.56), a: inside };
+}, 3.0);
+
+// 8F. Yautja Thermal Mesh Netting (256x256 RGBA Alpha-Tested)
+bakePbrPair(256, 'yautja-mesh-net', (u, v) => {
+  const diamond = Math.min(Math.abs(Math.sin(TAU * (u * 8 + v * 8))), Math.abs(Math.sin(TAU * (u * 8 - v * 8))));
+  const strand = diamond < 0.22 ? 1 : 0;
+  const ridge = smooth(clamp((0.22 - diamond) * 10));
+  const h = strand ? 0.35 + ridge * 0.55 : 0.0;
+  const shade = 0.16 + ridge * 0.24;
+  return { h, r: clamp(shade * 1.02), g: clamp(shade * 0.96), b: clamp(shade * 0.88), a: strand };
+}, 3.5);
+
+// 9. v72.3 Transparent RGBA AAA UI Emblems (256x256)
+// 9A. Pause Stasis Emblem (Dual Vertical Bars in Cyan-Gold Hex Ring)
+bakeSprite(256, 'pause-stasis-emblem.png', (u, v) => {
+  const x = (u - 0.5) * 2;
+  const y = (v - 0.5) * 2;
+  const r = Math.hypot(x, y);
+  if (r > 0.94) return [0, 0, 0, 0];
+  const hex = Math.max(Math.abs(x), Math.abs(x) * 0.5 + Math.abs(y) * 0.866);
+  const rim = Math.exp(-Math.pow((hex - 0.78) * 20, 2));
+  const barL = Math.abs(x + 0.22) < 0.11 && Math.abs(y) < 0.44 ? 1 : 0;
+  const barR = Math.abs(x - 0.22) < 0.11 && Math.abs(y) < 0.44 ? 1 : 0;
+  const alpha = clamp(rim + barL + barR);
+  if (alpha < 0.02) return [0, 0, 0, 0];
+  return [clamp(rim * 0.92 + (barL || barR ? 0.15 : 0)), clamp(rim * 0.76 + (barL || barR ? 0.88 : 0)), clamp(rim * 0.36 + (barL || barR ? 1.0 : 0)), alpha];
+});
+
+// 9B. Options Optics Emblem (Bio-Mask Aperture & Calibration Notches)
+bakeSprite(256, 'options-optics-emblem.png', (u, v) => {
+  const x = (u - 0.5) * 2;
+  const y = (v - 0.5) * 2;
+  const r = Math.hypot(x, y);
+  if (r > 0.94) return [0, 0, 0, 0];
+  const outer = Math.exp(-Math.pow((r - 0.76) * 18, 2));
+  const inner = Math.exp(-Math.pow((r - 0.34) * 22, 2));
+  const angle = Math.atan2(y, x);
+  const teeth = Math.sin(angle * 8) > 0.35 && r > 0.68 && r < 0.88 ? 0.95 : 0;
+  const alpha = clamp(outer + inner + teeth);
+  if (alpha < 0.02) return [0, 0, 0, 0];
+  return [clamp(0.18 + outer * 0.55), clamp(0.84 + inner * 0.16), clamp(1.0), alpha];
+});
+
+// 9C. Mothership Bridge & Citadel Emblem (Orbital Star-Ring & Holo-Planet)
+bakeSprite(256, 'mothership-bridge-emblem.png', (u, v) => {
+  const x = (u - 0.5) * 2;
+  const y = (v - 0.5) * 2;
+  const r = Math.hypot(x, y);
+  if (r > 0.94) return [0, 0, 0, 0];
+  const globe = Math.exp(-Math.pow((r - 0.38) * 16, 2)) + (r < 0.34 ? 0.38 : 0);
+  const orbit = Math.exp(-Math.pow((Math.hypot(x * 0.85, (y + x * 0.25) * 2.4) - 0.74) * 16, 2));
+  const star = Math.exp(-r * r * 48) * 1.1;
+  const alpha = clamp(globe + orbit + star);
+  if (alpha < 0.02) return [0, 0, 0, 0];
+  return [clamp(orbit * 0.96 + star * 0.9), clamp(globe * 0.88 + orbit * 0.68 + star * 0.9), clamp(globe * 1.0 + orbit * 0.24 + star), alpha];
 });
 
 console.log('Baked AAA PBR textures and transparent RGBA UI sprites successfully.');

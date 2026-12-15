@@ -217,6 +217,24 @@ export const BOSS_TROPHY_RELICS = deepFreeze([
     requiredTrophies: 36,
     summary: '+220 PV max, +12% dégâts plasma et +12% dégâts de mêlée.',
     bonuses: { maxHpBonus: 220, plasmaDamageMult: 1.12, meleeDamageMult: 1.12 }
+  },
+  {
+    id: 'chrysalis_carapace_plate',
+    name: 'PLAQUE DORSALE DE CHRYSALIS',
+    shortLabel: 'CARAPACE CHRYSALIS',
+    iconId: 'shield',
+    requiredTrophies: 20,
+    summary: '+260 PV max et +15% régénération d’endurance.',
+    bonuses: { maxHpBonus: 260, staminaRegenMult: 1.15 }
+  },
+  {
+    id: 'cracked_tusk_fang',
+    name: 'CROC BRISÉ DU VÉTÉRAN KENNER',
+    shortLabel: 'CROC BRISÉ',
+    iconId: 'honor_code',
+    requiredTrophies: 30,
+    summary: '+16% dégâts de mêlée et +12% recharge Musou.',
+    bonuses: { meleeDamageMult: 1.16, musouGainMult: 1.12 }
   }
 ]);
 
@@ -886,6 +904,70 @@ export const HUNT_CHALLENGES = deepFreeze([
       forbidOrbital: true,
       forbidMedicomp: false,
       forceFaithful: false,
+      minHpRatio: 0.35
+    }
+  },
+  {
+    id: 'capcom_hangar_chrysalis_purge',
+    title: 'HANGAR EN ALERTE (CHRYSALIS 1994)',
+    subtitle: 'Briser la carapace de Chrysalis avec Cracked Tusk sans appui orbital (PV ≥ 30%)',
+    characterId: 'cracked_tusk_predator',
+    levelId: 'capcom_air_base_hangar',
+    difficultyId: 'veteran',
+    honorReward: 4800,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'hish_rift_ghost_stalk',
+    title: 'TRAQUE SPECTRALE HISH-QU-TEN',
+    subtitle: 'Purger la Faille Hish-Qu-Ten avec Ghost sans Médicomp en rang Ancien',
+    characterId: 'ghost_predator',
+    levelId: 'hish_prime_hunting_rift',
+    difficultyId: 'apex',
+    honorReward: 6900,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: false,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'scavage_foundry_hunt',
+    title: 'CARNAGE OSSEUX À FIORINA 161',
+    subtitle: 'Terrasser la fonderie avec Scavage sans canon plasma ni orbitale',
+    characterId: 'scavage_predator',
+    levelId: 'fiorina_161_foundry',
+    difficultyId: 'veteran',
+    honorReward: 4500,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.25
+    }
+  },
+  {
+    id: 'spiked_tail_arena_clash',
+    title: 'SALVE DE YAUTJA PRIME (SPIKED TAIL)',
+    subtitle: 'Triompher de l’Arène avec Spiked Tail en kit de référence (PV ≥ 35%)',
+    characterId: 'spiked_tail_predator',
+    levelId: 'yautja_prime_arena',
+    difficultyId: 'apex',
+    honorReward: 6200,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
       minHpRatio: 0.35
     }
   }

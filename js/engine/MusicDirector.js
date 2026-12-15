@@ -52,7 +52,8 @@ export const WORLD_VARIATIONS = Object.freeze({
   new_way_city_1930: { transpose: -4, accents: [0, 3, 6, 9, 12] }, cod_ghosts_mayan_ruins: { transpose: 2, accents: [0, 2, 5, 9, 12, 15] }, midnight_colony_world: { transpose: -6, accents: [0, 4, 7, 11, 14] }, felicity_mining_outpost: { transpose: 5, accents: [0, 3, 7, 10, 14] },
   stealthy_stronghold_island: { transpose: 1, accents: [0, 3, 5, 9, 12] }, marvel_invasion_citadel: { transpose: -7, accents: [0, 2, 6, 9, 13] },
   avp_jaguar_colony_decks: { transpose: -3, accents: [0, 4, 7, 10, 14] }, last_hunt_frozen_citadel: { transpose: 6, accents: [0, 2, 7, 11, 15] },
-  capcom_san_drad_city: { transpose: 4, accents: [0, 3, 7, 11, 15] }, lava_planet_caldera: { transpose: -5, accents: [0, 2, 6, 9, 13] }
+  capcom_san_drad_city: { transpose: 4, accents: [0, 3, 7, 11, 15] }, lava_planet_caldera: { transpose: -5, accents: [0, 2, 6, 9, 13] },
+  capcom_air_base_hangar: { transpose: 12, accents: [0, 3, 7, 10, 14] }, hish_prime_hunting_rift: { transpose: -15, accents: [0, 4, 7, 11, 14] }
 });
 const DEFAULT_VARIATION = Object.freeze({ transpose: 0, accents: [0, 3, 6, 10, 12] });
 

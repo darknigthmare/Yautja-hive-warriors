@@ -30,7 +30,8 @@ const LEVEL_BIOME = {
   new_way_city_1930: 'city', cod_ghosts_mayan_ruins: 'jungle', midnight_colony_world: 'plains', felicity_mining_outpost: 'station',
   stealthy_stronghold_island: 'jungle', marvel_invasion_citadel: 'arena',
   avp_jaguar_colony_decks: 'station', last_hunt_frozen_citadel: 'snow',
-  capcom_san_drad_city: 'city', lava_planet_caldera: 'arena'
+  capcom_san_drad_city: 'city', lava_planet_caldera: 'arena',
+  capcom_air_base_hangar: 'station', hish_prime_hunting_rift: 'arena'
 };
 
 export const ambientBiomeFor = levelId => LEVEL_BIOME[levelId] ?? 'plains';

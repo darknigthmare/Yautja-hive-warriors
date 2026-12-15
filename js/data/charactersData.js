@@ -807,6 +807,46 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1140, maxHp: 1140, moveSpeed: 19.2, meleeDamage: 166, plasmaDamage: 270, plasmaEnergyCost: 15 },
     weapons: { uniqueAbility: 'Musou: Morsure Neuro-Venin de la Vipère' },
     colors: { skin: 0x4b6b45, armor: 0x173020, mask: 0x4ade80, plasma: 0x22c55e, dreads: 0x09160e }
+  },
+  {
+    id: 'cracked_tusk_predator',
+    name: 'CRACKED TUSK (KENNER / NECA)',
+    classTag: 'VÉTÉRAN AU CROC BRISÉ',
+    icon: 'hunter_cracked_tusk',
+    lore: 'Chasseur vétéran de l’hommage Kenner/NECA reconnu à sa mandibule fracturée, sa cuirasse dorée-bronze et sa lance Combistick de bataille.',
+    stats: { hp: 1280, maxHp: 1280, moveSpeed: 17.2, meleeDamage: 174, plasmaDamage: 280, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Estocade du Croc Brisé' },
+    colors: { skin: 0x73624a, armor: 0x47331a, mask: 0xf59e0b, plasma: 0xfbbf24, dreads: 0x18120a }
+  },
+  {
+    id: 'ghost_predator',
+    name: 'GHOST (KENNER / NECA)',
+    classTag: 'SPECTRE CAMOUFLÉ',
+    icon: 'hunter_ghost_neca',
+    lore: 'Chasseur furtif de la lignée Kenner/NECA à l’armure chrome-albâtre optimisée pour la réfraction optique et les exécutions silencieuses au katana.',
+    stats: { hp: 1120, maxHp: 1120, moveSpeed: 19.5, meleeDamage: 168, plasmaDamage: 275, plasmaEnergyCost: 14 },
+    weapons: { uniqueAbility: 'Musou: Déluge Spectral du Fantôme' },
+    colors: { skin: 0x7d8a96, armor: 0x334155, mask: 0xe2e8f0, plasma: 0x93c5fd, dreads: 0x1e293b }
+  },
+  {
+    id: 'scavage_predator',
+    name: 'SCAVAGE (KENNER / NECA)',
+    classTag: 'FAUCHEUR D’OSSEMENTS',
+    icon: 'hunter_scavage_neca',
+    lore: 'Prédateur barbare de la gamme Kenner/NECA au masque de crâne massif, mêlant faucille Alpha et hache lourde pour briser les carapaces.',
+    stats: { hp: 1320, maxHp: 1320, moveSpeed: 16.6, meleeDamage: 178, plasmaDamage: 270, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Fauchage Osseux de Scavage' },
+    colors: { skin: 0x6b5643, armor: 0x38281c, mask: 0xd6ccc2, plasma: 0xf59e0b, dreads: 0x17100b }
+  },
+  {
+    id: 'spiked_tail_predator',
+    name: 'SPIKED TAIL (KENNER / NECA)',
+    classTag: 'ARTILLEUR BIOMÉCANIQUE',
+    icon: 'hunter_spiked_tail',
+    lore: 'Guerrier cyber-organique Kenner/NECA doté d’une crête dorsale à pointes et d’une double batterie plasma pour saturer les fronts de la ruche.',
+    stats: { hp: 1240, maxHp: 1240, moveSpeed: 17.8, meleeDamage: 170, plasmaDamage: 300, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Salve Biomécanique Spiked Tail' },
+    colors: { skin: 0x546670, armor: 0x1d2b3a, mask: 0x38bdf8, plasma: 0x0ea5e9, dreads: 0x0b121a }
   }
 ];
 

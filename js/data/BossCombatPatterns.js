@@ -32,6 +32,7 @@ export const BOSS_COMBAT_PATTERNS = Object.freeze({
   predator_king_boss: pattern('sovereign-plasma-cleave', 'Le Predator King charge avec son armure de vibranium puis projette une onde souveraine radiale.', 'Dérobez-vous sur le flanc de sa ruée puis sautez l’onde souveraine au moment de l’impact.'),
   super_last_hunt_boss: pattern('apex-plasma-barrage', 'Le Super Predator fonce sous surcharge thermique puis libère une nova cramoisie au point d’arrêt.', 'Esquivez latéralement sa charge puis sautez par-dessus la nova thermique finale.'),
   razor_claws_boss: pattern('razor-rend-surge', 'Razor Claws fauche droit devant lui puis projette une onde tranchante violette au point d’impact.', 'Quittez l’axe de sa ruée de faux puis sautez par-dessus l’onde tranchante finale.'),
+  chrysalis_boss: pattern('chrysalis-shell-roll', 'Chrysalis se replie sous sa coquille blindée, fonce en ligne droite puis libère un choc sismique ambré.', 'Dégagez l’axe de sa charge blindée puis sautez l’onde de choc à l’arrêt.'),
   // Great prey of the Ascension mode: reads taken from the campaign bible (Bible V6 lines where they exist).
   vara_kesh_reaper: pattern('branch-pounce', 'Le Faucheur se ramasse sur une branche forte avant de bondir.', 'Attirez-le sur un passage dégagé, esquivez le bond et frappez à la réception.'),
   eshra_hydra: pattern('many-heads', 'Les têtes frappent tour à tour depuis la brume.', 'Restez hors de portée de la tête qui se dresse ; chaque tête abattue l’affaiblit.'),

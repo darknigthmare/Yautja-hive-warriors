@@ -83,7 +83,11 @@ const extendedStyles = {
   mkx_predator: ['mkx_kombatant', 5, .042, .052, .84, .12, .08, .88, 1.08, 1.13, 3.3, 19, 20, 2.2, 1.08, false, 'Kombat variations chain fast wristblade juggles and low-snag traps with high stamina demand.'],
   kwei_predator: ['badlands_mentor', 4, .056, .060, .92, .15, .09, .96, 1.07, 1.12, 3.6, 20, 18, 2.5, 1.02, true, 'Disciplined Badlands mentor spear arcs prioritize guard break and steady poise.'],
   lava_planet_predator: ['volcanic_juggernaut', 4, .066, .064, .97, .17, .10, 1.02, 1.11, 1.16, 4.0, 22, 17, 2.8, .98, true, 'Magma-tempered thermal armor anchors devastating wide cleaves at slower sprint speed.'],
-  viper_predator: ['serpentine_striker', 5, .040, .050, .82, .12, .08, .86, 1.05, 1.10, 3.0, 17, 21, 2.0, 1.09, false, 'Venom-fanged lunge cadence overwhelms flanks with minimal heavy-armor bulk.']
+  viper_predator: ['serpentine_striker', 5, .040, .050, .82, .12, .08, .86, 1.05, 1.10, 3.0, 17, 21, 2.0, 1.09, false, 'Venom-fanged lunge cadence overwhelms flanks with minimal heavy-armor bulk.'],
+  cracked_tusk_predator: ['cracked_tusk_veteran', 4, .058, .060, .93, .15, .10, .97, 1.08, 1.14, 3.7, 21, 18, 2.6, 1.01, true, 'Battle-scarred tusk veteran trades dash burst for armored halberd sweep stability.'],
+  ghost_predator: ['spectral_phantom', 5, .040, .050, .81, .11, .08, .85, 1.04, 1.10, 3.0, 17, 21, 2.0, 1.10, false, 'Translucent stealth optics excel at rapid flanking slashes with fragile guard poise.'],
+  scavage_predator: ['bone_reaver', 4, .064, .062, .96, .16, .10, 1.00, 1.10, 1.15, 3.9, 22, 17, 2.7, .99, true, 'Savage bone-jaw cleaves stagger crowds brutally with heavy recovery frames.'],
+  spiked_tail_predator: ['biomech_gunner', 4, .054, .058, .90, .14, .09, .94, 1.06, 1.12, 3.5, 19, 19, 2.4, 1.03, false, 'Dual shoulder plasma mounts and spiked armor balance ranged salvoes with mid-range thrusts.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

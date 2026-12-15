@@ -1838,6 +1838,79 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <polygon points="150,96 126,104 128,112 152,105" fill="#052e16" stroke="#86efac" stroke-width="1.3"/>
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#22c55e" stroke-width="1.5" opacity="0.58"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bbf7d0" text-anchor="middle" letter-spacing="3">VIPER · NECA</text>
+  </svg>`,
+
+  cracked_tusk_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Cracked Tusk Predator Kenner NECA">
+    <defs>
+      <radialGradient id="crt-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#3c2910"/><stop offset="60%" stop-color="#1f1508"/><stop offset="100%" stop-color="#0a0602"/>
+      </radialGradient>
+      <linearGradient id="crt-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fde68a"/><stop offset="50%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#crt-bg)" rx="12"/>
+    <polygon points="120,28 158,56 166,100 150,152 120,180 90,152 74,100 82,56" fill="url(#crt-mask)" stroke="#f59e0b" stroke-width="2"/>
+    <polygon points="94,152 102,174 108,154" fill="#fef3c7"/>
+    <polygon points="146,152 140,164 134,154" fill="#fef3c7"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1c0f02" stroke="#fde68a" stroke-width="1.3"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1c0f02" stroke="#fde68a" stroke-width="1.3"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.58"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fde68a" text-anchor="middle" letter-spacing="2">CRACKED TUSK</text>
+  </svg>`,
+
+  ghost_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Ghost Predator Kenner NECA">
+    <defs>
+      <radialGradient id="ghs-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#263445"/><stop offset="60%" stop-color="#121a24"/><stop offset="100%" stop-color="#05080c"/>
+      </radialGradient>
+      <linearGradient id="ghs-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#ghs-bg)" rx="12"/>
+    <polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#ghs-mask)" stroke="#e2e8f0" stroke-width="1.9" opacity="0.92"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#0f172a" stroke="#93c5fd" stroke-width="1.4"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#0f172a" stroke="#93c5fd" stroke-width="1.4"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.62"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#e2e8f0" text-anchor="middle" letter-spacing="3">GHOST · NECA</text>
+  </svg>`,
+
+  scavage_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Scavage Predator Kenner NECA">
+    <defs>
+      <radialGradient id="scv-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#382414"/><stop offset="60%" stop-color="#1b1109"/><stop offset="100%" stop-color="#080402"/>
+      </radialGradient>
+      <linearGradient id="scv-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f5ebe0"/><stop offset="52%" stop-color="#c2b29b"/><stop offset="100%" stop-color="#6b5844"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#scv-bg)" rx="12"/>
+    <polygon points="120,26 160,54 168,100 150,152 120,180 90,152 72,100 80,54" fill="url(#scv-mask)" stroke="#d6ccc2" stroke-width="2"/>
+    <rect x="100" y="138" width="40" height="24" rx="4" fill="#3a2819" stroke="#f5ebe0" stroke-width="1.3"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1e1209" stroke="#f59e0b" stroke-width="1.3"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1e1209" stroke="#f59e0b" stroke-width="1.3"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#d97706" stroke-width="1.5" opacity="0.58"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fde68a" text-anchor="middle" letter-spacing="3">SCAVAGE · NECA</text>
+  </svg>`,
+
+  spiked_tail_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Spiked Tail Predator Kenner NECA">
+    <defs>
+      <radialGradient id="spt-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0f2b42"/><stop offset="60%" stop-color="#071624"/><stop offset="100%" stop-color="#02070d"/>
+      </radialGradient>
+      <linearGradient id="spt-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#bae6fd"/><stop offset="50%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#spt-bg)" rx="12"/>
+    <polygon points="48,58 74,40 82,76" fill="#38bdf8" opacity="0.72"/>
+    <polygon points="192,58 166,40 158,76" fill="#38bdf8" opacity="0.72"/>
+    <polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#spt-mask)" stroke="#7dd3fc" stroke-width="2"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#082f49" stroke="#e0f2fe" stroke-width="1.3"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#082f49" stroke="#e0f2fe" stroke-width="1.3"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#0ea5e9" stroke-width="1.5" opacity="0.6"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bae6fd" text-anchor="middle" letter-spacing="2">SPIKED TAIL</text>
   </svg>`
 };
 
@@ -3116,6 +3189,35 @@ export const BIOME_MINIATURE_ILLUSTRATIONS = {
     <path d="M90 160 Q160 124 230 160" stroke="#fb923c" stroke-width="4" fill="none"/>
     <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f97316" stroke-width="1" opacity="0.54"/>
     <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fed7aa" letter-spacing="2">LAVA PLANET // VOLCANIC CALDERA</text>
+  </svg>`,
+
+  capcom_air_base_hangar: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Air Base Hangar Capcom Arcade 1994">
+    <defs>
+      <linearGradient id="cph-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#162436"/><stop offset="55%" stop-color="#2c4460"/><stop offset="100%" stop-color="#0b121c"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#cph-bg)"/>
+    <rect x="28" y="42" width="264" height="116" fill="#1b2a3c" stroke="#f59e0b" stroke-width="1.4"/>
+    <line x1="90" y1="42" x2="90" y2="158" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="230" y1="42" x2="230" y2="158" stroke="#94a3b8" stroke-width="2"/>
+    <polygon points="124,158 160,96 196,158" fill="#3b2a1a" stroke="#f59e0b" stroke-width="1.6"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.52"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fde68a" letter-spacing="2">AIR BASE HANGAR // CHRYSALIS 1994</text>
+  </svg>`,
+
+  hish_prime_hunting_rift: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Hish-Qu-Ten Hunting Rift">
+    <defs>
+      <linearGradient id="hsh-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#2b1620"/><stop offset="55%" stop-color="#6e283b"/><stop offset="100%" stop-color="#14090e"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#hsh-bg)"/>
+    <polygon points="36,158 64,46 92,158" fill="#2c1721" stroke="#f43f5e" stroke-width="1.5"/>
+    <polygon points="228,158 256,46 284,158" fill="#2c1721" stroke="#f43f5e" stroke-width="1.5"/>
+    <circle cx="160" cy="74" r="18" fill="#f43f5e" opacity="0.45"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f43f5e" stroke-width="1" opacity="0.54"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fecdd3" letter-spacing="2">HISH-QU-TEN // HUNTING RIFT</text>
   </svg>`
 };
 
@@ -3807,7 +3909,19 @@ export const AAA_RASTER_ASSETS = Object.freeze({
     trophyCarvedBoneAlbedo: '/assets/textures/trophy-carved-bone-albedo.png',
     trophyCarvedBoneNormal: '/assets/textures/trophy-carved-bone-normal.png',
     yautjaScaledHideAlbedo: '/assets/textures/yautja-scaled-hide-albedo.png',
-    yautjaScaledHideNormal: '/assets/textures/yautja-scaled-hide-normal.png'
+    yautjaScaledHideNormal: '/assets/textures/yautja-scaled-hide-normal.png',
+    sawnTimberWoodAlbedo: '/assets/textures/sawn-timber-wood-albedo.png',
+    sawnTimberWoodNormal: '/assets/textures/sawn-timber-wood-normal.png',
+    dermalHumanSkinAlbedo: '/assets/textures/dermal-human-skin-albedo.png',
+    dermalHumanSkinNormal: '/assets/textures/dermal-human-skin-normal.png',
+    tacticalWeaveFabricAlbedo: '/assets/textures/tactical-weave-fabric-albedo.png',
+    tacticalWeaveFabricNormal: '/assets/textures/tactical-weave-fabric-normal.png',
+    hunterHarnessLeatherAlbedo: '/assets/textures/hunter-harness-leather-albedo.png',
+    hunterHarnessLeatherNormal: '/assets/textures/hunter-harness-leather-normal.png',
+    jungleCanopyLeafAlbedo: '/assets/textures/jungle-canopy-leaf-albedo.png',
+    jungleCanopyLeafNormal: '/assets/textures/jungle-canopy-leaf-normal.png',
+    yautjaMeshNetAlbedo: '/assets/textures/yautja-mesh-net-albedo.png',
+    yautjaMeshNetNormal: '/assets/textures/yautja-mesh-net-normal.png'
   }),
   sprites: Object.freeze({
     clanCrest: '/assets/aaa/sprites/yautja-clan-crest.png',
@@ -3818,7 +3932,10 @@ export const AAA_RASTER_ASSETS = Object.freeze({
     codexHoloSigil: '/assets/aaa/sprites/codex-holo-sigil.png',
     bossWarningCrest: '/assets/aaa/sprites/boss-warning-crest.png',
     challengesArenaEmblem: '/assets/aaa/sprites/challenges-arena-emblem.png',
-    sandboxHiveEmblem: '/assets/aaa/sprites/sandbox-hive-emblem.png'
+    sandboxHiveEmblem: '/assets/aaa/sprites/sandbox-hive-emblem.png',
+    pauseStasisEmblem: '/assets/aaa/sprites/pause-stasis-emblem.png',
+    optionsOpticsEmblem: '/assets/aaa/sprites/options-optics-emblem.png',
+    mothershipBridgeEmblem: '/assets/aaa/sprites/mothership-bridge-emblem.png'
   }),
   portraits: Object.freeze({
     jungle_hunter: '/assets/aaa/portraits/jungle_hunter.png',
