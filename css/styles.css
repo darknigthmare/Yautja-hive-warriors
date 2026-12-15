@@ -5603,3 +5603,310 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
   display: block;
   margin: 0 auto;
 }
+
+/* =========================================================================
+   v77.0 — AAA SINGLE-PAGE VIDEO-GAME VIEWPORT MENUS (100dvh + INTERNAL SCROLL)
+   Every menu screen holds strictly within one screen with pinned header/footer
+   and sleek internal scroll regions, like a native PC/console title.
+   ========================================================================= */
+.ui-screen:not(#in-game-hud):not(#photo-mode-hud) {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Custom sleek Yautja scrollbar for internal menu scroll panes */
+.carousel-list::-webkit-scrollbar,
+.levels-grid::-webkit-scrollbar,
+.loadout-grid-container::-webkit-scrollbar,
+.char-info-card::-webkit-scrollbar,
+.modal-card > div:not(.modal-header):not(.codex-nav-tabs)::-webkit-scrollbar,
+.operation-setup::-webkit-scrollbar,
+#main-menu .menu-actions::-webkit-scrollbar {
+  width: 6px;
+}
+.carousel-list::-webkit-scrollbar-track,
+.levels-grid::-webkit-scrollbar-track,
+.loadout-grid-container::-webkit-scrollbar-track,
+.char-info-card::-webkit-scrollbar-track,
+.modal-card > div:not(.modal-header):not(.codex-nav-tabs)::-webkit-scrollbar-track,
+.operation-setup::-webkit-scrollbar-track,
+#main-menu .menu-actions::-webkit-scrollbar-track {
+  background: rgba(6, 13, 18, 0.72);
+  border-radius: 3px;
+}
+.carousel-list::-webkit-scrollbar-thumb,
+.levels-grid::-webkit-scrollbar-thumb,
+.loadout-grid-container::-webkit-scrollbar-thumb,
+.char-info-card::-webkit-scrollbar-thumb,
+.modal-card > div:not(.modal-header):not(.codex-nav-tabs)::-webkit-scrollbar-thumb,
+.operation-setup::-webkit-scrollbar-thumb,
+#main-menu .menu-actions::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(232, 188, 98, 0.72), rgba(0, 210, 255, 0.55));
+  border-radius: 3px;
+}
+
+/* 1. Main Menu: fits cleanly in one viewport with zero outer scroll */
+#main-menu {
+  justify-content: center;
+  align-items: center;
+}
+#main-menu .menu-content {
+  height: 100%;
+  max-height: 100dvh;
+  min-height: 0;
+  padding: clamp(16px, 2.4vh, 36px) clamp(24px, 4vw, 64px);
+  gap: clamp(20px, 4vw, 68px);
+  align-items: center;
+  overflow: hidden;
+}
+#main-menu .logo-box {
+  padding: 6px 0;
+}
+#main-menu .yautja-glyph-banner {
+  margin-bottom: clamp(10px, 1.8vh, 22px);
+}
+#main-menu .game-title {
+  font-size: clamp(2.1rem, 4.1vw, 4.1rem);
+  line-height: 1.06;
+}
+#main-menu .menu-eyebrow {
+  margin-top: clamp(12px, 1.8vh, 22px);
+  margin-bottom: 6px;
+}
+#main-menu .subtitle {
+  font-size: clamp(0.96rem, 1.25vw, 1.12rem);
+  margin-bottom: clamp(12px, 1.8vh, 20px);
+}
+#main-menu .menu-intel {
+  padding-top: 12px;
+  gap: 16px;
+}
+#main-menu .desktop-hint {
+  margin-top: 12px;
+  font-size: 0.84rem;
+}
+#main-menu .menu-actions {
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 8px;
+  padding-right: 4px;
+  align-content: center;
+}
+#main-menu .menu-actions button {
+  min-height: clamp(44px, 5.4vh, 56px);
+  padding: 9px 13px;
+  font-size: 0.82rem;
+}
+#main-menu .menu-actions #btn-start-game {
+  min-height: clamp(54px, 6.8vh, 66px);
+}
+
+/* 2. Fullscreen Preparation Screens (Hunter, Terrain, Loadout) */
+#char-select-menu,
+#level-select-menu,
+#loadout-prep-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding: clamp(12px, 2vh, 24px) clamp(18px, 3vw, 40px);
+  gap: clamp(8px, 1.2vh, 14px);
+}
+
+#char-select-menu .screen-header,
+#level-select-menu .screen-header,
+#loadout-prep-screen .screen-header {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+#char-select-menu .screen-header h2,
+#level-select-menu .screen-header h2,
+#loadout-prep-screen .screen-header h2 {
+  margin: 4px 0 2px;
+  font-size: clamp(1.15rem, 1.9vw, 1.65rem);
+}
+#char-select-menu .screen-header p,
+#level-select-menu .screen-header p,
+#loadout-prep-screen .screen-header p {
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+/* 2A. Hunter Selection: pinned header + split pane with internal scrolling */
+#char-select-menu .char-select-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding-bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+  align-items: stretch;
+  gap: 18px;
+  overflow: hidden;
+}
+#char-select-menu .char-info-card {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 22px;
+  gap: 12px;
+  display: flex;
+  flex-direction: column;
+}
+#char-select-menu .char-info-card #btn-confirm-char {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+#char-select-menu .char-carousel-selector {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  gap: 8px;
+}
+#char-select-menu .carousel-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 6px 8px 4px;
+}
+
+/* 2B. Terrain Selection: pinned header, compact setup bar, scrollable 66-map grid, pinned footer */
+#level-select-menu .operation-setup {
+  flex-shrink: 0;
+  max-height: 22vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1260px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px 14px;
+  align-items: end;
+}
+#level-select-menu .operation-setup .operation-provenance,
+#level-select-menu .operation-setup #btn-reset-campaign-arc,
+#level-select-menu .operation-setup #btn-resume-operation {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+#level-select-menu #level-filter-bar,
+#level-select-menu .codex-search-row {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+}
+#level-select-menu .levels-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  padding: 4px 8px 10px 4px;
+}
+#level-select-menu .level-select-footer {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 6px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(180, 198, 208, 0.16);
+}
+
+/* 2C. Loadout Preparation: pinned header, scrollable arsenal grid, pinned footer */
+#loadout-prep-screen .campaign-narrative-banner,
+#loadout-prep-screen .operation-setup {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 14px;
+}
+#loadout-prep-screen .loadout-grid-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 8px 8px 4px;
+  gap: 14px;
+}
+#loadout-prep-screen .loadout-footer {
+  flex-shrink: 0;
+  margin: 0 auto;
+  max-width: 1120px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(180, 198, 208, 0.16);
+}
+
+/* 3. Modal Screens (Options, Codex, Forge, Trophies, Challenges, Sandbox, Leaderboard) */
+.ui-screen:has(> .modal-card) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vh, 24px) clamp(12px, 2vw, 24px);
+  overflow: hidden;
+}
+.modal-card {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+.modal-card > .modal-header,
+.modal-card > .codex-nav-tabs,
+.modal-card > .codex-search-row,
+.modal-card > .forge-balance {
+  flex-shrink: 0;
+}
+.modal-card > .options-body,
+.modal-card > .codex-body,
+.modal-card > .forge-body,
+.modal-card > .trophy-body,
+.modal-card > .challenges-body,
+.modal-card > .sandbox-body,
+.modal-card > .trophies-list,
+.modal-card > .leaderboard-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+}
+
+@media (max-width: 900px) {
+  #main-menu .menu-content {
+    grid-template-columns: 1fr;
+    align-content: start;
+    overflow-y: auto;
+  }
+  #char-select-menu .char-select-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

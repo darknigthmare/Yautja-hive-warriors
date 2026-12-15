@@ -9,7 +9,12 @@ export const BOSS_LABELS = Object.freeze({
   imperial_queen: 'la Reine impériale', empress_matriarch: 'la Matriarche impératrice', the_offspring: 'le Rejeton', predalien_abomination: 'l’Abomination predalien',
   predalien_matriarch_titan: 'la Matriarche titan', rogue_king_prime: 'le Rogue King', fiorina_runner: 'le Runner de Fiorina', nostromo_drone: 'le Xénomorphe du Nostromo', paradise_neomorph: 'le Néomorphe de Paradise', hold_predalien: 'le Predalien de la cale', awakened_engineer: 'l’Ingénieur éveillé', trilobite_prime: 'le Trilobite primordial',
   berserker_super_predator: 'le Berserker', ultimate_upgrade_predator: 'le Predator Ultime', feral_predator_boss: 'le Feral', apex_gladiator_predator: 'le gladiateur Apex',
-  jungle_hunter_boss: 'le Chasseur de la jungle', city_hunter_boss: 'le Chasseur de la ville'
+  jungle_hunter_boss: 'le Chasseur de la jungle', city_hunter_boss: 'le Chasseur de la ville',
+  grendel_king_boss: 'le Roi Grendel', kalisk_apex_boss: 'le Kalisk de Genna', mad_predator_boss: 'le Mad Predator', hybrid_king_boss: 'le Roi Hybride',
+  stone_heart_boss: 'Stone Heart', predator_king_boss: 'le Predator King', super_last_hunt_boss: 'le Super Predator de la Dernière Chasse',
+  razor_claws_boss: 'Razor Claws', chrysalis_boss: 'Chrysalis', hunter_borgia_boss: 'Hunter Borgia', arachnoid_boss: 'Arachnoid', vydrach_boss: 'le Vy’drach Alpha',
+  vara_kesh_reaper: 'le Faucheur de Vara-Kesh', eshra_hydra: 'l’Hydre d’Eshra', kharuun_sand_maw: 'la Gueule des sables', terek_va_hive_mind: 'l’Esprit de ruche',
+  nereth_jaw: 'la Mâchoire de Nereth', oshara_swimmer: 'le Nageur d’Oshara', rukh_tal_spur: 'l’Éperon de Rukh Tal', dharos_watcher: 'le Guetteur de Dharos'
 });
 
 const ELDER = { speaker: 'ANCIEN DU CLAN', side: 'clan' };

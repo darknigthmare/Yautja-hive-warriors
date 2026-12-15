@@ -87,6 +87,7 @@ import {
   formatHuntDuration
 } from './engine/HuntLeaderboard.js';
 import { LEVELS_DATA } from './data/levelsData.js';
+import { BOSS_REGISTRY } from './data/BossRegistry.js';
 import { disposeObject } from './engine/SceneResources.js';
 import { createPreyArrowMesh } from './graphics/PreyEquipment.js';
 import { operationSceneOptions, createMissionSupportContext } from './engine/MissionRuntimeContext.js';
@@ -2502,10 +2503,14 @@ class GameApp {
       for (const child of this.env.root?.children ?? []) if (/detail-(?:distant-|city-skyline)/.test(child.name)) child.visible = false;
     } else {
       const supportPosition = this.player.position.clone().add(new THREE.Vector3(0, 0, 12));
+      const eraPlan = sectorSupportPlan(this.ui.selectedLevel?.id, 1);
       this.allies.spawnSquad(supportPosition, 3);
-      this.marines.spawnSquad(supportPosition, 4);
-      this.synthetics.spawnSquad(supportPosition, 3);
-      this.weather.spawnGasPipes(6);
+      if (eraPlan.marines > 0) this.marines.spawnSquad(supportPosition, Math.max(4, eraPlan.marines));
+      else this.marines.clearSquad();
+      if (eraPlan.nationalGuard > 0) this.marines.spawnNationalGuard?.(supportPosition, eraPlan.nationalGuard);
+      if (eraPlan.synthetics > 0) this.synthetics.spawnSquad(supportPosition, eraPlan.synthetics, eraPlan.syntheticProfile ?? null);
+      else this.synthetics.clearSquad();
+      if (eraPlan.gasPipes > 0) this.weather.spawnGasPipes(eraPlan.gasPipes);
       this.horde.spawnWave(options.enemyCount ?? 35, this.player.position);
     }
     this.restoreMissionSupports(options.resumeOperation?.supports);
@@ -3077,7 +3082,7 @@ class GameApp {
   firePlasmaCannon(isCharged = false, player = this.player) {
     if (!player) return false;
     if (player.kitLocks?.shoulderCannon) { this.ui.showAnnouncement('CANON D’ÉPAULE RÉSERVÉ AUX BLOODED'); return false; }
-    const isBoltKit = player.activeWeapon === 'crossbow' || (player.fidelityMode === 'faithful' && (player.data?.id === 'feral_predator' || player.data?.id === 'dek_predator'));
+    const isBoltKit = player.activeWeapon === 'crossbow' || (player.fidelityMode === 'faithful' && (player.loadout?.ranged === 'crossbow' || player.data?.id === 'feral_predator' || player.data?.id === 'dek_predator'));
     if (this.activeChallenge?.constraints?.forbidPlasmaCaster && !isBoltKit) {
       this.ui.showAnnouncement('ÉPREUVE DU CLAN : CANON PLASMA INTERDIT !');
       return false;
@@ -3092,16 +3097,19 @@ class GameApp {
 
     const mesh = this.createRangedMesh(projData, player.laserColorHex || 0x00d2ff);
     mesh.position.copy(projData.position);
+    if (projData.direction?.isVector3) mesh.lookAt(projData.position.clone().add(projData.direction));
     this.renderer.scene.add(mesh);
     if (projData.projectileKind !== 'feral_bolt' && this.particles?.emitSparks) {
       this.particles.emitSparks(projData.position, isCharged ? 18 : 8);
     }
 
+    const lockedTarget = projData.lockedTarget ?? (player.targetLockEnemy?.hp > 0 && player.targetLockEnemy?.mesh ? player.targetLockEnemy : null);
     this.projectiles.push({owner:player,attackOrigin:player.position.clone(),
       mesh: mesh,
       isSuperCharged: projData.isCharged === true,
       projectileKind: projData.projectileKind,
       direction: projData.direction,
+      lockedTarget,
       damage: projData.damage,
       speed: projData.speed ?? (isCharged ? 52 : 45),
       life: 2.6
@@ -4779,6 +4787,17 @@ class GameApp {
           this.projectiles.splice(i, 1);
         }
       } else {
+        // Bio-Mask guided plasma tracking toward locked target (walls still block via traceSegment above)
+        if (p.lockedTarget && p.lockedTarget.hp > 0 && p.lockedTarget.mesh && p.projectileKind !== 'feral_bolt') {
+          const isLockedBoss = p.lockedTarget === this.bosses?.activeBoss || p.lockedTarget.maxHp >= 2000;
+          const aimY = isLockedBoss ? 2.5 : p.lockedTarget.type === 'facehugger' ? 0.55 : 1.5;
+          const targetPoint = p.lockedTarget.mesh.position.clone().add(new THREE.Vector3(0, aimY, 0));
+          const toTarget = targetPoint.sub(p.mesh.position);
+          if (toTarget.lengthSq() > 0.04) {
+            p.direction.lerp(toTarget.normalize(), Math.min(1, 10.5 * delta)).normalize();
+            p.mesh.lookAt(p.mesh.position.clone().add(p.direction));
+          }
+        }
         p.mesh.position.addScaledVector(p.direction, p.speed * delta);
 
         if (this.env) {
@@ -4826,7 +4845,9 @@ class GameApp {
           if (this.particles) this.particles.emitSparks(p.mesh.position, 2);
 
           const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 8.5, damage: p.damage, type: 'heavy' });
-          if(this.bosses.activeBoss&&this.bosses.activeBoss.mesh.position.distanceTo(p.mesh.position)<=5){const event=this.hitBossFromPlayer(p.damage,p.attackOrigin??p.owner?.position??p.mesh.position,'charged',p.mesh.position);hits.push({damage:p.damage,pos:p.mesh.position.clone(),killed:Boolean(event),event});}
+          const bossPos = this.bosses.activeBoss?.mesh?.position;
+          const hitBossCharged = bossPos && Math.hypot(bossPos.x - p.mesh.position.x, bossPos.z - p.mesh.position.z) <= 5.2 && p.mesh.position.y >= bossPos.y - 0.8 && p.mesh.position.y <= bossPos.y + 7.2;
+          if(hitBossCharged){const event=this.hitBossFromPlayer(p.damage,p.attackOrigin??p.owner?.position??p.mesh.position,'charged',p.mesh.position);hits.push({damage:p.damage,pos:p.mesh.position.clone(),killed:Boolean(event),event});}
           if (hits.length > 0 || p.life <= 0) {
             this.particles.emitSparks(p.mesh.position, 35);
             if(p.projectileKind!=='feral_bolt')this.particles.spawnPlasmaScorch(p.mesh.position);
@@ -4839,7 +4860,9 @@ class GameApp {
         } else {
           const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 2.2, damage: p.damage });
           hits.push(...this.synthetics.checkHits({origin:p.mesh.position,radius:2.2,damage:p.damage}));
-          if(this.bosses.activeBoss && this.bosses.activeBoss.mesh.position.distanceTo(p.mesh.position)<=3){const event=this.hitBossFromPlayer(p.damage,p.attackOrigin??p.owner?.position??p.mesh.position,'projectile',p.mesh.position);hits.push({damage:p.damage,pos:p.mesh.position.clone(),killed:Boolean(event),event});}
+          const bossPos = this.bosses.activeBoss?.mesh?.position;
+          const hitBossDirect = bossPos && Math.hypot(bossPos.x - p.mesh.position.x, bossPos.z - p.mesh.position.z) <= 3.4 && p.mesh.position.y >= bossPos.y - 0.6 && p.mesh.position.y <= bossPos.y + 6.8;
+          if(hitBossDirect){const event=this.hitBossFromPlayer(p.damage,p.attackOrigin??p.owner?.position??p.mesh.position,'projectile',p.mesh.position);hits.push({damage:p.damage,pos:p.mesh.position.clone(),killed:Boolean(event),event});}
           this.operationWorld?.damageNear(this.operationObjectives,p.mesh.position,2.2,p.damage);
           if (hits.length > 0 || p.life <= 0) {
             this.particles.emitSparks(p.mesh.position, 10);
@@ -5937,35 +5960,41 @@ class GameApp {
       Math.cos(this.player.rotationY)
     ).normalize();
 
-    // 1. Check Boss first
+    // 1. Check Boss first (resolved dynamically from BOSS_REGISTRY across all 42 bosses)
     if (this.bosses.activeBoss) {
-      const bossPos = this.bosses.activeBoss.mesh.position;
+      const activeBoss = this.bosses.activeBoss;
+      const bossPos = activeBoss.mesh.position;
       const toBoss = bossPos.clone().sub(this.player.position);
       const d = toBoss.length();
       toBoss.y = 0;
       toBoss.normalize();
       if (d < minDistance && playerForward.dot(toBoss) > 0.45) {
         minDistance = d;
-        const name = this.bosses.activeBoss.type === 'predalien_queen' ? 'PREDALIEN QUEEN MATRIARCH' :
-                     this.bosses.activeBoss.type === 'empress_matriarch' ? 'EMPRESS MATRIARCH IMPERIAL' :
-                     this.bosses.activeBoss.type === 'rogue_king_prime' ? 'ROGUE KING XENOMORPH PRIME' :
-                     this.bosses.activeBoss.type === 'berserker_super_predator' ? 'SUPER PREDATOR BERSERKER (MR. BLACK)' :
-                     this.bosses.activeBoss.type === 'ultimate_upgrade_predator' ? 'ULTIMATE UPGRADE PREDATOR 3.3M' :
-                     this.bosses.activeBoss.type === 'awakened_engineer' ? 'MALA\'KAK ENGINEER' :
-                     this.bosses.activeBoss.type === 'fiorina_runner' ? 'RUNNER DE FIORINA' :
-                     this.bosses.activeBoss.type === 'nostromo_drone' ? 'XÉNOMORPHE DU NOSTROMO' :
-                     this.bosses.activeBoss.type === 'paradise_neomorph' ? 'NÉOMORPHE DE PARADISE' :
-                     this.bosses.activeBoss.type === 'hold_predalien' ? 'PREDALIEN DE LA CALE' : 'REINE XÉNOMORPHE';
+        const reg = typeof BOSS_REGISTRY !== 'undefined' ? BOSS_REGISTRY[activeBoss.type] : null;
+        const name = String(activeBoss.profileName ?? reg?.label ?? activeBoss.type ?? 'CIBLE ALPHA').toUpperCase();
+        const specificWeakpoint = {
+          ultimate_upgrade_predator: 'FAIBLESSE : ARTICULATIONS CERVICALES & EXOSQUELETTE DERMIQUE (3.2X)',
+          fiorina_runner: 'OUVERTURE : ATTAQUE LOURDE QUAND IL SE RETOURNE',
+          nostromo_drone: 'OUVERTURE : QUITTEZ LE CERCLE, FRAPPEZ À LA SORTIE DES CONDUITS',
+          paradise_neomorph: 'OUVERTURE : SORTEZ DU NUAGE DE SPORES, FRAPPEZ APRÈS SA RÉCEPTION',
+          hold_predalien: 'OUVERTURE : ÉCARTEZ-VOUS DU COULOIR, FRAPPEZ DE FLANC',
+          rogue_king_prime: 'FAIBLESSE : PLAQUES DORSALES & BASE DES CORNES CRÂNIENNES (3.0X)',
+          awakened_engineer: 'OUVERTURE : BRISEZ LE BOUCLIER DE PHASE APRÈS LE VORTEX'
+        }[activeBoss.type];
+        const speciesWeakpoint = reg?.species === 'yautja'
+          ? 'DUEL D’HONNEUR : BRISEZ SA GARDE AU CORPS-À-CORPS OU CONTREZ SA CHARGE'
+          : reg?.species === 'hybrid'
+            ? 'FAIBLESSE : TISSU MUTAGÈNE THORACIQUE & RUPTURE DE CHARGE'
+            : reg?.species === 'engineer'
+              ? 'OUVERTURE : FRAPPEZ APRÈS L’ONDE GRAVITATIONNELLE'
+              : (reg?.species === 'fauna' || reg?.species === 'organism')
+                ? 'FAIBLESSE : FLANC NON CUIRASSÉ APRÈS SON BOND'
+                : 'FAIBLESSE : SAC D’INOCULATION & ÉCUSSON CERVICAL (3.5X)';
         bestTarget = {
-          pos: bossPos.clone().add(new THREE.Vector3(0, 3, 0)),
+          pos: bossPos.clone().add(new THREE.Vector3(0, Math.min(3.4, (reg?.height ?? 6) * 0.48), 0)),
           dist: d,
           name,
-          weakpoint: this.bosses.activeBoss.type === 'ultimate_upgrade_predator' ? "FAIBLESSE : ARTICULATIONS CERVICALES & CARAPACE VENTRALE (3.2X)" :
-                     this.bosses.activeBoss.type === 'fiorina_runner' ? "OUVERTURE : ATTAQUE LOURDE QUAND IL SE RETOURNE" :
-                     this.bosses.activeBoss.type === 'nostromo_drone' ? "OUVERTURE : QUITTEZ LE CERCLE, FRAPPEZ À LA SORTIE DES CONDUITS" :
-                     this.bosses.activeBoss.type === 'paradise_neomorph' ? "OUVERTURE : SORTEZ DU NUAGE DE SPORES, FRAPPEZ APRÈS SA RÉCEPTION" :
-                     this.bosses.activeBoss.type === 'hold_predalien' ? "OUVERTURE : ÉCARTEZ-VOUS DU COULOIR, FRAPPEZ DE FLANC" :
-                     this.bosses.activeBoss.type === 'rogue_king_prime' ? "FAIBLESSE : PLAQUES DORSALES & BASE DES CORNES CRÂNIENNES (3.0X)" : "FAIBLESSE : SAC D'INOCULATION & ÉCUSSON CERVICAL (3.5X)"
+          weakpoint: specificWeakpoint ?? speciesWeakpoint
         };
       }
     }
@@ -6023,11 +6052,12 @@ class GameApp {
         toSyn.normalize();
         if (d < minDistance && playerForward.dot(toSyn) > 0.5) {
           minDistance = d;
+          const isWorkingJoe = syn.profile === 'working_joe' || /working_joe/i.test(String(syn.type ?? syn.label ?? ''));
           bestTarget = {
             pos: syn.mesh.position.clone().add(new THREE.Vector3(0, 1.6, 0)),
             dist: d,
-            name: 'ANDROÏDE WEYLAND-YUTANI 8800',
-            weakpoint: 'FAIBLESSE : CELLULE D\'ALIMENTATION THORACIQUE'
+            name: isWorkingJoe ? 'SEEGSON WORKING JOE (APOLLO)' : 'SYNTHÉTIQUE DE SÉCURITÉ WEYLAND-YUTANI',
+            weakpoint: isWorkingJoe ? 'FAIBLESSE : CIRCUIT SYNAPTIQUE DORSAL & IMPULSION EMP' : 'FAIBLESSE : CELLULE D\'ALIMENTATION THORACIQUE'
           };
         }
       }

@@ -12,6 +12,8 @@ export const AMBIENT_LIFE = Object.freeze({
   rain:    { flock: { count: 18, height: 6, radius: 22, color: 0x0d0d10, size: .7, bats: true } },
   city:    { searchlights: 4, beacons: { color: 0xff2230, height: [5, 7], at: 'landmarks' } },
   station: { beacons: { color: 0xff6a10, height: [4, 5.5], at: 'landmarks' } },
+  desert:   { fireflies: { count: 36, color: 0xe6be8a } },
+  volcanic: { fireflies: { count: 72, color: 0xff5a1f } },
   hive: {}, snow: {}, arena: {}, ship: {}
 });
 

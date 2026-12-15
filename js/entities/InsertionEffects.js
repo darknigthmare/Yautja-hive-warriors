@@ -83,14 +83,15 @@ export class InsertionEffects {
       this.root.add(trail); state.trail = trail;
     }
     if (isShip) {
-      // Ground drop-zone illumination ring beneath the hovering ship's ventral bay
+      // Ground drop-zone illumination ring anchored directly beneath the ship's ventral bay
       const ringColor = SHIP_SPOTLIGHT_COLORS[entry] ?? 0xffaa44;
       const bayRing = new THREE.Mesh(
         new THREE.RingGeometry(1.1, 3.2, 48),
         new THREE.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })
       );
       bayRing.rotation.x = -Math.PI / 2;
-      bayRing.position.copy(record.targetPosition).add(new THREE.Vector3(0, 0.09, 0));
+      const bayOffset = new THREE.Vector3(...(record.model.bayLocalOffset ?? [0, 0, 0])).applyAxisAngle(new THREE.Vector3(0, 1, 0), record.heading ?? 0);
+      bayRing.position.copy(record.targetPosition).add(bayOffset).add(new THREE.Vector3(0, 0.09, 0));
       bayRing.name = 'ship-drop-zone-ring';
       this.root.add(bayRing);
       state.bayRing = bayRing;
@@ -106,16 +107,19 @@ export class InsertionEffects {
       const falling = phase === 'descending';
       state.trail.visible = falling;
       if (falling) {
-        const top = record.group.position.clone();
+        record.group.updateMatrixWorld(true);
+        const upAxis = new THREE.Vector3(0, 1, 0);
         if (state.isShip) {
-          const hoverY = record.model.hoverHeight ?? 8.6;
-          top.y += hoverY + 0.5;
-          state.trail.position.copy(top);
-          state.trail.rotation.set(-Math.PI * 0.34, record.heading ?? 0, 0);
+          // Anchor fiery atmospheric wake directly to the ship's rear thruster nozzle along the flight vector
+          const thrusterLocal = new THREE.Vector3(...(record.model.thrusterLocalOffset ?? [0, record.model.hoverHeight ?? 8.6, -5.15]));
+          state.trail.position.copy(record.group.localToWorld(thrusterLocal));
+          const wakeDir = new THREE.Vector3(0, 34, -62).applyAxisAngle(upAxis, record.heading ?? 0).normalize();
+          state.trail.quaternion.setFromUnitVectors(upAxis, wakeDir);
         } else {
-          top.y += 6.8;
-          state.trail.position.copy(top);
-          state.trail.rotation.set(0, 0, 0);
+          // Anchor re-entry cone directly to the pod's tilted crown apex
+          const crownLocal = new THREE.Vector3(...(record.model.crownLocalOffset ?? [0, 6.8, 0]));
+          state.trail.position.copy(record.group.localToWorld(crownLocal));
+          state.trail.quaternion.copy(record.group.quaternion);
         }
         state.trail.scale.set(1, 0.3 + (1 - fall) * 0.9, 1);
         state.trail.children.forEach((cone, i) => { cone.material.opacity = (i ? 0.42 : 0.24) * (0.4 + (1 - fall) * 0.6); });
@@ -160,7 +164,7 @@ export class InsertionEffects {
       wave.rotation.x = -Math.PI / 2; wave.position.copy(at).add(new THREE.Vector3(0, 0.25, 0)); wave.renderOrder = 3; wave.name = 'impact-shockwave'; this.root.add(wave);
       this.bursts.push({ kind: 'wave', mesh: wave, life: 0, max: 0.9 });
     }
-    this.bursts.push({ kind: 'points', ...this._dust(at, color, state.isShip ? 150 : 220, state.isShip ? 10.5 : 14), life: 0, max: 2.4 });
+    this.bursts.push({ kind: 'points', ...this._dust(at, color, state.isShip ? 150 : 220, state.isShip ? 10.5 : 14, { ringRadius: state.isPod ? 1.85 : 0.9 }), life: 0, max: 2.4 });
     if (state.isPod) this.bursts.push({ kind: 'debris', ...this._debris(at, color), life: 0, max: 2 });
     this._sound(state.entry === 'beam' ? 'flash' : state.isShip ? 'shipHover' : 'impact');
     if (!this._shaken) {
@@ -205,11 +209,12 @@ export class InsertionEffects {
     }
   }
 
-  _dust(at, color, count, speed, { gravity = 6, size = .45, additive = false } = {}) {
+  _dust(at, color, count, speed, { gravity = 6, size = .45, additive = false, ringRadius = 0 } = {}) {
     const positions = new Float32Array(count * 3), velocities = [];
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2, out = speed * (.4 + Math.random() * .6);
-      positions.set([at.x, at.y + .3, at.z], i * 3);
+      const r = ringRadius > 0 ? ringRadius * (0.85 + Math.random() * 0.3) : 0;
+      positions.set([at.x + Math.cos(angle) * r, at.y + .3, at.z + Math.sin(angle) * r], i * 3);
       velocities.push(new THREE.Vector3(Math.cos(angle) * out, 1 + Math.random() * speed * .35, Math.sin(angle) * out));
     }
     const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -229,17 +234,26 @@ export class InsertionEffects {
   }
 
   _steam(record) {
-    // Steam escapes along the front seam of the hatch, rising and spreading.
-    const at = record.group.position.clone().add(new THREE.Vector3(0, 0, 1.6).applyAxisAngle(new THREE.Vector3(0, 1, 0), record.heading ?? 0));
+    // Steam escapes along the front hatch seam, rotated cleanly with the pod's heading.
+    const heading = record.heading ?? 0;
+    const up = new THREE.Vector3(0, 1, 0);
+    const seamOffset = new THREE.Vector3(...(record.model.doorSeamLocalOffset ?? [0, 0, 1.52])).applyAxisAngle(up, heading);
+    const at = record.targetPosition.clone().add(seamOffset);
+    const right = new THREE.Vector3(1, 0, 0).applyAxisAngle(up, heading);
+    const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(up, heading);
     const count = 90, positions = new Float32Array(count * 3), velocities = [];
+    const sampleVelocity = () => right.clone().multiplyScalar((Math.random() - .5) * 1.5)
+      .addScaledVector(forward, .8 + Math.random() * 1.4)
+      .add(new THREE.Vector3(0, .7 + Math.random() * 1.3, 0));
     for (let i = 0; i < count; i++) {
-      positions.set([at.x + (Math.random() - .5) * .3, at.y + Math.random() * 4.6, at.z], i * 3);
-      velocities.push(new THREE.Vector3((Math.random() - .5) * 1.5, .8 + Math.random() * 1.4, .6 + Math.random() * 1.2));
+      const lateral = (Math.random() - .5) * 0.34;
+      positions.set([at.x + right.x * lateral, at.y + 0.2 + Math.random() * 4.3, at.z + right.z * lateral], i * 3);
+      velocities.push(sampleVelocity());
     }
     const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const points = new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xe8eef2, size: .7, map: glowTexture(), transparent: true, opacity: .42, depthWrite: false }));
     points.frustumCulled = false; points.name = 'opening-steam'; this.root.add(points);
-    return { points, velocities, gravity: -.4, drag: .97, opacity: .42, origin: at, respawn: true };
+    return { points, velocities, gravity: -.4, drag: .97, opacity: .42, origin: at, right, sampleVelocity, respawn: true };
   }
 
   _updatePoints(state, delta) {
@@ -247,7 +261,14 @@ export class InsertionEffects {
     state.velocities.forEach((velocity, i) => {
       velocity.y -= state.gravity * delta; velocity.multiplyScalar(Math.pow(state.drag, delta * 60));
       array[i * 3] += velocity.x * delta; array[i * 3 + 1] += velocity.y * delta; array[i * 3 + 2] += velocity.z * delta;
-      if (state.respawn && array[i * 3 + 1] > state.origin.y + 8) { array[i * 3] = state.origin.x; array[i * 3 + 1] = state.origin.y + Math.random() * 4.6; array[i * 3 + 2] = state.origin.z; velocity.set((Math.random() - .5) * 1.5, .8 + Math.random() * 1.4, .6 + Math.random() * 1.2); }
+      if (state.respawn && array[i * 3 + 1] > state.origin.y + 7.5) {
+        const lateral = (Math.random() - .5) * 0.34;
+        array[i * 3] = state.origin.x + (state.right?.x ?? 1) * lateral;
+        array[i * 3 + 1] = state.origin.y + 0.2 + Math.random() * 4.3;
+        array[i * 3 + 2] = state.origin.z + (state.right?.z ?? 0) * lateral;
+        if (state.sampleVelocity) velocity.copy(state.sampleVelocity());
+        else velocity.set((Math.random() - .5) * 1.5, .8 + Math.random() * 1.4, .6 + Math.random() * 1.2);
+      }
     });
     state.points.geometry.attributes.position.needsUpdate = true;
   }

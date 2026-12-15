@@ -82,10 +82,12 @@ export class DropPodEntrance {
         seatPosition: localPosition(model.seatPosition, [0, 0, 0]), exitPosition: localPosition(model.exitPosition, [0, 0, 4.2]),
         owned: Boolean(player), materials: new Map() };
       if (player) {
-        record.original = { visible: player.mesh.visible, position: player.position.clone(), meshPosition: player.mesh.position.clone(),
+        record.original = { visible: player.mesh.visible, laserVisible: player.laserGroup?.visible ?? null,
+          position: player.position.clone(), meshPosition: player.mesh.position.clone(),
           meshQuaternion: player.mesh.quaternion.clone(), rotationY: player.rotationY,
           pose: ['leftLeg', 'rightLeg', 'leftArm', 'rightArm'].flatMap(name => player[name]?.quaternion ? [{ node: player[name], quaternion: player[name].quaternion.clone(), name }] : []) };
         player.mesh.visible = false;
+        if (player.laserGroup) player.laserGroup.visible = false;
       }
       this.pods.push(record);
       if (this.cinematic) this.effects.attach(record, { entry: this.entry, biome });
@@ -223,13 +225,20 @@ export class DropPodEntrance {
       }
       const setOpening = record.model.updateOpening ?? record.model.setOpening;
       setOpening?.call(record.model, this.openingProgress);
+      record.group.updateMatrixWorld(true);
       if (this.cinematic) this.effects.update(record, { phase: this.phase, fall, opening: this.openingProgress, delta, sinceImpact: Math.max(0, t - DESCENT_END) });
       if (this.phase === 'descending' && !record.model.anchored) {
         record.sparkBudget += delta * 24;
         const sparks = Math.floor(record.sparkBudget);
-        if (sparks > 0) { this.particles?.emitSparks?.(record.group.position, sparks); record.sparkBudget -= sparks; }
+        if (sparks > 0) {
+          const sparkLocal = new THREE.Vector3(...(record.model.thrusterLocalOffset ?? [0, 0.3, 0]));
+          const sparkWorld = record.group.localToWorld(sparkLocal);
+          this.particles?.emitSparks?.(sparkWorld, sparks);
+          record.sparkBudget -= sparks;
+        }
       }
       if (!record.player || !record.owned) continue;
+      if (record.player.laserGroup) record.player.laserGroup.visible = false;
       const exitProgress = clamp((t - OPEN_END) / INSERTION_TIMING.exiting);
       let local;
       let groundedStride = t >= OPEN_END && t < SEQUENCE_END;
@@ -266,11 +275,16 @@ export class DropPodEntrance {
       record.player.mesh.position.copy(record.player.position);
       record.player.rotationY = record.heading;
       record.player.mesh.rotation.y = record.heading;
-      // Reveal the landed occupant behind the closed leaves as they begin to
-      // open, so the cabin never appears empty before a sudden body pop-in.
-      record.player.mesh.visible = t >= SETTLE_END && record.original.visible;
+      // Never reveal the occupant before the craft hatch has physically opened:
+      // - Hovering ships keep the hunter hidden inside the sealed bay until bay doors are wide open.
+      // - Cinematic pods reveal only once the split doors have swung open (>= 16%).
+      // - Plain non-cinematic pods preserve the measured SETTLE_END reveal behind the opaque door.
+      const doorOpenEnough = isShip
+        ? (t >= OPEN_END - 0.12)
+        : (this.cinematic && !record.model.anchored ? (t >= SETTLE_END && this.openingProgress >= 0.16) : (t >= SETTLE_END));
+      record.player.mesh.visible = doorOpenEnough && record.original.visible;
       // The hunter leaves cloaked, as in the films, and drops the cloak once clear.
-      if (this.cinematic && t >= SETTLE_END && !record.cloakTried) {
+      if (this.cinematic && doorOpenEnough && !record.cloakTried) {
         record.cloakTried = true;
         if (!record.player.isCloaked && record.player.kitLocks?.cloak !== true) record.cloaked = record.player.toggleCloak?.() === true;
       }
@@ -287,6 +301,7 @@ export class DropPodEntrance {
     this._animatePlayer(record, false, 0, 0);
     const player = record.player;
     player.mesh.visible = record.original.visible;
+    if (player.laserGroup && record.original.laserVisible !== null) player.laserGroup.visible = record.original.laserVisible;
     if (cancelled) {
       player.position.copy(record.original.position);
       player.mesh.position.copy(record.original.meshPosition);
@@ -311,7 +326,7 @@ export class DropPodEntrance {
         this._impactPlayed = true;
         this.audioEngine?.playDropPodImpact?.();
         for (const record of this.pods) {
-          if (!record.model.anchored) this.particles?.emitSparks?.(record.targetPosition, 12);
+          if (!record.model.anchored && !record.model.flightApproach) this.particles?.emitSparks?.(record.targetPosition, 12);
           if (this.cinematic) this.effects.impact(record);
         }
       }

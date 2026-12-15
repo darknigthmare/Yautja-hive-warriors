@@ -11,6 +11,8 @@ export const AMBIENT_BEDS = Object.freeze({
   station:  { wind: 0,   rain: 0,   hum: .8,  insects: 0,  events: { creak: 4, vent: 5 } },
   hive:     { wind: .15, rain: 0,   hum: .3,  insects: .3, events: { drip: 8, hiss: 2 } },
   plains:   { wind: .5,  rain: 0,   hum: 0,   insects: .5, events: { bird: 4 } },
+  desert:   { wind: .75, rain: 0,   hum: 0,   insects: 0,  events: { creak: 1 } },
+  volcanic: { wind: .6,  rain: 0,   hum: .35, insects: 0,  events: { vent: 4, creak: 2 } },
   arena:    { wind: .2,  rain: 0,   hum: .45, insects: 0,  events: { creak: 2, vent: 2 } },
   ship:     { wind: 0,   rain: 0,   hum: .7,  insects: 0,  events: { vent: 3, creak: 2 } }
 });
@@ -20,19 +22,19 @@ const LEVEL_BIOME = {
   romulus_station: 'station', charon_rogue_base: 'station', game_preserve_planet: 'jungle', stargazer_facility: 'plains',
   prey_comanche_territory: 'plains', killer_of_killers_arena: 'arena', lv223_engineer_structures: 'arena',
   hadleys_hope_colony: 'station', fiorina_161_foundry: 'station', nostromo_refinery: 'station', usm_auriga_labs: 'station', sevastopol_station: 'station', gateway_station_labs: 'station', paradise_covenant: 'rain', gunnison_town: 'city', prodigy_city_maginot: 'city', yautja_clan_ship: 'ship',
-  lv426_derelict: 'hive', yautja_prime_arena: 'arena', ryushi_desert_outpost: 'plains', bg386_freya_prospect: 'rain',
+  lv426_derelict: 'hive', yautja_prime_arena: 'arena', ryushi_desert_outpost: 'desert', bg386_freya_prospect: 'rain',
   bouvetoya_whaling_station: 'snow', la_slaughterhouse_subway: 'station', genna_badlands: 'jungle', kok_viking_fjord: 'snow', kok_feudal_japan: 'rain', new_way_city_neonopolis: 'city',
   kok_pacific_airfield: 'plains', lord_sarcophagus_temple: 'arena', gunnison_sewers_treatment: 'hive', caparis_vii_outpost: 'rain',
-  camp_golgotha_jaguar: 'station', new_shanghai_snes: 'city', prosperity_wells_ryushi: 'plains', lv363_rift_jungle: 'jungle',
-  phg_overgrowth_jungle: 'jungle', phg_backwater_swamp: 'rain', phg_excavation_mines: 'plains', bloodshed_arena_underground: 'arena',
+  camp_golgotha_jaguar: 'station', new_shanghai_snes: 'city', prosperity_wells_ryushi: 'desert', lv363_rift_jungle: 'jungle',
+  phg_overgrowth_jungle: 'jungle', phg_backwater_swamp: 'rain', phg_excavation_mines: 'desert', bloodshed_arena_underground: 'arena',
   phg_airstrip_jungle: 'rain', phg_headquarters_compound: 'station', phg_derailed_trainyard: 'plains', alpha_centauri_3_colony: 'station',
   wakanda_crossover_hunt: 'arena', human_sphere_rage_war: 'station',
   new_way_city_1930: 'city', cod_ghosts_mayan_ruins: 'jungle', midnight_colony_world: 'plains', felicity_mining_outpost: 'station',
   stealthy_stronghold_island: 'jungle', marvel_invasion_citadel: 'arena',
   avp_jaguar_colony_decks: 'station', last_hunt_frozen_citadel: 'snow',
-  capcom_san_drad_city: 'city', lava_planet_caldera: 'arena',
-  capcom_air_base_hangar: 'station', hish_prime_hunting_rift: 'arena',
-  borgia_tower_penthouse: 'city', capcom_power_plant: 'station', lv742_vydrach_wastes: 'plains', widow_clan_dreadnought: 'ship'
+  capcom_san_drad_city: 'city', lava_planet_caldera: 'volcanic',
+  capcom_air_base_hangar: 'station', hish_prime_hunting_rift: 'volcanic',
+  borgia_tower_penthouse: 'city', capcom_power_plant: 'station', lv742_vydrach_wastes: 'desert', widow_clan_dreadnought: 'ship'
 };
 
 export const ambientBiomeFor = levelId => LEVEL_BIOME[levelId] ?? 'plains';

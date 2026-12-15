@@ -257,6 +257,7 @@ export function createScoutShipModel() {
   return {
     group, visual, thrust, plume, updateOpening, setOpening: updateOpening,
     entry: 'scout', category: 'ship', flightApproach: true, hoverHeight: SCOUT_HOVER, noCollision: true, cameraHeight: 6.2,
+    thrusterLocalOffset: [0, SCOUT_HOVER, -5.15], bayLocalOffset: [0, 0, 0.1],
     seatPosition: new THREE.Vector3(0, SCOUT_HOVER - 1.3 - 4.4, 0.1),
     exitPosition: new THREE.Vector3(0, 0, 3.4),
     setHoverState(time, boost = 0) {
@@ -374,6 +375,7 @@ export function createPreyShipModel() {
   return {
     group, visual, thrust, updateOpening, setOpening: updateOpening, setCloakShimmer,
     entry: 'prey_ship', category: 'ship', flightApproach: true, cloaksOnTransit: true, hoverHeight: hoverY, noCollision: true, cameraHeight: 6.4,
+    thrusterLocalOffset: [0, hoverY, -4.9], bayLocalOffset: [0, 0, -0.2],
     seatPosition: new THREE.Vector3(0, hoverY - 1.62 - 4.45, -0.2),
     exitPosition: new THREE.Vector3(0, 0, 3.6),
     setHoverState(time, boost = 0) {
@@ -495,6 +497,7 @@ export function createLostTribeShipModel() {
   return {
     group, visual, thrust, updateOpening, setOpening: updateOpening, setCloakShimmer,
     entry: 'lost_tribe_ship', category: 'ship', flightApproach: true, cloaksOnTransit: true, hoverHeight: hoverY, noCollision: true, cameraHeight: 6.5,
+    thrusterLocalOffset: [0, hoverY - 0.15, -5.75], bayLocalOffset: [0, 0, 0.15],
     seatPosition: new THREE.Vector3(0, hoverY - 1.4 - 4.45, 0.15),
     exitPosition: new THREE.Vector3(0, 0, 3.6),
     setHoverState(time, boost = 0) {
@@ -613,6 +616,7 @@ export function createSuperPredatorShipModel() {
   return {
     group, visual, thrust, updateOpening, setOpening: updateOpening,
     entry: 'super_predator_ship', category: 'ship', flightApproach: true, hoverHeight: hoverY, noCollision: true, cameraHeight: 6.6,
+    thrusterLocalOffset: [0, hoverY - 0.08, -6.0], bayLocalOffset: [0, 0, 0.1],
     seatPosition: new THREE.Vector3(0, hoverY - 1.48 - 4.45, 0.1),
     exitPosition: new THREE.Vector3(0, 0, 3.8),
     setHoverState(time, boost = 0) {
@@ -727,6 +731,7 @@ export function createJungleDropPodModel() {
   return {
     group, door: doorRoot, hinges, collisionProfile, updateOpening, setOpening: updateOpening,
     entry: 'jungle_pod', category: 'pod', cameraHeight: 2.6,
+    crownLocalOffset: [0, 6.45, 0], doorSeamLocalOffset: [0, 0, 1.52],
     seatPosition: new THREE.Vector3(0, 0, 0),
     exitPosition: new THREE.Vector3(0, 0, 4.2)
   };
@@ -829,6 +834,7 @@ export function createFugitiveDropPodModel() {
   return {
     group, door: doorRoot, hinges, collisionProfile, updateOpening, setOpening: updateOpening,
     entry: 'fugitive_pod', category: 'pod', cameraHeight: 2.7,
+    crownLocalOffset: [0, 6.62, 0], doorSeamLocalOffset: [0, 0, 1.52],
     seatPosition: new THREE.Vector3(0, 0, 0),
     exitPosition: new THREE.Vector3(0, 0, 4.2)
   };

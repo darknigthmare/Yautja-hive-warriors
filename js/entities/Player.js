@@ -713,6 +713,15 @@ export class Player {
     return !this.plasmaCasterStowed;
   }
 
+  getLockedTargetAimPosition(target = this.targetLockEnemy) {
+    if (!target || target.hp <= 0 || !target.mesh) return null;
+    const yOffset = (target.isBoss || target.maxHp >= 2000) ? 2.5
+      : target.type === 'facehugger' ? 0.55
+      : (target.type === 'crusher' || target.type === 'praetorian') ? 2.0
+      : 1.5;
+    return target.mesh.position.clone().add(new THREE.Vector3(0, yOffset, 0));
+  }
+
   _updatePlasmaCasterRig(delta) {
     if (!this.plasmaCasters?.length) return;
     const canDeploy = this.canUseArsenalEquipment('plasma_caster') && !this.kitLocks?.shoulderCannon && !this.plasmaCasterStowed;
@@ -721,9 +730,7 @@ export class Player {
     const wantDeployed = canDeploy && (!this.isCloaked || activeAim);
     const targetDeploy = wantDeployed ? 1 : 0;
 
-    const worldTarget = (this.targetLockEnemy?.hp > 0 && this.targetLockEnemy?.mesh)
-      ? this.targetLockEnemy.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0))
-      : this._lastLaserWorldTarget?.clone?.() ?? null;
+    const worldTarget = this.getLockedTargetAimPosition() ?? this._lastLaserWorldTarget?.clone?.() ?? null;
 
     if (this.mesh) {
       this.mesh.position.copy(this.position);
@@ -749,8 +756,8 @@ export class Player {
         const localTarget = caster.armGroup.worldToLocal(worldTarget.clone()).sub(caster.yawPivot.position);
         const horiz = Math.hypot(localTarget.x, localTarget.z);
         if (horiz > 0.25) {
-          desiredYaw = THREE.MathUtils.clamp(Math.atan2(localTarget.x, localTarget.z), -1.05, 1.05);
-          desiredPitch = THREE.MathUtils.clamp(-Math.atan2(localTarget.y, horiz), -0.65, 0.72);
+          desiredYaw = THREE.MathUtils.clamp(Math.atan2(localTarget.x, localTarget.z), -1.45, 1.45);
+          desiredPitch = THREE.MathUtils.clamp(-Math.atan2(localTarget.y, horiz), -0.68, 0.78);
         }
       } else if (wantDeployed && (this.isPerched || this.position.y >= 2.0)) {
         desiredPitch = this.position.y >= 7.0 ? 0.52 : (this.position.y >= 4.0 ? 0.38 : 0.24);
@@ -2062,8 +2069,13 @@ export class Player {
     this.audioEngine.playFlechetteVolleyLaunch?.();
     this.mesh.updateWorldMatrix(true, true);
     const muzzle = this.secWeaponMesh.localToWorld(new THREE.Vector3(0, 0, 1.13));
+    const hardLocked = this.targetLockEnemy?.hp > 0 && this.targetLockEnemy?.mesh ? this.targetLockEnemy : null;
+    const lockedAim = hardLocked ? this.getLockedTargetAimPosition(hardLocked) : null;
+    const direction = lockedAim && lockedAim.distanceToSquared(muzzle) > 0.25
+      ? lockedAim.clone().sub(muzzle).normalize()
+      : new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY));
     return { projectileKind: 'feral_bolt', position: muzzle,
-      direction: new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)),
+      direction, lockedTarget: hardLocked,
       damage: this.plasmaDamage, speed: 62, isCharged: false, energyCost: 0, ammoCost: 1 };
   }
 
@@ -2484,6 +2496,12 @@ export class Player {
       this.audioEngine.playC6CataclysmBoom();
     }
 
+    const hardLocked = (this.targetLockEnemy?.hp > 0 && this.targetLockEnemy?.mesh) ? this.targetLockEnemy : null;
+    const lockedAim = hardLocked ? this.getLockedTargetAimPosition(hardLocked) : null;
+    if (lockedAim && this.plasmaCasters?.length) {
+      // Snap articulated shoulder caster toward the hard-locked target before sampling muzzle position
+      this._updatePlasmaCasterRig(0.5);
+    }
     const origin = this.getPlasmaMuzzleWorldPosition(0);
     const isElevated = this.isPerched || this.position.y >= 2.0;
     const isExtremeHeight = this.position.y >= 7.0;
@@ -2494,12 +2512,12 @@ export class Player {
       pitchDown,
       Math.cos(this.rotationY)
     ).normalize();
-    const aimedWorld = (this.targetLockEnemy?.hp > 0 && this.targetLockEnemy?.mesh)
-      ? this.targetLockEnemy.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0))
-      : this._lastLaserWorldTarget;
-    if (aimedWorld && aimedWorld.distanceToSquared(origin) > 1.0) {
-      const toAim = aimedWorld.clone().sub(origin).normalize();
-      // Keep trajectory coherent with forward facing cone
+    if (lockedAim && lockedAim.distanceToSquared(origin) > 0.25) {
+      // When hard-locked, Plasmacaster always fires directly toward the locked target
+      forward = lockedAim.clone().sub(origin).normalize();
+    } else if (this._lastLaserWorldTarget && this._lastLaserWorldTarget.distanceToSquared(origin) > 1.0) {
+      const toAim = this._lastLaserWorldTarget.clone().sub(origin).normalize();
+      // Soft reticle tracking stays within the forward facing hemisphere
       if (toAim.x * Math.sin(this.rotationY) + toAim.z * Math.cos(this.rotationY) > 0.25) {
         forward = toAim;
       }
@@ -2535,6 +2553,7 @@ export class Player {
     return {
       position: origin,
       direction: forward,
+      lockedTarget: hardLocked,
       damage: dmg,
       speed: spd,
       isCharged: isCharged
@@ -5792,11 +5811,14 @@ export class Player {
       audio.playBurnerHeavyPlasmaBlast();
     }
 
-    const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
+    const lockedAim = typeof this.getLockedTargetAimPosition === 'function' ? this.getLockedTargetAimPosition() : null;
     const muzzleOrigin = this.getPlasmaMuzzleWorldPosition(0);
     this.triggerPlasmaCasterRecoil(0, 1.3);
-    const impactPos = this.position.clone().addScaledVector(forward, 16.0);
-    impactPos.y = 0.5;
+    const forward = lockedAim && lockedAim.distanceToSquared(muzzleOrigin) > 0.25
+      ? lockedAim.clone().sub(muzzleOrigin).normalize()
+      : new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
+    const impactPos = lockedAim ? lockedAim.clone() : this.position.clone().addScaledVector(forward, 16.0);
+    impactPos.y = Math.max(0.5, impactPos.y);
     if (particles && particles.emitSparks) {
       particles.emitSparks(muzzleOrigin, 16);
     }
@@ -5910,14 +5932,16 @@ export class Player {
       if (audio.playSniperPlasmaTriLaserHum) audio.playSniperPlasmaTriLaserHum();
     }
 
-    const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
-    const range = 42.0;
-    const lanceDamage = 1200;
-
     // Direct linear piercing beam starting from the articulated shoulder Plasmacaster muzzle when mounted
     const beamStart = (typeof this.getPlasmaMuzzleWorldPosition === 'function' && this.plasmaCasters?.length)
       ? this.getPlasmaMuzzleWorldPosition(0)
       : this.position.clone().add(new THREE.Vector3(0, 1.8, 0));
+    const lockedAim = typeof this.getLockedTargetAimPosition === 'function' ? this.getLockedTargetAimPosition() : null;
+    const forward = lockedAim && lockedAim.distanceToSquared(beamStart) > 0.25
+      ? lockedAim.clone().sub(beamStart).normalize()
+      : new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
+    const range = 42.0;
+    const lanceDamage = 1200;
     this.triggerPlasmaCasterRecoil?.(0, 1.3);
     const environment = this.gameContext?.env;
     const beamEnd = beamStart.clone().addScaledVector(forward, range);

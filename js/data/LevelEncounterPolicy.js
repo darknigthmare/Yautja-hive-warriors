@@ -13,7 +13,8 @@ const INDUSTRIAL_SITES = new Set([
 ]);
 const NAMED_HUNTERS = Object.freeze({
   jungle_hunter_boss: 'jungle_hunter', city_hunter_boss: 'city_hunter',
-  feral_predator_boss: 'feral_predator'
+  feral_predator_boss: 'feral_predator', berserker_super_predator: 'berserker_predator',
+  ultimate_upgrade_predator: 'upgrade_predator'
 });
 
 // Hostile synthetic security by maker: Seegson Working Joes on Sevastopol (Alien: Isolation),
