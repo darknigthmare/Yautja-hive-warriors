@@ -1765,6 +1765,79 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <polygon points="150,96 126,104 128,112 152,105" fill="#042f2e" stroke="#a7f3d0" stroke-width="1.2"/>
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#34d399" stroke-width="1.5" opacity="0.56"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#a7f3d0" text-anchor="middle" letter-spacing="2">GOLGOTHA · 1994</text>
+  </svg>`,
+
+  mkx_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Predator Mortal Kombat X">
+    <defs>
+      <radialGradient id="mkx-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#3f1111"/><stop offset="60%" stop-color="#1f0707"/><stop offset="100%" stop-color="#080202"/>
+      </radialGradient>
+      <linearGradient id="mkx-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e5e7eb"/><stop offset="52%" stop-color="#9ca3af"/><stop offset="100%" stop-color="#374151"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#mkx-bg)" rx="12"/>
+    <circle cx="120" cy="112" r="78" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="14 6" opacity="0.52"/>
+    <polygon points="120,28 158,56 166,100 150,152 120,180 90,152 74,100 82,56" fill="url(#mkx-mask)" stroke="#f87171" stroke-width="2"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1a0505" stroke="#ef4444" stroke-width="1.4"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1a0505" stroke="#ef4444" stroke-width="1.4"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#ef4444" stroke-width="1.5" opacity="0.6"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fecaca" text-anchor="middle" letter-spacing="3">OUTWORLD · MKX</text>
+  </svg>`,
+
+  kwei_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Kwei Predator Badlands">
+    <defs>
+      <radialGradient id="kwi-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#162d3f"/><stop offset="60%" stop-color="#0a1722"/><stop offset="100%" stop-color="#03080d"/>
+      </radialGradient>
+      <linearGradient id="kwi-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#kwi-bg)" rx="12"/>
+    <polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#kwi-mask)" stroke="#38bdf8" stroke-width="1.9"/>
+    <line x1="120" y1="36" x2="120" y2="86" stroke="#38bdf8" stroke-width="2.2"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#0c1a26" stroke="#7dd3fc" stroke-width="1.3"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#0c1a26" stroke="#7dd3fc" stroke-width="1.3"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.56"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bae6fd" text-anchor="middle" letter-spacing="3">KWEI · BADLANDS</text>
+  </svg>`,
+
+  lava_planet_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Lava Planet Predator Kenner NECA">
+    <defs>
+      <radialGradient id="lvp-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#521908"/><stop offset="60%" stop-color="#260b04"/><stop offset="100%" stop-color="#0b0301"/>
+      </radialGradient>
+      <linearGradient id="lvp-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fdba74"/><stop offset="48%" stop-color="#ea580c"/><stop offset="100%" stop-color="#431407"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#lvp-bg)" rx="12"/>
+    <path d="M20 205 Q80 175 120 198 Q165 215 220 185" stroke="#f97316" stroke-width="3" fill="none" opacity="0.72"/>
+    <polygon points="120,26 160,54 168,100 152,154 120,182 88,154 72,100 80,54" fill="url(#lvp-mask)" stroke="#fb923c" stroke-width="2"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#1c0902" stroke="#fed7aa" stroke-width="1.3"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#1c0902" stroke="#fed7aa" stroke-width="1.3"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f97316" stroke-width="1.5" opacity="0.58"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fed7aa" text-anchor="middle" letter-spacing="3">LAVA PLANET</text>
+  </svg>`,
+
+  viper_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Viper Predator Kenner NECA">
+    <defs>
+      <radialGradient id="vpr-bg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#0e3b1f"/><stop offset="60%" stop-color="#071e10"/><stop offset="100%" stop-color="#020a05"/>
+      </radialGradient>
+      <linearGradient id="vpr-mask" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#bbf7d0"/><stop offset="50%" stop-color="#16a34a"/><stop offset="100%" stop-color="#14532d"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" fill="url(#vpr-bg)" rx="12"/>
+    <polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#vpr-mask)" stroke="#4ade80" stroke-width="1.9"/>
+    <polygon points="94,148 102,174 108,150" fill="#ecfdf5"/>
+    <polygon points="146,148 138,174 132,150" fill="#ecfdf5"/>
+    <polygon points="90,96 114,104 112,112 88,105" fill="#052e16" stroke="#86efac" stroke-width="1.3"/>
+    <polygon points="150,96 126,104 128,112 152,105" fill="#052e16" stroke="#86efac" stroke-width="1.3"/>
+    <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#22c55e" stroke-width="1.5" opacity="0.58"/>
+    <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bbf7d0" text-anchor="middle" letter-spacing="3">VIPER · NECA</text>
   </svg>`
 };
 
@@ -3014,6 +3087,35 @@ export const BIOME_MINIATURE_ILLUSTRATIONS = {
     <circle cx="160" cy="60" r="6" fill="#f43f5e"/>
     <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f43f5e" stroke-width="1" opacity="0.52"/>
     <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fecdd3" letter-spacing="2">THE LAST HUNT // FROZEN CITADEL</text>
+  </svg>`,
+
+  capcom_san_drad_city: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="San Drad Streets Capcom Arcade 1994">
+    <defs>
+      <linearGradient id="sdr-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1c122e"/><stop offset="55%" stop-color="#3c2263"/><stop offset="100%" stop-color="#0d0816"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#sdr-bg)"/>
+    <rect x="26" y="44" width="54" height="114" fill="#1e1930" stroke="#c084fc" stroke-width="1.4"/>
+    <rect x="240" y="36" width="56" height="122" fill="#1e1930" stroke="#c084fc" stroke-width="1.4"/>
+    <line x1="88" y1="86" x2="232" y2="86" stroke="#c084fc" stroke-width="2.4"/>
+    <polygon points="122,158 160,104 198,158" fill="#2d1947" stroke="#e9d5ff" stroke-width="1.4"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#c084fc" stroke-width="1" opacity="0.54"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#e9d5ff" letter-spacing="2">SAN DRAD // CAPCOM ARCADE 1994</text>
+  </svg>`,
+
+  lava_planet_caldera: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Lava Planet Volcanic Caldera">
+    <defs>
+      <linearGradient id="lvc-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#3b1208"/><stop offset="55%" stop-color="#8c2d12"/><stop offset="100%" stop-color="#170602"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#lvc-bg)"/>
+    <polygon points="18,160 82,58 134,160" fill="#1f110f" stroke="#f97316" stroke-width="1.5"/>
+    <polygon points="186,160 238,52 302,160" fill="#1f110f" stroke="#f97316" stroke-width="1.5"/>
+    <path d="M90 160 Q160 124 230 160" stroke="#fb923c" stroke-width="4" fill="none"/>
+    <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f97316" stroke-width="1" opacity="0.54"/>
+    <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fed7aa" letter-spacing="2">LAVA PLANET // VOLCANIC CALDERA</text>
   </svg>`
 };
 
@@ -3697,7 +3799,15 @@ export const AAA_RASTER_ASSETS = Object.freeze({
     jungleBasaltAlbedo: '/assets/textures/jungle-basalt-stone-albedo.png',
     jungleBasaltNormal: '/assets/textures/jungle-basalt-stone-normal.png',
     colonySteelAlbedo: '/assets/textures/colony-steel-grate-albedo.png',
-    colonySteelNormal: '/assets/textures/colony-steel-grate-normal.png'
+    colonySteelNormal: '/assets/textures/colony-steel-grate-normal.png',
+    volcanicAshSoilAlbedo: '/assets/textures/volcanic-ash-soil-albedo.png',
+    volcanicAshSoilNormal: '/assets/textures/volcanic-ash-soil-normal.png',
+    jungleAncientBarkAlbedo: '/assets/textures/jungle-ancient-bark-albedo.png',
+    jungleAncientBarkNormal: '/assets/textures/jungle-ancient-bark-normal.png',
+    trophyCarvedBoneAlbedo: '/assets/textures/trophy-carved-bone-albedo.png',
+    trophyCarvedBoneNormal: '/assets/textures/trophy-carved-bone-normal.png',
+    yautjaScaledHideAlbedo: '/assets/textures/yautja-scaled-hide-albedo.png',
+    yautjaScaledHideNormal: '/assets/textures/yautja-scaled-hide-normal.png'
   }),
   sprites: Object.freeze({
     clanCrest: '/assets/aaa/sprites/yautja-clan-crest.png',
@@ -3705,7 +3815,10 @@ export const AAA_RASTER_ASSETS = Object.freeze({
     triLaserReticle: '/assets/aaa/sprites/tri-laser-reticle.png',
     forgeCrucibleEmblem: '/assets/aaa/sprites/forge-crucible-emblem.png',
     trophySkullMedallion: '/assets/aaa/sprites/trophy-skull-medallion.png',
-    codexHoloSigil: '/assets/aaa/sprites/codex-holo-sigil.png'
+    codexHoloSigil: '/assets/aaa/sprites/codex-holo-sigil.png',
+    bossWarningCrest: '/assets/aaa/sprites/boss-warning-crest.png',
+    challengesArenaEmblem: '/assets/aaa/sprites/challenges-arena-emblem.png',
+    sandboxHiveEmblem: '/assets/aaa/sprites/sandbox-hive-emblem.png'
   }),
   portraits: Object.freeze({
     jungle_hunter: '/assets/aaa/portraits/jungle_hunter.png',
@@ -3726,6 +3839,7 @@ export const AAA_RASTER_ASSETS = Object.freeze({
     yautja_prime_arena: '/assets/aaa/biomes/yautja_prime_arena.jpg',
     ryushi_desert_outpost: '/assets/aaa/biomes/yautja_prime_arena.jpg',
     prosperity_wells_ryushi: '/assets/aaa/biomes/yautja_prime_arena.jpg',
+    lava_planet_caldera: '/assets/aaa/biomes/yautja_prime_arena.jpg',
     yautja_clan_ship: '/assets/aaa/backdrops/forge-citadel.jpg'
   })
 });

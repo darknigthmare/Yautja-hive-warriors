@@ -227,7 +227,11 @@ export const PBR_SURFACE_TEXTURES = Object.freeze({
   armor: Object.freeze({ map: '/assets/textures/yautja-titanium-ui.jpg' }),
   chitin: Object.freeze({ map: '/assets/textures/xeno-hive-resin-albedo.png', normalMap: '/assets/textures/xeno-hive-resin-normal.png' }),
   stone: Object.freeze({ map: '/assets/textures/jungle-basalt-stone-albedo.png', normalMap: '/assets/textures/jungle-basalt-stone-normal.png' }),
-  metal: Object.freeze({ map: '/assets/textures/colony-steel-grate-albedo.png', normalMap: '/assets/textures/colony-steel-grate-normal.png' })
+  metal: Object.freeze({ map: '/assets/textures/colony-steel-grate-albedo.png', normalMap: '/assets/textures/colony-steel-grate-normal.png' }),
+  soil: Object.freeze({ map: '/assets/textures/volcanic-ash-soil-albedo.png', normalMap: '/assets/textures/volcanic-ash-soil-normal.png' }),
+  bark: Object.freeze({ map: '/assets/textures/jungle-ancient-bark-albedo.png', normalMap: '/assets/textures/jungle-ancient-bark-normal.png' }),
+  bone: Object.freeze({ map: '/assets/textures/trophy-carved-bone-albedo.png', normalMap: '/assets/textures/trophy-carved-bone-normal.png' }),
+  skin: Object.freeze({ map: '/assets/textures/yautja-scaled-hide-albedo.png', normalMap: '/assets/textures/yautja-scaled-hide-normal.png' })
 });
 
 const rasterPbrCache = new Map();

@@ -74,7 +74,9 @@ const ERA_SUPPORT = Object.freeze({
   stealthy_stronghold_island: NONE('Stealthy Stronghold crossover: walled island hunting enclosure; no USCM support'),
   marvel_invasion_citadel: NONE('Invasion Citadel crossover: sovereign orbital drop zone; no USCM air wing'),
   avp_jaguar_colony_decks: NONE('Camp Golgotha lower decks (Atari Jaguar 1994): sealed interior station decks; no air support'),
-  last_hunt_frozen_citadel: NONE('Frozen Preserve Citadel (The Last Hunt): hostile off-world preserve; no USCM support')
+  last_hunt_frozen_citadel: NONE('Frozen Preserve Citadel (The Last Hunt): hostile off-world preserve; no USCM support'),
+  capcom_san_drad_city: NONE('San Drad (AvP Capcom Arcade 1994): infested urban quarantine zone; no standard USCM air wing'),
+  lava_planet_caldera: NONE('Lava Planet Caldera (Kenner/NECA): extreme volcanic ash atmosphere; no planetary air wing')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

@@ -357,4 +357,132 @@ bakeSprite(256, 'codex-holo-sigil.png', (u, v) => {
   return [clamp(0.12 + core * 0.7), clamp(0.84 + core * 0.16), clamp(1.0), alpha];
 });
 
+// 6. v72.2 Seamless Biome PBR Pairs (512x512 Albedo + Normal)
+// 6A. Volcanic Ash & Cracked Basalt Soil
+bakePbrPair(512, 'volcanic-ash-soil', (u, v) => {
+  const broad = fbmTile(u, v, 811);
+  const grit = tileNoise(u, v, 96, 96, 827);
+  const crackA = Math.abs(Math.sin(TAU * (u * 5 + (broad - 0.5) * 0.6)));
+  const crackB = Math.abs(Math.sin(TAU * (v * 5 - (broad - 0.5) * 0.6)));
+  const crack = smooth(clamp((Math.min(crackA, crackB) - 0.05) * 18));
+  const ember = (1 - crack) * smooth(clamp((broad - 0.55) * 4));
+  const h = (0.3 + broad * 0.45 + grit * 0.16) * (0.4 + 0.6 * crack);
+  const ash = 0.14 + h * 0.24;
+  return {
+    h,
+    r: clamp(ash * 1.04 + ember * 0.42),
+    g: clamp(ash * 0.94 + ember * 0.14),
+    b: clamp(ash * 0.86 + ember * 0.04)
+  };
+}, 3.9);
+
+// 6B. Ancient Jungle Striated Bark
+bakePbrPair(512, 'jungle-ancient-bark', (u, v) => {
+  const warp = (fbmTile(u, v, 919) - 0.5) * 0.08;
+  const ridge = tileNoise(u + warp, v, 44, 6, 937);
+  const fine = tileNoise(u, v, 120, 24, 953);
+  const fissure = smooth(clamp((ridge - 0.28) * 6));
+  const lichen = smooth(clamp((fbmTile(u, v, 971) - 0.66) * 5));
+  const h = 0.24 + ridge * 0.52 + fine * 0.12 - (1 - fissure) * 0.22;
+  const base = 0.13 + h * 0.25;
+  return {
+    h,
+    r: lerp(base * 1.12, 0.20, lichen * 0.6),
+    g: lerp(base * 0.92, 0.30, lichen * 0.6),
+    b: lerp(base * 0.74, 0.16, lichen * 0.6)
+  };
+}, 4.2);
+
+// 6C. Carved Trophy Bone & Ivory Grain
+bakePbrPair(512, 'trophy-carved-bone', (u, v) => {
+  const broad = fbmTile(u, v, 1021);
+  const stria = tileNoise(u, v, 18, 96, 1039);
+  const pore = Math.pow(tileNoise(u, v, 112, 112, 1061), 6);
+  const h = 0.42 + broad * 0.30 + stria * 0.16 - pore * 0.24;
+  const ivory = 0.52 + h * 0.34 - pore * 0.22;
+  return {
+    h,
+    r: clamp(ivory * 1.02),
+    g: clamp(ivory * 0.96),
+    b: clamp(ivory * 0.80)
+  };
+}, 3.1);
+
+// 6D. Yautja Scaled Reptilian Hide
+bakePbrPair(512, 'yautja-scaled-hide', (u, v) => {
+  const gx = u * 24;
+  const gy = v * 24;
+  const row = Math.floor(gy);
+  const sx = ((gx + (row % 2) * 0.5) % 1) - 0.5;
+  const sy = (gy % 1) - 0.5;
+  const scaleDist = Math.hypot(sx * 1.15, sy * 1.05);
+  const dome = smooth(clamp((0.46 - scaleDist) * 3.4));
+  const mottle = fbmTile(u, v, 1109);
+  const spot = smooth(clamp((mottle - 0.56) * 5.2));
+  const h = 0.26 + dome * 0.52 + mottle * 0.14;
+  const base = 0.30 + dome * 0.22 - spot * 0.16;
+  return {
+    h,
+    r: clamp(base * 1.08),
+    g: clamp(base * 0.98),
+    b: clamp(base * 0.72)
+  };
+}, 3.8);
+
+// 7. v72.2 Transparent RGBA AAA Sprites (256x256)
+// 7A. Boss Apex Warning Crest (Horned Crimson-Gold Emblem)
+bakeSprite(256, 'boss-warning-crest.png', (u, v) => {
+  const x = (u - 0.5) * 2;
+  const y = (v - 0.5) * 2;
+  const r = Math.hypot(x, y);
+  if (r > 0.94) return [0, 0, 0, 0];
+  const outer = Math.exp(-Math.pow((r - 0.80) * 18, 2));
+  const horn = Math.abs(Math.abs(x) - (0.28 + Math.max(0, -y) * 0.55)) < 0.075 && y < 0.24 && y > -0.78 ? 1 : 0;
+  const coreHex = Math.max(Math.abs(x), Math.abs(x) * 0.5 + Math.abs(y) * 0.866) < 0.38 ? 1 : 0;
+  const eyeSlit = Math.abs(y + 0.04) < 0.055 && Math.abs(x) > 0.08 && Math.abs(x) < 0.28 ? 1 : 0;
+  const alpha = clamp(outer + horn * 0.95 + coreHex * 0.92);
+  if (alpha < 0.02) return [0, 0, 0, 0];
+  if (eyeSlit) return [1.0, 0.88, 0.45, 1.0];
+  const red = clamp(outer * 0.96 + horn * 0.85 + coreHex * 0.55);
+  const green = clamp(outer * 0.24 + horn * 0.58 + coreHex * 0.08);
+  const blue = clamp(outer * 0.18 + horn * 0.20 + coreHex * 0.14);
+  return [red, green, blue, alpha];
+});
+
+// 7B. Clan Challenges Arena Emblem (Crossed Blades & Gold Ring)
+bakeSprite(256, 'challenges-arena-emblem.png', (u, v) => {
+  const x = (u - 0.5) * 2;
+  const y = (v - 0.5) * 2;
+  const r = Math.hypot(x, y);
+  if (r > 0.94) return [0, 0, 0, 0];
+  const ring = Math.exp(-Math.pow((r - 0.78) * 18, 2));
+  const bladeA = Math.abs(x - y) < 0.07 && r < 0.72 ? 1 : 0;
+  const bladeB = Math.abs(x + y) < 0.07 && r < 0.72 ? 1 : 0;
+  const gem = Math.exp(-r * r * 36) * 1.2;
+  const alpha = clamp(ring + bladeA * 0.92 + bladeB * 0.92 + gem);
+  if (alpha < 0.02) return [0, 0, 0, 0];
+  return [
+    clamp(ring * 0.94 + (bladeA || bladeB ? 0.78 : 0) + gem * 0.95),
+    clamp(ring * 0.72 + (bladeA || bladeB ? 0.86 : 0) + gem * 0.35),
+    clamp(ring * 0.28 + (bladeA || bladeB ? 0.94 : 0) + gem * 0.15),
+    alpha
+  ];
+});
+
+// 7C. Sandbox Bio-Tactical Hive Radar Emblem
+bakeSprite(256, 'sandbox-hive-emblem.png', (u, v) => {
+  const x = (u - 0.5) * 2;
+  const y = (v - 0.5) * 2;
+  const r = Math.hypot(x, y);
+  if (r > 0.94) return [0, 0, 0, 0];
+  const hex = Math.max(Math.abs(x), Math.abs(x) * 0.5 + Math.abs(y) * 0.866);
+  const hexRim = Math.exp(-Math.pow((hex - 0.76) * 22, 2));
+  const innerRing = Math.exp(-Math.pow((r - 0.42) * 22, 2));
+  const sweep = (Math.abs(Math.atan2(y, x) + 0.65) < 0.16 && r < 0.74) ? 0.75 : 0;
+  const core = Math.exp(-r * r * 42) * 1.2;
+  const alpha = clamp(hexRim + innerRing * 0.85 + sweep + core);
+  if (alpha < 0.02) return [0, 0, 0, 0];
+  return [clamp(0.16 + core * 0.45), clamp(0.95), clamp(0.48 + core * 0.45), alpha];
+});
+
 console.log('Baked AAA PBR textures and transparent RGBA UI sprites successfully.');

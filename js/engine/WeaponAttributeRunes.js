@@ -122,6 +122,26 @@ export const WEAPON_ATTRIBUTE_RUNES = deepFreeze([
     tone: 'cyan',
     summary: '+25 % dégâts de mêlée lorsqu’une attaque est portée sous camouflage actif.',
     effects: { cloakedDamageMult: 1.25 }
+  },
+  {
+    id: 'magma_obsidian_edge',
+    name: 'TRANCHANT MAGMA D’OBSIDIENNE',
+    shortLabel: 'MAGMA',
+    iconId: 'alpha_sickle',
+    cost: 5600,
+    tone: 'amber',
+    summary: '+16 % dégâts de mêlée et brûlure thermique (40 dégâts/s pendant 2,5 s).',
+    effects: { magmaDamageMult: 1.16, bleedDps: 40, bleedDuration: 2.5 }
+  },
+  {
+    id: 'viper_neuro_venom',
+    name: 'CROCS DE NEURO-VENIN VIPÈRE',
+    shortLabel: 'NEURO-VENIN',
+    iconId: 'acid_solvent',
+    cost: 5400,
+    tone: 'cyan',
+    summary: '+14 % dégâts contre xénomorphes et ralentissement neurotoxique (-22 % pendant 2,5 s).',
+    effects: { xenoDamageMult: 1.14, slowFactor: 0.78, slowDuration: 2.5 }
   }
 ]);
 
@@ -265,6 +285,27 @@ export function applyWeaponRuneHit({
     statusApplied = 'ambush';
     if (pos) particles?.emitCloakSparkFlicker?.(pos, 10);
     audio?.playKineticShockPulse?.();
+  } else if (rune.id === 'magma_obsidian_edge') {
+    if (Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.magmaDamageMult - 1));
+    }
+    target._runeBleedTimer = rune.effects.bleedDuration;
+    target._runeBleedDps = rune.effects.bleedDps;
+    statusApplied = 'magma';
+    if (pos) particles?.emitExplosion?.(pos, 0xf97316, 10);
+    audio?.playThermalEdgeSizzle?.();
+  } else if (rune.id === 'viper_neuro_venom') {
+    if (targetKind === 'xenomorph' && Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.xenoDamageMult - 1));
+    }
+    if (Number.isFinite(target.speed)) {
+      if (!Number.isFinite(target._runeBaseSpeed)) target._runeBaseSpeed = target.speed;
+      target.speed = target._runeBaseSpeed * rune.effects.slowFactor;
+    }
+    target._runeCryoTimer = rune.effects.slowDuration;
+    statusApplied = 'venom';
+    if (pos) particles?.emitAcidSmoke?.(pos, 8);
+    audio?.playCryoBladeFrost?.();
   }
 
   return { runeId: rune.id, bonusDamage, statusApplied };

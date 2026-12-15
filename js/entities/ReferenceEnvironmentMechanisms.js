@@ -17884,4 +17884,71 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildSanDrad1994Props() {
+    // AvP Capcom Arcade (1994) San Drad — Neon Highway Gantry & Armored Street Barricade.
+    const group = new THREE.Group();
+    group.name = 'san-drad-1994-landmarks';
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x2c273b, roughness: 0.72, metalness: 0.25 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x3b3552, roughness: 0.44, metalness: 0.78 });
+    const neonMat = new THREE.MeshBasicMaterial({ color: 0xc084fc });
+
+    // Street Neon Sign Pylon at (22, 0, -40)
+    const sign = new THREE.Group();
+    sign.position.set(22, 0, -40);
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.8, 1.4), steelMat);
+    pole.position.y = 2.4;
+    const board = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.6, 0.35), concreteMat);
+    board.position.set(0, 4.4, 0.6);
+    const tube = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.22, 0.42), neonMat);
+    tube.position.set(0, 4.4, 0.65);
+    sign.add(pole, board, tube);
+    group.add(sign);
+    this.addBoxCollider(22, -40, 2.0, 1.4, 4.8);
+
+    // Colonial Defense Barricade Block at (-22, 0, 39)
+    const barricade = new THREE.Group();
+    barricade.position.set(-22, 0, 39);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.4, 1.8), concreteMat);
+    wall.position.y = 1.2;
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 1.9), neonMat);
+    strip.position.y = 2.15;
+    barricade.add(wall, strip);
+    group.add(barricade);
+    this.addBoxCollider(-22, 39, 2.2, 1.2, 2.4);
+
+    this.addReferenceObject(group);
+  }
+
+  buildLavaCalderaProps() {
+    // Kenner/NECA Lava Planet Caldera — Fractured Obsidian Monolith & Magma Thermal Vent.
+    const group = new THREE.Group();
+    group.name = 'lava-caldera-landmarks';
+    const obsidianMat = new THREE.MeshStandardMaterial({ color: 0x211414, roughness: 0.42, metalness: 0.45 });
+    const magmaMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+
+    // Obsidian Magma Spire at (23, 0, -39)
+    const spire = new THREE.Group();
+    spire.position.set(23, 0, -39);
+    const rock = new THREE.Mesh(new THREE.ConeGeometry(1.7, 5.2, 6), obsidianMat);
+    rock.position.y = 2.6;
+    const fissure = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.72, 2.8, 6), magmaMat);
+    fissure.position.set(0, 1.4, 0.75);
+    spire.add(rock, fissure);
+    group.add(spire);
+    this.addBoxCollider(23, -39, 1.8, 1.8, 5.2);
+
+    // Thermal Caldera Vent Ring at (-21, 0, 38)
+    const vent = new THREE.Group();
+    vent.position.set(-21, 0, 38);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.9, 1.8, 8), obsidianMat);
+    rim.position.y = 0.9;
+    const glow = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.35, 8), magmaMat);
+    glow.position.y = 1.82;
+    vent.add(rim, glow);
+    group.add(vent);
+    this.addBoxCollider(-21, 38, 1.9, 1.9, 2.0);
+
+    this.addReferenceObject(group);
+  }
 }

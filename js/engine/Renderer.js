@@ -118,7 +118,11 @@ const PALETTES = {
   // Camp Golgotha Lower Decks (Atari Jaguar 1994): dim emerald security lights over armored bulkheads (adaptation).
   jaguar_decks: { horizon: 0x163d30, zenith: 0x061914, key: 0xbaf0dc, ground: 0x142620, accent: 0x34d399, clouds: 0, stars: .82, exposure: 1.06 },
   // The Last Hunt Frozen Citadel (Marvel Theta): glacial sapphire blizzard over crimson stasis beacons (adaptation).
-  last_hunt_citadel: { horizon: 0x395880, zenith: 0x162238, key: 0xd8f0ff, ground: 0x26344a, accent: 0xf43f5e, clouds: .78, stars: .45, exposure: 1.09 }
+  last_hunt_citadel: { horizon: 0x395880, zenith: 0x162238, key: 0xd8f0ff, ground: 0x26344a, accent: 0xf43f5e, clouds: .78, stars: .45, exposure: 1.09 },
+  // San Drad Streets (Capcom Arcade 1994): violet neon rain over barricaded cyberpunk boulevards (adaptation).
+  san_drad_1994: { horizon: 0x4b266e, zenith: 0x1c122e, key: 0xe8d4ff, ground: 0x241e33, accent: 0xc084fc, clouds: .64, stars: .38, exposure: 1.09 },
+  // Lava Planet Caldera (Kenner/NECA): volcanic ember ash sky over fractured obsidian ridges (adaptation).
+  lava_caldera: { horizon: 0x993416, zenith: 0x3b1208, key: 0xffd2a6, ground: 0x361c16, accent: 0xf97316, clouds: .58, stars: .22, exposure: 1.12 }
 };
 
 export class EngineRenderer {

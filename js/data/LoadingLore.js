@@ -177,6 +177,12 @@ export const LOADING_LORE = Object.freeze({
   last_hunt_frozen_citadel: { tag: 'THE LAST HUNT · RÉSERVE GLACÉE · ADAPTATION', lines: [
     'Sous le blizzard saphir, les caissons de stase cramoisis marquent le bastion du Super Predator.',
     'Adaptation jouable inspirée de Marvel Predator: The Last Hunt (cycle Theta).'] },
+  capcom_san_drad_city: { tag: 'SAN DRAD · CAPCOM ARCADE 1994 · ADAPTATION', lines: [
+    'Les artères néon de San Drad cèdent sous la marée xénomorphe ; Razor Claws rôde derrière les barricades.',
+    'Hommage jouable aux rues urbaines d’Alien vs. Predator (Capcom Arcade, 1994).'] },
+  lava_planet_caldera: { tag: 'LAVA PLANET · CALDEIRA VOLCANIQUE · ADAPTATION', lines: [
+    'Les failles de magma éclairent les monolithes d’obsidienne où seuls les chasseurs cuirassés résistent.',
+    'Adaptation jouable inspirée du chasseur Lava Planet (Kenner / NECA).'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

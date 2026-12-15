@@ -440,6 +440,14 @@ export function buildHunterModel(owner) {
     if (id === 'father_phg_predator' || id === 'last_clan_gb_predator') {
       add(head, plateGeometry([[-0.15, 0.02], [0, 0.12], [0.15, 0.02], [0.10, -0.02], [-0.10, -0.02]], 0.016, 0.004), metal, [0, 0.14, 0.19]);
     }
+    if (id === 'mkx_predator' || id === 'kwei_predator') {
+      add(head, round(0.14, 0.042, 0.030, 0.008), metal, [0, 0.11, 0.198]);
+    }
+    if (id === 'lava_planet_predator' || id === 'viper_predator') {
+      for (const side of [-1, 1]) {
+        add(head, taperedSweep([[side * 0.11, -0.13, 0.17], [side * 0.16, -0.19, 0.25], [side * 0.13, -0.25, 0.29]], [0.024, 0.018, 0.004], { longitudinal: 12, radial: 8 }), bone);
+      }
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {

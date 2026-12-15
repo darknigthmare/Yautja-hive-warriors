@@ -199,6 +199,24 @@ export const BOSS_TROPHY_RELICS = deepFreeze([
     requiredTrophies: 32,
     summary: '+300 PV max, +15% dégâts de mêlée et +20% régénération d’endurance.',
     bonuses: { maxHpBonus: 300, meleeDamageMult: 1.15, staminaRegenMult: 1.20 }
+  },
+  {
+    id: 'razor_claws_talon',
+    name: 'FAUX CHITINEUSE DE RAZOR CLAWS',
+    shortLabel: 'FAUX RAZOR CLAWS',
+    iconId: 'alpha_sickle',
+    requiredTrophies: 16,
+    summary: '+14% dégâts de mêlée et +12% régénération d’endurance.',
+    bonuses: { meleeDamageMult: 1.14, staminaRegenMult: 1.12 }
+  },
+  {
+    id: 'mkx_kombat_trophy',
+    name: 'TROPHÉE D’OUTWORLD (KOMBAT X)',
+    shortLabel: 'TROPHÉE OUTWORLD',
+    iconId: 'smart_disc',
+    requiredTrophies: 36,
+    summary: '+220 PV max, +12% dégâts plasma et +12% dégâts de mêlée.',
+    bonuses: { maxHpBonus: 220, plasmaDamageMult: 1.12, meleeDamageMult: 1.12 }
   }
 ]);
 
@@ -804,6 +822,70 @@ export const HUNT_CHALLENGES = deepFreeze([
       forbidOrbital: true,
       forbidMedicomp: false,
       forceFaithful: true,
+      minHpRatio: 0.35
+    }
+  },
+  {
+    id: 'san_drad_1994_arcade_purge',
+    title: 'PURGE DE SAN DRAD (CAPCOM 1994)',
+    subtitle: 'Terrasser Razor Claws avec le Predator MKX sans appui orbital (PV ≥ 25%)',
+    characterId: 'mkx_predator',
+    levelId: 'capcom_san_drad_city',
+    difficultyId: 'veteran',
+    honorReward: 4800,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.25
+    }
+  },
+  {
+    id: 'lava_planet_caldera_trial',
+    title: 'FORGE DE LA CALDEIRA (LAVA PLANET)',
+    subtitle: 'Survivre à Lava Planet sans Médicomp en rang Ancien avec le chasseur volcanique',
+    characterId: 'lava_planet_predator',
+    levelId: 'lava_planet_caldera',
+    difficultyId: 'apex',
+    honorReward: 6800,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'badlands_kwei_oath',
+    title: 'SERMENT DE KWEI (GENNA BADLANDS)',
+    subtitle: 'Honorer le mentor de Dek sur Genna en kit de référence sans canon plasma',
+    characterId: 'kwei_predator',
+    levelId: 'genna_badlands',
+    difficultyId: 'veteran',
+    honorReward: 4600,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'viper_jungle_ambush',
+    title: 'EMBUSCADE DE LA VIPÈRE (BACKWATER)',
+    subtitle: 'Nettoyer le marécage Backwater avec Viper en rang Ancien (PV ≥ 35%)',
+    characterId: 'viper_predator',
+    levelId: 'phg_backwater_swamp',
+    difficultyId: 'apex',
+    honorReward: 5600,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
       minHpRatio: 0.35
     }
   }

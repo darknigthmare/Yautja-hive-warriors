@@ -150,7 +150,15 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   last_clan_gb_predator: profile('Alien vs Predator: The Last of His Clan (Game Boy 1993)', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
     ['https://avp.fandom.com/wiki/Alien_vs_Predator:_The_Last_of_His_Clan'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
   jaguar_warrior_predator: profile('Alien vs Predator (Atari Jaguar 1994) — Young Warrior', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
-    ['https://avp.fandom.com/wiki/Alien_vs_Predator_(Atari_Jaguar)'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] })
+    ['https://avp.fandom.com/wiki/Alien_vs_Predator_(Atari_Jaguar)'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  mkx_predator: profile('Mortal Kombat X (2015) — Guest Predator (Hish-Qu-Ten / Warrior / Hunter)', ['wristblades', 'smart_disc', 'combistick', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://mortalkombat.fandom.com/wiki/Predator'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  kwei_predator: profile('Predator: Badlands (2025) — Kwei (Frère et mentor de Dek)', ['wristblades', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://www.20thcenturystudios.com/movies/predator-badlands'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] }),
+  lava_planet_predator: profile('Kenner Tribute / NECA — Lava Planet Predator', ['wristblades', 'alpha_sickle', 'combistick', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/lava-planet-predator'], { primary: 'alpha_sickle', secondary: 'combistick', gadgets: ['medicomp', 'mines'] }),
+  viper_predator: profile('Kenner Tribute / NECA — Viper Predator', ['wristblades', 'katana', 'shuriken', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/viper-predator'], { primary: 'wristblades', secondary: 'shuriken', gadgets: ['medicomp', 'bear_trap'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

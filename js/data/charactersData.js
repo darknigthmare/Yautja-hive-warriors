@@ -767,6 +767,46 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1160, maxHp: 1160, moveSpeed: 18.4, meleeDamage: 164, plasmaDamage: 275, plasmaEnergyCost: 15 },
     weapons: { uniqueAbility: 'Musou: Épreuve de Camp Golgotha 1994' },
     colors: { skin: 0x5d705c, armor: 0x1a382c, mask: 0x34d399, plasma: 0x34d399, dreads: 0x0a1712 }
+  },
+  {
+    id: 'mkx_predator',
+    name: 'PREDATOR (MORTAL KOMBAT X)',
+    classTag: 'COMBATTANT D’OUTWORLD',
+    icon: 'hunter_mkx_guest',
+    lore: 'Invité emblématique de Mortal Kombat X (2015) réunissant ses styles Hish-Qu-Ten, Warrior et Hunter : lames fulgurantes, pièges lasers et Smart-Disc.',
+    stats: { hp: 1220, maxHp: 1220, moveSpeed: 18.8, meleeDamage: 174, plasmaDamage: 285, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Fatalité Plasma d’Outworld' },
+    colors: { skin: 0x706552, armor: 0x302424, mask: 0xd1d5db, plasma: 0xef4444, dreads: 0x140d0d }
+  },
+  {
+    id: 'kwei_predator',
+    name: 'KWEI (BADLANDS)',
+    classTag: 'FRÈRE & MENTOR DE DEK',
+    icon: 'hunter_kwei_badlands',
+    lore: 'Guerrier aguerri de Predator: Badlands, frère aîné et protecteur de Dek face aux rigueurs du clan. Armure sobre de terrain et lance Combistick maîtrisée.',
+    stats: { hp: 1260, maxHp: 1260, moveSpeed: 17.6, meleeDamage: 170, plasmaDamage: 280, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Serment Fraternel de Genna' },
+    colors: { skin: 0x6f614d, armor: 0x26323d, mask: 0x94a3b8, plasma: 0x38bdf8, dreads: 0x101419 }
+  },
+  {
+    id: 'lava_planet_predator',
+    name: 'LAVA PLANET (KENNER / NECA)',
+    classTag: 'TRAQUEUR VOLCANIQUE',
+    icon: 'hunter_lava_planet',
+    lore: 'Chasseur de la gamme Kenner/NECA équipé d’un blindage thermique obsidienne-magma conçu pour les caldeiras actives et les proies blindées.',
+    stats: { hp: 1340, maxHp: 1340, moveSpeed: 16.4, meleeDamage: 180, plasmaDamage: 295, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Éruption Magmatique de la Caldeira' },
+    colors: { skin: 0x5c3728, armor: 0x261410, mask: 0xf97316, plasma: 0xfb923c, dreads: 0x140805 }
+  },
+  {
+    id: 'viper_predator',
+    name: 'VIPER (KENNER / NECA)',
+    classTag: 'EMBUSQUÉ VENIMEUX',
+    icon: 'hunter_viper_neca',
+    lore: 'Prédateur serpentine de l’hommage Kenner/NECA au bio-masque à crocs émeraude, spécialisé dans les frappes foudroyantes en milieu marécageux.',
+    stats: { hp: 1140, maxHp: 1140, moveSpeed: 19.2, meleeDamage: 166, plasmaDamage: 270, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Morsure Neuro-Venin de la Vipère' },
+    colors: { skin: 0x4b6b45, armor: 0x173020, mask: 0x4ade80, plasma: 0x22c55e, dreads: 0x09160e }
   }
 ];
 

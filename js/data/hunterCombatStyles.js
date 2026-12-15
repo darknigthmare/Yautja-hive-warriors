@@ -79,7 +79,11 @@ const extendedStyles = {
   captured_phg_predator: ['defiant_captive', 4, .054, .058, .90, .14, .09, .94, 1.05, 1.11, 3.4, 19, 19, 2.3, 1.04, false, 'Desperate breakout slashes hit hard but rely on timing rather than heavy armor.'],
   father_phg_predator: ['codex_patriarch', 4, .068, .064, .97, .17, .10, 1.02, 1.10, 1.16, 4.0, 22, 17, 2.8, .98, true, 'Strict Elder codex stances trade sprint agility for crushing ceremonial poise.'],
   last_clan_gb_predator: ['last_survivor_93', 5, .046, .056, .87, .13, .09, .91, 1.07, 1.10, 3.2, 18, 19, 2.2, 1.06, false, 'Relentless 1993 survivor spear chains demand stamina discipline against hives.'],
-  jaguar_warrior_predator: ['jaguar_initiate_94', 5, .044, .054, .85, .13, .09, .89, 1.06, 1.11, 3.1, 18, 20, 2.1, 1.07, false, 'Classic 1994 Golgotha corridor speed sacrifices poise against heavy slams.']
+  jaguar_warrior_predator: ['jaguar_initiate_94', 5, .044, .054, .85, .13, .09, .89, 1.06, 1.11, 3.1, 18, 20, 2.1, 1.07, false, 'Classic 1994 Golgotha corridor speed sacrifices poise against heavy slams.'],
+  mkx_predator: ['mkx_kombatant', 5, .042, .052, .84, .12, .08, .88, 1.08, 1.13, 3.3, 19, 20, 2.2, 1.08, false, 'Kombat variations chain fast wristblade juggles and low-snag traps with high stamina demand.'],
+  kwei_predator: ['badlands_mentor', 4, .056, .060, .92, .15, .09, .96, 1.07, 1.12, 3.6, 20, 18, 2.5, 1.02, true, 'Disciplined Badlands mentor spear arcs prioritize guard break and steady poise.'],
+  lava_planet_predator: ['volcanic_juggernaut', 4, .066, .064, .97, .17, .10, 1.02, 1.11, 1.16, 4.0, 22, 17, 2.8, .98, true, 'Magma-tempered thermal armor anchors devastating wide cleaves at slower sprint speed.'],
+  viper_predator: ['serpentine_striker', 5, .040, .050, .82, .12, .08, .86, 1.05, 1.10, 3.0, 17, 21, 2.0, 1.09, false, 'Venom-fanged lunge cadence overwhelms flanks with minimal heavy-armor bulk.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

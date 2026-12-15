@@ -111,7 +111,11 @@ const PROFILE_DEFINITIONS = {
   // Atari Jaguar (1994) Lower Decks — Sealed security elevator bulkhead, terminal core, catwalks & hive resin.
   avp_jaguar_colony_decks: ['buildJaguarDecksProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
   // Marvel The Last Hunt — Frozen preserve stasis vault, crimson tracking spire & tactical cover.
-  last_hunt_frozen_citadel: ['buildLastHuntCitadelProps', 'buildCryoMedBays', 'buildSpecimenStasisTanks', 'buildTacticalCoverObstacles']
+  last_hunt_frozen_citadel: ['buildLastHuntCitadelProps', 'buildCryoMedBays', 'buildSpecimenStasisTanks', 'buildTacticalCoverObstacles'],
+  // AvP Capcom Arcade (1994) San Drad — Neon barricade turret post, crashed armored transport & street cover.
+  capcom_san_drad_city: ['buildSanDrad1994Props', 'buildElectricalTransformers', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Kenner/NECA Lava Planet Caldera — Obsidian magma vent obelisks, thermal forge shrine & cover.
+  lava_planet_caldera: ['buildLavaCalderaProps', 'buildShrineOfTheAncients', 'buildTacticalCoverObstacles']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

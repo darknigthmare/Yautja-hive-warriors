@@ -29,7 +29,8 @@ const LEVEL_BIOME = {
   wakanda_crossover_hunt: 'arena', human_sphere_rage_war: 'station',
   new_way_city_1930: 'city', cod_ghosts_mayan_ruins: 'jungle', midnight_colony_world: 'plains', felicity_mining_outpost: 'station',
   stealthy_stronghold_island: 'jungle', marvel_invasion_citadel: 'arena',
-  avp_jaguar_colony_decks: 'station', last_hunt_frozen_citadel: 'snow'
+  avp_jaguar_colony_decks: 'station', last_hunt_frozen_citadel: 'snow',
+  capcom_san_drad_city: 'city', lava_planet_caldera: 'arena'
 };
 
 export const ambientBiomeFor = levelId => LEVEL_BIOME[levelId] ?? 'plains';

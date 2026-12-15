@@ -458,6 +458,10 @@ export class BossManager {
           this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .44, radius: 8.0, innerRadius: 0, damage: 65, color: 0xf43f5e });
           this.onSuperLastHuntNova?.(boss.mesh.position);
         }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'razor-rend-surge') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .44, radius: 7.9, innerRadius: 0, damage: 62, color: 0xa855f7 });
+          this.onRazorClawsSlash?.(boss.mesh.position);
+        }
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -1574,6 +1578,57 @@ export class BossManager {
     return group;
   }
 
+  /* === AVP CAPCOM ARCADE (1994): Razor Claws Scythe-Limb Xenomorph Boss === */
+
+  buildRazorClawsMesh(scale = 2.9) {
+    const group = new THREE.Group();
+    const carapaceMat = new THREE.MeshStandardMaterial({ color: 0x26143b, roughness: 0.28, metalness: 0.72 });
+    const spineMat = new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.34, metalness: 0.62 });
+    const razorMat = new THREE.MeshBasicMaterial({ color: 0xc084fc });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.52 * scale, 1.72 * scale, 1.38 * scale), carapaceMat);
+    torso.position.set(0, 2.24 * scale, 0);
+    torso.castShadow = true;
+    group.add(torso);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.76 * scale, 0.74 * scale, 2.15 * scale), carapaceMat);
+    head.position.set(0, 3.32 * scale, 0.36 * scale);
+    group.add(head);
+
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.22 * scale, 0.32 * scale, 1.85 * scale), spineMat);
+    ridge.position.set(0, 3.74 * scale, 0.16 * scale);
+    group.add(ridge);
+
+    [-1.02, 1.02].forEach(ax => {
+      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.56 * scale, 0.62 * scale, 0.66 * scale), spineMat);
+      shoulder.position.set(ax * scale, 2.86 * scale, 0.16 * scale);
+      group.add(shoulder);
+
+      const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.42 * scale, 1.44 * scale, 0.48 * scale), carapaceMat);
+      forearm.position.set(ax * scale, 1.88 * scale, 0.34 * scale);
+      group.add(forearm);
+
+      const scythe = new THREE.Mesh(new THREE.BoxGeometry(0.12 * scale, 0.34 * scale, 1.64 * scale), razorMat);
+      scythe.position.set(ax * 1.06 * scale, 1.34 * scale, 1.08 * scale);
+      group.add(scythe);
+    });
+
+    [-0.46, 0.46].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5 * scale, 1.78 * scale, 0.56 * scale), carapaceMat);
+      leg.position.set(lx * scale, 0.89 * scale, -0.06 * scale);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.26 * scale, 0.28 * scale, 1.85 * scale), spineMat);
+    tail.position.set(0, 1.32 * scale, -1.42 * scale);
+    tail.rotation.x = 0.28;
+    group.add(tail);
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -1908,6 +1963,9 @@ export class BossManager {
     }
     if (type === 'super_last_hunt_boss') {
       return this.buildSuperLastHuntMesh(3.2);
+    }
+    if (type === 'razor_claws_boss') {
+      return this.buildRazorClawsMesh(2.9);
     }
 
     const group = new THREE.Group();

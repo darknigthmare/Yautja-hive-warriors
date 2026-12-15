@@ -10957,4 +10957,29 @@ export class AudioEngine {
     whine.connect(wGain); wGain.connect(this.getOut());
     whine.start(now + 0.04); whine.stop(now + 0.4);
   }
+
+  playRazorClawsSlash() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    // Metallic scythe screech + bio-shriek sweep for Razor Claws (AvP Capcom 1994)
+    const slash = this.ctx.createOscillator();
+    const sGain = this.ctx.createGain();
+    slash.type = 'sawtooth';
+    slash.frequency.setValueAtTime(980, now);
+    slash.frequency.exponentialRampToValueAtTime(190, now + 0.34);
+    sGain.gain.setValueAtTime(0.28, now);
+    sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+    slash.connect(sGain); sGain.connect(this.getOut());
+    slash.start(now); slash.stop(now + 0.38);
+
+    const shriek = this.ctx.createOscillator();
+    const hGain = this.ctx.createGain();
+    shriek.type = 'square';
+    shriek.frequency.setValueAtTime(1420, now + 0.03);
+    shriek.frequency.exponentialRampToValueAtTime(520, now + 0.28);
+    hGain.gain.setValueAtTime(0.14, now + 0.03);
+    hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    shriek.connect(hGain); hGain.connect(this.getOut());
+    shriek.start(now + 0.03); shriek.stop(now + 0.32);
+  }
 }
