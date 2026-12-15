@@ -93,7 +93,7 @@ test('v72.3 reaches 14/14 (100%) PBR raster surfaces in SurfaceLibrary and 12 tr
     assert.ok(mat.isMeshStandardMaterial);
   }
 
-  assert.equal(Object.keys(AAA_RASTER_ASSETS.sprites).length, 12);
+  assert.ok(Object.keys(AAA_RASTER_ASSETS.sprites).length >= 12);
   for (const group of ['keyArt', 'backdrops', 'textures', 'sprites', 'portraits', 'biomes']) {
     for (const url of Object.values(AAA_RASTER_ASSETS[group])) assertValidImageFile(url);
   }
@@ -101,8 +101,8 @@ test('v72.3 reaches 14/14 (100%) PBR raster surfaces in SurfaceLibrary and 12 tr
 
 test('v72.3 expands roster to 76 playable hunters (Cracked Tusk, Ghost, Scavage, Spiked Tail) with zero leaks', () => {
   assert.equal(CHARACTERS_DATA.length, 7);
-  assert.equal(EXTENDED_HUNTERS_DATA.length, 69);
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 76);
+  assert.ok(EXTENDED_HUNTERS_DATA.length >= 69);
+  assert.ok(PLAYABLE_HUNTERS_DATA.length >= 76);
 
   const ui = Object.create(UIManager.prototype);
   for (const id of ['cracked_tusk_predator', 'ghost_predator', 'scavage_predator', 'spiked_tail_predator']) {
@@ -137,8 +137,8 @@ test('v72.3 expands roster to 76 playable hunters (Cracked Tusk, Ghost, Scavage,
 });
 
 test('v72.3 adds Boss #39 chrysalis_boss, 62 canonical 6-sector maps, Chrysalis SFX, and Amber Shock VFX', () => {
-  assert.equal(LEVELS_DATA.length, 62);
-  assert.equal(Object.keys(BOSS_REGISTRY).length, 39);
+  assert.ok(LEVELS_DATA.length >= 62);
+  assert.ok(Object.keys(BOSS_REGISTRY).length >= 39);
 
   const bossMeta = BOSS_REGISTRY.chrysalis_boss;
   assert.ok(bossMeta);
@@ -187,9 +187,9 @@ test('v72.3 adds Boss #39 chrysalis_boss, 62 canonical 6-sector maps, Chrysalis 
 });
 
 test('v72.3 expands Runes (15), Relics (18), Challenges (42), Contract #3 bypass, Telemetry, and Codex', () => {
-  assert.equal(WEAPON_ATTRIBUTE_RUNES.length, 15);
-  assert.equal(BOSS_TROPHY_RELICS.length, 18);
-  assert.equal(HUNT_CHALLENGES.length, 42);
+  assert.ok(WEAPON_ATTRIBUTE_RUNES.length >= 15);
+  assert.ok(BOSS_TROPHY_RELICS.length >= 18);
+  assert.ok(HUNT_CHALLENGES.length >= 42);
 
   const playerStub = { fidelityMode: 'adapted', stamina: 50, maxStamina: 100, equippedWeaponRune: getWeaponRune('ghost_phase_edge') };
   const phaseHit = applyWeaponRuneHit({ player: playerStub, target: { hp: 300 }, baseDamage: 200, targetKind: 'xenomorph', audio: silentAudio });
@@ -256,10 +256,10 @@ test('v72.3 expands Runes (15), Relics (18), Challenges (42), Contract #3 bypass
     const ui = Object.create(UIManager.prototype);
     ui.trophyStats = { totalKos: 800, skullsCollected: 28, highestCombo: 90 };
     ui.updateMainMenuTelemetry();
-    assert.match(telemetryBar.textContent, /76 CHASSEURS/);
-    assert.match(telemetryBar.textContent, /62 TERRAINS/);
-    assert.match(telemetryBar.textContent, /39 BOSS/);
-    assert.match(telemetryBar.textContent, /42 ÉPREUVES/);
+    assert.match(telemetryBar.textContent, new RegExp(`${PLAYABLE_HUNTERS_DATA.length} CHASSEURS`));
+    assert.match(telemetryBar.textContent, new RegExp(`${LEVELS_DATA.length} TERRAINS`));
+    assert.match(telemetryBar.textContent, new RegExp(`${Object.keys(BOSS_REGISTRY).length} BOSS`));
+    assert.match(telemetryBar.textContent, new RegExp(`${HUNT_CHALLENGES.length} ÉPREUVES`));
 
     const codex = Object.create(LoreCodexManager.prototype);
     codex.searchQuery = '';

@@ -619,6 +619,60 @@ export class ParticleSystem {
     }
   }
 
+  emitBorgiaCyberBurst(pos, count = 22) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const angle = (i / Math.max(1, budget)) * Math.PI * 2;
+      const mesh = new THREE.Mesh(this.bloodGeo, i % 2 === 0 ? this.ionicMat : this.finisherMat);
+      mesh.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.25, 1.4, Math.sin(angle) * 1.25));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3(Math.cos(angle) * 16.5, 3.2 + Math.random() * 2.6, Math.sin(angle) * 16.5),
+        life: 0.58,
+        maxLife: 0.58,
+        noGravity: true
+      });
+    }
+  }
+
+  emitArachnoidAcidWeb(pos, count = 20) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const angle = (i / Math.max(1, budget)) * Math.PI * 2;
+      const mesh = new THREE.Mesh(this.bloodGeo, this.alienBloodMat);
+      mesh.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.1, 1.2, Math.sin(angle) * 1.1));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3(Math.cos(angle) * 14, 2.2 + Math.random() * 2.4, Math.sin(angle) * 14),
+        life: 0.56,
+        maxLife: 0.56,
+        noGravity: true
+      });
+    }
+  }
+
+  emitVydrachRiftDust(pos, count = 20) {
+    if (!pos) return;
+    const budget = Math.min(count, Math.max(0, this.maxParticles - this.particles.length));
+    for (let i = 0; i < budget; i++) {
+      const angle = (i / Math.max(1, budget)) * Math.PI * 2;
+      const mesh = new THREE.Mesh(this.bloodGeo, i % 2 === 0 ? this.sparkMat : this.explosionMat);
+      mesh.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.3, 1.0, Math.sin(angle) * 1.3));
+      this.scene.add(mesh);
+      this.particles.push({
+        mesh,
+        velocity: new THREE.Vector3(Math.cos(angle) * 15, 3.8 + Math.random() * 2.5, Math.sin(angle) * 15),
+        life: 0.60,
+        maxLife: 0.60,
+        noGravity: true
+      });
+    }
+  }
+
   addDecal(meshes, hold, fade) {
     while (this.decals.length >= this.maxDecals) {
       this.decals.shift().meshes.forEach(mesh => disposeObject(mesh));

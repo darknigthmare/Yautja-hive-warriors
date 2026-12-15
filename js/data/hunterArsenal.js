@@ -166,7 +166,23 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   scavage_predator: profile('Kenner Tribute / NECA — Scavage Predator', ['wristblades', 'alpha_sickle', 'viking_axe', 'plasma_caster'], ['medicomp', 'bear_trap', 'nuke'], 'plasma_caster',
     ['https://store.necaonline.com/blogs/news/scavage-predator'], { primary: 'alpha_sickle', secondary: 'viking_axe', gadgets: ['medicomp', 'bear_trap'] }),
   spiked_tail_predator: profile('Kenner Tribute / NECA — Spiked Tail Predator', ['wristblades', 'combistick', 'plasma_caster', 'dual_caster'], ['medicomp', 'mines', 'nuke'], 'dual_caster',
-    ['https://store.necaonline.com/blogs/news/spiked-tail-predator'], { primary: 'combistick', secondary: 'wristblades', gadgets: ['medicomp', 'mines'] })
+    ['https://store.necaonline.com/blogs/news/spiked-tail-predator'], { primary: 'combistick', secondary: 'wristblades', gadgets: ['medicomp', 'mines'] }),
+  extinction_hunter_predator: profile('AvP: Extinction (2003) — Predator Hunter (Ranged & Vision)', ['wristblades', 'combistick', 'compound_bow', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://gamingalexandria.com/ps2/Aliens%20Versus%20Predator%20Extinction/Aliens%20Versus%20Predator%20Extinction%20-%20Manual.pdf'], { primary: 'wristblades', secondary: 'compound_bow', gadgets: ['medicomp', 'mines'] }),
+  hashori_predator: profile('The Rage War Trilogy — Hashori (Widow Clan)', ['wristblades', 'katana', 'combistick', 'shuriken', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Hashori'], { primary: 'katana', secondary: 'shuriken', gadgets: ['medicomp', 'mines'] }),
+  renegade_predator: profile('Kenner Tribute / NECA — Renegade Predator', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://store.necaonline.com/blogs/news/renegade-predator'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  shesh_kuk_predator: profile('Predator: Forever Midnight — Shesh-Kuk (Hish-Qu-Ten)', ['wristblades', 'alpha_sickle', 'combistick', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Shesh-Kuk'], { primary: 'alpha_sickle', secondary: 'combistick', gadgets: ['medicomp', 'nuke'] }),
+  shorty_predator: profile('AVP: War / Hunter’s Planet (Dark Horse) — Shorty (Lar’nix’va)', ['wristblades', 'combistick', 'smart_disc', 'shuriken', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Shorty'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'bear_trap'] }),
+  skinner_predator: profile('Marvel Crossover (Predator vs. Spider-Man) — Skinner (Bad Blood)', ['wristblades', 'alpha_sickle', 'viking_axe', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://www.marvel.com/comics'], { primary: 'alpha_sickle', secondary: 'viking_axe', gadgets: ['medicomp', 'bear_trap'] }),
+  tichinde_predator: profile('AVP: Prey (Cycle Machiko) — Tichinde', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Tichinde'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  predator_archie_crossover: profile('Archie vs. Predator (Dark Horse Crossover) — Riverdale Hunter', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://www.darkhorse.com/'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {

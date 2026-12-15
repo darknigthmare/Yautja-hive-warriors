@@ -90,7 +90,15 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   cracked_tusk_predator: profile('Estocade du Croc Brisé', 'line', 46, 1740, 1940, { width: 7.0, knockback: 30, color: 0xf59e0b }),
   ghost_predator: profile('Déluge Spectral du Fantôme', 'nova', 38, 1660, 1880, { knockback: 26, color: 0xe2e8f0, launchVelY: 20 }),
   scavage_predator: profile('Fauchage Osseux de Scavage', 'cone', 36, 1800, 2000, { halfAngleDegrees: 52, color: 0xd97706, launchVelY: 26 }),
-  spiked_tail_predator: profile('Salve Biomécanique Spiked Tail', 'line', 48, 1760, 1960, { width: 6.8, knockback: 32, color: 0x38bdf8 })
+  spiked_tail_predator: profile('Salve Biomécanique Spiked Tail', 'line', 48, 1760, 1960, { width: 6.8, knockback: 32, color: 0x38bdf8 }),
+  extinction_hunter_predator: profile('Tir de Précision LV-742', 'line', 48, 1680, 1900, { width: 6.2, knockback: 28, color: 0x22d3ee }),
+  hashori_predator: profile('Danse de la Veuve (Widow Clan)', 'cone', 38, 1760, 1960, { halfAngleDegrees: 50, color: 0xf43f5e, launchVelY: 22 }),
+  renegade_predator: profile('Assaut Dissident du Renégat', 'nova', 36, 1740, 1940, { knockback: 32, color: 0xf97316, launchVelY: 24 }),
+  shesh_kuk_predator: profile('Fureur de la Glande Hish-Qu-Ten', 'nova', 38, 1800, 2000, { knockback: 34, color: 0xe11d48, launchVelY: 26 }),
+  shorty_predator: profile('Tourbillon Impétueux de Shorty', 'cone', 34, 1680, 1880, { halfAngleDegrees: 54, color: 0xfacc15, launchVelY: 20 }),
+  skinner_predator: profile('Écorchage Sanglant de Skinner', 'cone', 36, 1780, 1980, { halfAngleDegrees: 48, color: 0xdc2626, launchVelY: 24 }),
+  tichinde_predator: profile('Charge Rebelle de Tichinde', 'line', 44, 1700, 1900, { width: 6.8, knockback: 30, color: 0xa855f7 }),
+  predator_archie_crossover: profile('Chasse Pop de Riverdale', 'nova', 36, 1660, 1880, { knockback: 28, color: 0x38bdf8, launchVelY: 22 })
 });
 
 export const hunterMusouProfile = characterId =>

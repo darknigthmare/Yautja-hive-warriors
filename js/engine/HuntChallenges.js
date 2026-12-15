@@ -235,6 +235,33 @@ export const BOSS_TROPHY_RELICS = deepFreeze([
     requiredTrophies: 30,
     summary: '+16% dégâts de mêlée et +12% recharge Musou.',
     bonuses: { meleeDamageMult: 1.16, musouGainMult: 1.12 }
+  },
+  {
+    id: 'hunter_borgia_mask',
+    name: 'MASQUE CYBER-HYBRIDE DE HUNTER BORGIA',
+    shortLabel: 'MASQUE BORGIA',
+    iconId: 'bio_mask',
+    requiredTrophies: 38,
+    summary: '+280 PV max, +15% dégâts de mêlée et +15% dégâts plasma.',
+    bonuses: { maxHpBonus: 280, meleeDamageMult: 1.15, plasmaDamageMult: 1.15 }
+  },
+  {
+    id: 'arachnoid_fang_crest',
+    name: 'CHÉLICÈRES VENIMEUSES D’ARACHNOID',
+    shortLabel: 'CHÉLICÈRES',
+    iconId: 'acid_state',
+    requiredTrophies: 22,
+    summary: '+14% vitesse de déplacement et +15% régénération d’endurance.',
+    bonuses: { moveSpeedMult: 1.14, staminaRegenMult: 1.15 }
+  },
+  {
+    id: 'vydrach_alpha_horn',
+    name: 'CORNE D’ALPHA VY’DRACH (LV-742)',
+    shortLabel: 'CORNE VY’DRACH',
+    iconId: 'warhorn',
+    requiredTrophies: 24,
+    summary: '+240 PV max et +16% dégâts de mêlée.',
+    bonuses: { maxHpBonus: 240, meleeDamageMult: 1.16 }
   }
 ]);
 
@@ -968,6 +995,134 @@ export const HUNT_CHALLENGES = deepFreeze([
       forbidOrbital: true,
       forbidMedicomp: false,
       forceFaithful: true,
+      minHpRatio: 0.35
+    }
+  },
+  {
+    id: 'borgia_penthouse_renegade_duel',
+    title: 'SOMMET BORGIA (CONCRETE JUNGLE)',
+    subtitle: 'Terrasser Hunter Borgia au sommet avec Renegade sans Médicomp en rang Ancien',
+    characterId: 'renegade_predator',
+    levelId: 'borgia_tower_penthouse',
+    difficultyId: 'apex',
+    honorReward: 7200,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0
+    }
+  },
+  {
+    id: 'capcom_power_plant_arachnoid',
+    title: 'CENTRALE DE SAN DRAD (ARACHNOID 1994)',
+    subtitle: 'Éliminer l’Arachnoid avec Extinction Hunter sans appui orbital (PV ≥ 30%)',
+    characterId: 'extinction_hunter_predator',
+    levelId: 'capcom_power_plant',
+    difficultyId: 'veteran',
+    honorReward: 4800,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'lv742_vydrach_alpha_hunt',
+    title: 'TRAQUE VY’DRACH SUR LV-742',
+    subtitle: 'Dompter les terres de LV-742 avec Shorty sans canon plasma ni orbitale',
+    characterId: 'shorty_predator',
+    levelId: 'lv742_vydrach_wastes',
+    difficultyId: 'veteran',
+    honorReward: 4900,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.25
+    }
+  },
+  {
+    id: 'widow_clan_flagship_defense',
+    title: 'DÉFENSE DU CUIRASSÉ WIDOW CLAN',
+    subtitle: 'Repousser la Rage avec Hashori en rang Ancien en kit de référence (PV ≥ 35%)',
+    characterId: 'hashori_predator',
+    levelId: 'widow_clan_dreadnought',
+    difficultyId: 'apex',
+    honorReward: 6800,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.35
+    }
+  },
+  {
+    id: 'forever_midnight_shesh_kuk',
+    title: 'EXPÉDITION DE SHESH-KUK (MIDNIGHT)',
+    subtitle: 'Dominer la colonie Midnight avec Shesh-Kuk sans Médicomp (PV ≥ 25%)',
+    characterId: 'shesh_kuk_predator',
+    levelId: 'midnight_colony_world',
+    difficultyId: 'apex',
+    honorReward: 6400,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: true,
+      forceFaithful: true,
+      minHpRatio: 0.25
+    }
+  },
+  {
+    id: 'skinner_bad_blood_rampage',
+    title: 'CHASSE SANS HONNEUR (SKINNER)',
+    subtitle: 'Raser l’arène clandestine Bloodshed avec Skinner sans canon plasma',
+    characterId: 'skinner_predator',
+    levelId: 'bloodshed_arena_underground',
+    difficultyId: 'veteran',
+    honorReward: 4700,
+    constraints: {
+      forbidPlasmaCaster: true,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
+      minHpRatio: 0.20
+    }
+  },
+  {
+    id: 'tichinde_ryushi_redemption',
+    title: 'RÉDEMPTION DE TICHINDE (RYUSHI)',
+    subtitle: 'Affronter la Reine de Ryushi en kit de référence sans appui orbital (PV ≥ 30%)',
+    characterId: 'tichinde_predator',
+    levelId: 'ryushi_desert_outpost',
+    difficultyId: 'veteran',
+    honorReward: 4600,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: true,
+      minHpRatio: 0.30
+    }
+  },
+  {
+    id: 'riverdale_crossover_brawl',
+    title: 'EMBUSCADE CROSSOVER (RIVERDALE)',
+    subtitle: 'Triompher de Stealthy Stronghold avec le chasseur crossover (PV ≥ 35%)',
+    characterId: 'predator_archie_crossover',
+    levelId: 'stealthy_stronghold_island',
+    difficultyId: 'veteran',
+    honorReward: 4400,
+    constraints: {
+      forbidPlasmaCaster: false,
+      forbidOrbital: true,
+      forbidMedicomp: false,
+      forceFaithful: false,
       minHpRatio: 0.35
     }
   }

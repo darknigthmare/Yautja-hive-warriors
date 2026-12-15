@@ -78,7 +78,11 @@ const ERA_SUPPORT = Object.freeze({
   capcom_san_drad_city: NONE('San Drad (AvP Capcom Arcade 1994): infested urban quarantine zone; no standard USCM air wing'),
   lava_planet_caldera: NONE('Lava Planet Caldera (Kenner/NECA): extreme volcanic ash atmosphere; no planetary air wing'),
   capcom_air_base_hangar: NONE('Air Base Hangar (AvP Capcom Arcade 1994): grounded quarantine tarmac; no external air wing'),
-  hish_prime_hunting_rift: NONE('Hish-Qu-Ten Hunting Rift (Forever Midnight): isolated clan hunting rift; no USCM support')
+  hish_prime_hunting_rift: NONE('Hish-Qu-Ten Hunting Rift (Forever Midnight): isolated clan hunting rift; no USCM support'),
+  borgia_tower_penthouse: NONE('Borgia Tower Penthouse (Concrete Jungle 2005): corporate rooftop fortress; no USCM support'),
+  capcom_power_plant: NONE('San Drad Power Plant (AvP Capcom Arcade 1994): enclosed turbine facility; no air support'),
+  lv742_vydrach_wastes: NONE('LV-742 Vy’drach Wastes (AvP Extinction 2003): disputed clan hunting canyons; no USCM wing'),
+  widow_clan_dreadnought: NONE('Widow Clan Dreadnought (The Rage War): deep-space Yautja flagship interior; no atmospheric air wing')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

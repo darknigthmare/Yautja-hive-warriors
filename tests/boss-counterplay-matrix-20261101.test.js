@@ -350,6 +350,48 @@ const cases = [
       stopAI(boss); tick(manager, target, .55);
       assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
     });
+  }],
+  ['hunter_borgia_boss', 'borgia-hybrid-overload', () => {
+    for (const [jump, expected] of [[false, 66], [true, 0]]) fixture('hunter_borgia_boss', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0);
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
+  }],
+  ['arachnoid_boss', 'arachnoid-web-pounce', () => {
+    for (const [jump, expected] of [[false, 60], [true, 0]]) fixture('arachnoid_boss', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0);
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
+  }],
+  ['vydrach_boss', 'vydrach-rift-charge', () => {
+    for (const [jump, expected] of [[false, 63], [true, 0]]) fixture('vydrach_boss', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0);
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
   }]
 ];
 

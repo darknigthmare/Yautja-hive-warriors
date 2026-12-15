@@ -142,7 +142,7 @@
           <h1 class="game-title">HIVE<br><span>WARRIORS</span></h1>
           <p class="menu-eyebrow">LE CLAN VOUS ATTEND</p><p class="subtitle">Une planète hostile. Une ruche sans fin.<br>Choisissez votre chasseur et imposez votre loi.</p>
           <div class="menu-intel"><span>01 <b>CHOISISSEZ</b></span><span>02 <b>ÉQUIPEZ</b></span><span>03 <b>CHASSEZ</b></span></div>
-          <div id="menu-aaa-telemetry-bar" class="menu-aaa-telemetry-bar" aria-label="Télémétrie du clan">76 CHASSEURS · 62 TERRAINS · 39 BOSS · 42 ÉPREUVES</div>
+          <div id="menu-aaa-telemetry-bar" class="menu-aaa-telemetry-bar" aria-label="Télémétrie du clan"><img id="menu-rank-medallion" class="aaa-rank-medallion" src="/assets/aaa/sprites/rank-youngling.png" alt="" aria-hidden="true"><span id="menu-aaa-telemetry-text">84 CHASSEURS · 66 TERRAINS · 42 BOSS · 50 ÉPREUVES</span></div>
           <p class="menu-fan-notice">A fan game project by Darknigthmare · projet de fan non officiel</p>
           <p class="desktop-hint">Clavier & souris · ZQSD / WASD pour se déplacer · Échap pour la pause</p><p class="mobile-notice">Jeu conçu pour clavier et souris. Sur mobile, explorez les chasseurs et les arènes ; jouez sur ordinateur.</p>
         </div>
@@ -281,13 +281,13 @@
 
         <div class="char-carousel-selector">
           <div id="char-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les chasseurs par origine">
-            <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (76)</button>
+            <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (84)</button>
             <button type="button" class="filter-pill-btn" data-filter="film" aria-pressed="false">FILMS</button>
             <button type="button" class="filter-pill-btn" data-filter="game" aria-pressed="false">JEUX</button>
             <button type="button" class="filter-pill-btn" data-filter="comic" aria-pressed="false">COMICS &amp; ÉTENDU</button>
           </div>
           <div class="codex-search-row">
-            <input id="char-search-input" type="search" placeholder="Rechercher parmi les 76 chasseurs (nom, film, jeu, clan)…" aria-label="Rechercher un chasseur">
+            <input id="char-search-input" type="search" placeholder="Rechercher parmi les 84 chasseurs (nom, film, jeu, clan)…" aria-label="Rechercher un chasseur">
           </div>
           <div class="carousel-list" id="char-list-buttons"></div>
         </div>
@@ -317,13 +317,13 @@
         <button id="btn-resume-operation" class="btn-secondary hidden">REPRENDRE L’OPÉRATION SAUVEGARDÉE</button>
       </div>
       <div id="level-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les terrains par continuité">
-        <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (62)</button>
+        <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUS (66)</button>
         <button type="button" class="filter-pill-btn" data-filter="predator" aria-pressed="false">PREDATOR</button>
         <button type="button" class="filter-pill-btn" data-filter="alien" aria-pressed="false">ALIEN</button>
         <button type="button" class="filter-pill-btn" data-filter="avp" aria-pressed="false">AVP &amp; ÉTENDU</button>
       </div>
       <div class="codex-search-row">
-        <input id="level-search-input" type="search" placeholder="Rechercher parmi les 62 terrains (planète, film, jeu, boss)…" aria-label="Rechercher un terrain">
+        <input id="level-search-input" type="search" placeholder="Rechercher parmi les 66 terrains (planète, film, jeu, boss)…" aria-label="Rechercher un terrain">
       </div>
       <div class="levels-grid" id="levels-grid-container"></div>
 
@@ -553,7 +553,7 @@
 
       <!-- DYNASTY WARRIORS / MUSOU 1:1 OFFICER DEFEATED BANNER -->
       <div id="officer-defeated-banner" class="musou-officer-banner hidden">
-        <div class="musou-officer-title" id="musou-officer-title">⚔️ OFFICIER ENNEMI ÉLIMINÉ ⚔️</div>
+        <div class="musou-officer-title" id="musou-officer-title">OFFICIER ENNEMI ÉLIMINÉ</div>
         <div class="musou-officer-name" id="musou-officer-name">PRAETORIAN ROYAL GUARD</div>
         <div class="musou-officer-sub">L'ÉQUILIBRE DU CHAMP DE BATAILLE BASCULE VERS LE CLAN !</div>
       </div>
@@ -593,7 +593,7 @@
 
       <!-- SENTRY GUN PROXIMITY HUD PROMPT (Chantier 5) -->
       <div id="sentry-proximity-prompt" class="sentry-hud-prompt hidden">
-        <div class="sentry-prompt-header">⚙️ TOURELLE SENTINELLE UA 571-C</div>
+        <div class="sentry-prompt-header">TOURELLE SENTINELLE UA 571-C</div>
         <div class="sentry-prompt-ammo" id="sentry-prompt-ammo">500 / 500 RDS</div>
         <div class="sentry-prompt-actions">
           <span>[E] RECHARGER (+250 RDS)</span>
@@ -622,7 +622,7 @@
 
       <!-- COLONY REACTOR MELTDOWN BANNER (Chantier 3) -->
       <div id="reactor-meltdown-banner" class="reactor-meltdown-banner hidden">
-        <div class="reactor-warning-icon">⚠️</div>
+        <img class="aaa-modal-emblem reactor-warning-icon" src="/assets/aaa/sprites/boss-warning-crest.png" alt="" aria-hidden="true">
         <div class="reactor-info">
           <div class="reactor-title">SURCHARGE CRITIQUE DU RÉACTEUR HADLEY'S HOPE</div>
           <div class="reactor-timer" id="reactor-timer-text">03:00 AVANT VAPORISATION THERMONUCLÉAIRE (50 MT)</div>
@@ -1468,12 +1468,15 @@
     <div id="qa-tactical-help-overlay" class="ui-screen hidden">
       <div class="glass-panel modal-card tactical-help-card">
         <div class="modal-header">
-          <h2>🎯 DOSSIER TACTIQUE DU CLAN YAUTJA // COMMANDES [F1]</h2>
+          <div class="aaa-modal-title-wrap">
+            <img class="aaa-modal-emblem" src="/assets/aaa/sprites/codex-holo-sigil.png" alt="" aria-hidden="true">
+            <h2>DOSSIER TACTIQUE DU CLAN YAUTJA // COMMANDES [F1]</h2>
+          </div>
           <button id="btn-close-tactical-help" class="btn-close" data-modal-id="qa-tactical-help-overlay" data-modal-action="add">✕</button>
         </div>
         <div class="tactical-help-grid">
           <div class="tactical-help-col">
-            <div class="tactical-category">⚔️ MÊLÉE & MUSOU</div>
+            <div class="tactical-category">01 · MÊLÉE &amp; MUSOU</div>
             <div class="tactical-item"><span class="tactical-key">CLIC GAUCHE</span> Attaque légère, série de 5 coups</div>
             <div class="tactical-item"><span class="tactical-key">CLIC DROIT</span> Finition chargée C1 à C6</div>
             <div class="tactical-item"><span class="tactical-key">⇧ + CLIC DROIT</span> Gantelet à onde de choc</div>
@@ -1486,7 +1489,7 @@
             <div class="tactical-item"><span class="tactical-key">E</span> Exécution, trophée, interactions</div>
           </div>
           <div class="tactical-help-col">
-            <div class="tactical-category">⚡ TIR & ARSENAL</div>
+            <div class="tactical-category">02 · TIR &amp; ARSENAL</div>
             <div class="tactical-item"><span class="tactical-key">MAJ (maintenir)</span> Canon plasma d'épaule</div>
             <div class="tactical-item"><span class="tactical-key">TAB / R / CLIC 3</span> Roue d'armes (R près d'une tourelle : la calibrer)</div>
             <div class="tactical-item"><span class="tactical-key">P / ⇧ + P</span> Combi-stick lancé / Pistolet plasma</div>
@@ -1500,7 +1503,7 @@
             <div class="tactical-item"><span class="tactical-key">Z / ⇧ + Z</span> Medicomp / Visée plasma de précision</div>
           </div>
           <div class="tactical-help-col">
-            <div class="tactical-category">🛡️ CHASSE & GADGETS</div>
+            <div class="tactical-category">03 · CHASSE &amp; GADGETS</div>
             <div class="tactical-item"><span class="tactical-key">F / ⇧ + F</span> Camouflage / Parade de lames</div>
             <div class="tactical-item"><span class="tactical-key">V</span> Modes de vision du bio-masque</div>
             <div class="tactical-item"><span class="tactical-key">⇧ + ESPACE</span> Bond</div>
@@ -1554,7 +1557,7 @@
             <div id="vault-max-wave" class="vault-stat-value">VAGUE 1</div>
           </div>
         </div>
-        <div class="vault-trophies-header">🏆 RELIQUES & TROPHÉES DE CHASSE PERSISTANTS</div>
+        <div class="vault-trophies-header">RELIQUES &amp; TROPHÉES DE CHASSE PERSISTANTS</div>
         <div id="vault-trophies-list" class="vault-trophies-grid">
           <!-- Populated dynamically via main.js toggleClanHonorVaultModal() -->
         </div>
@@ -1590,55 +1593,55 @@
         </div>
         <div class="forge-grid">
           <div class="forge-item-card">
-            <div class="forge-icon">🔱</div>
+            <div class="forge-icon" data-tactical-icon="combistick"></div>
             <div class="forge-title">COMBI-STICK BARBELÉ DLEX</div>
             <div class="forge-desc">Lame dentelée en titane Dlex infligeant un saignement continu (+25% dégâts au lancer).</div>
             <button id="btn-forge-combistick" class="btn-forge">FORGER (1500 PTS + 2 GELÉES)</button>
           </div>
           <div class="forge-item-card">
-            <div class="forge-icon">🥏</div>
+            <div class="forge-icon" data-tactical-icon="smart_disc"></div>
             <div class="forge-title">DISQUE INTELLIGENT DENTELÉ</div>
             <div class="forge-desc">Gyroscopes supersoniques traversant jusqu'à 6 cibles avec sifflement chirurgical de rasoir.</div>
             <button id="btn-forge-smartdisc" class="btn-forge">FORGER (2000 PTS + 3 GELÉES)</button>
           </div>
           <div class="forge-item-card">
-            <div class="forge-icon">⚡</div>
+            <div class="forge-icon" data-tactical-icon="plasma_caster"></div>
             <div class="forge-title">BOBINE SURCHARGÉE PLASMACASTER</div>
             <div class="forge-desc">Condensateurs magnétiques supraconducteurs : -25% de coût d'énergie et ionisation thermique.</div>
             <button id="btn-forge-plasmacaster" class="btn-forge">FORGER (2500 PTS + 4 GELÉES)</button>
           </div>
           <div class="forge-item-card">
-            <div class="forge-icon">⚔️</div>
+            <div class="forge-icon" data-tactical-icon="wristblades"></div>
             <div class="forge-title">LAMES DE POIGNET MAÎTRE DLEX</div>
             <div class="forge-desc">Alliage de parade renforcé : fenêtre de déviation [F] portée à 0.58s et contre-attaque dévastatrice x4.0.</div>
             <button id="btn-forge-wristblades" class="btn-forge">FORGER (3000 PTS + 5 GELÉES)</button>
           </div>
           <div class="forge-item-card">
-            <div class="forge-icon">🛡️</div>
+            <div class="forge-icon" data-tactical-icon="shield"></div>
             <div class="forge-title">CUIRASSE ANCESTRALE ENKIDU DLEX</div>
             <div class="forge-desc">Blindage lourd cérémoniel gravé de runes : +250 PV max, 40% de résistance aux acides corrosifs et -20% temps de recharge des aptitudes.</div>
             <button id="btn-forge-enkidu" class="btn-forge">FORGER (3000 PTS + 5 GELÉES)</button>
           </div>
           <div class="forge-item-card">
-            <div class="forge-icon">🔥</div>
+            <div class="forge-icon" data-tactical-icon="orbital_strike"></div>
             <div class="forge-title">BOBINE SURPUISSANCE BURNER</div>
             <div class="forge-desc">Condensateur plasma lourd surchauffé : débloque la frappe Burner [⇧+0] (680 dmg direct + 340 splash sur 6.2m).</div>
             <button id="btn-forge-burner-coil" class="btn-forge">FORGER (3500 PTS + 6 GELÉES)</button>
           </div>
           <div class="forge-item-card">
-            <div class="forge-icon">⚜️</div>
+            <div class="forge-icon" data-tactical-icon="acid_solvent"></div>
             <div class="forge-title">LAMES CAUTÉRISANTES AU SANG ACIDE</div>
             <div class="forge-desc">Finition thermique au sang d'Aliens décapités : +30% dégâts de mêlée et neutralisation immédiate de l'acide caustique.</div>
             <button id="btn-forge-cauterizing" class="btn-forge">FORGER (3200 PTS + 5 GELÉES)</button>
           </div>
           <div class="forge-item-card">
-            <div class="forge-icon">🛡️</div>
+            <div class="forge-icon" data-tactical-icon="bio_mask"></div>
             <div class="forge-title">TISSAGE CHITINIQUE CÉRAMIQUE THERMIQUE</div>
             <div class="forge-desc">Plaquage composite céramique réfractaire : -50% de dégâts d'acide, déviation balistique active et neutralisation des brûlures.</div>
             <button id="btn-forge-ceramic-armor" class="btn-forge">FORGER (3600 PTS + 5 GELÉES)</button>
           </div>
           <div class="forge-item-card">
-            <div class="forge-icon">🔭</div>
+            <div class="forge-icon" data-tactical-icon="thermal_vision"></div>
             <div class="forge-title">VISEUR TÉLÉMÉTRIQUE PRÉDATORIAL DLEX MARK IV</div>
             <div class="forge-desc">Système optique de ciblage avancé : +40% détection thermique, verrouillage sniper accéléré et -25% de coût en énergie plasma.</div>
             <button id="btn-forge-dlex-targeting" class="btn-forge">FORGER (4000 PTS + 6 GELÉES)</button>
@@ -1656,42 +1659,42 @@
       <div class="wheel-slices-container">
         <div role="button" tabindex="0" class="wheel-slice slice-1" data-game-action="selectWeaponSlice" data-game-args="[1]">
           <div class="wheel-slice-key">1 / ⇧+1</div>
-          <div class="wheel-slice-icon">⚔️</div>
+          <div class="wheel-slice-icon" data-tactical-icon="wristblades"></div>
           <div class="wheel-slice-label">LAMES / MASSE</div>
         </div>
         <div role="button" tabindex="0" class="wheel-slice slice-2" data-game-action="selectWeaponSlice" data-game-args="[2]">
           <div class="wheel-slice-key">P</div>
-          <div class="wheel-slice-icon">🔱</div>
+          <div class="wheel-slice-icon" data-tactical-icon="combistick"></div>
           <div class="wheel-slice-label">COMBI-STICK</div>
         </div>
         <div role="button" tabindex="0" class="wheel-slice slice-3" data-game-action="selectWeaponSlice" data-game-args="[3]">
           <div class="wheel-slice-key">C</div>
-          <div class="wheel-slice-icon">🥏</div>
+          <div class="wheel-slice-icon" data-tactical-icon="smart_disc"></div>
           <div class="wheel-slice-label">SMART-DISC</div>
         </div>
         <div role="button" tabindex="0" class="wheel-slice slice-4" data-game-action="selectWeaponSlice" data-game-args="[4]">
           <div class="wheel-slice-key">LMB / ⇧+␣</div>
-          <div class="wheel-slice-icon">⚡</div>
+          <div class="wheel-slice-icon" data-tactical-icon="plasma_caster"></div>
           <div class="wheel-slice-label">PLASMACASTER</div>
         </div>
         <div role="button" tabindex="0" class="wheel-slice slice-5" data-game-action="selectWeaponSlice" data-game-args="[5]">
           <div class="wheel-slice-key">X / T</div>
-          <div class="wheel-slice-icon">🕸️</div>
+          <div class="wheel-slice-icon" data-tactical-icon="netgun"></div>
           <div class="wheel-slice-label">TRAX-NET / PIÈGE</div>
         </div>
         <div role="button" tabindex="0" class="wheel-slice slice-6" data-game-action="selectWeaponSlice" data-game-args="[6]">
           <div class="wheel-slice-key">2 / ⇧+3</div>
-          <div class="wheel-slice-icon">🔫</div>
+          <div class="wheel-slice-icon" data-tactical-icon="smartgun"></div>
           <div class="wheel-slice-label">BALISTIQUE USCM</div>
         </div>
         <div role="button" tabindex="0" class="wheel-slice slice-7" data-game-action="selectWeaponSlice" data-game-args="[7]">
           <div class="wheel-slice-key">⇧+Y</div>
-          <div class="wheel-slice-icon">📻</div>
+          <div class="wheel-slice-icon" data-tactical-icon="audio_lure"></div>
           <div class="wheel-slice-label">LEURRE VOCAL</div>
         </div>
         <div role="button" tabindex="0" class="wheel-slice slice-8" data-game-action="selectWeaponSlice" data-game-args="[8]">
           <div class="wheel-slice-key">⇧+J</div>
-          <div class="wheel-slice-icon">✈️</div>
+          <div class="wheel-slice-icon" data-tactical-icon="cheyenne_dropship"></div>
           <div class="wheel-slice-label">DROPSHIP BOMB</div>
         </div>
       </div>
@@ -1737,19 +1740,19 @@
         </div>
         <div class="bridge-actions-grid">
           <div class="bridge-action-card">
-            <div class="bridge-icon">⚡</div>
+            <div class="bridge-icon" data-tactical-icon="orbital_strike"></div>
             <div class="bridge-action-title">BARRAGE PLANÉTAIRE ORBITAL</div>
             <div class="bridge-action-desc">Tir de saturation au plasma lourd depuis l'orbite balayant l'ensemble de l'arène (1400 dégâts bruts).</div>
             <button id="btn-orbital-barrage" class="btn-bridge" data-game-action="callPlanetaryOrbitalBarrage" data-game-args="[]">ORDONNER LE BARRAGE (4000 HONNEUR)</button>
           </div>
           <div class="bridge-action-card">
-            <div class="bridge-icon">📦</div>
+            <div class="bridge-icon" data-tactical-icon="medicomp"></div>
             <div class="bridge-action-title">CAPSULE DE RAVITAILLEMENT ORBITALE</div>
             <div class="bridge-action-desc">Largage d'urgence d'une capsule Drop Pod contenant munitions lourdes, charges Medicomp et Gelée Royale.</div>
             <button id="btn-drop-pod-resupply" class="btn-bridge" data-game-action="callOrbitalDropPodResupply" data-game-args="[]">LARGUER LA CAPSULE (2500 HONNEUR)</button>
           </div>
           <div class="bridge-action-card">
-            <div class="bridge-icon">👑</div>
+            <div class="bridge-icon" data-tactical-icon="honor_code"></div>
             <div class="bridge-action-title">RITUEL DU CONSEIL DES ANCIENS</div>
             <div class="bridge-action-desc">Invocation de la grâce clanique ancestrale : régénération instantanée de 100% des PV et purge complète des acides.</div>
             <button id="btn-elders-blessing" class="btn-bridge" data-game-action="callEldersEmergencyBlessing" data-game-args="[]">RITUEL ANCESTRAL (3000 HONNEUR)</button>
@@ -1770,13 +1773,13 @@
         </div>
         <div class="codex-nav-tabs">
           <button class="codex-tab-btn active" data-tab="ranks">Rangs &amp; Clans</button>
-          <button class="codex-tab-btn" data-tab="hunters">Chasseurs (76)</button>
+          <button class="codex-tab-btn" data-tab="hunters">Chasseurs (84)</button>
           <button class="codex-tab-btn" data-tab="code">Chasse et honneur</button>
           <button class="codex-tab-btn" data-tab="xenomorphs">Cycle Alien</button>
           <button class="codex-tab-btn" data-tab="engineers">Organismes et technologies</button>
-          <button class="codex-tab-btn" data-tab="bosses">Grands Adversaires (39)</button>
+          <button class="codex-tab-btn" data-tab="bosses">Grands Adversaires (42)</button>
           <button class="codex-tab-btn" data-tab="armory">Arsenal (36)</button>
-          <button class="codex-tab-btn" data-tab="atlas">Atlas des Terrains (62)</button>
+          <button class="codex-tab-btn" data-tab="atlas">Atlas des Terrains (66)</button>
           <button class="codex-tab-btn" data-tab="yautja_base">Référentiel Yautja_Base</button>
         </div>
         <div class="codex-search-row">
@@ -1848,7 +1851,7 @@
         </div>
         <p id="challenges-progress-summary" class="codex-entry-context" style="margin:4px 0 12px;"></p>
         <div id="challenges-filter-bar" class="filter-pill-bar" role="group" aria-label="Filtrer les épreuves du clan">
-          <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUTES (42)</button>
+          <button type="button" class="filter-pill-btn active" data-filter="all" aria-pressed="true">TOUTES (50)</button>
           <button type="button" class="filter-pill-btn" data-filter="todo" aria-pressed="false">À RÉUSSIR</button>
           <button type="button" class="filter-pill-btn" data-filter="done" aria-pressed="false">VALIDÉES</button>
         </div>

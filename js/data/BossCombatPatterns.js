@@ -33,6 +33,9 @@ export const BOSS_COMBAT_PATTERNS = Object.freeze({
   super_last_hunt_boss: pattern('apex-plasma-barrage', 'Le Super Predator fonce sous surcharge thermique puis libère une nova cramoisie au point d’arrêt.', 'Esquivez latéralement sa charge puis sautez par-dessus la nova thermique finale.'),
   razor_claws_boss: pattern('razor-rend-surge', 'Razor Claws fauche droit devant lui puis projette une onde tranchante violette au point d’impact.', 'Quittez l’axe de sa ruée de faux puis sautez par-dessus l’onde tranchante finale.'),
   chrysalis_boss: pattern('chrysalis-shell-roll', 'Chrysalis se replie sous sa coquille blindée, fonce en ligne droite puis libère un choc sismique ambré.', 'Dégagez l’axe de sa charge blindée puis sautez l’onde de choc à l’arrêt.'),
+  hunter_borgia_boss: pattern('borgia-hybrid-overload', 'Hunter Borgia surcharge son armure hybride, charge puis libère une déflagration cyan-violet.', 'Esquivez latéralement la charge cybernétique puis sautez l’onde de choc hybride.'),
+  arachnoid_boss: pattern('arachnoid-web-pounce', 'L’Arachnoid s’élance en ruée rapide puis libère un anneau de venin acide au point d’impact.', 'Dérobez-vous sur le flanc de sa ruée puis sautez l’anneau corrosif final.'),
+  vydrach_boss: pattern('vydrach-rift-charge', 'Le Vy’drach piétine en ligne droite puis écrase ses griffes pour déclencher une secousse tellurique.', 'Sortez de la trajectoire du piétinement puis sautez la secousse radiale finale.'),
   // Great prey of the Ascension mode: reads taken from the campaign bible (Bible V6 lines where they exist).
   vara_kesh_reaper: pattern('branch-pounce', 'Le Faucheur se ramasse sur une branche forte avant de bondir.', 'Attirez-le sur un passage dégagé, esquivez le bond et frappez à la réception.'),
   eshra_hydra: pattern('many-heads', 'Les têtes frappent tour à tour depuis la brume.', 'Restez hors de portée de la tête qui se dresse ; chaque tête abattue l’affaiblit.'),

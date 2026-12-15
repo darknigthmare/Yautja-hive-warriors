@@ -119,7 +119,15 @@ const PROFILE_DEFINITIONS = {
   // AvP Capcom Arcade (1994) Air Base Hangar — Armored hangar gantry, amber landing beacon, catwalks & cover.
   capcom_air_base_hangar: ['buildCapcomHangarProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
   // Hish-Qu-Ten Hunting Rift — Ritual crimson-stone monoliths, clan hunt spire & tactical cover.
-  hish_prime_hunting_rift: ['buildHishRiftProps', 'buildShrineOfTheAncients', 'buildTacticalCoverObstacles']
+  hish_prime_hunting_rift: ['buildHishRiftProps', 'buildShrineOfTheAncients', 'buildTacticalCoverObstacles'],
+  // Concrete Jungle Borgia Tower Penthouse — MOTHER server core, cybernetic spire & rooftop cover.
+  borgia_tower_penthouse: ['buildBorgiaPenthouseProps', 'buildElectricalTransformers', 'buildElectricFloorGrids', 'buildTacticalCoverObstacles'],
+  // Capcom 1994 Power Plant — High-voltage emerald turbine coil, resin webbing, catwalks & cover.
+  capcom_power_plant: ['buildCapcomPowerPlantProps', 'buildIndustrialCatwalks', 'buildElectricalTransformers', 'buildBiomechanicalWallResin', 'buildEggNurseries'],
+  // AvP Extinction LV-742 Vy'drach Wastes — Basalt canyon ridge spires, clan beacon & tactical cover.
+  lv742_vydrach_wastes: ['buildLv742WastesProps', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // Rage War Widow Clan Dreadnought — Crimson flagship plasma core, armory bulkhead & blast doors.
+  widow_clan_dreadnought: ['buildWidowDreadnoughtProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildTacticalCoverObstacles']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

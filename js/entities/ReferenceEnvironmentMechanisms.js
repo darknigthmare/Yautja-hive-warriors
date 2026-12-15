@@ -18017,4 +18017,124 @@ export class ReferenceEnvironmentMechanisms {
 
     this.addReferenceObject(group);
   }
+
+  buildBorgiaPenthouseProps() {
+    // Concrete Jungle (2005) Borgia Tower Penthouse — MOTHER Core Bank & Neon Antenna Spire.
+    const group = new THREE.Group();
+    group.name = 'borgia-penthouse-landmarks';
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x20273b, roughness: 0.36, metalness: 0.85 });
+    const cyanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    const server = new THREE.Group();
+    server.position.set(22, 0, -40);
+    const rack = new THREE.Mesh(new THREE.BoxGeometry(3.8, 4.6, 2.2), steelMat);
+    rack.position.y = 2.3;
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 2.3), cyanMat);
+    strip.position.y = 3.6;
+    server.add(rack, strip);
+    group.add(server);
+    this.addBoxCollider(22, -40, 2.0, 1.3, 4.6);
+
+    const spire = new THREE.Group();
+    spire.position.set(-22, 0, 39);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 4.8, 8), steelMat);
+    mast.position.y = 2.4;
+    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), cyanMat);
+    beacon.position.y = 5.1;
+    spire.add(mast, beacon);
+    group.add(spire);
+    this.addBoxCollider(-22, 39, 1.5, 1.5, 5.1);
+
+    this.addReferenceObject(group);
+  }
+
+  buildCapcomPowerPlantProps() {
+    // Capcom 1994 Power Plant — High-Voltage Emerald Turbine & Conduit Block.
+    const group = new THREE.Group();
+    group.name = 'capcom-power-plant-landmarks';
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0x21362d, roughness: 0.44, metalness: 0.8 });
+    const voltMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+
+    const turbine = new THREE.Group();
+    turbine.position.set(23, 0, -39);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.6, 4.0, 10), metalMat);
+    drum.position.y = 2.0;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.16, 8, 16), voltMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 3.2;
+    turbine.add(drum, ring);
+    group.add(turbine);
+    this.addBoxCollider(23, -39, 1.8, 1.8, 4.0);
+
+    const block = new THREE.Group();
+    block.position.set(-21, 0, 38);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.2, 2.0), metalMat);
+    housing.position.y = 1.6;
+    const cell = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.28, 2.1), voltMat);
+    cell.position.y = 2.8;
+    block.add(housing, cell);
+    group.add(block);
+    this.addBoxCollider(-21, 38, 2.0, 1.3, 3.2);
+
+    this.addReferenceObject(group);
+  }
+
+  buildLv742WastesProps() {
+    // AvP Extinction (2003) LV-742 Wastes — Canyon Basalt Spire & Clan Beacon Totem.
+    const group = new THREE.Group();
+    group.name = 'lv742-wastes-landmarks';
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x4d3120, roughness: 0.78, metalness: 0.15 });
+    const amberMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+
+    const spire = new THREE.Group();
+    spire.position.set(22, 0, -40);
+    const crag = new THREE.Mesh(new THREE.ConeGeometry(1.8, 5.0, 6), rockMat);
+    crag.position.y = 2.5;
+    spire.add(crag);
+    group.add(spire);
+    this.addBoxCollider(22, -40, 1.9, 1.9, 5.0);
+
+    const totem = new THREE.Group();
+    totem.position.set(-22, 0, 39);
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.6, 4.0, 1.6), rockMat);
+    pillar.position.y = 2.0;
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), amberMat);
+    orb.position.y = 4.4;
+    totem.add(pillar, orb);
+    group.add(totem);
+    this.addBoxCollider(-22, 39, 1.4, 1.4, 4.4);
+
+    this.addReferenceObject(group);
+  }
+
+  buildWidowDreadnoughtProps() {
+    // Rage War Widow Clan Dreadnought — Crimson Flagship Reactor Core & Clan Bulkhead.
+    const group = new THREE.Group();
+    group.name = 'widow-dreadnought-landmarks';
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x331628, roughness: 0.38, metalness: 0.82 });
+    const crimsonMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+
+    const core = new THREE.Group();
+    core.position.set(23, 0, -39);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 4.4, 8), hullMat);
+    col.position.y = 2.2;
+    const band = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.15, 8, 16), crimsonMat);
+    band.rotation.x = Math.PI / 2;
+    band.position.y = 3.4;
+    core.add(col, band);
+    group.add(core);
+    this.addBoxCollider(23, -39, 1.7, 1.7, 4.4);
+
+    const bulkhead = new THREE.Group();
+    bulkhead.position.set(-21, 0, 38);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(4.0, 3.8, 2.0), hullMat);
+    wall.position.y = 1.9;
+    const crest = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.24, 2.1), crimsonMat);
+    crest.position.y = 3.3;
+    bulkhead.add(wall, crest);
+    group.add(bulkhead);
+    this.addBoxCollider(-21, 38, 2.1, 1.2, 3.8);
+
+    this.addReferenceObject(group);
+  }
 }

@@ -466,6 +466,18 @@ export class BossManager {
           this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 8.1, innerRadius: 0, damage: 64, color: 0xf59e0b });
           this.onChrysalisShellImpact?.(boss.mesh.position);
         }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'borgia-hybrid-overload') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 8.2, innerRadius: 0, damage: 66, color: 0x38bdf8 });
+          this.onBorgiaHybridOverload?.(boss.mesh.position);
+        }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'arachnoid-web-pounce') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .43, radius: 7.7, innerRadius: 0, damage: 60, color: 0x4ade80 });
+          this.onArachnoidWebPounce?.(boss.mesh.position);
+        }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'vydrach-rift-charge') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 8.0, innerRadius: 0, damage: 63, color: 0xf97316 });
+          this.onVydrachCharge?.(boss.mesh.position);
+        }
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -1679,6 +1691,142 @@ export class BossManager {
     return group;
   }
 
+  /* === CONCRETE JUNGLE (2005): Hunter Borgia Yautja-DNA Hybrid Boss === */
+
+  buildHunterBorgiaMesh(scale = 3.1) {
+    const group = new THREE.Group();
+    const exoMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.88 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x6d28d9, roughness: 0.36, metalness: 0.68 });
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.74 * scale, 2.0 * scale, 1.18 * scale), exoMat);
+    torso.position.y = 2.46 * scale;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42 * scale, 0), glowMat);
+    core.position.set(0, 2.66 * scale, 0.68 * scale);
+    group.add(core);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.84 * scale, 0.94 * scale, 0.98 * scale), trimMat);
+    head.position.set(0, 3.72 * scale, 0.1 * scale);
+    group.add(head);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.68 * scale, 0.16 * scale, 0.14 * scale), glowMat);
+    visor.position.set(0, 3.76 * scale, 0.62 * scale);
+    group.add(visor);
+
+    [-1.12, 1.12].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.48 * scale, 1.56 * scale, 0.52 * scale), exoMat);
+      arm.position.set(ax * scale, 2.18 * scale, 0.16 * scale);
+      group.add(arm);
+
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.1 * scale, 0.24 * scale, 1.28 * scale), glowMat);
+      blade.position.set(ax * 1.1 * scale, 1.5 * scale, 0.82 * scale);
+      group.add(blade);
+    });
+
+    [-0.52, 0.52].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.56 * scale, 1.92 * scale, 0.6 * scale), exoMat);
+      leg.position.set(lx * scale, 0.96 * scale, 0);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    group.castShadow = true;
+    return group;
+  }
+
+  /* === AVP CAPCOM ARCADE (1994): Arachnoid Spider-Limbed Xenomorph Boss === */
+
+  buildArachnoidMesh(scale = 2.8) {
+    const group = new THREE.Group();
+    const chitinMat = new THREE.MeshStandardMaterial({ color: 0x162a21, roughness: 0.26, metalness: 0.72 });
+    const spineMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.36, metalness: 0.54 });
+    const venomMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.56 * scale, 1.38 * scale, 1.72 * scale), chitinMat);
+    body.position.set(0, 2.08 * scale, 0);
+    body.castShadow = true;
+    group.add(body);
+
+    const dome = new THREE.Mesh(new THREE.BoxGeometry(0.76 * scale, 0.72 * scale, 2.1 * scale), chitinMat);
+    dome.position.set(0, 3.04 * scale, 0.52 * scale);
+    group.add(dome);
+
+    const crest = new THREE.Mesh(new THREE.BoxGeometry(0.28 * scale, 0.24 * scale, 1.75 * scale), venomMat);
+    crest.position.set(0, 3.44 * scale, 0.28 * scale);
+    group.add(crest);
+
+    [-0.96, 0.96].forEach(sx => {
+      [-0.52, 0.48].forEach(sz => {
+        const limb = new THREE.Mesh(new THREE.BoxGeometry(0.32 * scale, 1.88 * scale, 0.34 * scale), spineMat);
+        limb.position.set(sx * scale, 0.96 * scale, sz * scale);
+        limb.rotation.z = sx > 0 ? -0.18 : 0.18;
+        limb.castShadow = true;
+        group.add(limb);
+      });
+    });
+
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.22 * scale, 0.24 * scale, 1.65 * scale), venomMat);
+    tail.position.set(0, 1.56 * scale, -1.42 * scale);
+    tail.rotation.x = 0.32;
+    group.add(tail);
+
+    group.castShadow = true;
+    return group;
+  }
+
+  /* === AVP EXTINCTION (2003): LV-742 Vy'drach Native Apex Beast === */
+
+  buildVydrachMesh(scale = 2.95) {
+    const group = new THREE.Group();
+    const hideMat = new THREE.MeshStandardMaterial({ color: 0x4a2918, roughness: 0.56, metalness: 0.22 });
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xd6c7b2, roughness: 0.48, metalness: 0.14 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.76 * scale, 1.82 * scale, 1.64 * scale), hideMat);
+    torso.position.set(0, 2.26 * scale, 0);
+    torso.castShadow = true;
+    group.add(torso);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(1.06 * scale, 0.96 * scale, 1.38 * scale), hideMat);
+    head.position.set(0, 3.44 * scale, 0.42 * scale);
+    group.add(head);
+
+    [-0.36, 0.36].forEach(hx => {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.86 * scale, 5), boneMat);
+      horn.position.set(hx * scale, 4.08 * scale, 0.36 * scale);
+      horn.rotation.x = 0.35;
+      group.add(horn);
+
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.16 * scale, 0.12 * scale, 0.12 * scale), eyeMat);
+      eye.position.set(hx * 0.85 * scale, 3.52 * scale, 1.12 * scale);
+      group.add(eye);
+    });
+
+    [-1.1, 1.1].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.52 * scale, 1.56 * scale, 0.58 * scale), hideMat);
+      arm.position.set(ax * scale, 1.98 * scale, 0.26 * scale);
+      group.add(arm);
+
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.16 * scale, 0.72 * scale, 5), boneMat);
+      claw.position.set(ax * scale, 1.18 * scale, 0.62 * scale);
+      claw.rotation.x = Math.PI / 2;
+      group.add(claw);
+    });
+
+    [-0.56, 0.56].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.6 * scale, 1.76 * scale, 0.64 * scale), hideMat);
+      leg.position.set(lx * scale, 0.88 * scale, -0.1 * scale);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -2019,6 +2167,15 @@ export class BossManager {
     }
     if (type === 'chrysalis_boss') {
       return this.buildChrysalisMesh(3.0);
+    }
+    if (type === 'hunter_borgia_boss') {
+      return this.buildHunterBorgiaMesh(3.1);
+    }
+    if (type === 'arachnoid_boss') {
+      return this.buildArachnoidMesh(2.8);
+    }
+    if (type === 'vydrach_boss') {
+      return this.buildVydrachMesh(2.95);
     }
 
     const group = new THREE.Group();

@@ -126,7 +126,15 @@ const PALETTES = {
   // Capcom Air Base Hangar (1994): steel floodlights over amber tarmac quarantine bays (adaptation).
   capcom_hangar: { horizon: 0x314a68, zenith: 0x162436, key: 0xdeeeff, ground: 0x222e3d, accent: 0xf59e0b, clouds: .35, stars: .5, exposure: 1.08 },
   // Hish-Qu-Ten Hunting Rift (Forever Midnight): crimson-violet twilight over ritual stone spires (adaptation).
-  hish_rift: { horizon: 0x6e283b, zenith: 0x2b1620, key: 0xffd9e2, ground: 0x2e1b24, accent: 0xf43f5e, clouds: .52, stars: .68, exposure: 1.1 }
+  hish_rift: { horizon: 0x6e283b, zenith: 0x2b1620, key: 0xffd9e2, ground: 0x2e1b24, accent: 0xf43f5e, clouds: .52, stars: .68, exposure: 1.1 },
+  // Borgia Tower Penthouse (Concrete Jungle 2005): neon indigo rain over cybernetic glass spires (adaptation).
+  borgia_penthouse: { horizon: 0x322254, zenith: 0x180f29, key: 0xcfe8ff, ground: 0x1a1e30, accent: 0x38bdf8, clouds: .62, stars: .44, exposure: 1.1 },
+  // Capcom Power Plant (1994): emerald turbine steam over armored reactor catwalks (adaptation).
+  capcom_power_plant: { horizon: 0x1f4f3c, zenith: 0x0f261e, key: 0xcaf7dc, ground: 0x162920, accent: 0x4ade80, clouds: .48, stars: .3, exposure: 1.07 },
+  // LV-742 Vy'drach Wastes (AvP Extinction 2003): amber ochre dust over canyon basalt shelves (adaptation).
+  lv742_wastes: { horizon: 0x804724, zenith: 0x331c0d, key: 0xffe4c2, ground: 0x3d2718, accent: 0xf97316, clouds: .54, stars: .2, exposure: 1.11 },
+  // Widow Clan Dreadnought (Rage War): deep crimson-plum hull glow over clan armory decks (adaptation).
+  widow_dreadnought: { horizon: 0x521d38, zenith: 0x1e0b1a, key: 0xffd4e4, ground: 0x261321, accent: 0xf43f5e, clouds: 0, stars: .86, exposure: 1.08 }
 };
 
 export class EngineRenderer {

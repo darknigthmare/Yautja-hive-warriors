@@ -189,6 +189,18 @@ export const LOADING_LORE = Object.freeze({
   hish_prime_hunting_rift: { tag: 'HISH-QU-TEN · FAILLE DE CHASSE · ADAPTATION', lines: [
     'Sous un ciel crépusculaire cramoisi, les obélisques Hish-Qu-Ten délimitent l’enclos des proies hybrides.',
     'Adaptation jouable inspirée du cycle littéraire Hish-Qu-Ten documenté dans Yautja_Base.'] },
+  borgia_tower_penthouse: { tag: 'TOUR BORGIA · NEONOPOLIS · CONCRETE JUNGLE · ADAPTATION', lines: [
+    'Au sommet de la tour Borgia, les serveurs de MOTHER alimentent l’armure hybride de Hunter Borgia.',
+    'Adaptation jouable inspirée de Predator: Concrete Jungle (2005).'] },
+  capcom_power_plant: { tag: 'CENTRALE ÉNERGÉTIQUE · CAPCOM ARCADE 1994 · ADAPTATION', lines: [
+    'Les bobines de la centrale de San Drad crépitent au milieu des cocons de l’Arachnoid.',
+    'Hommage jouable au réacteur d’Alien vs. Predator (Capcom Arcade, 1994).'] },
+  lv742_vydrach_wastes: { tag: 'LV-742 · TERRES VY’DRACH · EXTINCTION · ADAPTATION', lines: [
+    'Sur les crêtes arides de LV-742, les meutes Vy’drach disputent le territoire au clan Yautja.',
+    'Adaptation jouable inspirée d’Aliens versus Predator: Extinction (2003).'] },
+  widow_clan_dreadnought: { tag: 'WIDOW CLAN · CUIRASSÉ AMIRAL · RAGE WAR · ADAPTATION', lines: [
+    'Les coursives cramoisies du cuirassé du Widow Clan résonnent sous l’abordage de la Rage.',
+    'Adaptation jouable inspirée de la trilogie The Rage War documentée dans Yautja_Base.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

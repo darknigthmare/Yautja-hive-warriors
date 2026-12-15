@@ -1911,6 +1911,46 @@ export const HUNTER_MINIATURE_ILLUSTRATIONS = {
     <polygon points="150,96 126,104 128,112 152,105" fill="#082f49" stroke="#e0f2fe" stroke-width="1.3"/>
     <rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#0ea5e9" stroke-width="1.5" opacity="0.6"/>
     <text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bae6fd" text-anchor="middle" letter-spacing="2">SPIKED TAIL</text>
+  </svg>`,
+
+  extinction_hunter_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Hunter AvP Extinction">
+    <defs><radialGradient id="exh-bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#0d3038"/><stop offset="100%" stop-color="#030a0c"/></radialGradient><linearGradient id="exh-mask" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a5f3fc"/><stop offset="50%" stop-color="#0891b2"/><stop offset="100%" stop-color="#164e63"/></linearGradient></defs>
+    <rect width="240" height="240" fill="url(#exh-bg)" rx="12"/><polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#exh-mask)" stroke="#22d3ee" stroke-width="1.9"/><rect x="86" y="96" width="68" height="12" rx="4" fill="#083344" stroke="#67e8f9" stroke-width="1.3"/><rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#22d3ee" stroke-width="1.5" opacity="0.58"/><text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#a5f3fc" text-anchor="middle" letter-spacing="2">HUNTER · LV-742</text>
+  </svg>`,
+
+  hashori_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Hashori Widow Clan Rage War">
+    <defs><radialGradient id="hsh-bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#420e24"/><stop offset="100%" stop-color="#0a0206"/></radialGradient><linearGradient id="hsh-mask" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fecdd3"/><stop offset="50%" stop-color="#e11d48"/><stop offset="100%" stop-color="#4c0519"/></linearGradient></defs>
+    <rect width="240" height="240" fill="url(#hsh-bg)" rx="12"/><polygon points="120,26 156,54 164,98 148,150 120,178 92,150 76,98 84,54" fill="url(#hsh-mask)" stroke="#fb7185" stroke-width="2"/><polygon points="90,96 114,104 112,112 88,105" fill="#1f0510" stroke="#ffe4e6" stroke-width="1.2"/><polygon points="150,96 126,104 128,112 152,105" fill="#1f0510" stroke="#ffe4e6" stroke-width="1.2"/><rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f43f5e" stroke-width="1.5" opacity="0.6"/><text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fecdd3" text-anchor="middle" letter-spacing="2">HASHORI · WIDOW</text>
+  </svg>`,
+
+  renegade_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Renegade Predator Kenner NECA">
+    <defs><radialGradient id="rng-bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#3f1e0d"/><stop offset="100%" stop-color="#0a0402"/></radialGradient><linearGradient id="rng-mask" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fed7aa"/><stop offset="50%" stop-color="#c2410c"/><stop offset="100%" stop-color="#431407"/></linearGradient></defs>
+    <rect width="240" height="240" fill="url(#rng-bg)" rx="12"/><polygon points="120,28 158,56 166,100 150,152 120,180 90,152 74,100 82,56" fill="url(#rng-mask)" stroke="#fb923c" stroke-width="2"/><line x1="92" y1="64" x2="148" y2="64" stroke="#431407" stroke-width="3"/><polygon points="90,96 114,104 112,112 88,105" fill="#1a0902" stroke="#fed7aa" stroke-width="1.2"/><polygon points="150,96 126,104 128,112 152,105" fill="#1a0902" stroke="#fed7aa" stroke-width="1.2"/><rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#f97316" stroke-width="1.5" opacity="0.58"/><text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fed7aa" text-anchor="middle" letter-spacing="3">RENEGADE</text>
+  </svg>`,
+
+  shesh_kuk_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Shesh-Kuk Hish-Qu-Ten">
+    <defs><radialGradient id="shk-bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#3b121e"/><stop offset="100%" stop-color="#080205"/></radialGradient><linearGradient id="shk-mask" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fda4af"/><stop offset="50%" stop-color="#be123c"/><stop offset="100%" stop-color="#4c0519"/></linearGradient></defs>
+    <rect width="240" height="240" fill="url(#shk-bg)" rx="12"/><polygon points="120,26 160,56 168,102 150,154 120,182 90,154 72,102 80,56" fill="url(#shk-mask)" stroke="#fb7185" stroke-width="2"/><polygon points="90,96 114,104 112,112 88,105" fill="#1a040a" stroke="#fecdd3" stroke-width="1.3"/><polygon points="150,96 126,104 128,112 152,105" fill="#1a040a" stroke="#fecdd3" stroke-width="1.3"/><rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#e11d48" stroke-width="1.5" opacity="0.6"/><text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fecdd3" text-anchor="middle" letter-spacing="2">SHESH-KUK · HISH</text>
+  </svg>`,
+
+  shorty_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Shorty AVP War">
+    <defs><radialGradient id="sht-bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#3d340d"/><stop offset="100%" stop-color="#090702"/></radialGradient><linearGradient id="sht-mask" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#422006"/></linearGradient></defs>
+    <rect width="240" height="240" fill="url(#sht-bg)" rx="12"/><polygon points="120,30 154,58 162,100 146,148 120,174 94,148 78,100 86,58" fill="url(#sht-mask)" stroke="#facc15" stroke-width="2"/><polygon points="90,96 114,104 112,112 88,105" fill="#1c1602" stroke="#fef9c3" stroke-width="1.2"/><polygon points="150,96 126,104 128,112 152,105" fill="#1c1602" stroke="#fef9c3" stroke-width="1.2"/><rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#facc15" stroke-width="1.5" opacity="0.58"/><text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fef08a" text-anchor="middle" letter-spacing="3">SHORTY · WAR</text>
+  </svg>`,
+
+  skinner_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Skinner Bad Blood Marvel">
+    <defs><radialGradient id="skn-bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#450a0a"/><stop offset="100%" stop-color="#090101"/></radialGradient><linearGradient id="skn-mask" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fca5a5"/><stop offset="50%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#450a0a"/></linearGradient></defs>
+    <rect width="240" height="240" fill="url(#skn-bg)" rx="12"/><polygon points="120,26 158,56 166,100 150,152 120,180 90,152 74,100 82,56" fill="url(#skn-mask)" stroke="#ef4444" stroke-width="2"/><line x1="90" y1="68" x2="152" y2="132" stroke="#fee2e2" stroke-width="2.4"/><polygon points="90,96 114,104 112,112 88,105" fill="#1a0303" stroke="#fecaca" stroke-width="1.3"/><polygon points="150,96 126,104 128,112 152,105" fill="#1a0303" stroke="#fecaca" stroke-width="1.3"/><rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#dc2626" stroke-width="1.5" opacity="0.62"/><text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#fecaca" text-anchor="middle" letter-spacing="2">SKINNER · ROGUE</text>
+  </svg>`,
+
+  tichinde_predator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Tichinde AVP Prey">
+    <defs><radialGradient id="tch-bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#2e1647"/><stop offset="100%" stop-color="#07030c"/></radialGradient><linearGradient id="tch-mask" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e9d5ff"/><stop offset="50%" stop-color="#9333ea"/><stop offset="100%" stop-color="#3b0764"/></linearGradient></defs>
+    <rect width="240" height="240" fill="url(#tch-bg)" rx="12"/><polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#tch-mask)" stroke="#c084fc" stroke-width="1.9"/><polygon points="90,96 114,104 112,112 88,105" fill="#1b092e" stroke="#f3e8ff" stroke-width="1.2"/><polygon points="150,96 126,104 128,112 152,105" fill="#1b092e" stroke="#f3e8ff" stroke-width="1.2"/><rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#a855f7" stroke-width="1.5" opacity="0.58"/><text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#e9d5ff" text-anchor="middle" letter-spacing="2">TICHINDE · PREY</text>
+  </svg>`,
+
+  predator_archie_crossover: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="hunter-miniature-svg" role="img" aria-label="Riverdale Crossover Predator">
+    <defs><radialGradient id="arc-bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#14324d"/><stop offset="100%" stop-color="#040b14"/></radialGradient><linearGradient id="arc-mask" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient></defs>
+    <rect width="240" height="240" fill="url(#arc-bg)" rx="12"/><polygon points="120,28 156,56 164,98 148,150 120,178 92,150 76,98 84,56" fill="url(#arc-mask)" stroke="#38bdf8" stroke-width="2"/><polygon points="90,96 114,104 112,112 88,105" fill="#082f49" stroke="#f8fafc" stroke-width="1.2"/><polygon points="150,96 126,104 128,112 152,105" fill="#082f49" stroke="#f8fafc" stroke-width="1.2"/><rect x="3" y="3" width="234" height="234" rx="10" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.58"/><text x="120" y="224" font-family="'Orbitron', sans-serif" font-size="10" fill="#bae6fd" text-anchor="middle" letter-spacing="2">CROSSOVER · POP</text>
   </svg>`
 };
 
@@ -3218,6 +3258,26 @@ export const BIOME_MINIATURE_ILLUSTRATIONS = {
     <circle cx="160" cy="74" r="18" fill="#f43f5e" opacity="0.45"/>
     <rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f43f5e" stroke-width="1" opacity="0.54"/>
     <text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fecdd3" letter-spacing="2">HISH-QU-TEN // HUNTING RIFT</text>
+  </svg>`,
+
+  borgia_tower_penthouse: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Borgia Tower Penthouse Concrete Jungle">
+    <defs><linearGradient id="brg-bg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#180f29"/><stop offset="55%" stop-color="#322254"/><stop offset="100%" stop-color="#0b0814"/></linearGradient></defs>
+    <rect width="320" height="180" fill="url(#brg-bg)"/><rect x="30" y="34" width="60" height="124" fill="#1a1e30" stroke="#38bdf8" stroke-width="1.4"/><rect x="230" y="34" width="60" height="124" fill="#1a1e30" stroke="#38bdf8" stroke-width="1.4"/><polygon points="130,158 160,64 190,158" fill="#242942" stroke="#38bdf8" stroke-width="1.6"/><rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.54"/><text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#bae6fd" letter-spacing="2">BORGIA TOWER // PENTHOUSE</text>
+  </svg>`,
+
+  capcom_power_plant: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="San Drad Power Plant Capcom 1994">
+    <defs><linearGradient id="cpp-bg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0f261e"/><stop offset="55%" stop-color="#1f4f3c"/><stop offset="100%" stop-color="#07120e"/></linearGradient></defs>
+    <rect width="320" height="180" fill="url(#cpp-bg)"/><circle cx="90" cy="108" r="32" fill="#162920" stroke="#4ade80" stroke-width="1.6"/><circle cx="230" cy="108" r="32" fill="#162920" stroke="#4ade80" stroke-width="1.6"/><line x1="90" y1="108" x2="230" y2="108" stroke="#4ade80" stroke-width="2.5"/><rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#4ade80" stroke-width="1" opacity="0.54"/><text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#bbf7d0" letter-spacing="2">POWER PLANT // ARACHNOID 1994</text>
+  </svg>`,
+
+  lv742_vydrach_wastes: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="LV-742 Vydrach Wastes Extinction">
+    <defs><linearGradient id="vyd-bg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#331c0d"/><stop offset="55%" stop-color="#804724"/><stop offset="100%" stop-color="#180d06"/></linearGradient></defs>
+    <rect width="320" height="180" fill="url(#vyd-bg)"/><polygon points="18,158 76,66 132,158" fill="#3d2718" stroke="#f97316" stroke-width="1.5"/><polygon points="188,158 244,58 302,158" fill="#3d2718" stroke="#f97316" stroke-width="1.5"/><rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f97316" stroke-width="1" opacity="0.54"/><text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fed7aa" letter-spacing="2">LV-742 // VY’DRACH WASTES</text>
+  </svg>`,
+
+  widow_clan_dreadnought: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" class="biome-miniature-svg" role="img" aria-label="Widow Clan Dreadnought Rage War">
+    <defs><linearGradient id="wdw-bg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1e0b1a"/><stop offset="55%" stop-color="#521d38"/><stop offset="100%" stop-color="#0d050c"/></linearGradient></defs>
+    <rect width="320" height="180" fill="url(#wdw-bg)"/><polygon points="40,158 68,52 106,52 124,158" fill="#261321" stroke="#f43f5e" stroke-width="1.5"/><polygon points="196,158 214,52 252,52 280,158" fill="#261321" stroke="#f43f5e" stroke-width="1.5"/><circle cx="160" cy="94" r="22" fill="none" stroke="#fb7185" stroke-width="2"/><rect x="8" y="8" width="304" height="164" rx="4" fill="none" stroke="#f43f5e" stroke-width="1" opacity="0.54"/><text x="16" y="24" font-family="'Orbitron', sans-serif" font-size="8" fill="#fecdd3" letter-spacing="2">WIDOW CLAN // DREADNOUGHT</text>
   </svg>`
 };
 
@@ -3935,7 +3995,23 @@ export const AAA_RASTER_ASSETS = Object.freeze({
     sandboxHiveEmblem: '/assets/aaa/sprites/sandbox-hive-emblem.png',
     pauseStasisEmblem: '/assets/aaa/sprites/pause-stasis-emblem.png',
     optionsOpticsEmblem: '/assets/aaa/sprites/options-optics-emblem.png',
-    mothershipBridgeEmblem: '/assets/aaa/sprites/mothership-bridge-emblem.png'
+    mothershipBridgeEmblem: '/assets/aaa/sprites/mothership-bridge-emblem.png',
+    rankYoungling: '/assets/aaa/sprites/rank-youngling.png',
+    rankUnblooded: '/assets/aaa/sprites/rank-unblooded.png',
+    rankYoungBlood: '/assets/aaa/sprites/rank-young_blood.png',
+    rankBlooded: '/assets/aaa/sprites/rank-blooded.png',
+    rankElite: '/assets/aaa/sprites/rank-elite.png',
+    rankElder: '/assets/aaa/sprites/rank-elder.png',
+    rankAncient: '/assets/aaa/sprites/rank-ancient.png'
+  }),
+  ranks: Object.freeze({
+    youngling: '/assets/aaa/sprites/rank-youngling.png',
+    unblooded: '/assets/aaa/sprites/rank-unblooded.png',
+    young_blood: '/assets/aaa/sprites/rank-young_blood.png',
+    blooded: '/assets/aaa/sprites/rank-blooded.png',
+    elite: '/assets/aaa/sprites/rank-elite.png',
+    elder: '/assets/aaa/sprites/rank-elder.png',
+    ancient: '/assets/aaa/sprites/rank-ancient.png'
   }),
   portraits: Object.freeze({
     jungle_hunter: '/assets/aaa/portraits/jungle_hunter.png',
@@ -3951,15 +4027,24 @@ export const AAA_RASTER_ASSETS = Object.freeze({
     hadleys_hope_colony: '/assets/aaa/biomes/hadleys_hope_colony.jpg',
     charon_rogue_base: '/assets/aaa/biomes/hadleys_hope_colony.jpg',
     fiorina_161_foundry: '/assets/aaa/biomes/hadleys_hope_colony.jpg',
+    capcom_power_plant: '/assets/aaa/biomes/hadleys_hope_colony.jpg',
     xenomorph_prime: '/assets/aaa/biomes/xenomorph_prime.jpg',
     lv363_rift_jungle: '/assets/aaa/biomes/xenomorph_prime.jpg',
     yautja_prime_arena: '/assets/aaa/biomes/yautja_prime_arena.jpg',
     ryushi_desert_outpost: '/assets/aaa/biomes/yautja_prime_arena.jpg',
     prosperity_wells_ryushi: '/assets/aaa/biomes/yautja_prime_arena.jpg',
     lava_planet_caldera: '/assets/aaa/biomes/yautja_prime_arena.jpg',
-    yautja_clan_ship: '/assets/aaa/backdrops/forge-citadel.jpg'
+    yautja_clan_ship: '/assets/aaa/backdrops/forge-citadel.jpg',
+    widow_clan_dreadnought: '/assets/aaa/backdrops/forge-citadel.jpg'
   })
 });
+
+export function getYautjaRankBadgeUrl(rankId) {
+  if (typeof rankId === 'string' && Object.hasOwn(AAA_RASTER_ASSETS.ranks, rankId)) {
+    return AAA_RASTER_ASSETS.ranks[rankId];
+  }
+  return AAA_RASTER_ASSETS.ranks.youngling;
+}
 
 export function renderAaaHunterVisual(charId) {
   const svg = getHunterIllustration(charId);

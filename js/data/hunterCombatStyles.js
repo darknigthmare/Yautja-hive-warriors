@@ -87,7 +87,15 @@ const extendedStyles = {
   cracked_tusk_predator: ['cracked_tusk_veteran', 4, .058, .060, .93, .15, .10, .97, 1.08, 1.14, 3.7, 21, 18, 2.6, 1.01, true, 'Battle-scarred tusk veteran trades dash burst for armored halberd sweep stability.'],
   ghost_predator: ['spectral_phantom', 5, .040, .050, .81, .11, .08, .85, 1.04, 1.10, 3.0, 17, 21, 2.0, 1.10, false, 'Translucent stealth optics excel at rapid flanking slashes with fragile guard poise.'],
   scavage_predator: ['bone_reaver', 4, .064, .062, .96, .16, .10, 1.00, 1.10, 1.15, 3.9, 22, 17, 2.7, .99, true, 'Savage bone-jaw cleaves stagger crowds brutally with heavy recovery frames.'],
-  spiked_tail_predator: ['biomech_gunner', 4, .054, .058, .90, .14, .09, .94, 1.06, 1.12, 3.5, 19, 19, 2.4, 1.03, false, 'Dual shoulder plasma mounts and spiked armor balance ranged salvoes with mid-range thrusts.']
+  spiked_tail_predator: ['biomech_gunner', 4, .054, .058, .90, .14, .09, .94, 1.06, 1.12, 3.5, 19, 19, 2.4, 1.03, false, 'Dual shoulder plasma mounts and spiked armor balance ranged salvoes with mid-range thrusts.'],
+  extinction_hunter_predator: ['lv742_marksman', 4, .050, .056, .88, .13, .09, .92, 1.05, 1.09, 3.3, 18, 19, 2.3, 1.05, false, 'LV-742 ranged optics prioritize clean standoff volleys over heavy close-range armor.'],
+  hashori_predator: ['widow_clan_duelist', 5, .042, .052, .83, .12, .08, .87, 1.07, 1.12, 3.2, 18, 20, 2.2, 1.08, false, 'Widow Clan katana footwork chains relentless pressure with lean poise.'],
+  renegade_predator: ['renegade_raider', 4, .056, .058, .91, .15, .09, .95, 1.08, 1.13, 3.6, 20, 18, 2.5, 1.02, true, 'Heavy double-blade breaches punish staggered lines at higher stamina cost.'],
+  shesh_kuk_predator: ['hish_commander', 4, .062, .062, .95, .16, .10, .99, 1.09, 1.15, 3.8, 21, 17, 2.6, 1.00, true, 'Hish-Qu-Ten pack leader swings wide ceremonial scythes with commanding stability.'],
+  shorty_predator: ['rival_brawler', 5, .044, .054, .85, .13, .09, .89, 1.06, 1.11, 3.1, 18, 20, 2.1, 1.07, false, 'Compact fierce slashes overwhelm flanks quickly while leaving narrow parry windows.'],
+  skinner_predator: ['clanless_flayer', 5, .046, .056, .87, .14, .09, .91, 1.09, 1.14, 3.4, 19, 19, 2.3, 1.06, false, 'Relentless Bad Blood flaying strikes trade defensive discipline for brutal bleed pressure.'],
+  tichinde_predator: ['rebel_young_blood', 4, .052, .058, .89, .14, .09, .93, 1.06, 1.11, 3.4, 19, 19, 2.3, 1.04, false, 'Reckless spear thrusts open wide gaps in swarms at the cost of recovery frames.'],
+  predator_archie_crossover: ['riverdale_wild_hunt', 5, .046, .054, .86, .13, .09, .90, 1.05, 1.10, 3.2, 18, 19, 2.2, 1.06, false, 'Unpredictable crossover disc combos balance agile retreats with flashy finishers.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

@@ -170,6 +170,18 @@ class GameApp {
       if (pos) this.particles?.emitChrysalisAmberShock?.(pos, 22);
       this.audio?.playChrysalisShellImpact?.();
     };
+    this.bosses.onBorgiaHybridOverload = (pos) => {
+      if (pos) this.particles?.emitBorgiaCyberBurst?.(pos, 22);
+      this.audio?.playBorgiaHybridOverload?.();
+    };
+    this.bosses.onArachnoidWebPounce = (pos) => {
+      if (pos) this.particles?.emitArachnoidAcidWeb?.(pos, 20);
+      this.audio?.playArachnoidScreech?.();
+    };
+    this.bosses.onVydrachCharge = (pos) => {
+      if (pos) this.particles?.emitVydrachRiftDust?.(pos, 20);
+      this.audio?.playVydrachRoar?.();
+    };
     this.allies = new YautjaAlliesManager(this.renderer.scene, this.audio);
     this.skimmer = new YautjaSkimmer(this.renderer.scene, this.audio);
     this.marines = new ColonialMarinesManager(this.renderer.scene, this.audio);
@@ -5746,6 +5758,9 @@ class GameApp {
         else if (bType === 'super_last_hunt_boss') bossTitle = 'SUPER PREDATOR — PRÉDATEUR ULTIME (THE LAST HUNT)';
         else if (bType === 'razor_claws_boss') bossTitle = 'RAZOR CLAWS — FAUCHEUR BIOMÉCANIQUE (CAPCOM ARCADE 1994)';
         else if (bType === 'chrysalis_boss') bossTitle = 'CHRYSALIS — CUIRASSÉ DE LA RUCHE (CAPCOM ARCADE 1994)';
+        else if (bType === 'hunter_borgia_boss') bossTitle = 'HUNTER BORGIA — HYBRIDE CYBERNÉTIQUE (CONCRETE JUNGLE 2005)';
+        else if (bType === 'arachnoid_boss') bossTitle = 'ARACHNOID — CHASSEUR ACIDE (CAPCOM ARCADE 1994)';
+        else if (bType === 'vydrach_boss') bossTitle = 'VY’DRACH ALPHA — PRÉDATEUR DE LV-742 (AVP EXTINCTION 2003)';
 
         this.ui.showAnnouncement(`👑 SURGISSEMENT DU BOSS APEX : ${bossTitle} !`);
         // Shift Morale towards Hive (-25%) upon Apex Boss appearance

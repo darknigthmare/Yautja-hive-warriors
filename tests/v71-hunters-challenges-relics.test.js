@@ -29,10 +29,10 @@ import {
 
 const silentAudio = new Proxy({}, { get: () => () => {} });
 
-test('76 playable hunters preserve original 7 indices, bind to Yautja_Base, and have 76 unique Musous and 240x240 SVGs', () => {
+test('84 playable hunters preserve original 7 indices, bind to Yautja_Base, and have 84 unique Musous and 240x240 SVGs', () => {
   assert.equal(CHARACTERS_DATA.length, 7);
-  assert.equal(EXTENDED_HUNTERS_DATA.length, 69);
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 76);
+  assert.equal(EXTENDED_HUNTERS_DATA.length, 77);
+  assert.equal(PLAYABLE_HUNTERS_DATA.length, 84);
 
   for (let i = 0; i < 7; i++) {
     assert.equal(PLAYABLE_HUNTERS_DATA[i].id, CHARACTERS_DATA[i].id);
@@ -64,8 +64,8 @@ test('76 playable hunters preserve original 7 indices, bind to Yautja_Base, and 
     svgBodies.add(svg);
   }
 
-  assert.equal(musouNames.size, 76, 'Every playable hunter must have a distinct Musou');
-  assert.equal(svgBodies.size, 76, 'Every playable hunter must have a distinct 240x240 SVG portrait');
+  assert.equal(musouNames.size, 84, 'Every playable hunter must have a distinct Musou');
+  assert.equal(svgBodies.size, 84, 'Every playable hunter must have a distinct 240x240 SVG portrait');
   assert.equal(findPlayableHunter('dek_predator').id, 'dek_predator');
   assert.equal(findPlayableHunter('unknown_id').id, 'jungle_hunter');
 });
@@ -131,7 +131,7 @@ test('Hunt Difficulty scales non-strategic combat damage while strictly preservi
 });
 
 test('Boss Trophy Relics unlock by skull count, grant passive hunt bonuses, and bypass BattleSimulation', () => {
-  assert.equal(BOSS_TROPHY_RELICS.length, 18);
+  assert.equal(BOSS_TROPHY_RELICS.length, 21);
   assert.equal(isRelicUnlocked('queen_crest', 0), false);
   assert.equal(isRelicUnlocked('queen_crest', 1), true);
   assert.equal(isRelicUnlocked('empress_crown', 15), true);
@@ -153,8 +153,8 @@ test('Boss Trophy Relics unlock by skull count, grant passive hunt bonuses, and 
   simPlayer.dispose();
 });
 
-test('42 Clan Hunt Challenges reference valid hunters/maps, detect constraint violations, and credit Honor once', () => {
-  assert.equal(HUNT_CHALLENGES.length, 42);
+test('50 Clan Hunt Challenges reference valid hunters/maps, detect constraint violations, and credit Honor once', () => {
+  assert.equal(HUNT_CHALLENGES.length, 50);
   const levelIds = new Set(LEVELS_DATA.map(l => l.id));
   const hunterIds = new Set(PLAYABLE_HUNTERS_DATA.map(h => h.id));
 

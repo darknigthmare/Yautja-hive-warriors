@@ -31,7 +31,8 @@ const LEVEL_BIOME = {
   stealthy_stronghold_island: 'jungle', marvel_invasion_citadel: 'arena',
   avp_jaguar_colony_decks: 'station', last_hunt_frozen_citadel: 'snow',
   capcom_san_drad_city: 'city', lava_planet_caldera: 'arena',
-  capcom_air_base_hangar: 'station', hish_prime_hunting_rift: 'arena'
+  capcom_air_base_hangar: 'station', hish_prime_hunting_rift: 'arena',
+  borgia_tower_penthouse: 'city', capcom_power_plant: 'station', lv742_vydrach_wastes: 'plains', widow_clan_dreadnought: 'ship'
 };
 
 export const ambientBiomeFor = levelId => LEVEL_BIOME[levelId] ?? 'plains';

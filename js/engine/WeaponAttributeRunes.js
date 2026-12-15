@@ -162,6 +162,36 @@ export const WEAPON_ATTRIBUTE_RUNES = deepFreeze([
     tone: 'amber',
     summary: '+22 % dégâts de mêlée contre boss et cibles blindées avec onde de choc ambrée.',
     effects: { armoredDamageMult: 1.22 }
+  },
+  {
+    id: 'borgia_blood_catalyst',
+    name: 'CATALYSEUR HYBRIDE BORGIA',
+    shortLabel: 'CATALYSEUR',
+    iconId: 'neuro_scan',
+    cost: 6200,
+    tone: 'cyan',
+    summary: '+18 % dégâts et siphon +15 PV sur les frappes contre boss et officiers.',
+    effects: { bossDamageMult: 1.18, healOnHit: 15 }
+  },
+  {
+    id: 'widow_clan_plasma_edge',
+    name: 'TRANCHANT PLASMA DU WIDOW CLAN',
+    shortLabel: 'WIDOW CLAN',
+    iconId: 'plasma_caster',
+    cost: 5700,
+    tone: 'crimson',
+    summary: '+14 % dégâts de mêlée et régénération +8 énergie plasma par impact.',
+    effects: { meleeDamageMult: 1.14, plasmaOnHit: 8 }
+  },
+  {
+    id: 'arachnoid_acid_barbs',
+    name: 'BARBELURES ACIDES D’ARACHNOID',
+    shortLabel: 'BARBELURES',
+    iconId: 'acid_state',
+    cost: 5500,
+    tone: 'amber',
+    summary: '+16 % dégâts contre xénomorphes et corrosion continue (38 dégâts/s pendant 3 s).',
+    effects: { xenoDamageMult: 1.16, bleedDps: 38, bleedDuration: 3.0 }
   }
 ]);
 
@@ -344,6 +374,36 @@ export function applyWeaponRuneHit({
     statusApplied = 'shell_breaker';
     if (pos) particles?.emitKineticShockRing?.(pos, 14);
     audio?.playChrysalisShellImpact?.();
+  } else if (rune.id === 'borgia_blood_catalyst') {
+    const isElite = targetKind === 'boss' || Boolean(target.isOfficer);
+    if (isElite && Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.bossDamageMult - 1));
+      if (Number.isFinite(player.hp) && Number.isFinite(player.maxHp)) {
+        player.hp = Math.min(player.maxHp, player.hp + rune.effects.healOnHit);
+      }
+    }
+    statusApplied = 'borgia_catalyst';
+    if (pos) particles?.emitBorgiaCyberBurst?.(pos, 10);
+    audio?.playIonicRuneArc?.();
+  } else if (rune.id === 'widow_clan_plasma_edge') {
+    if (Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.meleeDamageMult - 1));
+    }
+    if (Number.isFinite(player.energy) && Number.isFinite(player.maxEnergy)) {
+      player.energy = Math.min(player.maxEnergy, player.energy + rune.effects.plasmaOnHit);
+    }
+    statusApplied = 'widow_plasma';
+    if (pos) particles?.emitSparks?.(pos, 10);
+    audio?.playThermalEdgeSizzle?.();
+  } else if (rune.id === 'arachnoid_acid_barbs') {
+    if (targetKind === 'xenomorph' && Number.isFinite(baseDamage) && baseDamage > 0) {
+      bonusDamage = Math.round(baseDamage * (rune.effects.xenoDamageMult - 1));
+    }
+    target._runeBleedTimer = rune.effects.bleedDuration;
+    target._runeBleedDps = rune.effects.bleedDps;
+    statusApplied = 'acid_barbs';
+    if (pos) particles?.emitArachnoidAcidWeb?.(pos, 10);
+    audio?.playAcidBurn?.();
   }
 
   return { runeId: rune.id, bonusDamage, statusApplied };

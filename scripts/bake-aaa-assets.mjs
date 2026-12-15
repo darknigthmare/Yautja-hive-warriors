@@ -595,4 +595,40 @@ bakeSprite(256, 'mothership-bridge-emblem.png', (u, v) => {
   return [clamp(orbit * 0.96 + star * 0.9), clamp(globe * 0.88 + orbit * 0.68 + star * 0.9), clamp(globe * 1.0 + orbit * 0.24 + star), alpha];
 });
 
+// 10. v73.0 Seven Yautja Rank Medallion RGBA Sprites (128x128)
+const RANK_PALETTES = [
+  ['rank-youngling.png',   [0.58, 0.64, 0.72], 1],
+  ['rank-unblooded.png',   [0.22, 0.74, 0.97], 2],
+  ['rank-young_blood.png', [0.20, 0.83, 0.60], 3],
+  ['rank-blooded.png',     [0.96, 0.62, 0.04], 4],
+  ['rank-elite.png',       [0.94, 0.27, 0.27], 5],
+  ['rank-elder.png',       [0.75, 0.52, 0.99], 6],
+  ['rank-ancient.png',     [0.98, 0.80, 0.14], 7]
+];
+for (const [fileName, rgb, tier] of RANK_PALETTES) {
+  bakeSprite(128, fileName, (u, v) => {
+    const x = (u - 0.5) * 2;
+    const y = (v - 0.5) * 2;
+    const r = Math.hypot(x, y);
+    const hex = Math.max(Math.abs(x), Math.abs(x) * 0.5 + Math.abs(y) * 0.866);
+    if (hex > 0.90) return [0, 0, 0, 0];
+    const outer = hex > 0.76 ? 1 : 0;
+    const core = hex <= 0.74 ? 1 : 0;
+    const chevrons = Math.abs(y - (Math.abs(x) * 0.62 - 0.18)) < 0.075 && Math.abs(x) < 0.48 ? 1 : 0;
+    const crown = tier >= 5 && Math.abs(y + 0.44 - Math.abs(x) * 0.55) < 0.07 && Math.abs(x) < 0.42 ? 1 : 0;
+    const pipCount = Math.min(3, Math.ceil(tier / 2.5));
+    let pip = 0;
+    for (let p = 0; p < pipCount; p++) {
+      const px = (p - (pipCount - 1) * 0.5) * 0.28;
+      if (Math.hypot(x - px, y - 0.34) < 0.08) pip = 1;
+    }
+    const bevel = 0.82 + 0.18 * (1 - r);
+    const alpha = smooth(clamp((0.90 - hex) * 26));
+    if (outer || chevrons || crown || pip) {
+      return [clamp(rgb[0] * bevel + (pip ? 0.25 : 0)), clamp(rgb[1] * bevel + (pip ? 0.25 : 0)), clamp(rgb[2] * bevel + (pip ? 0.25 : 0)), alpha];
+    }
+    return core ? [0.06, 0.09, 0.13, alpha * 0.94] : [0, 0, 0, 0];
+  });
+}
+
 console.log('Baked AAA PBR textures and transparent RGBA UI sprites successfully.');

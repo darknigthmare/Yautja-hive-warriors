@@ -5445,3 +5445,21 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
   background-size: cover;
   background-position: center;
 }
+
+.aaa-rank-medallion {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  vertical-align: middle;
+  filter: drop-shadow(0 0 6px rgba(232, 188, 98, 0.45));
+  flex-shrink: 0;
+}
+
+.forge-icon svg,
+.wheel-slice-icon svg,
+.bridge-icon svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+  margin: 0 auto;
+}

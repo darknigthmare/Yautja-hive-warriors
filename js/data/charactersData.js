@@ -847,6 +847,86 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1240, maxHp: 1240, moveSpeed: 17.8, meleeDamage: 170, plasmaDamage: 300, plasmaEnergyCost: 16 },
     weapons: { uniqueAbility: 'Musou: Salve Biomécanique Spiked Tail' },
     colors: { skin: 0x546670, armor: 0x1d2b3a, mask: 0x38bdf8, plasma: 0x0ea5e9, dreads: 0x0b121a }
+  },
+  {
+    id: 'extinction_hunter_predator',
+    name: 'HUNTER (AVP EXTINCTION)',
+    classTag: 'TIREUR D’ÉLITE LV-742',
+    icon: 'hunter_extinction_ranged',
+    lore: 'Unité Hunter d’Aliens versus Predator: Extinction (2003), spécialisée dans la détection multi-spectrale et l’appui plasma à longue distance.',
+    stats: { hp: 1180, maxHp: 1180, moveSpeed: 18.2, meleeDamage: 164, plasmaDamage: 295, plasmaEnergyCost: 14 },
+    weapons: { uniqueAbility: 'Musou: Tir de Précision LV-742' },
+    colors: { skin: 0x5c6e68, armor: 0x183036, mask: 0x22d3ee, plasma: 0x06b6d4, dreads: 0x0b161a }
+  },
+  {
+    id: 'hashori_predator',
+    name: 'HASHORI (WIDOW CLAN · RAGE WAR)',
+    classTag: 'GUERRIÈRE DU WIDOW CLAN',
+    icon: 'hunter_hashori_widow',
+    lore: 'Guerrière Yautja du Widow Clan dans la trilogie The Rage War, redoutable duelliste au katana engagée contre la Rage et les essaims hybrides.',
+    stats: { hp: 1200, maxHp: 1200, moveSpeed: 19.2, meleeDamage: 174, plasmaDamage: 280, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Danse de la Veuve (Widow Clan)' },
+    colors: { skin: 0x6e545c, armor: 0x3b1224, mask: 0xf43f5e, plasma: 0xfb7185, dreads: 0x17060d }
+  },
+  {
+    id: 'renegade_predator',
+    name: 'RENEGADE (KENNER / NECA)',
+    classTag: 'DISSIDENT CUIRASSÉ',
+    icon: 'hunter_renegade_neca',
+    lore: 'Prédateur dissident de l’hommage Kenner/NECA à la cuirasse bronze-carbone et au bio-masque nervuré, armé d’un Combistick et d’un Smart-Disc.',
+    stats: { hp: 1260, maxHp: 1260, moveSpeed: 17.6, meleeDamage: 172, plasmaDamage: 285, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Assaut Dissident du Renégat' },
+    colors: { skin: 0x6e5c48, armor: 0x3d2414, mask: 0xf97316, plasma: 0xfb923c, dreads: 0x170c06 }
+  },
+  {
+    id: 'shesh_kuk_predator',
+    name: 'SHESH-KUK (HISH-QU-TEN)',
+    classTag: 'CHEF D’EXPÉDITION HISH',
+    icon: 'hunter_shesh_kuk',
+    lore: 'Chef de chasse Hish-Qu-Ten de Forever Midnight : stature imposante, faucille rituelle et maîtrise des terrains nocturnes extrêmes.',
+    stats: { hp: 1320, maxHp: 1320, moveSpeed: 16.8, meleeDamage: 178, plasmaDamage: 285, plasmaEnergyCost: 17 },
+    weapons: { uniqueAbility: 'Musou: Fureur de la Glande Hish-Qu-Ten' },
+    colors: { skin: 0x66494e, armor: 0x33141f, mask: 0xe11d48, plasma: 0xf43f5e, dreads: 0x14060b }
+  },
+  {
+    id: 'shorty_predator',
+    name: 'SHORTY / LAR’NIX’VA (AVP WAR)',
+    classTag: 'RIVAL DE MACHIKO',
+    icon: 'hunter_shorty_war',
+    lore: 'Jeune chasseur impétueux du clan de Top-Knot dans AVP: War et Hunter’s Planet, vif au corps-à-corps et rival farouche de Machiko Noguchi.',
+    stats: { hp: 1140, maxHp: 1140, moveSpeed: 19.0, meleeDamage: 168, plasmaDamage: 270, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Tourbillon Impétueux de Shorty' },
+    colors: { skin: 0x70674c, armor: 0x363119, mask: 0xfacc15, plasma: 0xfde047, dreads: 0x171408 }
+  },
+  {
+    id: 'skinner_predator',
+    name: 'SKINNER (MARVEL · BAD BLOOD)',
+    classTag: 'ÉCORCHEUR SANS CLAN',
+    icon: 'hunter_skinner_marvel',
+    lore: 'Bad Blood solitaire de Predator vs. Spider-Man, chasseur sans clan ni honneur maniant faucille et hache lourde dans des embuscades brutales.',
+    stats: { hp: 1240, maxHp: 1240, moveSpeed: 18.4, meleeDamage: 178, plasmaDamage: 275, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Écorchage Sanglant de Skinner' },
+    colors: { skin: 0x5c4242, armor: 0x2b1010, mask: 0xdc2626, plasma: 0xef4444, dreads: 0x120505 }
+  },
+  {
+    id: 'tichinde_predator',
+    name: 'TICHINDE (AVP PREY · MACHIKO)',
+    classTag: 'JEUNE SANG REBELLE',
+    icon: 'hunter_tichinde_prey',
+    lore: 'Chasseur rebelle du roman AVP: Prey (cycle Machiko), dont la désobéissance précipite la chute de l’expédition sur Ryushi.',
+    stats: { hp: 1180, maxHp: 1180, moveSpeed: 18.2, meleeDamage: 168, plasmaDamage: 275, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Charge Rebelle de Tichinde' },
+    colors: { skin: 0x61576e, armor: 0x2a1c3d, mask: 0xa855f7, plasma: 0xc084fc, dreads: 0x110a1a }
+  },
+  {
+    id: 'predator_archie_crossover',
+    name: 'CHASSEUR DE RIVERDALE (ARCHIE VS PREDATOR)',
+    classTag: 'TRAQUEUR CROSSOVER',
+    icon: 'hunter_archie_crossover',
+    lore: 'Incarnation crossover d’Archie vs. Predator (Dark Horse), adaptant l’arsenal classique Yautja à une traque décalée hors continuité principale.',
+    stats: { hp: 1160, maxHp: 1160, moveSpeed: 18.6, meleeDamage: 166, plasmaDamage: 280, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Chasse Pop de Riverdale' },
+    colors: { skin: 0x626c75, armor: 0x1e2e42, mask: 0x38bdf8, plasma: 0x0ea5e9, dreads: 0x0c141f }
   }
 ];
 

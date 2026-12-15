@@ -454,6 +454,17 @@ export function buildHunterModel(owner) {
     if (id === 'ghost_predator' || id === 'spiked_tail_predator') {
       add(head, plateGeometry([[-0.035, 0], [0.035, 0], [0.024, 0.16], [-0.024, 0.16]], 0.026, 0.005), metal, [0, 0.155, 0.05], [1, 1, 1], [-0.22, 0, 0]);
     }
+    if (id === 'extinction_hunter_predator' || id === 'predator_archie_crossover') {
+      add(head, round(0.13, 0.042, 0.03, 0.008), light, [0, 0.06, 0.20]);
+    }
+    if (id === 'hashori_predator' || id === 'renegade_predator' || id === 'tichinde_predator') {
+      add(head, plateGeometry([[-0.14, 0.02], [0, 0.10], [0.14, 0.02], [0.09, -0.02], [-0.09, -0.02]], 0.015, 0.004), metal, [0, 0.135, 0.19]);
+    }
+    if (id === 'shesh_kuk_predator' || id === 'shorty_predator' || id === 'skinner_predator') {
+      for (const side of [-1, 1]) {
+        add(head, taperedSweep([[side * 0.11, -0.13, 0.17], [side * 0.16, -0.19, 0.25], [side * 0.13, -0.25, 0.29]], [0.024, 0.018, 0.004], { longitudinal: 12, radial: 8 }), bone);
+      }
+    }
     maskFront.dispose();
   }
   for (let i = 0; i < 24; i++) {

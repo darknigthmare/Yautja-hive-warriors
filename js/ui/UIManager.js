@@ -11,6 +11,7 @@ import {
   getHunterIllustration,
   getBiomeIllustration,
   getDedicatedTacticalIcon,
+  getYautjaRankBadgeUrl,
   renderAaaHunterVisual,
   renderAaaBiomeVisual
 } from './ModernAaaVisualAssets.js';
@@ -31,7 +32,7 @@ import { debriefConsequences, combatReadabilityState } from './TacticalPresentat
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
 
 const bossDisplayNames = {
-  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT',stone_heart_boss:'STONE HEART — COLOSSE CYBERNÉTIQUE',predator_king_boss:'PREDATOR KING — SOUVERAIN DE L’INVASION',super_last_hunt_boss:'SUPER PREDATOR — PRÉDATEUR ULTIME',razor_claws_boss:'RAZOR CLAWS — FAUCHEUR BIOMÉCANIQUE',chrysalis_boss:'CHRYSALIS — CUIRASSÉ DE LA RUCHE'
+  xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT',stone_heart_boss:'STONE HEART — COLOSSE CYBERNÉTIQUE',predator_king_boss:'PREDATOR KING — SOUVERAIN DE L’INVASION',super_last_hunt_boss:'SUPER PREDATOR — PRÉDATEUR ULTIME',razor_claws_boss:'RAZOR CLAWS — FAUCHEUR BIOMÉCANIQUE',chrysalis_boss:'CHRYSALIS — CUIRASSÉ DE LA RUCHE',hunter_borgia_boss:'HUNTER BORGIA — HYBRIDE CYBERNÉTIQUE',arachnoid_boss:'ARACHNOID — CHASSEUR ACIDE',vydrach_boss:'VY’DRACH ALPHA — PRÉDATEUR DE LV-742'
 };
 export const bossHUDLabel = boss => boss?.profileName ?? bossDisplayNames[boss?.type] ?? 'ADVERSAIRE';
 
@@ -180,7 +181,12 @@ export class UIManager {
     const skulls = this.trophyStats?.skullsCollected ?? 0;
     const bossCount = Object.keys(BOSS_REGISTRY).length;
     const rankSegment = standing ? `${standing.rankLabel} (NV.${standing.hunterLevel}) · ${skulls} CRÂNES · ` : '';
-    bar.textContent = `${rankSegment}${PLAYABLE_HUNTERS_DATA.length} CHASSEURS · ${LEVELS_DATA.length} TERRAINS · ${bossCount} BOSS · ${HUNT_CHALLENGES.length} ÉPREUVES`;
+    const line = `${rankSegment}${PLAYABLE_HUNTERS_DATA.length} CHASSEURS · ${LEVELS_DATA.length} TERRAINS · ${bossCount} BOSS · ${HUNT_CHALLENGES.length} ÉPREUVES`;
+    const medal = document.getElementById?.('menu-rank-medallion');
+    if (medal && standing) medal.src = getYautjaRankBadgeUrl(standing.rankId);
+    const textEl = document.getElementById?.('menu-aaa-telemetry-text');
+    if (textEl) textEl.textContent = line;
+    else bar.textContent = line;
   }
 
   initHudAndForgeIcons() {
@@ -333,7 +339,7 @@ export class UIManager {
   _hunterFilterBucket(char) {
     const src = `${char?.reference?.continuity ?? char?.reference?.sourceWork ?? ''} ${char?.name ?? ''} ${char?.classTag ?? ''}`.toLowerCase();
     if (/hunting grounds|concrete jungle|avp\s*\(?2010\)?|aliens vs\. predator \(2010\)|bg-386|avp2|2001|extinction|primal hunt|capcom|arcade|game boy|atari|jaguar|mortal kombat|mkx/.test(src)) return 'game';
-    if (/dark horse|comic|omnibus|kenner|neca|bad blood|fire and stone|life and death|deadliest of the species|1989|1718/.test(src)) return 'comic';
+    if (/dark horse|comic|omnibus|kenner|neca|bad blood|fire and stone|life and death|deadliest of the species|rage war|forever midnight|marvel|archie|widow clan|machiko|1989|1718/.test(src)) return 'comic';
     return 'film';
   }
 
@@ -506,7 +512,15 @@ export class UIManager {
       cracked_tusk_predator: 'combistick',
       ghost_predator: 'katana',
       scavage_predator: 'alpha_sickle',
-      spiked_tail_predator: 'combistick'
+      spiked_tail_predator: 'combistick',
+      extinction_hunter_predator: 'wristblades',
+      hashori_predator: 'katana',
+      renegade_predator: 'combistick',
+      shesh_kuk_predator: 'alpha_sickle',
+      shorty_predator: 'wristblades',
+      skinner_predator: 'alpha_sickle',
+      tichinde_predator: 'combistick',
+      predator_archie_crossover: 'wristblades'
     })[char.id] || 'wristblades';
     const specialId = ({
       feral_predator: 'crossbow',
@@ -592,7 +606,15 @@ export class UIManager {
       cracked_tusk_predator: 'smart_disc',
       ghost_predator: 'cloak_state',
       scavage_predator: 'viking_axe',
-      spiked_tail_predator: 'plasma_caster'
+      spiked_tail_predator: 'plasma_caster',
+      extinction_hunter_predator: 'compound_bow',
+      hashori_predator: 'shuriken',
+      renegade_predator: 'smart_disc',
+      shesh_kuk_predator: 'combistick',
+      shorty_predator: 'smart_disc',
+      skinner_predator: 'viking_axe',
+      tichinde_predator: 'smart_disc',
+      predator_archie_crossover: 'smart_disc'
     })[char.id] || 'honor_code';
 
     const primaryEl = document.getElementById('char-weapon-primary');
