@@ -1,7 +1,8 @@
 /* Orbital insertion is one simulation-clock sequence, including the handoff to play. */
 import * as THREE from 'three';
 import { createDropPodModel } from '../graphics/SupportModels.js';
-import { createScoutShipModel, createBeamModel } from '../graphics/InsertionVariants.js';
+import { createInsertionCraftModel } from '../graphics/InsertionVariants.js';
+import { ALL_INSERTION_ENTRY_IDS, isPodEntry } from '../data/CanonicalInsertions.js';
 import { disposeObject } from '../engine/SceneResources.js';
 
 export const INSERTION_TIMING = Object.freeze({ descending: 1.1, settling: 0.4, opening: 1.45, exiting: 1.8, linger: 20, fade: 1 });
@@ -45,14 +46,15 @@ export class DropPodEntrance {
     return range ? clamp((this.elapsed - range[0]) / (range[1] - range[0])) : this.phase === 'complete' ? 1 : 0;
   }
 
-  /** entry: 'pod' (AVP 2004 drop pod), 'scout' (Wolf's ship, Requiem) or 'beam' (2004 mothership).
+  /** entry: canonical pods ('pod', 'jungle_pod', 'fugitive_pod'), canonical ships
+   * ('scout', 'prey_ship', 'lost_tribe_ship', 'super_predator_ship'), or legacy 'beam'.
    * cinematic: effects and the cloaked exit; off, the sequence is the plain gameplay one. */
   triggerDrop(targetPos, onComplete, { players = [], rotationY = 0, entry = 'pod', biome = 'plains', cinematic = false } = {}) {
     this.clear();
-    this.entry = ['pod', 'scout', 'beam'].includes(entry) ? entry : 'pod';
+    this.entry = ALL_INSERTION_ENTRY_IDS.includes(entry) ? entry : 'pod';
     this.cinematic = Boolean(cinematic) && Boolean(this.effects);
     if (this.cinematic) this.effects.begin();
-    const factory = this.entry === 'scout' ? createScoutShipModel : this.entry === 'beam' ? createBeamModel : this.modelFactory;
+    const factory = () => createInsertionCraftModel(this.entry, this.modelFactory);
     const actors = [...new Set(players.filter(player => player?.mesh && player?.position))];
     const firstPosition = actors[0]?.position.clone() ?? targetPos.clone();
     const heading = Number.isFinite(rotationY) ? rotationY : 0;
@@ -73,10 +75,10 @@ export class DropPodEntrance {
       }
       origins.push(targetPosition);
       const model = factory();
-      model.group.position.copy(targetPosition).addScaledVector(UP, model.anchored ? 0 : 60);
+      model.group.position.copy(targetPosition).addScaledVector(UP, model.anchored ? 0 : model.flightApproach ? 34 : 60);
       model.group.rotation.y = heading;
       this.scene.add(model.group);
-      const record = { model, group: model.group, player, targetPosition, heading, sparkBudget: 0,
+      const record = { index, model, group: model.group, player, targetPosition, heading, sparkBudget: 0, hunterLanded: false,
         seatPosition: localPosition(model.seatPosition, [0, 0, 0]), exitPosition: localPosition(model.exitPosition, [0, 0, 4.2]),
         owned: Boolean(player), materials: new Map() };
       if (player) {
@@ -188,14 +190,37 @@ export class DropPodEntrance {
     this.openingProgress = smooth((t - SETTLE_END) / INSERTION_TIMING.opening);
     for (const record of this.pods) {
       const fall = clamp(t / DESCENT_END);
+      const isShip = Boolean(record.model.flightApproach);
       record.group.position.copy(record.targetPosition);
-      // Constant approach followed by a short braking curve, ending exactly at the floor.
-      // The mothership's beam does not fall: it is light from the sky.
-      if (t < DESCENT_END && !record.model.anchored) record.group.position.y += 60 * Math.pow(1 - fall, 1.25);
-      if (this.phase === 'settling') {
-        const settle = (t - DESCENT_END) / INSERTION_TIMING.settling;
-        record.group.rotation.z = Math.sin(settle * Math.PI * 4) * 0.018 * (1 - settle);
-      } else record.group.rotation.z = 0;
+      record.group.rotation.set(0, record.heading, 0);
+      if (isShip) {
+        if (t < DESCENT_END) {
+          // Angled atmospheric flight approach along heading, pitching down then flaring into hover.
+          const remain = Math.pow(1 - fall, 1.35);
+          const approachOffset = new THREE.Vector3(0, 34 * remain, -62 * remain).applyAxisAngle(UP, record.heading);
+          record.group.position.add(approachOffset);
+          record.group.rotation.x = 0.22 * remain - 0.14 * Math.sin(fall * Math.PI);
+          record.group.rotation.z = Math.sin(fall * Math.PI) * 0.14 * (record.index % 2 ? -1 : 1);
+        } else if (record.model.visual && Number.isFinite(record.model.hoverHeight)) {
+          record.model.visual.position.y = record.model.hoverHeight + Math.sin((t - DESCENT_END) * 3.6) * 0.12;
+        }
+        record.model.setHoverState?.(t, this.phase === 'descending' ? 0.9 : 0.25);
+        if (record.model.cloaksOnTransit) {
+          const decloakProgress = clamp(t / SETTLE_END);
+          record.model.setCloakShimmer?.(0.86 * (1 - smooth(decloakProgress)));
+        }
+      } else {
+        // Constant approach followed by a short braking curve, ending exactly at the floor.
+        // The mothership's beam does not fall: it is light from the sky.
+        if (t < DESCENT_END && !record.model.anchored) {
+          record.group.position.y += 60 * Math.pow(1 - fall, 1.25);
+          if (this.cinematic && isPodEntry(this.entry)) record.group.rotation.x = 0.16 * (1 - fall);
+        }
+        if (this.phase === 'settling') {
+          const settle = (t - DESCENT_END) / INSERTION_TIMING.settling;
+          record.group.rotation.z = Math.sin(settle * Math.PI * 4) * 0.018 * (1 - settle);
+        }
+      }
       const setOpening = record.model.updateOpening ?? record.model.setOpening;
       setOpening?.call(record.model, this.openingProgress);
       if (this.cinematic) this.effects.update(record, { phase: this.phase, fall, opening: this.openingProgress, delta, sinceImpact: Math.max(0, t - DESCENT_END) });
@@ -206,7 +231,37 @@ export class DropPodEntrance {
       }
       if (!record.player || !record.owned) continue;
       const exitProgress = clamp((t - OPEN_END) / INSERTION_TIMING.exiting);
-      const local = record.seatPosition.clone().lerp(record.exitPosition, smooth(exitProgress));
+      let local;
+      let groundedStride = t >= OPEN_END && t < SEQUENCE_END;
+      let strideProgress = exitProgress;
+      if (isShip && record.seatPosition.y > 0.5 && t >= OPEN_END) {
+        // Two-stage Predator drop from hovering ventral bay: ballistic drop to Y=0, then grounded stride.
+        const DROP_SPLIT = 0.36;
+        const landZ = record.seatPosition.z + 0.75;
+        if (exitProgress < DROP_SPLIT) {
+          const dropT = exitProgress / DROP_SPLIT;
+          local = new THREE.Vector3(
+            record.seatPosition.x,
+            THREE.MathUtils.lerp(record.seatPosition.y, 0, dropT * dropT),
+            THREE.MathUtils.lerp(record.seatPosition.z, landZ, dropT)
+          );
+          groundedStride = false;
+        } else {
+          if (!record.hunterLanded) {
+            record.hunterLanded = true;
+            if (this.cinematic) this.effects?.hunterTouchdown?.(record, this._worldPoint(record, new THREE.Vector3(record.seatPosition.x, 0, landZ)));
+          }
+          const walkT = (exitProgress - DROP_SPLIT) / (1 - DROP_SPLIT);
+          strideProgress = walkT;
+          local = new THREE.Vector3(
+            THREE.MathUtils.lerp(record.seatPosition.x, record.exitPosition.x, smooth(walkT)),
+            0,
+            THREE.MathUtils.lerp(landZ, record.exitPosition.z, smooth(walkT))
+          );
+        }
+      } else {
+        local = record.seatPosition.clone().lerp(record.exitPosition, smooth(exitProgress));
+      }
       record.player.position.copy(this._worldPoint(record, local));
       record.player.mesh.position.copy(record.player.position);
       record.player.rotationY = record.heading;
@@ -222,7 +277,7 @@ export class DropPodEntrance {
       if (record.cloaked && t >= SEQUENCE_END - .3 && record.player.isCloaked) {
         record.player.toggleCloak(); record.cloaked = false; this.effects?.decloak(record.player.position);
       }
-      this._animatePlayer(record, t >= OPEN_END && t < SEQUENCE_END, exitProgress, delta);
+      this._animatePlayer(record, groundedStride, strideProgress, delta);
     }
   }
 

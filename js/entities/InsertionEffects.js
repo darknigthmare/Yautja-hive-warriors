@@ -9,10 +9,18 @@
  * - exit: the beam variant's blue flash, and a crackle when the hunter decloaks. */
 import * as THREE from 'three';
 import { disposeObject } from '../engine/SceneResources.js';
+import { isPodEntry, isShipEntry } from '../data/CanonicalInsertions.js';
 
 export const IMPACT_DUST = Object.freeze({
   snow: 0xe9f0f6, jungle: 0x6e5c40, plains: 0x8a7656, rain: 0x4d4a3a, city: 0x7a7e84,
-  station: 0xffb060, hive: 0x47613f, arena: 0x8f7d62, ship: 0x6a6a6a
+  station: 0xffb060, hive: 0x47613f, arena: 0x8f7d62, ship: 0x6a6a6a, desert: 0xc29b61
+});
+
+const SHIP_SPOTLIGHT_COLORS = Object.freeze({
+  scout: 0xffaa44,
+  prey_ship: 0x38bdf8,
+  lost_tribe_ship: 0xff8c1a,
+  super_predator_ship: 0xef4444
 });
 
 const glowTexture = (() => {
@@ -48,12 +56,14 @@ export class InsertionEffects {
     this.root = null; this.records = new Map(); this.bursts = [];
   }
 
-  begin() { this.clear(); this.root = new THREE.Group(); this.root.name = 'insertion-effects'; this.scene.add(this.root); }
+  begin() { this.clear(); this._shaken = false; this.root = new THREE.Group(); this.root.name = 'insertion-effects'; this.scene.add(this.root); }
 
   /** Called once per vehicle at the start of the drop. */
   attach(record, { entry = 'pod', biome = 'plains' } = {}) {
     if (!this.root) this.begin();
-    const state = { entry, biome, heat: [], indicators: [], steam: null, trail: null, locks: 0, cooled: 0 };
+    const isShip = isShipEntry(entry);
+    const isPod = isPodEntry(entry);
+    const state = { entry, isShip, isPod, biome, heat: [], indicators: [], steam: null, trail: null, bayRing: null, locks: 0, cooled: 0 };
     record.group.traverse(node => {
       for (const material of node.isMesh ? (Array.isArray(node.material) ? node.material : [node.material]) : []) {
         if (/armor/.test(material.name) && !state.heat.includes(material)) state.heat.push(material);
@@ -62,16 +72,31 @@ export class InsertionEffects {
     });
     for (const material of state.heat) { material.emissive?.set?.(0xc0300a); material.emissiveIntensity = 0; }
     if (entry !== 'beam') {
-      // Two nested cones above the falling vehicle: a white-hot core in an orange sheath.
+      // Two nested cones behind/above the arriving craft: a white-hot core in an orange/cyan sheath.
       const trail = new THREE.Group(); trail.name = 'entry-trail';
-      for (const [radius, length, color, opacity] of [[.95, 46, 0xff6a1a, .22], [.32, 38, 0xffc890, .4]]) {
+      const outerColor = entry === 'prey_ship' ? 0x38bdf8 : entry === 'super_predator_ship' ? 0xff4518 : 0xff6a1a;
+      const innerColor = entry === 'prey_ship' ? 0xcffafe : 0xffc890;
+      for (const [radius, length, color, opacity] of [[isShip ? 1.15 : 0.95, isShip ? 36 : 46, outerColor, 0.24], [0.34, isShip ? 28 : 38, innerColor, 0.42]]) {
         const cone = new THREE.ConeGeometry(radius, length, 20, 1, true); cone.translate(0, length / 2, 0);
         trail.add(new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })));
       }
       this.root.add(trail); state.trail = trail;
     }
+    if (isShip) {
+      // Ground drop-zone illumination ring beneath the hovering ship's ventral bay
+      const ringColor = SHIP_SPOTLIGHT_COLORS[entry] ?? 0xffaa44;
+      const bayRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.1, 3.2, 48),
+        new THREE.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })
+      );
+      bayRing.rotation.x = -Math.PI / 2;
+      bayRing.position.copy(record.targetPosition).add(new THREE.Vector3(0, 0.09, 0));
+      bayRing.name = 'ship-drop-zone-ring';
+      this.root.add(bayRing);
+      state.bayRing = bayRing;
+    }
     this.records.set(record, state);
-    if (record === [...this.records.keys()][0]) this._sound(entry === 'beam' ? 'beam' : 'boom');
+    if (record === [...this.records.keys()][0]) this._sound(entry === 'beam' ? 'beam' : isShip ? 'shipHum' : 'boom');
   }
 
   /** Per frame, with the vehicle's phase and the sequence clock. */
@@ -81,45 +106,77 @@ export class InsertionEffects {
       const falling = phase === 'descending';
       state.trail.visible = falling;
       if (falling) {
-        const top = record.group.position.clone(); top.y += record.model.entry === 'scout' ? 8.6 + 1.2 : 6.8;
-        state.trail.position.copy(top); state.trail.scale.set(1, .3 + (1 - fall) * .9, 1);
-        state.trail.children.forEach((cone, i) => { cone.material.opacity = (i ? .4 : .22) * (.4 + (1 - fall) * .6); });
+        const top = record.group.position.clone();
+        if (state.isShip) {
+          const hoverY = record.model.hoverHeight ?? 8.6;
+          top.y += hoverY + 0.5;
+          state.trail.position.copy(top);
+          state.trail.rotation.set(-Math.PI * 0.34, record.heading ?? 0, 0);
+        } else {
+          top.y += 6.8;
+          state.trail.position.copy(top);
+          state.trail.rotation.set(0, 0, 0);
+        }
+        state.trail.scale.set(1, 0.3 + (1 - fall) * 0.9, 1);
+        state.trail.children.forEach((cone, i) => { cone.material.opacity = (i ? 0.42 : 0.24) * (0.4 + (1 - fall) * 0.6); });
       }
     }
-    // The hull glows during the descent, then cools in a few seconds.
-    // A dull red heat on the dark hull, strongest high up, gone a second after touchdown.
-    const heat = phase === 'descending' ? .08 + (1 - fall) * .3 : Math.max(0, 1 - sinceImpact / 1.2) * .12;
-    for (const material of state.heat) material.emissiveIntensity = (this.reducedFlashes() ? .4 : 1) * heat * (state.entry === 'beam' ? 0 : 1);
-    if (record.model.setPower) record.model.setPower(phase === 'descending' ? .35 + fall * .65 : phase === 'complete' ? 0 : 1);
+    if (state.bayRing) {
+      const activeBay = phase === 'settling' || phase === 'opening' || phase === 'exiting';
+      state.bayRing.visible = activeBay;
+      if (activeBay) {
+        const pulse = 0.24 + opening * 0.32 + Math.sin(sinceImpact * 8) * 0.05;
+        state.bayRing.material.opacity = (this.reducedFlashes() ? 0.45 : 1) * pulse;
+        state.bayRing.scale.setScalar(0.75 + opening * 0.35);
+      }
+    }
+    // The hull glows during the descent, then cools in a few seconds (skipped for cloaked ships in stealth).
+    const heat = phase === 'descending' ? 0.08 + (1 - fall) * 0.3 : Math.max(0, 1 - sinceImpact / 1.2) * 0.12;
+    const heatScale = (this.reducedFlashes() ? 0.4 : 1) * (state.entry === 'beam' || record.model.cloaksOnTransit ? 0 : 1);
+    for (const material of state.heat) material.emissiveIntensity = heatScale * heat;
+    if (record.model.setPower) record.model.setPower(phase === 'descending' ? 0.35 + fall * 0.65 : phase === 'complete' ? 0 : 1);
     if (phase === 'opening') {
-      // Three locks release one after another, with a blinking red indicator.
+      // Three locks release one after another, with a blinking indicator.
       const stage = Math.min(3, Math.floor(opening * 4.2));
       while (state.locks < stage) { state.locks++; this._sound('lock'); }
-      const blink = Math.sin(performance.now() / 70) > 0 ? 1.2 : .25;
+      const blink = Math.sin(performance.now() / 70) > 0 ? 1.2 : 0.25;
       for (const material of state.indicators) material.emissiveIntensity = blink;
-      if (!state.steam && state.entry === 'pod') state.steam = this._steam(record);
-    } else for (const material of state.indicators) if (phase !== 'descending') material.emissiveIntensity = .5;
+      if (!state.steam && state.isPod) state.steam = this._steam(record);
+    } else for (const material of state.indicators) if (phase !== 'descending') material.emissiveIntensity = 0.5;
     if (state.steam) this._updatePoints(state.steam, delta, record);
   }
 
-  /** Touchdown: crater, shockwave, dust, debris and a shake. The beam flashes instead. */
+  /** Touchdown: crater, shockwave, dust, debris and a shake for pods; thruster downwash burst for ships. */
   impact(record) {
     const state = this.records.get(record); if (!state || state.impacted) return; state.impacted = true;
     const at = record.targetPosition.clone(), color = IMPACT_DUST[state.biome] ?? IMPACT_DUST.plains;
-    if (state.entry === 'pod') {
+    if (state.isPod) {
       // A scorched ring around the pod: darkest just outside the hull, fading by 4.6 m.
-      const crater = new THREE.Mesh(new THREE.RingGeometry(1.6, 4.6, 48), new THREE.MeshBasicMaterial({ color: 0x0d0b09, alphaMap: scorchTexture(), transparent: true, opacity: .85, depthWrite: false }));
-      crater.rotation.x = -Math.PI / 2; crater.position.copy(at).add(new THREE.Vector3(0, .12, 0)); crater.renderOrder = 2; crater.name = 'impact-crater'; this.root.add(crater);
+      const crater = new THREE.Mesh(new THREE.RingGeometry(1.6, 4.6, 48), new THREE.MeshBasicMaterial({ color: 0x0d0b09, alphaMap: scorchTexture(), transparent: true, opacity: 0.85, depthWrite: false }));
+      crater.rotation.x = -Math.PI / 2; crater.position.copy(at).add(new THREE.Vector3(0, 0.12, 0)); crater.renderOrder = 2; crater.name = 'impact-crater'; this.root.add(crater);
     }
-    if (state.entry !== 'scout') {
-      const wave = new THREE.Mesh(new THREE.RingGeometry(.92, 1.08, 64), new THREE.MeshBasicMaterial({ color: state.entry === 'beam' ? 0x8fdcff : 0xffd2a0, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
-      wave.rotation.x = -Math.PI / 2; wave.position.copy(at).add(new THREE.Vector3(0, .25, 0)); wave.renderOrder = 3; wave.name = 'impact-shockwave'; this.root.add(wave);
-      this.bursts.push({ kind: 'wave', mesh: wave, life: 0, max: .9 });
+    if (!state.isShip) {
+      const wave = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.08, 64), new THREE.MeshBasicMaterial({ color: state.entry === 'beam' ? 0x8fdcff : 0xffd2a0, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      wave.rotation.x = -Math.PI / 2; wave.position.copy(at).add(new THREE.Vector3(0, 0.25, 0)); wave.renderOrder = 3; wave.name = 'impact-shockwave'; this.root.add(wave);
+      this.bursts.push({ kind: 'wave', mesh: wave, life: 0, max: 0.9 });
     }
-    this.bursts.push({ kind: 'points', ...this._dust(at, color, state.entry === 'scout' ? 120 : 220, state.entry === 'scout' ? 9 : 14), life: 0, max: 2.4 });
-    if (state.entry === 'pod') this.bursts.push({ kind: 'debris', ...this._debris(at, color), life: 0, max: 2 });
-    this._sound(state.entry === 'beam' ? 'flash' : 'impact');
-    this.onShake?.(state.entry === 'pod' ? 1.1 : .5, state.entry === 'pod' ? .55 : .35);
+    this.bursts.push({ kind: 'points', ...this._dust(at, color, state.isShip ? 150 : 220, state.isShip ? 10.5 : 14), life: 0, max: 2.4 });
+    if (state.isPod) this.bursts.push({ kind: 'debris', ...this._debris(at, color), life: 0, max: 2 });
+    this._sound(state.entry === 'beam' ? 'flash' : state.isShip ? 'shipHover' : 'impact');
+    if (!this._shaken) {
+      this._shaken = true;
+      this.onShake?.(state.isPod ? 1.1 : 0.5, state.isPod ? 0.55 : 0.35);
+    }
+  }
+
+  /** Radial ground dust burst & boot thud when the hunter drops from a hovering ship bay. */
+  hunterTouchdown(record, landingPos) {
+    if (!this.root) return;
+    const state = this.records.get(record);
+    const color = IMPACT_DUST[state?.biome] ?? IMPACT_DUST.plains;
+    const at = (landingPos ?? record.targetPosition).clone();
+    this.bursts.push({ kind: 'points', ...this._dust(at, color, 80, 6.5, { gravity: 9, size: 0.36 }), life: 0, max: 1.2 });
+    this._sound('hunterLand');
   }
 
   /** A short blue-white crackle where the hunter drops the cloak. */
@@ -214,6 +271,9 @@ export class InsertionEffects {
       osc.connect(g); g.connect(out); osc.start(at); osc.stop(at + duration + .05);
     };
     if (kind === 'boom') { tone(70, 24, 1.4, .45); noise(1.2, 'lowpass', 260, .35); noise(.9, 'bandpass', 900, .08, now + .05); }
+    else if (kind === 'shipHum') { tone(95, 42, 1.5, .36, 'sawtooth'); tone(190, 84, 1.4, .14, 'triangle'); noise(1.1, 'bandpass', 420, .2); }
+    else if (kind === 'shipHover') { tone(58, 46, 1.2, .32, 'triangle'); noise(0.9, 'lowpass', 320, .28); }
+    else if (kind === 'hunterLand') { tone(68, 28, .28, .4); noise(.24, 'lowpass', 420, .3); }
     else if (kind === 'impact') { tone(55, 22, .9, .5); noise(.8, 'lowpass', 500, .4); }
     else if (kind === 'lock') { noise(.08, 'bandpass', 2200, .25); tone(320, 180, .12, .18, 'square'); }
     else if (kind === 'beam') { tone(140, 220, 2.4, .12, 'sawtooth'); tone(880, 1320, 2.4, .04); }

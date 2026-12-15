@@ -30,6 +30,7 @@ import {
 import { hiveCoordinationFeedback } from './OperationPanel.js';
 import { debriefConsequences, combatReadabilityState } from './TacticalPresentation.js';
 import { operationMapFrontEntries, renderOperationFrontLegend, drawOperationFrontLabel } from './OperationMapLabels.js';
+import { readInsertionPreference, writeInsertionPreference } from '../data/CanonicalInsertions.js';
 
 const bossDisplayNames = {
   xenomorph_queen:'REINE XÉNOMORPHE',fiorina_runner:'RUNNER DE FIORINA',nostromo_drone:'XÉNOMORPHE DU NOSTROMO',paradise_neomorph:'NÉOMORPHE DE PARADISE',hold_predalien:'PREDALIEN DE LA CALE',queen:'REINE XÉNOMORPHE',praetorian:'PRÉTORIEN',predalien:'PRÉDALIEN',predalien_queen:'PRÉDALIEN — RENCONTRE ADAPTÉE',imperial_queen:'REINE IMPÉRIALE',empress_matriarch:'IMPÉRATRICE DE LA RUCHE',the_offspring:'THE OFFSPRING',predalien_abomination:'ABOMINATION PRÉDALIENNE',predalien_matriarch_titan:'MATRIARCHE TITAN — CRÉATION ORIGINALE',rogue_king_prime:'ROGUE KING',awakened_engineer:'INGÉNIEUR ÉVEILLÉ',trilobite_prime:'TRILOBITE PRIME',berserker_super_predator:'BERSERKER / MR. BLACK',ultimate_upgrade_predator:'UPGRADE PREDATOR',feral_predator_boss:'FERAL PREDATOR',apex_gladiator_predator:'GLADIATEUR DE L’ARÈNE',jungle_hunter_boss:'JUNGLE HUNTER',city_hunter_boss:'CITY HUNTER',grendel_king_boss:'ROI GRENDEL — SEIGNEUR D’ARÈNE',kalisk_apex_boss:'KALISK — PRÉDATEUR APEX DE GENNA',mad_predator_boss:'MAD PREDATOR — CHASSEUR ENRAGÉ',hybrid_king_boss:'ROI HYBRIDE — SOUVERAIN MUTANT',stone_heart_boss:'STONE HEART — COLOSSE CYBERNÉTIQUE',predator_king_boss:'PREDATOR KING — SOUVERAIN DE L’INVASION',super_last_hunt_boss:'SUPER PREDATOR — PRÉDATEUR ULTIME',razor_claws_boss:'RAZOR CLAWS — FAUCHEUR BIOMÉCANIQUE',chrysalis_boss:'CHRYSALIS — CUIRASSÉ DE LA RUCHE',hunter_borgia_boss:'HUNTER BORGIA — HYBRIDE CYBERNÉTIQUE',arachnoid_boss:'ARACHNOID — CHASSEUR ACIDE',vydrach_boss:'VY’DRACH ALPHA — PRÉDATEUR DE LV-742'
@@ -324,6 +325,20 @@ export class UIManager {
     if (cinematics) {
       const saved = readStored('yautja_cinematics', 'full'); cinematics.value = ['full', 'short', 'off'].includes(saved) ? saved : 'full';
       cinematics.addEventListener('change', () => writeStored('yautja_cinematics', cinematics.value));
+    }
+    const insertionSelects = [
+      document.getElementById('setting-insertion-craft'),
+      document.getElementById('insertion-craft-select')
+    ].filter(Boolean);
+    if (insertionSelects.length) {
+      const initialPref = readInsertionPreference();
+      for (const select of insertionSelects) {
+        select.value = initialPref;
+        select.addEventListener('change', () => {
+          const normalized = writeInsertionPreference(select.value);
+          for (const other of insertionSelects) if (other !== select) other.value = normalized;
+        });
+      }
     }
     const reducedMotion = document.getElementById('setting-reduced-motion');
     if (reducedMotion) {

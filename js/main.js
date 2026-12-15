@@ -114,6 +114,11 @@ import { CinematicDirector, CameraPaths } from './engine/CinematicDirector.js';
 import { buildMissionIntel } from './data/MissionIntel.js';
 import { readCinematicsMode } from './ui/BootSequence.js';
 import { assetLoadProgress } from './graphics/GeneratedAssetLibrary.js';
+import {
+  resolveCanonicalInsertion,
+  getCanonicalCraftSpec,
+  readInsertionPreference
+} from './data/CanonicalInsertions.js';
 
 class GameApp {
   constructor() {
@@ -380,18 +385,18 @@ class GameApp {
     });
   }
 
-  /** How the hunter arrives. Gunnison (AVP: Requiem) uses Wolf's scout ship; the Antarctic
-   * pyramid (AVP 2004) the drop pod; other worlds rotate between the three entries.
-   * Automation keeps the drop pod, whose cabin the gameplay tests inspect. */
+  /** How the hunter arrives: canonical franchise ship or canonical drop pod matched
+   * to the location/hunter (or player preference). Automation keeps the drop pod. */
   insertionEntry() {
-    if (this.cinematicPolicy?.() === 'off') return 'pod';
-    const level = this.ui.selectedLevel?.id;
-    if (level === 'gunnison_forest') return 'scout';
-    if (level === 'antarctic_pyramid') return 'pod';
-    const entries = ['pod', 'scout', 'beam'];
-    let index = 0;
-    try { index = (Number(localStorage.getItem('yautja-insertion-entry-v1')) + 1) % 3 || 0; localStorage.setItem('yautja-insertion-entry-v1', String(index)); } catch {}
-    return entries[index];
+    const preference = document.getElementById('insertion-craft-select')?.value
+      ?? document.getElementById('setting-insertion-craft')?.value
+      ?? readInsertionPreference();
+    return resolveCanonicalInsertion({
+      level: this.ui.selectedLevel,
+      character: this.ui.selectedChar,
+      preference,
+      cinematicOff: this.cinematicPolicy?.() === 'off'
+    });
   }
 
   /** 'full', 'short' or 'off'. Automation sees none unless the page asks with ?intro=1. */
@@ -4083,25 +4088,18 @@ class GameApp {
       this._insertionPhase = null;
       return;
     }
-    const phases = this.dropPod.entry === 'scout' ? {
-      descending: ['ENTRÉE ATMOSPHÉRIQUE', 'Vaisseau éclaireur en approche'],
-      settling: ['VOL STATIONNAIRE', 'Stabilisation au-dessus de la zone'],
-      opening: ['OUVERTURE DE LA SOUTE', 'Libération des verrous'],
-      exiting: ['DÉPLOIEMENT DU CHASSEUR', 'Saut depuis la soute'],
-    } : this.dropPod.entry === 'beam' ? {
-      descending: ['FAISCEAU DU VAISSEAU-MÈRE', 'Verrouillage de la zone'],
-      settling: ['FAISCEAU STABILISÉ', 'Puissance maximale'],
-      opening: ['DESCENTE DANS LE FAISCEAU', 'Chasseur en transit'],
-      exiting: ['DÉPLOIEMENT DU CHASSEUR', 'Contact au sol'],
-    } : {
+    const spec = typeof getCanonicalCraftSpec === 'function' ? getCanonicalCraftSpec(this.dropPod.entry) : null;
+    const phases = spec?.phases ?? {
       descending: ['INSERTION ORBITALE', 'Capsule en approche'],
       settling: ['CONTACT AU SOL', 'Stabilisation de la capsule'],
       opening: ['OUVERTURE DE LA CAPSULE', 'Déverrouillage des portes'],
-      exiting: ['DÉPLOIEMENT DU CHASSEUR', 'Sortie de la capsule'],
+      exiting: ['DÉPLOIEMENT DU CHASSEUR', 'Sortie de la capsule']
     };
     if (this._insertionPhase !== this.dropPod.phase) {
       this._insertionPhase = this.dropPod.phase;
       const [title, detail] = phases[this.dropPod.phase] ?? phases.descending;
+      const kicker = panel.querySelector('.insertion-kicker');
+      if (kicker && spec?.shortName) kicker.textContent = spec.shortName;
       document.getElementById('insertion-title').textContent = title;
       document.getElementById('insertion-detail').textContent = `${detail} · Commandes après la sortie`;
     }
@@ -4117,9 +4115,13 @@ class GameApp {
       const target = this.dropPod.getCameraTarget?.(index) ?? (index ? this.player2 : this.player).position;
       const focus = this._insertionCameraFocus[index] ??= target.clone();
       focus.lerp(target, alpha);
-      // In cinematic mode the landing is framed low and wide, so the tail blades, the crater
-      // and the shockwave read; the plain sequence keeps its original boom.
-      const boom = !this.dropPod.cinematic ? [8, 5, 14] : this.dropPod.phase === 'descending' ? [9, 4, 15] : this.dropPod.phase === 'settling' ? [12, 2.2, 13] : [9, 3, 11];
+      // In cinematic mode the landing is framed low and wide; incoming ships frame
+      // slightly wider so the full spacecraft hull and plasma wake read cleanly.
+      const isShipArrival = Boolean(this.dropPod.pods?.[0]?.model?.flightApproach);
+      const boom = !this.dropPod.cinematic ? [8, 5, 14]
+        : this.dropPod.phase === 'descending' ? (isShipArrival ? [13, 6, 18] : [9, 4, 15])
+        : this.dropPod.phase === 'settling' ? (isShipArrival ? [12, 3.6, 15] : [12, 2.2, 13])
+        : [9, 3, 11];
       const position = focus.clone().add(new THREE.Vector3(...boom));
       cameras[index].position.lerp(position, alpha);
       // The cinematic uses the same physical boom as normal follow. Resolve
