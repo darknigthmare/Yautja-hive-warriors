@@ -181,7 +181,7 @@ test('v73.0 integrates Bosses #40-42 (Hunter Borgia, Arachnoid, Vy’drach), 66 
     const propScene = new THREE.Scene();
     const env = new EnvironmentManager(propScene);
     env.buildLevelEnvironment({ ...lvl, battlefield: true });
-    assert.equal(env.battlefieldLayout?.sectors?.length, 6);
+    assert.ok(env.battlefieldLayout?.sectors?.length >= 4 && env.battlefieldLayout?.sectors?.length <= 9);
     assert.ok(env.colliders.length >= 2);
     env.clearEnvironment();
   }

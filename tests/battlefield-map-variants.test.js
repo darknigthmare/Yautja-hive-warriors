@@ -62,10 +62,14 @@ for (const variant of BATTLEFIELD_MAP_VARIANTS) {
   });
 }
 
-test('standard hunts retain their six sectors and five locked connections without tactical bypasses', () => {
+test('standard hunts have varied sector counts (4-9) and locked linear connections without tactical bypasses', () => {
+  const counts = new Set();
   for (const level of LEVELS_DATA) {
     const layout = createBattlefieldLayout(level);
-    assert.equal(layout.sectors.length, 6); assert.equal(layout.corridors.length, 5);
+    assert.ok(layout.sectors.length >= 4 && layout.sectors.length <= 9, `${level.id} sector count ${layout.sectors.length}`);
+    assert.equal(layout.corridors.length, layout.sectors.length - 1);
     assert.ok(layout.corridors.every(corridor => !corridor.tactical));
+    counts.add(layout.sectors.length);
   }
+  assert.ok(counts.size >= 4, 'standard hunts vary their sector count instead of forcing 6 everywhere');
 });

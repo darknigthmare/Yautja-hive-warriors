@@ -101,7 +101,7 @@ test('Wave 8 reaches 54 canonical 6-sector maps (New Way 1930, Mayan Ruins, Midn
     const scene = new THREE.Scene();
     const env = new EnvironmentManager(scene);
     env.buildLevelEnvironment({ ...level, battlefield: true });
-    assert.equal(env.battlefieldLayout?.sectors?.length, 6, `${id} must build 6 sectors`);
+    assert.ok(env.battlefieldLayout?.sectors?.length >= 4 && env.battlefieldLayout?.sectors?.length <= 9, `${id} must build 4..9 varied sectors`);
     assert.ok(env.colliders.length >= 2, `${id} must register landmark colliders`);
     env.clearEnvironment();
   }

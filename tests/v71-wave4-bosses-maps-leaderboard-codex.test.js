@@ -76,7 +76,7 @@ test('Wave 4 adds 4 iconic 6-sector maps (40 total) and faithful crossbow enforc
     const scene = new THREE.Scene();
     const env = new EnvironmentManager(scene);
     env.buildLevelEnvironment({ ...level, battlefield: true });
-    assert.equal(env.battlefieldLayout?.sectors?.length, 6, `${id} must build 6 sectors`);
+    assert.ok(env.battlefieldLayout?.sectors?.length >= 4 && env.battlefieldLayout?.sectors?.length <= 9, `${id} must build 4..9 varied sectors`);
     assert.ok(env.colliders.length >= 2, `${id} must register solid landmark colliders`);
     env.clearEnvironment();
   }

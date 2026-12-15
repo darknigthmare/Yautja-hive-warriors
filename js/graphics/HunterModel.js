@@ -476,7 +476,23 @@ export function buildHunterModel(owner) {
     const beadY = -0.36 - (i % 3) * 0.07;
     add(head, new THREE.CylinderGeometry(0.035, 0.035, 0.045, 16), metal, [x * 0.34, beadY, z * 0.26 - 0.1], [1, 1, 1], [z * -0.12, 0, x * 0.12]);
   }
-  for (let dot = 0; dot < 3; dot++) add(head, sphere(16, 12), target, [-0.215 + dot * 0.023, 0.12 + (dot % 2) * 0.025, 0.11], [0.008, 0.008, 0.008]);
+  // Sculpted armored tri-laser emitter pod on the left Bio-Mask temple + exact diode anchors
+  add(head, round(0.088, 0.068, 0.036, 0.012), dark, [-0.192, 0.132, 0.098], [1, 1, 1], [0, -0.22, 0]);
+  owner.bioMaskLaserAnchors = [];
+  const bioMaskDiodeOffsets = [
+    [-0.215, 0.120, 0.114],
+    [-0.192, 0.145, 0.114],
+    [-0.169, 0.120, 0.114]
+  ];
+  for (let dot = 0; dot < 3; dot++) {
+    const [dx, dy, dz] = bioMaskDiodeOffsets[dot];
+    add(head, sphere(16, 12), target, [dx, dy, dz], [0.0085, 0.0085, 0.0085]);
+    const anchor = new THREE.Object3D();
+    anchor.name = `bio-mask-laser-anchor-${dot}`;
+    anchor.position.set(dx, dy, dz + 0.009);
+    head.add(anchor);
+    owner.bioMaskLaserAnchors.push(anchor);
+  }
   owner.clanMarkMesh = add(head, plateGeometry([[-0.012, 0.05], [0.022, 0.008], [0.003, 0.008], [0.012, -0.04], [-0.025, 0], [-0.003, 0]], 0.003, 0), light, [0, 0.17, 0.183]);
   owner.clanMarkMesh.visible = false;
 
@@ -618,19 +634,92 @@ export function buildHunterModel(owner) {
     }
   }
   const cannonCount = (wolf || id === 'blazer_extinction_predator') ? 2 : 1;
-  const cannonParent = ['feral_predator', 'dek_predator', 'kok_viking_hunter', 'kok_samurai_hunter'].includes(id) ? new THREE.Group() : root;
-  if (cannonParent !== root) { cannonParent.name = 'adapted-feral-plasma-caster'; root.add(cannonParent); owner._plasmaCasterVisual = cannonParent; }
+  const casterRigRoot = new THREE.Group();
+  casterRigRoot.name = ['feral_predator', 'dek_predator', 'kok_viking_hunter', 'kok_samurai_hunter'].includes(id)
+    ? 'adapted-feral-plasma-caster'
+    : 'articulated-plasma-caster-rig';
+  root.add(casterRigRoot);
+  owner._plasmaCasterVisual = casterRigRoot;
+  owner.plasmaCasters = [];
   for (let cannon = 0; cannon < cannonCount; cannon++) {
     const side = cannon === 0 ? -1 : 1;
-    tube(cannonParent, dark, [[side * 0.55, 3.47, -0.08], [side * 0.83, 3.39, -0.1], [side * 1.02, 3.41, -0.11]], 0.065, 20, 10);
+    // 1. Dorsal shoulder harness servo mount (static backpack socket on root -> 0 extra draw calls)
+    add(root, round(0.16, 0.18, 0.14, 0.03), armor, [side * 0.48, 3.40, -0.18]);
+    add(root, new THREE.CylinderGeometry(0.068, 0.068, 0.12, 16), metal, [side * 0.54, 3.44, -0.16], [1, 1, 1], [0, 0, Math.PI / 2]);
+    const baseGroup = new THREE.Group();
+    baseGroup.name = `plasma-caster-base-${side < 0 ? 'left' : 'right'}`;
+    baseGroup.position.set(side * 0.48, 3.40, -0.18);
+    casterRigRoot.add(baseGroup);
+
+    // 2. Articulated deploy/stow shoulder arm linkage (single batched draw call)
+    const armGroup = new THREE.Group();
+    armGroup.name = `plasma-caster-arm-${side < 0 ? 'left' : 'right'}`;
+    baseGroup.add(armGroup);
+    tube(armGroup, dark, [[0, 0.04, 0.02], [side * 0.28, -0.02, 0.06], [side * 0.54, 0.04, 0.08]], 0.058, 18, 10);
+    add(armGroup, sphere(14, 10), dark, [side * 0.28, -0.02, 0.06], [0.072, 0.072, 0.072]);
+    add(armGroup, sphere(14, 10), dark, [side * 0.54, 0.04, 0.08], [0.084, 0.084, 0.084]);
+    batch(armGroup);
+
+    // 3. Independent yaw & pitch gimbal turret head
+    const yawPivot = new THREE.Group();
+    yawPivot.name = `plasma-caster-yaw-${side < 0 ? 'left' : 'right'}`;
+    yawPivot.position.set(side * 0.54, 0.04, 0.08);
+    armGroup.add(yawPivot);
+
+    const pitchPivot = new THREE.Group();
+    pitchPivot.name = `plasma-caster-pitch-${side < 0 ? 'left' : 'right'}`;
+    yawPivot.add(pitchPivot);
+
+    // 4. Recoiling barrel assembly + live muzzle emitter & charge orb
+    const barrelGroup = new THREE.Group();
+    barrelGroup.name = `plasma-caster-barrel-${side < 0 ? 'left' : 'right'}`;
+    pitchPivot.add(barrelGroup);
+
     const housing = sculptLoft([[-0.39, 0.07, 0.08], [-0.32, 0.14, 0.135], [0.13, 0.145, 0.14], [0.31, 0.105, 0.105]], { radial: 48, longitudinal: 24 });
-    add(cannonParent, housing, armor, [side * 1.02, 3.41, 0.04], [1, 1, 1], [Math.PI / 2, 0, 0]);
-    add(cannonParent, new THREE.CylinderGeometry(0.095, 0.11, 0.25, 48), metal, [side * 1.02, 3.41, 0.48], [1, 1, 1], [Math.PI / 2, 0, 0]);
-    add(cannonParent, new THREE.TorusGeometry(0.083, 0.015, 12, 32), dark, [side * 1.02, 3.41, 0.62]);
-    add(cannonParent, sphere(24, 16), light, [side * 1.02, 3.41, 0.622], [0.055, 0.055, 0.012]);
-    for (let fin = 0; fin < 5; fin++) add(cannonParent, new THREE.TorusGeometry(0.144, 0.012, 8, 32), metal, [side * 1.02, 3.41, -0.2 + fin * 0.075]);
+    add(barrelGroup, housing, armor, [0, 0, 0.14], [1, 1, 1], [Math.PI / 2, 0, 0]);
+    add(barrelGroup, new THREE.CylinderGeometry(0.095, 0.11, 0.28, 32), metal, [0, 0, 0.58], [1, 1, 1], [Math.PI / 2, 0, 0]);
+    add(barrelGroup, new THREE.TorusGeometry(0.084, 0.016, 12, 28), dark, [0, 0, 0.72]);
+    for (let fin = 0; fin < 5; fin++) {
+      add(barrelGroup, new THREE.TorusGeometry(0.144, 0.012, 8, 28), metal, [0, 0, -0.10 + fin * 0.075]);
+    }
+    const coreMat = light.clone();
+    coreMat.name = 'plasma-emitter-core';
+    const coreMesh = add(barrelGroup, sphere(18, 12), coreMat, [0, 0, 0.722], [0.056, 0.056, 0.016]);
+    coreMesh.name = `plasma-caster-core-${side < 0 ? 'left' : 'right'}`;
+
+    const chargeMat = new THREE.MeshBasicMaterial({ color: colors.plasma, transparent: true, opacity: 0.9 });
+    const chargeOrbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), chargeMat);
+    chargeOrbMesh.name = `plasma-caster-charge-orb-${side < 0 ? 'left' : 'right'}`;
+    chargeOrbMesh.position.set(0, 0, 0.78);
+    chargeOrbMesh.scale.setScalar(0.01);
+    chargeOrbMesh.visible = false;
+    barrelGroup.add(chargeOrbMesh);
+
+    const muzzleAnchor = new THREE.Object3D();
+    muzzleAnchor.name = `plasma-caster-muzzle-${side < 0 ? 'left' : 'right'}`;
+    muzzleAnchor.position.set(0, 0, 0.76);
+    barrelGroup.add(muzzleAnchor);
+
+    batch(barrelGroup, [coreMesh, chargeOrbMesh]);
+    batch(baseGroup);
+
+    owner.plasmaCasters.push({
+      side,
+      baseGroup,
+      armGroup,
+      yawPivot,
+      pitchPivot,
+      barrelGroup,
+      coreMesh,
+      chargeOrbMesh,
+      muzzleAnchor,
+      currentYaw: 0,
+      currentPitch: 0,
+      recoil: 0,
+      deployBlend: 1,
+      flashTimer: 0
+    });
   }
-  if (cannonParent !== root) batch(cannonParent);
   for (const side of [-1, 1]) {
     add(root, sphere(24, 16), bone, [side * 0.3, 2.07, -0.24], [0.07, 0.09, 0.065]);
     for (const eye of [-1, 1]) add(root, sphere(16, 12), dark, [side * 0.3 + eye * 0.025, 2.095, -0.18], [0.014, 0.018, 0.008]);

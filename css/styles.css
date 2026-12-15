@@ -4167,7 +4167,7 @@ input[type=range] { width: 100%; accent-color: #b7df83; min-height: 30px; }
 .battlefield-objective[data-phase="secured"] { border-color: #6db692; }
 .battlefield-sector-heading { display: flex; justify-content: space-between; gap: 8px; color: #dcebd5; font-size: 0.72rem; font-weight: 700; }
 #battlefield-sector-count { white-space: nowrap; color: #bdd2c7; }
-.battlefield-sector-progress { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 7px 0 8px; }
+.battlefield-sector-progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(16px, 1fr)); gap: 4px; margin: 7px 0 8px; }
 .battlefield-step { display: grid; place-items: center; height: 19px; border: 1px solid #4b5d5d; border-radius: 2px; color: #819392; background: #172b2e; font-size: 0.63rem; }
 .battlefield-step.complete { background: #315b42; border-color: #729967; color: #e0f6ca; }
 .battlefield-step.active { background: #485b48; border-color: #d6e6b9; color: #f0f7df; }

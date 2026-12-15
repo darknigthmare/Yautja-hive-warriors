@@ -277,9 +277,11 @@ export class Player {
     this.chestbursterTimer = 0;
     this.chestbursterWarningBeepTimer = 0;
 
-    // Chantier 6: Plasma Caster Charging State (Predator 1987 / AVP 2004)
+    // Chantier 6: Plasma Caster Charging & Articulated Shoulder Turret State (Predator 1987 / AVP 2004)
     this.isChargingPlasma = false;
     this.plasmaChargeTime = 0;
+    this.plasmaCasterStowed = false;
+    this._lastLaserWorldTarget = null;
 
     this.mesh = this.buildYautjaMesh();
     this.mesh.traverse(child => { if (child.isMesh) child.castShadow = true; });
@@ -636,18 +638,167 @@ export class Player {
     if (!this._disposed) this.scene.dispatchEvent({ type: 'visual-ready' });
   }
 
+  /** Returns the 3 Bio-Mask temple tri-laser emitter positions in laserGroup local space
+   * (relative to the procedural motion root so HunterLocomotion vertical contact offsets
+   * on laserGroup.position.y never double-compensate). */
+  _getBioMaskLaserLocalOrigins() {
+    if (this.bioMaskLaserAnchors?.length === 3 && this.mesh) {
+      this.mesh.updateMatrixWorld(true);
+      const refGroup = this._proceduralMotionRoot ?? this.mesh;
+      refGroup.updateMatrixWorld(true);
+      const worldPt = new THREE.Vector3();
+      return this.bioMaskLaserAnchors.map(anchor => {
+        anchor.getWorldPosition(worldPt);
+        return refGroup.worldToLocal(worldPt.clone());
+      });
+    }
+    // Canonical left Bio-Mask temple triangle when anchors are absent
+    return [
+      new THREE.Vector3(-0.215, 4.140, 0.143),
+      new THREE.Vector3(-0.192, 4.165, 0.143),
+      new THREE.Vector3(-0.169, 4.140, 0.143)
+    ];
+  }
+
+  /** Returns the live world-space coordinates of the 3 Bio-Mask tri-laser emitters. */
+  getBioMaskLaserEmitterWorldPositions() {
+    if (this._importedCharacter && this.laserGroup?.children?.length === 3) {
+      this.mesh?.updateMatrixWorld?.(true);
+      return this.laserGroup.children.map(line => {
+        const pos = line.geometry.attributes.position;
+        return this.laserGroup.localToWorld(new THREE.Vector3(pos.getX(0), pos.getY(0), pos.getZ(0)));
+      });
+    }
+    if (this.bioMaskLaserAnchors?.length === 3) {
+      this.mesh?.updateMatrixWorld?.(true);
+      return this.bioMaskLaserAnchors.map(anchor => anchor.getWorldPosition(new THREE.Vector3()));
+    }
+    return this._getBioMaskLaserLocalOrigins().map(local => this.mesh ? this.mesh.localToWorld(local.clone()) : local.clone().add(this.position));
+  }
+
+  /** Returns the live world-space muzzle tip of the articulated shoulder Plasmacaster. */
+  getPlasmaMuzzleWorldPosition(index = 0) {
+    const caster = this.plasmaCasters?.[index] ?? this.plasmaCasters?.[0];
+    if (caster?.muzzleAnchor && this.mesh) {
+      this.mesh.position.copy(this.position);
+      this.mesh.rotation.y = this.rotationY;
+      this.mesh.updateMatrixWorld(true);
+      return caster.muzzleAnchor.getWorldPosition(new THREE.Vector3());
+    }
+    // Calibrated shoulder fallback when an imported rig has no procedural caster node
+    const side = index === 1 ? 1 : -1;
+    const localMuzzle = new THREE.Vector3(side * 1.02, 3.44, 0.66);
+    if (this.mesh) {
+      this.mesh.position.copy(this.position);
+      this.mesh.rotation.y = this.rotationY;
+      this.mesh.updateMatrixWorld(true);
+      return this.mesh.localToWorld(localMuzzle);
+    }
+    return this.position.clone().add(localMuzzle.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.rotationY));
+  }
+
+  /** Triggers mechanical barrel recoil & muzzle glow flash on the articulated shoulder caster. */
+  triggerPlasmaCasterRecoil(index = 0, intensity = 1.0) {
+    const caster = this.plasmaCasters?.[index] ?? this.plasmaCasters?.[0];
+    if (!caster) return false;
+    caster.recoil = Math.min(0.28, Math.max(caster.recoil, 0.22 * intensity));
+    caster.flashTimer = Math.max(caster.flashTimer, 0.16);
+    caster.deployBlend = 1;
+    if (caster.barrelGroup) caster.barrelGroup.position.z = -caster.recoil;
+    return true;
+  }
+
+  setPlasmaCasterDeployed(deployed) {
+    this.plasmaCasterStowed = !deployed;
+    return !this.plasmaCasterStowed;
+  }
+
+  _updatePlasmaCasterRig(delta) {
+    if (!this.plasmaCasters?.length) return;
+    const canDeploy = this.canUseArsenalEquipment('plasma_caster') && !this.kitLocks?.shoulderCannon && !this.plasmaCasterStowed;
+    const activeAim = this.isChargingPlasma || this.isSniperMode || this.isDualPlasmaBeamActive || Boolean(this.targetLockEnemy) || Boolean(this._lastLaserWorldTarget);
+    // Automatically folds neatly back when stowed or cloaked without active lock/charge
+    const wantDeployed = canDeploy && (!this.isCloaked || activeAim);
+    const targetDeploy = wantDeployed ? 1 : 0;
+
+    const worldTarget = (this.targetLockEnemy?.hp > 0 && this.targetLockEnemy?.mesh)
+      ? this.targetLockEnemy.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0))
+      : this._lastLaserWorldTarget?.clone?.() ?? null;
+
+    if (this.mesh) {
+      this.mesh.position.copy(this.position);
+      this.mesh.rotation.y = this.rotationY;
+      this.mesh.updateMatrixWorld(true);
+    }
+
+    const slewRate = 1 - Math.exp(-12 * Math.max(0.001, delta));
+    const deployRate = 1 - Math.exp(-8 * Math.max(0.001, delta));
+    const chargeProgress = this.isChargingPlasma ? Math.min(1, this.plasmaChargeTime / 0.55) : 0;
+
+    for (const caster of this.plasmaCasters) {
+      caster.deployBlend += (targetDeploy - caster.deployBlend) * deployRate;
+      const stowed = 1 - caster.deployBlend;
+      // Smooth articulated servo arm fold onto back/shoulder pack when stowed
+      caster.armGroup.rotation.x = -stowed * 1.18;
+      caster.armGroup.rotation.z = caster.side * stowed * 0.55;
+
+      let desiredYaw = 0;
+      let desiredPitch = 0;
+      if (wantDeployed && worldTarget && caster.armGroup) {
+        caster.armGroup.updateMatrixWorld(true);
+        const localTarget = caster.armGroup.worldToLocal(worldTarget.clone()).sub(caster.yawPivot.position);
+        const horiz = Math.hypot(localTarget.x, localTarget.z);
+        if (horiz > 0.25) {
+          desiredYaw = THREE.MathUtils.clamp(Math.atan2(localTarget.x, localTarget.z), -1.05, 1.05);
+          desiredPitch = THREE.MathUtils.clamp(-Math.atan2(localTarget.y, horiz), -0.65, 0.72);
+        }
+      } else if (wantDeployed && (this.isPerched || this.position.y >= 2.0)) {
+        desiredPitch = this.position.y >= 7.0 ? 0.52 : (this.position.y >= 4.0 ? 0.38 : 0.24);
+      } else if (!wantDeployed) {
+        desiredPitch = -0.45;
+      }
+
+      caster.currentYaw += (desiredYaw - caster.currentYaw) * slewRate;
+      caster.currentPitch += (desiredPitch - caster.currentPitch) * slewRate;
+      caster.yawPivot.rotation.y = caster.currentYaw;
+      caster.pitchPivot.rotation.x = caster.currentPitch;
+
+      // Recoil kickback spring recovery
+      caster.recoil = Math.max(0, caster.recoil - delta * 1.35);
+      caster.barrelGroup.position.z = -caster.recoil;
+
+      // Emitter core & muzzle charge orb glow
+      caster.flashTimer = Math.max(0, caster.flashTimer - delta);
+      if (caster.coreMesh?.material) {
+        const boost = caster.flashTimer > 0 ? 4.2 : (1.2 + chargeProgress * 2.6);
+        caster.coreMesh.material.emissiveIntensity = boost;
+      }
+      if (caster.chargeOrbMesh) {
+        const showOrb = wantDeployed && (this.isChargingPlasma || caster.flashTimer > 0 || this.isSniperMode);
+        caster.chargeOrbMesh.visible = showOrb;
+        if (showOrb) {
+          const pulse = 1 + Math.sin((this._simulationTime || 0) * 32) * 0.14;
+          const orbScale = caster.flashTimer > 0
+            ? 1.85 * (caster.flashTimer / 0.16)
+            : (0.45 + chargeProgress * 1.25) * pulse;
+          caster.chargeOrbMesh.scale.setScalar(Math.max(0.05, orbScale));
+        }
+      }
+    }
+  }
+
   buildLaserSight(colorHex = 0xff0000) {
     const laserGroup = new THREE.Group();
     const laserMat = new THREE.LineBasicMaterial({ color: colorHex, linewidth: 2 });
+    const origins = this._getBioMaskLaserLocalOrigins();
 
     for (let i = 0; i < 3; i++) {
-      const points = [];
+      const origin = origins[i] ?? origins[0];
       const angle = (i / 3) * Math.PI * 2;
-      const offsetX = Math.cos(angle) * 0.3;
-      const offsetY = Math.sin(angle) * 0.3;
-
-      points.push(new THREE.Vector3(-1.1 + offsetX, 3.4 + offsetY, 0.4));
-      points.push(new THREE.Vector3(0, 1.8, 25));
+      const points = [
+        origin.clone(),
+        new THREE.Vector3(Math.cos(angle) * 0.12, 1.8 + Math.sin(angle) * 0.12, 25)
+      ];
 
       const geo = new THREE.BufferGeometry().setFromPoints(points);
       const line = new THREE.Line(geo, laserMat);
@@ -659,6 +810,17 @@ export class Player {
 
   updateLaserLock(worldTargetPos) {
     if (!this.laserGroup) return;
+    this._lastLaserWorldTarget = worldTargetPos?.isVector3 ? worldTargetPos.clone() : null;
+    this.laserGroup.visible = !this.isUnmasked?.();
+
+    // Sync procedural ray starts directly to the live 3 Bio-Mask temple diodes
+    if (!this._importedCharacter && this.bioMaskLaserAnchors?.length === 3) {
+      const liveOrigins = this._getBioMaskLaserLocalOrigins();
+      for (let i = 0; i < Math.min(3, this.laserGroup.children.length); i++) {
+        const posAttr = this.laserGroup.children[i].geometry.attributes.position;
+        posAttr.setXYZ(0, liveOrigins[i].x, liveOrigins[i].y, liveOrigins[i].z);
+      }
+    }
 
     // Convergence delta based on charge state (converges into single point when charging)
     const convergence = this.isChargingPlasma ? Math.max(0.015, 0.12 * (1.0 - Math.min(1.0, this.plasmaChargeTime / 0.6))) : 0.12;
@@ -2322,16 +2484,27 @@ export class Player {
       this.audioEngine.playC6CataclysmBoom();
     }
 
-    const origin = this.position.clone().add(new THREE.Vector3(0, 2.5, 0));
+    const origin = this.getPlasmaMuzzleWorldPosition(0);
     const isElevated = this.isPerched || this.position.y >= 2.0;
     const isExtremeHeight = this.position.y >= 7.0;
     const pitchDown = isElevated ? (isExtremeHeight ? -0.55 : (this.position.y >= 4.0 ? -0.42 : -0.28)) : 0;
 
-    const forward = new THREE.Vector3(
+    let forward = new THREE.Vector3(
       Math.sin(this.rotationY),
       pitchDown,
       Math.cos(this.rotationY)
     ).normalize();
+    const aimedWorld = (this.targetLockEnemy?.hp > 0 && this.targetLockEnemy?.mesh)
+      ? this.targetLockEnemy.mesh.position.clone().add(new THREE.Vector3(0, 1.5, 0))
+      : this._lastLaserWorldTarget;
+    if (aimedWorld && aimedWorld.distanceToSquared(origin) > 1.0) {
+      const toAim = aimedWorld.clone().sub(origin).normalize();
+      // Keep trajectory coherent with forward facing cone
+      if (toAim.x * Math.sin(this.rotationY) + toAim.z * Math.cos(this.rotationY) > 0.25) {
+        forward = toAim;
+      }
+    }
+    this.triggerPlasmaCasterRecoil(0, isCharged ? 1.25 : 0.9);
 
     let dmg = isCharged ? this.plasmaDamage * 3.4 : this.plasmaDamage;
     let spd = isCharged ? 52 : 45;
@@ -2877,9 +3050,6 @@ export class Player {
       const vertical = this.gameContext?.env?.resolveVerticalMovement?.(this.position, previousY, this.getCollisionHeight());
       if (vertical?.blocked) { this.position.copy(vertical.point); this.leapVelocityY = 0; }
       this.gameContext?.env?.resolveMovement?.(this.position, .75, this.getCollisionHeight());
-      if (this.gameContext?.env?.getElevationAt) {
-        groundY = this.gameContext.env.getElevationAt(this.position.x, this.position.z, this.position.y);
-      }
 
       if (this.position.y <= groundY) {
         this.position.y = groundY;
@@ -2915,6 +3085,7 @@ export class Player {
       this.plasmaEnergy = Math.min(this.maxPlasmaEnergy, this.plasmaEnergy + 15 * delta);
     }
     this._updateAttackArmPose();
+    this._updatePlasmaCasterRig(delta);
     this.locomotion.update(delta);
     this._syncVisualState(delta);
 
@@ -4728,16 +4899,21 @@ export class Player {
       audio.playDualPlasmaOverchargeBeam();
     }
 
-    // Build synchronized twin beam 3D meshes extending from left and right shoulder cannons
+    // Build synchronized twin beam 3D meshes anchored to the articulated shoulder caster muzzles
     const beamGroup = new THREE.Group();
     const beamMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe, transparent: true, opacity: 0.95 });
+    const leftMuzzle = this.mesh ? this.mesh.worldToLocal(this.getPlasmaMuzzleWorldPosition(0)) : new THREE.Vector3(-1.02, 3.44, 0.66);
+    const rightMuzzle = this.plasmaCasters?.length > 1 && this.mesh
+      ? this.mesh.worldToLocal(this.getPlasmaMuzzleWorldPosition(1))
+      : new THREE.Vector3(1.02, 3.44, 0.66);
 
-    [-1.1, 1.1].forEach(bx => {
+    [leftMuzzle, rightMuzzle].forEach((mPos, idx) => {
       const bGeo = new THREE.CylinderGeometry(0.18, 0.24, 38.0, 8);
       bGeo.rotateX(Math.PI / 2);
       const bMesh = new THREE.Mesh(bGeo, beamMat);
-      bMesh.position.set(bx, 3.4, 19.0);
+      bMesh.position.set(mPos.x, mPos.y, mPos.z + 19.0);
       beamGroup.add(bMesh);
+      this.triggerPlasmaCasterRecoil(idx, 1.15);
     });
 
     this._addOwnedEffect(beamGroup, null, this.mesh);
@@ -4789,7 +4965,7 @@ export class Player {
     if (this.isDualPlasmaBeamActive) {
       this.dualPlasmaBeamTimer -= delta;
       const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
-      const origin = this.position.clone().add(new THREE.Vector3(0, 2.5, 0));
+      const origin = this.getPlasmaMuzzleWorldPosition(0);
 
       if (particles && particles.emitSparks) {
         particles.emitSparks(origin.clone().add(forward.clone().multiplyScalar(8.0)), 4);
@@ -5617,8 +5793,13 @@ export class Player {
     }
 
     const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
+    const muzzleOrigin = this.getPlasmaMuzzleWorldPosition(0);
+    this.triggerPlasmaCasterRecoil(0, 1.3);
     const impactPos = this.position.clone().addScaledVector(forward, 16.0);
     impactPos.y = 0.5;
+    if (particles && particles.emitSparks) {
+      particles.emitSparks(muzzleOrigin, 16);
+    }
 
     if (particles && particles.emitExplosion) {
       particles.emitExplosion(impactPos, 32);
@@ -5733,8 +5914,11 @@ export class Player {
     const range = 42.0;
     const lanceDamage = 1200;
 
-    // Direct linear piercing beam
-    const beamStart = this.position.clone().add(new THREE.Vector3(0, 1.8, 0));
+    // Direct linear piercing beam starting from the articulated shoulder Plasmacaster muzzle when mounted
+    const beamStart = (typeof this.getPlasmaMuzzleWorldPosition === 'function' && this.plasmaCasters?.length)
+      ? this.getPlasmaMuzzleWorldPosition(0)
+      : this.position.clone().add(new THREE.Vector3(0, 1.8, 0));
+    this.triggerPlasmaCasterRecoil?.(0, 1.3);
     const environment = this.gameContext?.env;
     const beamEnd = beamStart.clone().addScaledVector(forward, range);
     const wall = environment?.traceSegment?.(beamStart, beamEnd, { radius: 0.03 });

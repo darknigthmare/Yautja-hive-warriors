@@ -3088,6 +3088,9 @@ class GameApp {
     const mesh = this.createRangedMesh(projData, player.laserColorHex || 0x00d2ff);
     mesh.position.copy(projData.position);
     this.renderer.scene.add(mesh);
+    if (projData.projectileKind !== 'feral_bolt' && this.particles?.emitSparks) {
+      this.particles.emitSparks(projData.position, isCharged ? 18 : 8);
+    }
 
     this.projectiles.push({owner:player,attackOrigin:player.position.clone(),
       mesh: mesh,

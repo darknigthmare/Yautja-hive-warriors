@@ -174,7 +174,7 @@ test('v72.2 hits 60 maps, Boss #38 razor_claws_boss (AvP Capcom 1994), SFX, and 
     const propScene = new THREE.Scene();
     const env = new EnvironmentManager(propScene);
     env.buildLevelEnvironment({ ...lvl, battlefield: true });
-    assert.equal(env.battlefieldLayout?.sectors?.length, 6, `${mapId} must build 6 sectors`);
+    assert.ok(env.battlefieldLayout?.sectors?.length >= 4 && env.battlefieldLayout?.sectors?.length <= 9, `${mapId} must build 4..9 varied sectors`);
     assert.ok(env.colliders.length >= 2, `${mapId} must register landmark colliders`);
     env.clearEnvironment();
   }

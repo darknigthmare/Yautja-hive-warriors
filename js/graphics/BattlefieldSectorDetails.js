@@ -25,9 +25,11 @@ function footprintDistance(x, z, collider) {
 function chooseSite(env, sector, radius, used, quadrant) {
   const [cx, cz] = sector.center;
   const [sx, sz] = QUADRANTS[quadrant];
+  const b = sector.bounds;
   for (const [offsetX, offsetZ] of SPOTS) {
     const x = offsetX * sx, z = offsetZ * sz;
     if (Math.abs(x) - radius < 11 || Math.abs(z) - radius < 11) continue;
+    if (cx + x - radius < b.minX + 4 || cx + x + radius > b.maxX - 4 || cz + z - radius < b.minZ + 4 || cz + z + radius > b.maxZ - 4) continue;
     if (Math.hypot(cx + x - sector.objective.position[0], cz + z - sector.objective.position[1]) < radius + 10) continue;
     if (used.some(site => Math.hypot(site.x - x, site.z - z) < site.radius + radius + 3)) continue;
     if (env.colliders.some(collider => footprintDistance(cx + x, cz + z, collider) < radius + 1)) continue;
@@ -331,7 +333,9 @@ export function buildBattlefieldSectorDetails(env, sector, parent) {
       else mark('desert-rock-works', () => stoneWorkshop(b));
     }
     else if (type === 'city') {
-      if (role === 'relay' ? primary : !primary) mark('urban-comm-spire', () => relaySpire(b));
+      if (role === 'nest' && primary) mark('urban-containment-block', () => specimenRack(b));
+      else if (role === 'relay' ? primary : !primary) mark('urban-comm-spire', () => relaySpire(b));
+      else if (role === 'foundry' && primary) mark('urban-field-checkpoint', () => fieldShelter(b, false));
       else mark(role === 'command' ? 'urban-command-block' : 'urban-street-block', () => machineBank(b, role === 'command'));
     }
     else if (type === 'forest') {

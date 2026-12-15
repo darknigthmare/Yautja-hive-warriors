@@ -143,7 +143,7 @@ for (const level of LEVELS_DATA) {
       for (const gate of layout.gates.filter(gate => gate.from === sector.id)) assert.equal(progression.isGateOpen(gate.id), true);
     }
     assert.equal(progression.complete, true);
-    assert.equal(progression.openGateIds.length, 5);
+    assert.equal(progression.openGateIds.length, layout.gates.length);
   });
 }
 

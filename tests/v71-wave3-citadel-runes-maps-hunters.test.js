@@ -40,7 +40,7 @@ test('4 Wave 3 canonical maps build connected 6-sector 3D environments and custo
     const scene = new THREE.Scene();
     const env = new EnvironmentManager(scene);
     env.buildLevelEnvironment({ ...level, battlefield: true });
-    assert.equal(env.battlefieldLayout?.sectors?.length, 6, `${id} must build 6 sectors`);
+    assert.ok(env.battlefieldLayout?.sectors?.length >= 4 && env.battlefieldLayout?.sectors?.length <= 9, `${id} must build 4..9 varied sectors`);
     assert.ok(env.colliders.length >= 2, `${id} must register physical landmark colliders`);
     env.clearEnvironment();
   }

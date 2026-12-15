@@ -172,7 +172,7 @@ test('v72.1 integrates Boss #37 super_last_hunt_boss, 58 maps with custom props,
     const propScene = new THREE.Scene();
     const env = new EnvironmentManager(propScene);
     env.buildLevelEnvironment({ ...lvl, battlefield: true });
-    assert.equal(env.battlefieldLayout?.sectors?.length, 6, `${mapId} must build 6 sectors`);
+    assert.ok(env.battlefieldLayout?.sectors?.length >= 4 && env.battlefieldLayout?.sectors?.length <= 9, `${mapId} must build 4..9 varied sectors`);
     assert.ok(env.colliders.length >= 2, `${mapId} must register landmark colliders`);
     env.clearEnvironment();
   }

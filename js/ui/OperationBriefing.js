@@ -39,7 +39,7 @@ export class OperationBriefing {
   renderOperationFrontLegend(frontIndex,frontEntries,{full:true});
   frontIndex.parentElement.classList.toggle('hidden',!frontEntries.some(entry=>entry.compact));
   const canvas=this.root.querySelector('canvas'),ctx=canvas.getContext('2d'),b=layout.bounds,scale=Math.min(330/(b.maxX-b.minX),190/(b.maxZ-b.minZ));const project=point=>[180+(point[0]-(b.minX+b.maxX)/2)*scale,110+(point[1]-(b.minZ+b.maxZ)/2)*scale];ctx.clearRect(0,0,360,220);
-  for(const sector of layout.sectors){const[x,y]=project([sector.bounds.minX,sector.bounds.minZ]);ctx.fillStyle='#2d5045';ctx.fillRect(x,y,(sector.bounds.maxX-sector.bounds.minX)*scale,(sector.bounds.maxZ-sector.bounds.minZ)*scale);}
+  for(const sector of layout.sectors){ctx.fillStyle='#2d5045';if(Array.isArray(sector.footprint)&&sector.footprint.length>=3){ctx.beginPath();sector.footprint.forEach((pt,i)=>{const[px,py]=project(pt);if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);});ctx.closePath();ctx.fill();}else{const[x,y]=project([sector.bounds.minX,sector.bounds.minZ]);ctx.fillRect(x,y,(sector.bounds.maxX-sector.bounds.minX)*scale,(sector.bounds.maxZ-sector.bounds.minZ)*scale);}}
   for(const route of config.routes){ctx.beginPath();ctx.strokeStyle='#92bba5';for(const[index,point]of route.waypoints.entries()){const[x,y]=project(point);if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();}
   for(const[index,front]of config.fronts.entries()){const[x,y]=project(front.position);drawAccessibleMarker(ctx,{x,y,size:6,role:front.owner===config.playerFaction?'ally':'objective',factionId:front.owner,label:front.label},this.preferences());drawOperationFrontLabel(ctx,frontEntries[index],x,y,canvas.width,canvas.height);}
  }

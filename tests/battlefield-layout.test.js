@@ -8,10 +8,13 @@ import { EnvironmentManager } from '../js/entities/Environment.js';
 for (const level of LEVELS_DATA) {
   test(`${level.id}: a large connected map has locked physical corridors, safe spawns and a complete route`, () => {
     const layout = createBattlefieldLayout(level);
-    assert.equal(layout.sectors.length, 6); assert.equal(layout.corridors.length, 5); assert.equal(layout.gates.length, 5);
-    // AUD-057: each location has its own scale; the map stays large at that scale.
-    assert.ok(Math.max(layout.dimensions.width, layout.dimensions.depth) >= 4.8 * 132 * Math.min(1, layout.sectorScale));
-    assert.deepEqual(layout.sectors.map(sector => sector.objective.type), ['kills', 'commander', 'interact', 'kills', 'commander', 'boss']);
+    assert.ok(layout.sectors.length >= 4 && layout.sectors.length <= 9, `${level.id} sector count ${layout.sectors.length} in 4..9`);
+    assert.equal(layout.corridors.length, layout.sectors.length - 1);
+    assert.equal(layout.gates.length, layout.sectors.length - 1);
+    assert.ok(Math.max(layout.dimensions.width, layout.dimensions.depth) >= 2.8 * 132 * Math.min(1, layout.sectorScale));
+    assert.equal(layout.sectors[0].objective.type, 'kills');
+    assert.equal(layout.sectors.at(-1).objective.type, 'boss');
+    assert.ok(layout.sectors.some(sector => sector.objective.type === 'interact'), 'contains a relay objective');
     for (const sector of layout.sectors) {
       assert.ok(pointInBattlefieldRect({ x: sector.objective.position[0], z: sector.objective.position[1] }, sector.bounds, 8));
     }
@@ -45,15 +48,16 @@ for (const level of LEVELS_DATA) {
         }
         const lateral = gate.axis === 'x' ? new THREE.Vector3(0, 0, 16) : new THREE.Vector3(16, 0, 0);
         const outside = new THREE.Vector3(gate.center[0], 0, gate.center[1]).add(lateral);
-        env.resolveMovement(outside); assert.ok(Math.abs(gate.axis === 'x' ? outside.z - gate.center[1] : outside.x - gate.center[0]) <= 8.26, 'corridor side walls cannot be bypassed');
+        env.resolveMovement(outside); assert.ok(Math.abs(gate.axis === 'x' ? outside.z - gate.center[1] : outside.x - gate.center[0]) <= layout.corridorWidth / 2 - 0.74, 'corridor side walls cannot be bypassed');
       }
-      assert.equal(env.colliders.length, originalColliders - 5);
+      assert.equal(env.colliders.length, originalColliders - layout.gates.length);
       const finalSector = layout.sectors.at(-1);
       const p1 = new THREE.Vector3(), p2 = new THREE.Vector3(...[finalSector.center[0], 0, finalSector.center[1]]);
       env.updateBattlefieldVisibility([{ position: p1 }, { position: p2 }]);
       assert.equal(env.sectorVisuals.get('insertion').visible, true);
       assert.equal(env.sectorVisuals.get('nest').visible, true, 'co-op renders detail around both hunters');
-      assert.equal(env.sectorVisuals.get('relay').visible, false, 'distant HD territory detail does not render in every camera');
+      const distantSector = layout.sectors.find(s => s.id !== 'insertion' && s.id !== 'nest' && Math.hypot(s.center[0], s.center[1]) > 140 && Math.hypot(s.center[0] - finalSector.center[0], s.center[1] - finalSector.center[1]) > 140);
+      if (distantSector) assert.equal(env.sectorVisuals.get(distantSector.id).visible, false, 'distant HD territory detail does not render in every camera');
       env.buildLevelEnvironment(level); assert.equal(env.openGates.size, 0); assert.equal(env.completedSectors.size, 0); assert.equal(env.activeSectorId, 'insertion');
     } finally { env.clearEnvironment(); }
     assert.equal(env.battlefieldLayout, null); assert.equal(env.sectorVisuals.size, 0); assert.equal(env.gateVisuals.size, 0);

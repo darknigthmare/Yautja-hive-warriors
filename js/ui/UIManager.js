@@ -1052,7 +1052,7 @@ export class UIManager {
     const project=point=>[width/2+(point[0]-(b.minX+b.maxX)/2)*scale,height/2+(point[1]-(b.minZ+b.maxZ)/2)*scale];
     const preferences=this.presentationPreferences?.get();
     ctx.clearRect(0,0,width,height);
-    for(const sector of layout.sectors){const[x,y]=project([sector.bounds.minX,sector.bounds.minZ]);ctx.fillStyle='#243e39';ctx.fillRect(x,y,(sector.bounds.maxX-sector.bounds.minX)*scale,(sector.bounds.maxZ-sector.bounds.minZ)*scale);}
+    for(const sector of layout.sectors){ctx.fillStyle='#243e39';if(Array.isArray(sector.footprint)&&sector.footprint.length>=3){ctx.beginPath();sector.footprint.forEach((pt,i)=>{const[px,py]=project(pt);if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);});ctx.closePath();ctx.fill();}else{const[x,y]=project([sector.bounds.minX,sector.bounds.minZ]);ctx.fillRect(x,y,(sector.bounds.maxX-sector.bounds.minX)*scale,(sector.bounds.maxZ-sector.bounds.minZ)*scale);}}
     for(const route of state.routes){ctx.save();ctx.setLineDash(route.open?[]:[4,3]);ctx.strokeStyle=route.open?'#a6c5b9':'#f8fafc';ctx.lineWidth=2;ctx.beginPath();for(const[index,point]of(route.waypoints??[]).entries()){const[x,y]=project(point);if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();ctx.restore();}
     const dot=(point,size,role,factionId='',label='',filled=true)=>{const[x,y]=project(point);drawAccessibleMarker(ctx,{x,y,size,role,factionId,label,filled},preferences);};
     const frontEntries=operationMapFrontEntries(state.fronts);
@@ -1252,9 +1252,24 @@ export class UIManager {
       const gate = layout.gates.find(item => item.from === corridor.from && item.to === corridor.to);
       rectangle(corridor.bounds, gate && open.has(gate.id) ? '#527d69' : '#283a3d');
     }
+    const sectorPolygon = (sector, fill, stroke) => {
+      if (Array.isArray(sector.footprint) && sector.footprint.length >= 3) {
+        ctx.beginPath();
+        sector.footprint.forEach((pt, idx) => {
+          const [px, py] = project(pt[0], pt[1]);
+          if (idx) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+        return;
+      }
+      rectangle(sector.bounds, fill, stroke);
+    };
     for (const sector of layout.sectors) {
       const current = sector.id === progression.currentSector.id;
-      rectangle(sector.bounds, completed.has(sector.id) ? '#254c40' : current ? '#344c4d' : unlocked.has(sector.id) ? '#243c3e' : '#15262b', current ? '#d8e5c6' : unlocked.has(sector.id) ? '#688f80' : '#37494d');
+      sectorPolygon(sector, completed.has(sector.id) ? '#254c40' : current ? '#344c4d' : unlocked.has(sector.id) ? '#243c3e' : '#15262b', current ? '#d8e5c6' : unlocked.has(sector.id) ? '#688f80' : '#37494d');
       const [x, y] = project(...sector.center);
       ctx.fillStyle = current ? '#f2f8e9' : unlocked.has(sector.id) ? '#a3bbaa' : '#77868b';
       ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

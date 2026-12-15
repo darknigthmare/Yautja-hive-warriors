@@ -21,6 +21,7 @@ import { wornTrailGeometry, weatherGroundRing, naturalBoundaryGeometry, resinCol
 import { buildBattlefieldRelay } from '../graphics/BattlefieldRelay.js';
 import { buildBattlefieldSectorDetails, buildBattlefieldCorridorDetails } from '../graphics/BattlefieldSectorDetails.js';
 import { buildBattlefieldWayfinding } from '../graphics/BattlefieldWayfinding.js';
+import { buildPolygonalSectorFloorGeometry, buildDiegeticBattlefieldWalls } from '../graphics/DiegeticPerimeterBuilder.js';
 
 export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
   constructor(scene) {
@@ -323,18 +324,9 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       firstDetails.add(child);
     }
     this.root.add(firstDetails); this.sectorVisuals.set('insertion', firstDetails);
-    const sectorFloor = this.geometry('battlefield-sector-floor', () => {
-      const geometry = new THREE.PlaneGeometry(132, 132, 16, 16); geometry.rotateX(-Math.PI / 2); projectGroundUV(geometry);
-      geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: geometry.attributes.position.count * 3 }, () => 0.87), 3));
-      return geometry;
-    });
     for (const sector of this.battlefieldLayout.sectors) {
       if (sector.id !== 'insertion') {
-        const width = sector.bounds.maxX - sector.bounds.minX, depth = sector.bounds.maxZ - sector.bounds.minZ;
-        const roomFloor = width === 132 && depth === 132 ? sectorFloor : this.geometry(`battlefield-room-${width}-${depth}`, () => {
-          const geometry = new THREE.PlaneGeometry(width, depth, 16, 16); geometry.rotateX(-Math.PI / 2); projectGroundUV(geometry);
-          geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: geometry.attributes.position.count * 3 }, () => .87), 3)); return geometry;
-        });
+        const roomFloor = this.geometry(`battlefield-room-${sector.id}-${sector.index}`, () => buildPolygonalSectorFloorGeometry(sector));
         const floor = this.mesh(roomFloor, this.floorMat, [sector.center[0], 0, sector.center[1]]);
         floor.name = `battlefield-floor-${sector.id}`; floor.castShadow = false;
         const details = new THREE.Group(); details.name = `sector-${sector.id}-details`; this.root.add(details);
@@ -374,7 +366,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       floor.name = corridor.id; floor.castShadow = false;
       this.corridorVisuals.set(corridor.id, buildBattlefieldCorridorDetails(this, corridor, this.root));
     }
-    this.buildBattlefieldWalls();
+    this.buildBattlefieldWalls(levelConfig);
     this.buildBattlefieldHorizonLandscape(levelConfig);
     const sealMat = this.material('battlefield-seal', { color: 0xf58b57, emissive: 0xc34918, emissiveIntensity: 0.75, roughness: 0.4, metalness: 0.25, transparent: true, opacity: 0.72, depthWrite: false, surface: 'metal' });
     for (const gate of this.battlefieldLayout.gates) {
@@ -408,7 +400,12 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
 
   buildSectorLandmarks(sector, parent, reservedSites = []) {
     const [cx, cz] = sector.center, entries = [];
-    const reserved = (x, z, radius = 0) => reservedSites.some(site => Math.hypot(x - cx - site.x, z - cz - site.z) < site.radius + radius + 1);
+    const b = sector.bounds, hw = (b.maxX - b.minX) * 0.5, hd = (b.maxZ - b.minZ) * 0.5, cut = sector.cornerCut ?? 0;
+    const insideRoom = (x, z, r = 0) =>
+      x >= b.minX + r + 5 && x <= b.maxX - r - 5 &&
+      z >= b.minZ + r + 5 && z <= b.maxZ - r - 5 &&
+      Math.abs(x - cx) + Math.abs(z - cz) <= hw + hd - cut - r - 4;
+    const reserved = (x, z, radius = 0) => !insideRoom(x, z, radius) || reservedSites.some(site => Math.hypot(x - cx - site.x, z - cz - site.z) < site.radius + radius + 1);
     const addBatch = (name, geometry, material, placements, shadows = true) => {
       if (!placements.length) return null;
       const mesh = new THREE.InstancedMesh(geometry, material, placements.length), dummy = new THREE.Object3D();
@@ -454,10 +451,16 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       if (accents.length) addBatch('cover-trim', this.geometry('beveled-box', beveledBlockGeometry), this.trimMat, accents, false);
       const landmarkGeometry = this.type === 'temple' ? this.geometry('obelisk', () => erodedObeliskGeometry()) : this.type === 'hive' ? this.geometry('hive-column', () => resinColumnGeometry()) : this.type === 'desert' ? this.geometry('desert-spire', () => new THREE.CylinderGeometry(1.1, 2.2, 6.4, 7)) : null;
       if (landmarkGeometry) {
-        addBatch('landmarks', landmarkGeometry, this.wallMat, [[-48, -40], [48, 40], [-48, 40], [48, -40]].map(([x, z]) => ({ position: [cx + x, 4, cz + z], yaw: sector.index * 0.3 })));
+        const pillars = [[-48, -40], [48, 40], [-48, 40], [48, -40]]
+          .filter(([x, z]) => insideRoom(cx + x, cz + z, 2.5))
+          .map(([x, z]) => ({ position: [cx + x, 4, cz + z], yaw: sector.index * 0.3 }));
+        addBatch('landmarks', landmarkGeometry, this.wallMat, pillars);
       } else if (reservedSites.length < 4) {
         const panels = [];
-        for (let index = 0; index < 16; index++) { const x = (index % 4 - 1.5) * 22, z = index < 8 ? -53 : 53; panels.push({ position: [cx + x, 0.024, cz + z], scale: [9, 0.025, 0.08] }); }
+        for (let index = 0; index < 16; index++) {
+          const x = (index % 4 - 1.5) * 22, z = index < 8 ? -Math.min(53, hd - 8) : Math.min(53, hd - 8);
+          if (insideRoom(cx + x, cz + z, 4.5)) panels.push({ position: [cx + x, 0.024, cz + z], scale: [9, 0.025, 0.08] });
+        }
         addBatch('floor-panel-seams', this.geometry('beveled-box', beveledBlockGeometry), this.darkMat, panels, false);
       }
     }
@@ -472,60 +475,8 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     }
   }
 
-  buildBattlefieldWalls() {
-    const pieces = [], caps = [];
-    const block = this.geometry('beveled-box', beveledBlockGeometry);
-    const height = this.organic ? 6 : this.type === 'hive' ? 8 : 7;
-    const append = (x, z, width, depth) => {
-      const piece = block.clone().scale(width, height, depth).translate(x, height / 2 - 0.05, z);
-      const uv = piece.attributes.uv, positions = piece.attributes.position, normals = piece.attributes.normal;
-      for (let index = 0; index < positions.count; index++) {
-        const px = positions.getX(index), py = positions.getY(index), pz = positions.getZ(index);
-        if (Math.abs(normals.getY(index)) > 0.5) uv.setXY(index, px / 5, pz / 5);
-        else if (Math.abs(normals.getX(index)) > 0.5) uv.setXY(index, pz / 5, py / 5);
-        else uv.setXY(index, px / 5, py / 5);
-      }
-      pieces.push(piece);
-      caps.push(block.clone().scale(width, 0.16, depth + 0.12).translate(x, height - 0.04, z));
-      this.addBoxCollider(x, z, width / 2, depth / 2, height);
-    };
-    if (this.battlefieldLayout.variant || this.battlefieldLayout.strategicMode) {
-      const rectangles = [...this.battlefieldLayout.sectors.map(sector => sector.bounds), ...this.battlefieldLayout.corridors.map(corridor => corridor.bounds)];
-      for (const edge of battlefieldUnionBoundary(rectangles)) {
-        const middle = (edge.start + edge.end) / 2, length = edge.end - edge.start;
-        append(edge.axis === 'x' ? edge.at : middle, edge.axis === 'z' ? edge.at : middle,
-          edge.axis === 'x' ? 2 : length, edge.axis === 'z' ? 2 : length);
-      }
-    } else {
-    for (const sector of this.battlefieldLayout.sectors) {
-      const openings = { north: [], south: [], west: [], east: [] };
-      for (const corridor of this.battlefieldLayout.corridors.filter(item => item.from === sector.id || item.to === sector.id)) {
-        const other = this.battlefieldLayout.sectors.find(item => item.id === (corridor.from === sector.id ? corridor.to : corridor.from));
-        const dx = other.center[0] - sector.center[0], dz = other.center[1] - sector.center[1];
-        openings[Math.abs(dx) > Math.abs(dz) ? (dx < 0 ? 'west' : 'east') : (dz < 0 ? 'north' : 'south')].push([-10, 10]);
-      }
-      for (const side of Object.keys(openings)) {
-        let cursor = -66;
-        for (const [start, end] of [...openings[side].sort((a, b) => a[0] - b[0]), [66, 66]]) {
-          if (start > cursor) {
-            const along = (cursor + start) / 2, length = start - cursor;
-            append(sector.center[0] + (side === 'east' ? 66 : side === 'west' ? -66 : along), sector.center[1] + (side === 'south' ? 66 : side === 'north' ? -66 : along), side === 'north' || side === 'south' ? length : 2, side === 'west' || side === 'east' ? length : 2);
-          }
-          cursor = Math.max(cursor, end);
-        }
-      }
-    }
-    for (const corridor of this.battlefieldLayout.corridors) {
-      const from = this.battlefieldLayout.sectors.find(item => item.id === corridor.from), to = this.battlefieldLayout.sectors.find(item => item.id === corridor.to);
-      const length = Math.hypot(to.center[0] - from.center[0], to.center[1] - from.center[1]) - 132;
-      for (const side of [-1, 1]) append(corridor.center[0] + (corridor.axis === 'z' ? side * 10 : 0), corridor.center[1] + (corridor.axis === 'x' ? side * 10 : 0), corridor.axis === 'x' ? length : 2, corridor.axis === 'z' ? length : 2);
-    }
-    }
-    const boundaryMaterial = this.material('battlefield-boundary', { color: this.wallMat.color.getHex(), roughness: this.organic || this.type === 'desert' ? 0.96 : 0.76, metalness: this.organic || this.type === 'temple' || this.type === 'desert' ? 0.02 : 0.35, surface: this.organic || this.type === 'temple' || this.type === 'desert' ? 'stone' : this.type === 'hive' ? 'chitin' : 'metal' });
-    for (const [key, source, material] of [['battlefield-walls', pieces, boundaryMaterial], ['battlefield-wall-caps', caps, this.organic || this.type === 'desert' ? boundaryMaterial : this.trimMat]]) {
-      const geometry = this.geometry(key, () => mergeGeometries(source, false)); source.forEach(item => item.dispose());
-      const mesh = this.mesh(geometry, material); mesh.name = key;
-    }
+  buildBattlefieldWalls(levelConfig = {}) {
+    return buildDiegeticBattlefieldWalls(this, levelConfig);
   }
 
   /**

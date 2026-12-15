@@ -63,7 +63,7 @@ export class CommandMap {
  draw(){
   if(!this.state)return;
   const ctx=this.ctx;ctx.clearRect(0,0,720,480);
-  for(const sector of this.layout.sectors){const a=this.project([sector.bounds.minX,sector.bounds.minZ]),b=this.project([sector.bounds.maxX,sector.bounds.maxZ]);ctx.fillStyle='#25463b';ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);}
+  for(const sector of this.layout.sectors){ctx.fillStyle='#25463b';if(Array.isArray(sector.footprint)&&sector.footprint.length>=3){ctx.beginPath();sector.footprint.forEach((pt,i)=>{const p=this.project(pt);if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);});ctx.closePath();ctx.fill();}else{const a=this.project([sector.bounds.minX,sector.bounds.minZ]),b=this.project([sector.bounds.maxX,sector.bounds.maxZ]);ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);}}
   const preview=new Set(this.routePreview?.routeIds??[]);
   for(const route of this.state.routes){
    const path=()=>{ctx.beginPath();for(const[index,point]of route.waypoints.entries()){const[x,y]=this.project(point);if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y);}};
