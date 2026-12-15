@@ -8,7 +8,8 @@ import { beveledBlockGeometry } from './EnvironmentDetails.js';
 const COLORS = {
   forest: [0x665d46, 0x56645b, 0xe3ba74], jungle: [0x77775b, 0x6b7151, 0xd8bc76],
   hive: [0x554852, 0x827481, 0xb5cba1], temple: [0x777c70, 0xa7a68b, 0xc9d1a7],
-  rooftop: [0x626a69, 0x969e96, 0xf2bf78], station: [0x646e6b, 0xa5aaa0, 0xf4c288]
+  rooftop: [0x626a69, 0x969e96, 0xf2bf78], city: [0x4c5663, 0x8896a4, 0xf5b856],
+  desert: [0x9a754e, 0xc7a372, 0xf2b554], station: [0x646e6b, 0xa5aaa0, 0xf4c288]
 };
 const SPOTS = [[25, 25], [29, 25], [25, 29], [32, 32], [35, 26], [26, 35], [36, 32], [32, 36]];
 const QUADRANTS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
@@ -42,8 +43,8 @@ function builder(env, parent, name, center, yaw = 0) {
   parent.add(group); group.userData.environmentDetail = true;
   const material = (key, options) => env.material(`sector-set-${type}-${key}`, options);
   const mats = {
-    structure: material('structure', { color: palette[0], roughness: organic || type === 'temple' ? 0.91 : 0.76, metalness: organic || type === 'temple' ? 0.04 : 0.24, surface: organic ? (type === 'jungle' ? 'stone' : 'bark') : type === 'temple' ? 'stone' : type === 'hive' ? 'chitin' : 'armor' }),
-    edge: material('edge', { color: palette[1], roughness: 0.67, metalness: type === 'temple' ? 0.12 : 0.56, surface: type === 'temple' ? 'stone' : 'metal' }),
+    structure: material('structure', { color: palette[0], roughness: organic || type === 'temple' || type === 'desert' ? 0.92 : 0.76, metalness: organic || type === 'temple' || type === 'desert' ? 0.04 : 0.24, surface: organic ? (type === 'jungle' ? 'stone' : 'bark') : type === 'temple' || type === 'desert' ? 'stone' : type === 'hive' ? 'chitin' : 'armor' }),
+    edge: material('edge', { color: palette[1], roughness: type === 'desert' ? 0.88 : 0.67, metalness: type === 'temple' || type === 'desert' ? 0.08 : 0.56, surface: type === 'temple' || type === 'desert' ? 'stone' : 'metal' }),
     dark: material('recess', { color: type === 'hive' ? 0x25232b : 0x252c29, roughness: 0.84, metalness: 0.15, surface: type === 'hive' ? 'chitin' : 'metal' }),
     signal: material('signal', { color: palette[2], emissive: palette[2], emissiveIntensity: 0.45, roughness: 0.55, metalness: 0.15, surface: 'metal' }),
     canvas: material('canvas', { color: 0x4b594b, roughness: 0.98, metalness: 0, surface: 'fabric' }),
@@ -324,6 +325,15 @@ export function buildBattlefieldSectorDetails(env, sector, parent) {
       if (primary) mark('split-stone-lintel', () => stoneMonument(b, role === 'command' || role === 'nest'));
       else mark('low-stone-workshop', () => stoneWorkshop(b));
     }
+    else if (type === 'desert') {
+      if (primary) mark('canyon-sandstone-arch', () => stoneMonument(b, role === 'command' || role === 'nest'));
+      else if (role === 'relay' || role === 'command') mark('frontier-field-shelter', () => fieldShelter(b, role === 'command'));
+      else mark('desert-rock-works', () => stoneWorkshop(b));
+    }
+    else if (type === 'city') {
+      if (role === 'relay' ? primary : !primary) mark('urban-comm-spire', () => relaySpire(b));
+      else mark(role === 'command' ? 'urban-command-block' : 'urban-street-block', () => machineBank(b, role === 'command'));
+    }
     else if (type === 'forest') {
       if (role === 'foundry' && primary || site.quadrant === 3 && role !== 'command') mark('stacked-timber-works', () => timberWorks(b));
       else if (role === 'relay' && primary || role === 'command' && site.quadrant === 3) mark('tiered-relay-mast', () => relaySpire(b));
@@ -375,7 +385,7 @@ export function buildBattlefieldCorridorDetails(env, corridor, parent) {
         for (let panel = 0; panel < 3; panel++) b.box(m.dark, [side * 8.99, 1.2 + panel * 1.65, z], [0.1, 0.55, 0.65], [0, 0, 0], true);
         b.box(m.signal, [side * 8.98, 4.1, z], [0.12, 0.24, 0.68], [0, 0, 0], true);
       }
-      if (env.type !== 'rooftop') b.box(m.structure, [0, 8.8, z], [18.8, 0.5, 1], [0, 0, 0], true);
+      if (env.type !== 'rooftop' && env.type !== 'city' && env.type !== 'desert') b.box(m.structure, [0, 8.8, z], [18.8, 0.5, 1], [0, 0, 0], true);
     }
   }
   // Recessed drains and floor seams clarify direction without creating steps.

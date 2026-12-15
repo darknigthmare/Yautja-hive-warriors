@@ -757,10 +757,13 @@ export class Player {
       horde.aliens.forEach(a => {
         if (!this._canDamageLegacyAlien(horde, a)) return;
         if (a.mesh.position.distanceTo(this.position) <= 12.0) {
-          const knockDir = a.mesh.position.clone().sub(this.position).normalize();
-          a.mesh.position.addScaledVector(knockDir, 7.5);
-          a.mesh.position.y = 2.5; // Lifted into air
-          this.schedule(() => { a.mesh.position.y = 0; }, 320);
+          const knockDir = a.mesh.position.clone().sub(this.position).setY(0).normalize();
+          this._applySafeKnockback(a.mesh.position, knockDir, 7.5, a.radius ?? 0.9);
+          const baseGroundY = this.gameContext?.env?.getElevationAt?.(a.mesh.position.x, a.mesh.position.z, a.mesh.position.y) ?? 0;
+          a.mesh.position.y = baseGroundY + 2.5; // Lifted into air
+          this.schedule(() => {
+            if (a?.mesh) a.mesh.position.y = this.gameContext?.env?.getElevationAt?.(a.mesh.position.x, a.mesh.position.z, a.mesh.position.y) ?? 0;
+          }, 320);
         }
       });
     }
@@ -1369,8 +1372,8 @@ export class Player {
       horde.aliens.forEach(a => {
         if (!this._canDamageLegacyAlien(horde, a)) return;
         if (a && a.mesh && a.mesh.position.distanceTo(this.position) <= cleaveRadius) {
-          const knockDir = a.mesh.position.clone().sub(this.position).normalize();
-          a.mesh.position.addScaledVector(knockDir, 4.5);
+          const knockDir = a.mesh.position.clone().sub(this.position).setY(0).normalize();
+          this._applySafeKnockback(a.mesh.position, knockDir, 4.5, a.radius ?? 0.9);
           // Chantier 7: Alpha Predator Primordial Dragon Bone Sickle Bleed Cleave
           a.bleedTimer = 4.0;
           a.bleedDps = 50.0;
@@ -1503,11 +1506,13 @@ export class Player {
     const fwd = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
     const dashDist = 8.5;
     const startPos = this.position.clone();
-    const endPos = this.position.clone().addScaledVector(fwd, dashDist);
-
-    // Instant forward dash
-    this.position.copy(endPos);
-    this.mesh.position.copy(endPos);
+    // Sub-stepped physical dash: cannot clip through walls, locked gates or hors-zone.
+    this._applySafeKnockback(this.position, fwd, dashDist, 0.75);
+    if (this.gameContext?.env?.getElevationAt) {
+      this.position.y = this.gameContext.env.getElevationAt(this.position.x, this.position.z, this.position.y);
+    }
+    const endPos = this.position.clone();
+    if (this.mesh) this.mesh.position.copy(endPos);
 
     // Crescent light blade sweep mesh
     const arcGeo = new THREE.TorusGeometry(3.2, 0.08, 4, 24, Math.PI / 1.3);
@@ -1996,6 +2001,34 @@ export class Player {
     this.mesh.rotation.y = this.rotationY;
   }
 
+  _applySafeKnockback(position, direction, distance, radius = 0.9) {
+    if (!position?.isVector3 || !direction || !Number.isFinite(distance) || distance <= 0) return position;
+    const planar = new THREE.Vector3(direction.x || 0, 0, direction.z || 0);
+    if (planar.lengthSq() < 1e-6) planar.set(0, 0, 1);
+    else planar.normalize();
+    const env = this.gameContext?.env;
+    const bodyHeight = position === this.position ? (this.getCollisionHeight?.() ?? 1.4) : 1.4;
+    if (env?.resolveKnockback) return env.resolveKnockback(position, planar, distance, radius, bodyHeight);
+    position.addScaledVector(planar, distance);
+    env?.resolveMovement?.(position, radius, bodyHeight);
+    return position;
+  }
+
+  /** Buffers a light/heavy melee input briefly during late recovery so rapid combos never drop clicks. */
+  queueCombatInput(kind, ttl = 0.14) {
+    if (this._disposed || this.hp <= 0 || this.isBlocking || this.isFacehuggerLatched) return false;
+    if (kind !== 'light' && kind !== 'heavy') return false;
+    this._bufferedCombatInput = { kind, remaining: Math.max(0.04, Math.min(0.25, Number(ttl) || 0.14)) };
+    return true;
+  }
+
+  consumeBufferedAttack() {
+    if (!this._bufferedCombatInput || this.isAttacking || this.isBlocking || this.isFacehuggerLatched || this.hp <= 0) return null;
+    const { kind } = this._bufferedCombatInput;
+    this._bufferedCombatInput = null;
+    return kind;
+  }
+
   _spendCombatStamina(cost) {
     if (!Number.isFinite(cost) || cost < 0 || this.stamina + 1e-9 < cost) { this.lastCombatRefusal = 'stamina'; return false; }
     this.stamina = Math.max(0, this.stamina - cost); this.lastCombatRefusal = null; return true;
@@ -2383,8 +2416,8 @@ export class Player {
         attacker.isStunned = true;
         attacker.stunTimer = 3.2;
         if (attacker.mesh) {
-          const pushDir = attacker.mesh.position.clone().sub(this.position).normalize();
-          attacker.mesh.position.addScaledVector(pushDir, 6.0);
+          const pushDir = attacker.mesh.position.clone().sub(this.position).setY(0).normalize();
+          this._applySafeKnockback(attacker.mesh.position, pushDir, 6.0, attacker.radius ?? 0.9);
         }
       }
 
@@ -2418,8 +2451,8 @@ export class Player {
           attacker.isStunned = true;
           attacker.stunTimer = 3.0;
           if (attacker.mesh) {
-            const pushDir = attacker.mesh.position.clone().sub(this.position).normalize();
-            attacker.mesh.position.addScaledVector(pushDir, 5.5);
+            const pushDir = attacker.mesh.position.clone().sub(this.position).setY(0).normalize();
+            this._applySafeKnockback(attacker.mesh.position, pushDir, 5.5, attacker.radius ?? 0.9);
           }
         }
 
@@ -2843,6 +2876,10 @@ export class Player {
       this.position.y += this.leapVelocityY * delta;
       const vertical = this.gameContext?.env?.resolveVerticalMovement?.(this.position, previousY, this.getCollisionHeight());
       if (vertical?.blocked) { this.position.copy(vertical.point); this.leapVelocityY = 0; }
+      this.gameContext?.env?.resolveMovement?.(this.position, .75, this.getCollisionHeight());
+      if (this.gameContext?.env?.getElevationAt) {
+        groundY = this.gameContext.env.getElevationAt(this.position.x, this.position.z, this.position.y);
+      }
 
       if (this.position.y <= groundY) {
         this.position.y = groundY;
@@ -2868,6 +2905,10 @@ export class Player {
         this.rightArm.rotation.x = 0;
         this.rightArm.rotation.y = 0;
       }
+    }
+    if (this._bufferedCombatInput) {
+      this._bufferedCombatInput.remaining -= delta;
+      if (this._bufferedCombatInput.remaining <= 0) this._bufferedCombatInput = null;
     }
 
     if (this.plasmaEnergy < this.maxPlasmaEnergy && !this.isWhirlShieldActive && !this.isFlamerActive && !this.isDualPlasmaBeamActive) {
@@ -3350,8 +3391,8 @@ export class Player {
           const dist = otherAlien.mesh.position.distanceTo(slamCenter);
           if (dist <= 5.2) {
             otherAlien.hp -= 180;
-            const pushDir = otherAlien.mesh.position.clone().sub(slamCenter).normalize();
-            otherAlien.mesh.position.addScaledVector(pushDir, 5.5);
+            const pushDir = otherAlien.mesh.position.clone().sub(slamCenter).setY(0).normalize();
+            this._applySafeKnockback(otherAlien.mesh.position, pushDir, 5.5, otherAlien.radius ?? 0.9);
             otherAlien.isStunned = true;
             otherAlien.stunTimer = 2.5;
           }
@@ -3435,8 +3476,8 @@ export class Player {
           const dist = a.mesh.position.distanceTo(slamCenter);
           if (dist <= radius) {
             a.hp -= 350;
-            const pushDir = a.mesh.position.clone().sub(slamCenter).normalize();
-            a.mesh.position.addScaledVector(pushDir, 7.5);
+            const pushDir = a.mesh.position.clone().sub(slamCenter).setY(0).normalize();
+            this._applySafeKnockback(a.mesh.position, pushDir, 7.5, a.radius ?? 0.9);
             a.isStunned = true;
             a.stunTimer = 3.0;
 
@@ -3852,8 +3893,8 @@ export class Player {
             const d = al.mesh.position.distanceTo(detPos);
             if (d <= g.radius) {
               al.hp -= g.damage;
-              const push = al.mesh.position.clone().sub(detPos).normalize();
-              al.mesh.position.addScaledVector(push, 4.5);
+              const push = al.mesh.position.clone().sub(detPos).setY(0).normalize();
+              this._applySafeKnockback(al.mesh.position, push, 4.5, al.radius ?? 0.9);
               if (al.hp <= 0) {
                 if (horde.goreEngine && horde.goreEngine.spawnDismemberment) {
                   horde.goreEngine.spawnDismemberment(al.mesh.position, 'heavy');
@@ -4521,14 +4562,18 @@ export class Player {
     }
 
     const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
-    this.position.addScaledVector(forward, 6.5);
+    const originPos = this.position.clone();
+    this._applySafeKnockback(this.position, forward, 6.5, 0.75);
+    if (this.gameContext?.env?.getElevationAt) {
+      this.position.y = this.gameContext.env.getElevationAt(this.position.x, this.position.z, this.position.y);
+    }
     if (this.mesh) this.mesh.position.copy(this.position);
 
     // Snapshot uses private geometry/skeletons; a shallow mesh.clone would borrow
     // the live actor's skin and GPU buffers and could dispose another actor.
     const snapshot = createHunterHologram(this);
     const afterImage = snapshot.mesh;
-    afterImage.position.copy(this.position).addScaledVector(forward, -3);
+    afterImage.position.copy(originPos).lerp(this.position, 0.5);
     this._addOwnedEffect(afterImage, () => snapshot.dispose());
 
     let op = 0.55;
@@ -4822,15 +4867,20 @@ export class Player {
     // === v52.0 CHANTIER 4: Pole Vault Vertical Physics & Crater Slam ===
     if (this.poleVaultCooldown > 0) this.poleVaultCooldown -= delta;
     if (this.isPoleVaulting) {
+      const previousY = this.position.y;
       this.poleVaultVelocityY -= 48.0 * delta;
       this.position.y += this.poleVaultVelocityY * delta;
-      if (this.mesh) this.mesh.position.y = this.position.y;
+      const vertical = this.gameContext?.env?.resolveVerticalMovement?.(this.position, previousY, this.getCollisionHeight());
+      if (vertical?.blocked) { this.position.copy(vertical.point); this.poleVaultVelocityY = 0; }
+      this.gameContext?.env?.resolveMovement?.(this.position, .75, this.getCollisionHeight());
+      const groundY = this.gameContext?.env?.getElevationAt?.(this.position.x, this.position.z, this.position.y) ?? 0;
+      if (this.mesh) this.mesh.position.copy(this.position);
 
-      if (this.position.y <= 0) {
-        this.position.y = 0;
+      if (this.position.y <= groundY) {
+        this.position.y = groundY;
         this.isPoleVaulting = false;
         this.poleVaultVelocityY = 0;
-        if (this.mesh) this.mesh.position.y = 0;
+        if (this.mesh) this.mesh.position.copy(this.position);
 
         const slamPos = this.position.clone();
         if (audio && audio.playGroundSlamImpact) {
@@ -4852,8 +4902,8 @@ export class Player {
               a.hp -= 580;
               a.isStunned = true;
               a.stunTimer = Math.max(a.stunTimer || 0, 2.5);
-              const knock = a.mesh.position.clone().sub(slamPos).normalize();
-              a.mesh.position.addScaledVector(knock, 6.5);
+              const knock = a.mesh.position.clone().sub(slamPos).setY(0).normalize();
+              this._applySafeKnockback(a.mesh.position, knock, 6.5, a.radius ?? 0.9);
               if (a.hp <= 0) {
                 if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
                 this._defeatLegacyAlien(horde, a, 'legacy_weapon');

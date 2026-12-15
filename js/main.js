@@ -1038,6 +1038,7 @@ class GameApp {
 
     // Hotkeys
     window.addEventListener('keydown', (e) => {
+      if (this.isPlaying && this.weaponWheel?.isOpen && this.weaponWheel.handleKeyDown?.(e)) return;
       if (e.target instanceof HTMLElement && (e.target.matches('input, select, textarea, [contenteditable="true"]') || (e.code !== 'Escape' && e.target.closest('button,summary,a,[role="button"]')))) return;
       if (e.code === 'Escape' && this.isPlaying) {
         e.preventDefault();
@@ -1060,7 +1061,7 @@ class GameApp {
         if (e.code === 'KeyO') this.photoMode.toggle(this.player.position);
         return;
       }
-      if (this.weaponWheel.isOpen && e.code !== 'KeyR') return;
+      if (this.weaponWheel.isOpen && e.code !== 'KeyR' && e.code !== 'Tab') return;
       if (this.isCoOp && this.player2 && ['Enter', 'Numpad0', 'NumpadDecimal'].includes(e.code)) {
         e.preventDefault();
         if (this.player2.hp <= 0) return;
@@ -1353,7 +1354,7 @@ class GameApp {
             this.ui.showAnnouncement('🧭 SENTINELLE UA 571-C : ARC DE TIR CALIBRÉ VERS VOTRE VISÉE !');
           }
         } else {
-          this.weaponWheel.toggle();
+          this.toggleWeaponWheel();
         }
       }
 
@@ -2630,12 +2631,22 @@ class GameApp {
         if (this.apc.mesh && this.env.activeSectorId === sector.id) this.ui.showAnnouncement('RENFORT USCM — APC M577 EN POSITION DE SOUTIEN');
       }, 1.5);
     }
-    // Resolve the freshly spawned squad against the carrier as well, before
-    // the first frame rather than leaving an ally inside its hull.
-    for (const actor of [...this.allies.allies, ...this.marines.marines, ...this.synthetics.androids]) this.env.resolveMovement(actor.mesh.position, 1);
+    // Resolve the freshly spawned squad against walls, gates, and the carrier
+    // before the first frame, and ground every actor on real floor elevation.
+    for (const actor of [...this.allies.allies, ...this.marines.marines, ...this.synthetics.androids]) {
+      this.env.resolveMovement(actor.mesh.position, 1);
+      if (this.env.getPlacementElevationAt) {
+        actor.mesh.position.y = this.env.getPlacementElevationAt(actor.mesh.position.x, actor.mesh.position.z);
+      }
+    }
     // Keep the skimmer available as the battlefield advances without moving a
     // mounted vehicle out from under either player's controls.
-    if (!this.skimmer.isMounted && !this.missionMode?.startsWith('ascension')) this.skimmer.spawnAt(center.clone().add(new THREE.Vector3(sector.index === 0 ? -9 : 5, 0, sector.index === 0 ? 8 : 5)));
+    if (!this.skimmer.isMounted && !this.missionMode?.startsWith('ascension')) {
+      const skimmerPos = center.clone().add(new THREE.Vector3(sector.index === 0 ? -9 : 5, 0, sector.index === 0 ? 8 : 5));
+      this.env.resolveMovement(skimmerPos, 1.8);
+      if (this.env.getPlacementElevationAt) skimmerPos.y = this.env.getPlacementElevationAt(skimmerPos.x, skimmerPos.z);
+      this.skimmer.spawnAt(skimmerPos);
+    }
     if (this.missionMode === 'hunt' && !this.battleSimulation) this.spawnHumanWeaponCaches?.(sector, center);
     if (sector.objective.type === 'boss') this.bossSpawned = true;
   }
@@ -2769,6 +2780,7 @@ class GameApp {
     if (!owner || owner.hp <= 0) return false;
     const weapon = owner.getWeaponState?.();
     if (weapon?.action === 'projectile') return this.dispatchSelectedProjectile(weapon, false);
+    if (owner.isAttacking) { owner.queueCombatInput?.('light'); return false; }
     const attack = owner.lightAttack();
     if (!attack) return false;
     this.scheduleAttackImpact(owner, attack, () => this.resolveLightAttack(attack));
@@ -2811,7 +2823,7 @@ class GameApp {
     attack=createHunterStealthAttack(this.player,attack,this.horde);
     const hits = this.horde.checkMeleeHits(attack);
     if (hits.length > 0) {
-      if (!this.battleSimulation && this.player?.equippedWeaponRune?.id !== 'none') {
+      if (!this.battleSimulation && typeof applyWeaponRuneHit === 'function' && this.player?.equippedWeaponRune?.id !== 'none') {
         for (const h of hits) {
           if (h?.alien && !h.killed) {
             const runeHit = applyWeaponRuneHit({ player: this.player, target: h.alien, baseDamage: attack.damage, targetKind: 'xenomorph', particles: this.particles, audio: this.audio, isBattleSimulation: false });
@@ -2823,7 +2835,7 @@ class GameApp {
     }
     this.weather.checkExplosions(this.player.position, 4.0, this.horde, this.particles);
     const synthHits = this.synthetics.checkHits(attack);
-    if (!this.battleSimulation && this.player?.equippedWeaponRune?.id !== 'none' && Array.isArray(synthHits)) {
+    if (!this.battleSimulation && typeof applyWeaponRuneHit === 'function' && this.player?.equippedWeaponRune?.id !== 'none' && Array.isArray(synthHits)) {
       for (const sh of synthHits) {
         if (sh?.android && !sh.killed) {
           const runeHit = applyWeaponRuneHit({ player: this.player, target: sh.android, baseDamage: attack.damage, targetKind: 'synthetic', particles: this.particles, audio: this.audio, isBattleSimulation: false });
@@ -2911,6 +2923,7 @@ class GameApp {
     if (!owner || owner.hp <= 0) return false;
     const weapon = owner.getWeaponState?.();
     if (weapon?.action === 'projectile') return this.dispatchSelectedProjectile(weapon, true);
+    if (owner.isAttacking) { owner.queueCombatInput?.('heavy'); return false; }
     const attack = owner.heavyAttack();
     if (!attack) return false;
     this.scheduleAttackImpact(owner, attack, () => this.resolveHeavyAttack(attack));
@@ -2926,7 +2939,7 @@ class GameApp {
     attack.origin = this.player.position;
     const hits = this.horde.checkMeleeHits(attack);
     if (hits.length > 0) {
-      if (!this.battleSimulation && this.player?.equippedWeaponRune?.id !== 'none') {
+      if (!this.battleSimulation && typeof applyWeaponRuneHit === 'function' && this.player?.equippedWeaponRune?.id !== 'none') {
         for (const h of hits) {
           if (h?.alien && !h.killed) {
             const runeHit = applyWeaponRuneHit({ player: this.player, target: h.alien, baseDamage: attack.damage, targetKind: 'xenomorph', particles: this.particles, audio: this.audio, isBattleSimulation: false });
@@ -2938,7 +2951,7 @@ class GameApp {
     }
     this.weather.checkExplosions(this.player.position, 6.0, this.horde, this.particles);
     const synthHeavyHits = this.synthetics.checkHits(attack);
-    if (!this.battleSimulation && this.player?.equippedWeaponRune?.id !== 'none' && Array.isArray(synthHeavyHits)) {
+    if (!this.battleSimulation && typeof applyWeaponRuneHit === 'function' && this.player?.equippedWeaponRune?.id !== 'none' && Array.isArray(synthHeavyHits)) {
       for (const sh of synthHeavyHits) {
         if (sh?.android && !sh.killed) {
           const runeHit = applyWeaponRuneHit({ player: this.player, target: sh.android, baseDamage: attack.damage, targetKind: 'synthetic', particles: this.particles, audio: this.audio, isBattleSimulation: false });
@@ -3500,7 +3513,7 @@ class GameApp {
     const to=boss.mesh.position.clone().add(new THREE.Vector3(0,1.5,0));
     if(this.env.hasLineOfSight?.(from,to)===false)return null;
     let totalDamage = damage;
-    if (!this.battleSimulation && (attackKind === 'light' || attackKind === 'heavy') && this.player?.equippedWeaponRune?.id !== 'none') {
+    if (!this.battleSimulation && typeof applyWeaponRuneHit === 'function' && (attackKind === 'light' || attackKind === 'heavy') && this.player?.equippedWeaponRune?.id !== 'none') {
       const runeHit = applyWeaponRuneHit({ player: this.player, target: boss, baseDamage: damage, targetKind: 'boss', position: to, particles: this.particles, audio: this.audio, isBattleSimulation: false });
       totalDamage += runeHit.bonusDamage;
     }
@@ -4169,7 +4182,7 @@ class GameApp {
     moveDirP1.x+=analogP1.x;moveDirP1.z-=analogP1.y;
     this.mouseCamera?.rotateMove(moveDirP1, this.isCoOp);
     if ((!this.skimmer.isMounted||this.operationTransport?.driver===this.player2) && !this.player.isDodging && this.player.hp > 0) this.player.move(moveDirP1, delta*this.gamepadBridge.movementScale(0,keyboardP1)*this.gamepadBridge.speedScale(0));
-    this.gamepadBridge.applyAim(0);
+    this.gamepadBridge.applyAim(0, delta);
     this.env.resolveMovement?.(this.player.position);
     this.dropPod.resolveMovement?.(this.player.position);
     this.apc.resolveMovement?.(this.player.position);
@@ -4180,6 +4193,11 @@ class GameApp {
       this.ui.showAnnouncement(reason === 'revealed' ? 'OUVERTURE FURTIVE TERMINÉE — VOTRE POSITION EST CONNUE' : 'OUVERTURE FURTIVE ÉCOULÉE — LA RUCHE VOUS CHERCHE');
     }
     else this.player.updateDefeatedEffects(delta);
+    if (this.player.hp > 0) {
+      const buffered = this.player.consumeBufferedAttack?.();
+      if (buffered === 'light') this.performLightAttack();
+      else if (buffered === 'heavy') this.performHeavyAttack();
+    }
     this.weather.setFocus?.(this.player.hp > 0 ? this.player.position : (this.player2?.position ?? this.player.position));
 
     // Karim QA Audit #3: Dynamic Surface Footstep Synthesizer (Metal Catwalk, Water Basin, Ash)
@@ -4415,14 +4433,16 @@ class GameApp {
       const d = this.holoDecoys[i];
       d.life -= delta;
       d.mesh.position.addScaledVector(d.direction, d.speed * delta);
+      this.env?.resolveMovement?.(d.mesh.position, 0.5);
       d.update?.(delta);
 
       // Lure horde aggro towards decoy
       if (this.horde && this.horde.aliens) {
         this.horde.aliens.forEach(a => {
           if (a && a.mesh && a.mesh.position.distanceTo(d.mesh.position) < 18.0) {
-            const lureDir = d.mesh.position.clone().sub(a.mesh.position).normalize();
+            const lureDir = d.mesh.position.clone().sub(a.mesh.position).setY(0).normalize();
             a.mesh.position.addScaledVector(lureDir, 3.5 * delta);
+            this.env?.resolveMovement?.(a.mesh.position, a.radius ?? 0.9);
           }
         });
       }
@@ -4454,8 +4474,14 @@ class GameApp {
     } else {
       const orbit = this.mouseCamera?.offset(this.isCoOp) ?? { x: 0, y: 10, z: 16 };
       const camTarget = this.player.position.clone().add(new THREE.Vector3(orbit.x, orbit.y, orbit.z));
-      this.renderer.camera.position.lerp(camTarget, 5 * delta);
-      this.renderer.camera.lookAt(this.player.position.clone().add(new THREE.Vector3(0, 2, 0)));
+      const followBlend = 1 - Math.exp(-7.5 * Math.min(delta, 0.1));
+      this.renderer.camera.position.lerp(camTarget, followBlend);
+      const lookAnchor = this.player.position.clone().add(new THREE.Vector3(0, 2, 0));
+      const locked = this.player.targetLockEnemy;
+      if (locked?.hp > 0 && locked.mesh?.position && locked.mesh.position.distanceTo(this.player.position) < 42) {
+        lookAnchor.lerp(locked.mesh.position.clone().add(new THREE.Vector3(0, 1.8, 0)), 0.16);
+      }
+      this.renderer.camera.lookAt(lookAnchor);
     }
 
     // Apply Musou Camera Shake

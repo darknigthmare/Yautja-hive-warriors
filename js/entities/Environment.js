@@ -37,7 +37,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.halfSize = 66;
     this.geometries = new Map();
     this.materials = new Map();
-    this.battlefieldLayout = null; this.openGates = new Set(); this.completedSectors = new Set();
+    this.battlefieldLayout = null; this.battlefieldOuterBounds = null; this.openGates = new Set(); this.completedSectors = new Set();
     this.gateVisuals = new Map(); this.sectorVisuals = new Map(); this.objectiveMarkers = new Map();
     this.relayVisuals = new Map();
     this.corridorVisuals = new Map();
@@ -72,7 +72,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.envObjects = []; this.colliders = [];
     this.geometries.clear(); this.materials.clear();
     this.root = null; this.referenceRoot = null; this.skylineBuildings = [];
-    this.battlefieldLayout = null; this.openGates = new Set(); this.completedSectors = new Set();
+    this.battlefieldLayout = null; this.battlefieldOuterBounds = null; this.openGates = new Set(); this.completedSectors = new Set();
     this.gateVisuals = new Map(); this.sectorVisuals = new Map(); this.objectiveMarkers = new Map();
     this.relayVisuals = new Map(); this.corridorVisuals = new Map();
     this.activeSectorId = null; this._battlefieldRectsCache = null;
@@ -235,12 +235,26 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.envObjects.push(this.root);
 
     this.organic = this.type === 'forest' || this.type === 'jungle';
+    const isArid = this.type === 'desert';
+    const isUrban = this.type === 'rooftop' || this.type === 'city';
     const accent = levelConfig.accentColor ?? 0x70e6cd;
-    this.floorMat = this.material('floor', { color: levelConfig.floorColor, roughness: this.type === 'rooftop' || this.type === 'station' ? 0.38 : 0.88, metalness: this.type === 'station' ? 0.45 : 0.05, vertexColors: true, repeat: [1, 1] });
-    this.wallMat = this.material('walls', { color: levelConfig.wallColor, roughness: 0.76, metalness: this.type === 'station' ? 0.65 : 0.16 });
-    this.trimMat = this.material('trim', { color: this.organic ? 0x80988b : accent, emissive: accent, emissiveIntensity: this.organic ? 0.16 : 0.5, roughness: this.organic ? 0.7 : 0.35, metalness: 0.45 });
-    this.darkMat = this.material('dark', { color: 0x182228, roughness: 0.8, metalness: 0.35 });
-    this.pathMat = this.material('path', { color: this.organic ? 0x50594b : levelConfig.wallColor, roughness: this.organic ? 0.96 : 0.85, metalness: this.organic ? 0 : 0.1, vertexColors: this.organic, repeat: [1, 1] });
+    this.floorMat = this.material('floor', {
+      color: levelConfig.floorColor,
+      roughness: this.type === 'station' ? 0.38 : isUrban ? 0.44 : isArid ? 0.94 : 0.88,
+      metalness: this.type === 'station' ? 0.45 : isUrban ? 0.12 : isArid ? 0.02 : 0.05,
+      surface: isArid ? 'stone' : undefined,
+      vertexColors: true,
+      repeat: [1, 1]
+    });
+    this.wallMat = this.material('walls', {
+      color: levelConfig.wallColor,
+      roughness: isArid ? 0.92 : 0.76,
+      metalness: this.type === 'station' ? 0.65 : isArid ? 0.03 : 0.16,
+      surface: isArid ? 'stone' : undefined
+    });
+    this.trimMat = this.material('trim', { color: this.organic || isArid ? 0x9b8c74 : accent, emissive: accent, emissiveIntensity: this.organic || isArid ? 0.18 : 0.5, roughness: this.organic || isArid ? 0.72 : 0.35, metalness: isArid ? 0.12 : 0.45 });
+    this.darkMat = this.material('dark', { color: isArid ? 0x3b2d22 : 0x182228, roughness: isArid ? 0.92 : 0.8, metalness: isArid ? 0.06 : 0.35 });
+    this.pathMat = this.material('path', { color: this.organic ? 0x50594b : isArid ? 0x86674a : levelConfig.wallColor, roughness: this.organic || isArid ? 0.96 : 0.85, metalness: this.organic || isArid ? 0 : 0.1, vertexColors: this.organic, repeat: [1, 1] });
     this.landingMat = this.material('landing-metal', { color: this.organic ? 0x5b6660 : levelConfig.wallColor, roughness: 0.64, metalness: 0.55, surface: 'metal', repeat: [1, 1] });
 
     this.buildGround();
@@ -250,6 +264,8 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     else if (this.type === 'temple') this.buildTemple();
     else if (this.type === 'hive') this.buildHive();
     else if (this.type === 'rooftop') this.buildRooftop();
+    else if (this.type === 'city') this.buildCity();
+    else if (this.type === 'desert') this.buildDesert();
     else this.buildStation();
     buildBiomeDetails(this);
     if (levelConfig.battlefield) this.buildBattlefield(levelConfig);
@@ -359,6 +375,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       this.corridorVisuals.set(corridor.id, buildBattlefieldCorridorDetails(this, corridor, this.root));
     }
     this.buildBattlefieldWalls();
+    this.buildBattlefieldHorizonLandscape(levelConfig);
     const sealMat = this.material('battlefield-seal', { color: 0xf58b57, emissive: 0xc34918, emissiveIntensity: 0.75, roughness: 0.4, metalness: 0.25, transparent: true, opacity: 0.72, depthWrite: false, surface: 'metal' });
     for (const gate of this.battlefieldLayout.gates) {
       const doorHalf = this.battlefieldLayout.corridorWidth / 2;
@@ -428,14 +445,14 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       const blocks = [], accents = [];
       for (const [x, z] of [[-35, -35], [35, -35], [-35, 35], [35, 35]]) {
         if (reserved(cx + x, cz + z, Math.hypot(this.type === 'temple' ? 2.5 : 4.5, 3))) continue;
-        const height = this.type === 'temple' ? 5.5 : this.type === 'hive' ? 5.8 : 3.1;
-        blocks.push({ position: [cx + x, height / 2, cz + z], scale: [this.type === 'temple' ? 5 : 9, height, 6], yaw: 0 });
-        accents.push({ position: [cx + x, height + 0.08, cz + z], scale: [7, 0.15, 0.25] });
-        this.addBoxCollider(cx + x, cz + z, this.type === 'temple' ? 2.5 : 4.5, 3, height);
+        const height = this.type === 'temple' ? 5.5 : this.type === 'hive' ? 5.8 : this.type === 'desert' ? 4.4 : this.type === 'city' ? 4.2 : 3.1;
+        blocks.push({ position: [cx + x, height / 2, cz + z], scale: [this.type === 'temple' ? 5 : this.type === 'desert' ? 7.5 : 9, height, this.type === 'desert' ? 7 : 6], yaw: this.type === 'desert' ? sector.index * 0.35 : 0 });
+        if (this.type !== 'desert') accents.push({ position: [cx + x, height + 0.08, cz + z], scale: [7, 0.15, 0.25] });
+        this.addBoxCollider(cx + x, cz + z, this.type === 'temple' ? 2.5 : this.type === 'desert' ? 3.75 : 4.5, this.type === 'desert' ? 3.5 : 3, height);
       }
       addBatch('fortified-cover', this.geometry('beveled-box', beveledBlockGeometry), this.wallMat, blocks);
-      addBatch('cover-trim', this.geometry('beveled-box', beveledBlockGeometry), this.trimMat, accents, false);
-      const landmarkGeometry = this.type === 'temple' ? this.geometry('obelisk', () => erodedObeliskGeometry()) : this.type === 'hive' ? this.geometry('hive-column', () => resinColumnGeometry()) : null;
+      if (accents.length) addBatch('cover-trim', this.geometry('beveled-box', beveledBlockGeometry), this.trimMat, accents, false);
+      const landmarkGeometry = this.type === 'temple' ? this.geometry('obelisk', () => erodedObeliskGeometry()) : this.type === 'hive' ? this.geometry('hive-column', () => resinColumnGeometry()) : this.type === 'desert' ? this.geometry('desert-spire', () => new THREE.CylinderGeometry(1.1, 2.2, 6.4, 7)) : null;
       if (landmarkGeometry) {
         addBatch('landmarks', landmarkGeometry, this.wallMat, [[-48, -40], [48, 40], [-48, 40], [48, -40]].map(([x, z]) => ({ position: [cx + x, 4, cz + z], yaw: sector.index * 0.3 })));
       } else if (reservedSites.length < 4) {
@@ -504,11 +521,184 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       for (const side of [-1, 1]) append(corridor.center[0] + (corridor.axis === 'z' ? side * 10 : 0), corridor.center[1] + (corridor.axis === 'x' ? side * 10 : 0), corridor.axis === 'x' ? length : 2, corridor.axis === 'z' ? length : 2);
     }
     }
-    const boundaryMaterial = this.material('battlefield-boundary', { color: this.wallMat.color.getHex(), roughness: this.organic ? 0.96 : 0.76, metalness: this.organic || this.type === 'temple' ? 0.02 : 0.35, surface: this.organic || this.type === 'temple' ? 'stone' : this.type === 'hive' ? 'chitin' : 'metal' });
-    for (const [key, source, material] of [['battlefield-walls', pieces, boundaryMaterial], ['battlefield-wall-caps', caps, this.organic ? boundaryMaterial : this.trimMat]]) {
+    const boundaryMaterial = this.material('battlefield-boundary', { color: this.wallMat.color.getHex(), roughness: this.organic || this.type === 'desert' ? 0.96 : 0.76, metalness: this.organic || this.type === 'temple' || this.type === 'desert' ? 0.02 : 0.35, surface: this.organic || this.type === 'temple' || this.type === 'desert' ? 'stone' : this.type === 'hive' ? 'chitin' : 'metal' });
+    for (const [key, source, material] of [['battlefield-walls', pieces, boundaryMaterial], ['battlefield-wall-caps', caps, this.organic || this.type === 'desert' ? boundaryMaterial : this.trimMat]]) {
       const geometry = this.geometry(key, () => mergeGeometries(source, false)); source.forEach(item => item.dispose());
       const mesh = this.mesh(geometry, material); mesh.name = key;
     }
+  }
+
+  /**
+   * Builds a biome- and weather-matched distant landscape ring & outer terrain
+   * skirt strictly outside the 6-sector battlefield bounding box so looking
+   * beyond perimeter walls or corridors never reveals bare empty void.
+   */
+  buildBattlefieldHorizonLandscape(levelConfig = {}) {
+    if (!this.battlefieldLayout?.sectors?.length) return null;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const rect of [...this.battlefieldLayout.sectors.map(s => s.bounds), ...this.battlefieldLayout.corridors.map(c => c.bounds)]) {
+      minX = Math.min(minX, rect.minX);
+      maxX = Math.max(maxX, rect.maxX);
+      minZ = Math.min(minZ, rect.minZ);
+      maxZ = Math.max(maxZ, rect.maxZ);
+    }
+    this.battlefieldOuterBounds = Object.freeze({ minX, maxX, minZ, maxZ });
+    const horizonGroup = new THREE.Group();
+    horizonGroup.name = 'detail-battlefield-horizon-landscape';
+    horizonGroup.userData.environmentDetail = true;
+    horizonGroup.userData.outsidePlayableBounds = true;
+
+    const weather = levelConfig.weather ?? 'none';
+    const isSnow = weather === 'snow';
+    const isVolcanic = weather === 'ash' || /lava|caldera|hish_prime/i.test(levelConfig.id ?? '');
+    const isUrban = this.type === 'city' || this.type === 'rooftop';
+    const isDesert = this.type === 'desert';
+    const isHive = this.type === 'hive';
+    const isStation = this.type === 'station';
+
+    const baseFloorHex = levelConfig.floorColor ?? this.floorMat?.color?.getHex?.() ?? 0x26322b;
+    const skirtColor = new THREE.Color(baseFloorHex).multiplyScalar(isSnow ? 1.05 : isVolcanic ? 0.65 : 0.78);
+    const skirtMat = this.material('battlefield-outer-skirt', {
+      color: skirtColor.getHex(),
+      roughness: isUrban || isStation ? 0.68 : 0.96,
+      metalness: isStation ? 0.32 : isUrban ? 0.14 : 0.02,
+      surface: isStation ? 'metal' : (isDesert || this.type === 'temple' ? 'stone' : isHive ? 'chitin' : 'soil'),
+      repeat: [1, 1]
+    });
+
+    const spanX = maxX - minX, spanZ = maxZ - minZ;
+    const centerX = (minX + maxX) * 0.5, centerZ = (minZ + maxZ) * 0.5;
+    const apron = 240;
+    const skirtPieces = [];
+    const pushApron = (w, d, cx, cz, y = -0.06) => {
+      const plane = new THREE.PlaneGeometry(w, d, 2, 2);
+      plane.rotateX(-Math.PI / 2);
+      plane.translate(cx, y, cz);
+      projectGroundUV(plane, 10);
+      skirtPieces.push(plane);
+    };
+    // 4 non-overlapping aprons outside [minX, maxX] x [minZ, maxZ]
+    pushApron(spanX + apron * 2, apron, centerX, minZ - apron * 0.5, -0.06);
+    pushApron(spanX + apron * 2, apron, centerX, maxZ + apron * 0.5, -0.06);
+    pushApron(apron, spanZ, minX - apron * 0.5, centerZ, -0.06);
+    pushApron(apron, spanZ, maxX + apron * 0.5, centerZ, -0.06);
+    // Deep recessed exterior basin beneath inter-sector gaps (strictly below -5m bridge chasms)
+    pushApron(spanX + 24, spanZ + 24, centerX, centerZ, -8.2);
+    const skirtGeo = this.geometry('battlefield-outer-skirt-geo', () => mergeGeometries(skirtPieces, false));
+    skirtPieces.forEach(p => p.dispose());
+    const skirtMesh = this.mesh(skirtGeo, skirtMat, [0, 0, 0], [1, 1, 1], horizonGroup);
+    skirtMesh.name = 'detail-battlefield-outer-skirt';
+    skirtMesh.castShadow = false;
+
+    const silhouetteHex = isSnow ? 0x6f8498
+      : isVolcanic ? 0x2b1c1c
+      : isDesert ? 0x8b6747
+      : isUrban ? 0x26313c
+      : isHive ? 0x352a40
+      : isStation ? 0x3c4c57
+      : this.organic ? 0x2a3b2c : 0x48555c;
+    const silhouetteMat = this.material('battlefield-horizon-mass', {
+      color: silhouetteHex,
+      roughness: isStation || isUrban ? 0.58 : 0.94,
+      metalness: isStation ? 0.55 : isUrban ? 0.28 : 0.04,
+      surface: isStation || isUrban ? 'metal' : isHive ? 'chitin' : 'stone'
+    });
+    const accentHex = isVolcanic ? 0xff5a22
+      : isSnow ? 0x8ad4ff
+      : isUrban ? (levelConfig.accentColor ?? 0xf5b856)
+      : (levelConfig.accentColor ?? 0x58c8b6);
+    const accentMat = this.material('battlefield-horizon-accent', {
+      color: accentHex,
+      emissive: accentHex,
+      emissiveIntensity: isVolcanic ? 0.95 : isUrban || isStation ? 0.65 : 0.32,
+      roughness: 0.45,
+      metalness: 0.25
+    });
+
+    const silhouettes = [];
+    const accents = [];
+    const addPerimeterRing = (countPerSide, minMargin, maxMargin, heightRange, widthRange, depthRange) => {
+      const sides = [
+        { axis: 'x', fixed: minZ, dirZ: -1, dirX: 0, start: minX - 40, end: maxX + 40 },
+        { axis: 'x', fixed: maxZ, dirZ: 1, dirX: 0, start: minX - 40, end: maxX + 40 },
+        { axis: 'z', fixed: minX, dirX: -1, dirZ: 0, start: minZ - 40, end: maxZ + 40 },
+        { axis: 'z', fixed: maxX, dirX: 1, dirZ: 0, start: minZ - 40, end: maxZ + 40 }
+      ];
+      for (let s = 0; s < sides.length; s++) {
+        const side = sides[s];
+        for (let i = 0; i < countPerSide; i++) {
+          const t = (i + 0.5) / countPerSide;
+          const jitter = (this.random() - 0.5) * 18;
+          const along = side.start + (side.end - side.start) * t + jitter;
+          const margin = minMargin + this.random() * (maxMargin - minMargin);
+          const x = side.axis === 'x' ? along : side.fixed + side.dirX * margin;
+          const z = side.axis === 'z' ? along : side.fixed + side.dirZ * margin;
+          const w = widthRange[0] + this.random() * (widthRange[1] - widthRange[0]);
+          const d = depthRange[0] + this.random() * (depthRange[1] - depthRange[0]);
+          const h = heightRange[0] + this.random() * (heightRange[1] - heightRange[0]);
+          const yaw = (isUrban || isStation) ? (side.axis === 'x' ? 0 : Math.PI / 2) : this.random() * Math.PI;
+          silhouettes.push({ position: [x, h * 0.5 - 1.5, z], scale: [w, h, d], yaw });
+          if (isUrban || isStation || isVolcanic || (isHive && i % 2 === 0)) {
+            const bandY = isVolcanic ? 1.8 + this.random() * 5 : h * (0.55 + this.random() * 0.25);
+            accents.push({
+              position: [x - side.dirX * (w * 0.48), bandY, z - side.dirZ * (d * 0.48)],
+              scale: [isUrban || isStation ? w * 0.72 : w * 0.45, isVolcanic ? 1.2 : 0.75, isUrban || isStation ? 0.55 : d * 0.35],
+              yaw
+            });
+          }
+        }
+      }
+    };
+
+    if (isUrban) {
+      addPerimeterRing(14, 34, 96, [24, 68], [14, 26], [14, 26]);
+    } else if (isDesert) {
+      addPerimeterRing(12, 38, 108, [16, 44], [24, 52], [20, 42]);
+    } else if (isStation) {
+      addPerimeterRing(11, 36, 98, [18, 52], [12, 24], [10, 22]);
+    } else if (isHive) {
+      addPerimeterRing(13, 34, 94, [20, 56], [8, 16], [8, 16]);
+    } else if (this.organic) {
+      addPerimeterRing(14, 34, 104, [18, 48], [20, 46], [20, 44]);
+    } else {
+      // Temple / volcanic / glacial sanctuary ridges + ziggurat silhouettes
+      addPerimeterRing(12, 38, 108, [22, 58], [22, 48], [22, 46]);
+    }
+
+    const massGeo = isUrban || isStation
+      ? this.geometry('horizon-tower-geo', beveledBlockGeometry)
+      : isDesert
+        ? this.geometry('horizon-mesa-geo', () => new THREE.CylinderGeometry(0.62, 1.0, 1, 7))
+        : isHive
+          ? this.geometry('horizon-spire-geo', () => new THREE.ConeGeometry(0.6, 1, 6))
+          : this.geometry('horizon-ridge-geo', () => new THREE.ConeGeometry(0.75, 1, 6));
+
+    const buildInstanced = (name, geo, mat, list) => {
+      if (!list.length) return null;
+      const inst = new THREE.InstancedMesh(geo, mat, list.length);
+      inst.name = name;
+      inst.castShadow = false;
+      inst.receiveShadow = false;
+      const dummy = new THREE.Object3D();
+      list.forEach((entry, idx) => {
+        dummy.position.set(...entry.position);
+        dummy.scale.set(...entry.scale);
+        dummy.rotation.set(0, entry.yaw ?? 0, 0);
+        dummy.updateMatrix();
+        inst.setMatrixAt(idx, dummy.matrix);
+      });
+      inst.instanceMatrix.needsUpdate = true;
+      horizonGroup.add(inst);
+      return inst;
+    };
+
+    buildInstanced('detail-battlefield-horizon-silhouettes', massGeo, silhouetteMat, silhouettes);
+    if (accents.length) {
+      buildInstanced('detail-battlefield-horizon-accents', this.geometry('horizon-accent-geo', () => new THREE.BoxGeometry(1, 1, 1)), accentMat, accents);
+    }
+
+    this.root.add(horizonGroup);
+    return horizonGroup;
   }
 
   getSectorAt(position) {
@@ -942,6 +1132,68 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.root.add(skyline);
   }
 
+  buildCity() {
+    const concrete = this.material('city-concrete', { color: this.wallMat.color.getHex(), roughness: 0.78, metalness: 0.14, surface: 'stone' });
+    const facadeDark = this.material('city-glass', { color: 0x1a2834, emissive: 0x0c1a24, emissiveIntensity: 0.25, roughness: 0.24, metalness: 0.65 });
+    for (let quadrant = 0; quadrant < 4; quadrant++) {
+      const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
+      const x = sx * 38, z = sz * 38;
+      // Stepped urban building corner & street barricade
+      this.box(concrete, [x, 2.6, z], [9.6, 5.2, 7.2]);
+      this.box(facadeDark, [x, 2.8, z + (sz < 0 ? 3.64 : -3.64)], [7.8, 2.2, 0.12]);
+      this.box(this.trimMat, [x, 4.95, z + (sz < 0 ? 3.66 : -3.66)], [8.6, 0.22, 0.14]);
+      this.box(this.darkMat, [x, 5.3, z], [10.0, 0.22, 7.6]);
+      this.addBoxCollider(x, z, 4.8, 3.6, 5.2);
+      // Street Jersey barriers along urban crosswalk approach
+      const bx = sx * 48, bz = sz * 18;
+      this.box(concrete, [bx, 0.7, bz], [6.4, 1.4, 1.4]);
+      this.box(this.trimMat, [bx, 1.44, bz], [6.0, 0.08, 0.35]);
+      this.addBoxCollider(bx, bz, 3.2, 0.7, 1.4);
+      // Streetlamp pylon
+      const lx = sx * 24, lz = sz * 24;
+      this.box(this.darkMat, [lx, 3.4, lz], [0.32, 6.8, 0.32]);
+      this.box(this.trimMat, [lx - sx * 0.7, 6.6, lz], [1.6, 0.18, 0.36]);
+      this.addCollider(lx, lz, 0.32, 6.8);
+    }
+    // Road lane markings along urban avenues
+    for (let offset = -54; offset <= 54; offset += 12) {
+      if (Math.abs(offset) < 12) continue;
+      this.box(this.trimMat, [0, 0.026, offset], [0.22, 0.02, 4.8]).castShadow = false;
+      this.box(this.trimMat, [offset, 0.026, 0], [4.8, 0.02, 0.22]).castShadow = false;
+    }
+  }
+
+  buildDesert() {
+    const sandstone = this.material('desert-sandstone', { color: this.wallMat.color.getHex(), roughness: 0.94, metalness: 0.02, surface: 'stone' });
+    const outcrop = this.material('desert-outcrop', { color: new THREE.Color(this.wallMat.color.getHex()).multiplyScalar(0.84).getHex(), roughness: 0.96, metalness: 0.02, surface: 'stone' });
+    const mesaGeo = this.geometry('desert-mesa-cover', () => new THREE.CylinderGeometry(2.6, 4.2, 4.8, 7));
+    for (let quadrant = 0; quadrant < 4; quadrant++) {
+      const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
+      const x = sx * 38, z = sz * 38;
+      // Stepped sandstone mesa + weathered wind-cut ledge
+      const mesa = this.mesh(mesaGeo, sandstone, [x, 2.4, z]);
+      mesa.rotation.y = quadrant * 0.85;
+      mesa.name = 'detail-desert-mesa';
+      this.addCollider(x, z, 3.8, 4.8);
+      // Secondary desert rock rib providing flanking cover
+      const rx = sx * 49, rz = sz * 21;
+      const rib = this.box(outcrop, [rx, 1.35, rz], [6.6, 2.7, 3.4]);
+      rib.rotation.y = sx * sz * 0.42;
+      rib.name = 'detail-desert-ridge';
+      this.addBoxCollider(rx, rz, 3.3, 1.7, 2.7, sx * sz * 0.42);
+    }
+    // Scattered arid boulders outside central lanes
+    const boulderGeo = this.geometry('desert-boulder', () => new THREE.DodecahedronGeometry(1.5, 1));
+    for (let i = 0; i < 14; i++) {
+      const [bx, bz] = this.pointInQuadrant(i, 19, 57);
+      const s = 0.75 + this.random() * 0.85;
+      const rock = this.mesh(boulderGeo, outcrop, [bx, s * 0.75, bz], [s * 1.35, s * 0.85, s]);
+      rock.rotation.y = this.random() * Math.PI * 2;
+      rock.name = 'detail-desert-boulder';
+      this.addCollider(bx, bz, s * 1.35, s * 1.6);
+    }
+  }
+
   buildStation() {
     const shell = this.material('station-shell', { color: 0x758894, roughness: 0.55, metalness: 0.65 });
     const glass = this.material('lab-glass', { color: 0x1f6684, emissive: 0x10425b, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.6 });
@@ -1146,6 +1398,23 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
 
   // Resolve against the visible perimeter and only solid, waist-high props.
   // Called after movement by the game loop; y remains untouched for jump physics.
+  resolveKnockback(position, direction, distance, radius = 0.75, bodyHeight = 1.4) {
+    if (!position?.isVector3 || !direction || !Number.isFinite(distance) || distance <= 0) return position;
+    const dx = Number.isFinite(direction.x) ? direction.x : 0;
+    const dz = Number.isFinite(direction.z) ? direction.z : 0;
+    const len = Math.hypot(dx, dz);
+    if (len < 1e-6) return this.resolveMovement(position, radius, bodyHeight);
+    const nx = dx / len, nz = dz / len;
+    const steps = Math.max(1, Math.ceil(distance / 1.5));
+    const stride = distance / steps;
+    for (let s = 0; s < steps; s++) {
+      position.x += nx * stride;
+      position.z += nz * stride;
+      this.resolveMovement(position, radius, bodyHeight);
+    }
+    return position;
+  }
+
   resolveMovement(position, radius = 0.75, bodyHeight = 1.4) {
     const limit = this.halfSize - radius;
     if (!this.projectToBattlefield(position, radius)) {

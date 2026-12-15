@@ -362,8 +362,13 @@ export class BadBloodManager {
     if (this.audioEngine.playSlash) this.audioEngine.playSlash();
     if (player) {
       player.takeDamage(65, false, this.badBlood, { attackKind: 'failed-duel', blockable: false, parryable: false });
-      const knock = player.position.clone().sub(this.badBlood.mesh.position).normalize();
-      player.position.addScaledVector(knock, 6.0);
+      const knock = player.position.clone().sub(this.badBlood.mesh.position).setY(0).normalize();
+      const env = this.environment ?? player.gameContext?.env;
+      if (env?.resolveKnockback) env.resolveKnockback(player.position, knock, 6.0, 0.75, player.getCollisionHeight?.() ?? 1.4);
+      else {
+        player.position.addScaledVector(knock, 6.0);
+        env?.resolveMovement?.(player.position, 0.75, player.getCollisionHeight?.() ?? 1.4);
+      }
       if (player.mesh) player.mesh.position.copy(player.position);
     }
     if (ui && ui.showAnnouncement) {

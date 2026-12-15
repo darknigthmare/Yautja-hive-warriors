@@ -4719,8 +4719,12 @@ export class ReferenceEnvironmentMechanisms {
         if (!a || a.hp <= 0 || !a.mesh) continue;
         if (a.mesh.position.distanceTo(apc.pos) <= 4.2) {
           a.hp -= 400;
-          const knockDir = fwd.clone().add(new THREE.Vector3((this.random() - 0.5) * 0.5, 0.3, (this.random() - 0.5) * 0.5)).normalize();
-          a.mesh.position.addScaledVector(knockDir, 7.5);
+          const knockDir = fwd.clone().add(new THREE.Vector3((this.random() - 0.5) * 0.5, 0, (this.random() - 0.5) * 0.5)).normalize();
+          if (typeof this.resolveKnockback === 'function') this.resolveKnockback(a.mesh.position, knockDir, 7.5, a.radius ?? 0.9);
+          else {
+            a.mesh.position.addScaledVector(knockDir, 7.5);
+            this.resolveMovement?.(a.mesh.position, a.radius ?? 0.9);
+          }
 
           if (audioEngine && audioEngine.playHeavySlamImpact && apc.ramCooldown <= 0) {
             audioEngine.playHeavySlamImpact();

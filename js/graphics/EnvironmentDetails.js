@@ -253,8 +253,31 @@ function addSkylineWindows(environment) {
   batch(environment, 'distant-city-windows', environment.geometry('box', () => new THREE.BoxGeometry(1, 1, 1)), glass, windows, false);
 }
 
+function addDesertDetails(environment) {
+  const sandstone = environment.material('desert-carved-stone', { color: 0xa6835c, roughness: 0.94, metalness: 0.02, surface: 'stone', repeat: [1, 2] });
+  const darkRock = environment.material('desert-shadow-rock', { color: 0x5c4632, roughness: 0.96, metalness: 0.02, surface: 'stone' });
+  const strata = [], scree = [];
+  for (let quadrant = 0; quadrant < 4; quadrant++) {
+    const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
+    const x = sx * 38, z = sz * 38;
+    for (let tier = 0; tier < 4; tier++) {
+      const scale = 3.6 - tier * 0.55;
+      strata.push({ position: [x, 0.5 + tier * 1.1, z], scale: [scale * 1.6, 0.28, scale * 1.4], rotation: [0, quadrant * 0.7 + tier * 0.2, 0] });
+    }
+    for (let k = 0; k < 8; k++) {
+      const angle = (k / 8) * Math.PI * 2 + quadrant * 0.4;
+      const dist = 5.4 + (k % 3) * 1.3;
+      scree.push({ position: [x + Math.cos(angle) * dist, 0.24, z + Math.sin(angle) * dist], scale: [0.9 + (k % 3) * 0.35, 0.48, 0.8 + (k % 2) * 0.3], rotation: [0.06, angle, -0.05] });
+    }
+  }
+  const block = environment.geometry('detail-block', beveledBlockGeometry);
+  batch(environment, 'desert-mesa-strata', block, sandstone, strata);
+  batch(environment, 'desert-scree-rocks', block, darkRock, scree, false);
+}
+
 export function buildBiomeDetails(environment) {
   if (environment.type === 'temple') addTempleDetails(environment);
   else if (environment.type === 'hive') addHiveDetails(environment);
-  else if (environment.type === 'station' || environment.type === 'rooftop') addIndustrialDetails(environment, environment.type === 'station');
+  else if (environment.type === 'desert') addDesertDetails(environment);
+  else if (environment.type === 'station' || environment.type === 'rooftop' || environment.type === 'city') addIndustrialDetails(environment, environment.type === 'station');
 }

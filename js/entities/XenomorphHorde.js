@@ -242,7 +242,10 @@ export class XenomorphHorde {
     this.combatDirector?.release(actor); this._clearAttackCue(actor);
     actor.airborneVelY -= 36 * delta;
     actor.mesh.position.y += actor.airborneVelY * delta;
-    if (actor.airborneVelHoriz) actor.mesh.position.addScaledVector(actor.airborneVelHoriz, delta);
+    if (actor.airborneVelHoriz) {
+      actor.mesh.position.addScaledVector(actor.airborneVelHoriz, delta);
+      this.environment?.resolveMovement?.(actor.mesh.position, actor.radius ?? 0.9);
+    }
     actor.mesh.rotation.x += 8 * delta; actor.mesh.rotation.z += 5 * delta;
     const floor = this.environment?.getElevationAt?.(actor.mesh.position.x,
       actor.mesh.position.z, actor.mesh.position.y) ?? 0;
@@ -688,7 +691,12 @@ export class XenomorphHorde {
             a.airborneVelY = attack.launchVelY || 18.0;
             a.airborneVelHoriz = knockDir.clone().multiplyScalar(Math.min(attack.knockback || 6.0, 12.0));
           } else if (attack.knockback) {
-            a.mesh.position.addScaledVector(knockDir, attack.knockback);
+            if (this.environment?.resolveKnockback) {
+              this.environment.resolveKnockback(a.mesh.position, knockDir, attack.knockback, a.radius ?? 0.9);
+            } else {
+              a.mesh.position.addScaledVector(knockDir, attack.knockback);
+              this.environment?.resolveMovement?.(a.mesh.position, a.radius ?? 0.9);
+            }
           }
         }
 

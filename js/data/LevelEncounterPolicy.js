@@ -1,19 +1,29 @@
 // Campaign hunts use only support compatible with their location. Catalogue
 // operations own their explicit crossover rosters; this never rewrites them.
 const FUTURE_SUPPORT = new Set(['xenomorph_prime', 'romulus_station', 'charon_rogue_base', 'hadleys_hope_colony']);
-const INDUSTRIAL_SITES = new Set(['romulus_station', 'charon_rogue_base', 'stargazer_facility', 'hadleys_hope_colony', 'fiorina_161_foundry', 'nostromo_refinery', 'sevastopol_station', 'la_slaughterhouse_subway', 'new_way_city_neonopolis', 'gunnison_sewers_treatment', 'caparis_vii_outpost', 'camp_golgotha_jaguar', 'new_shanghai_snes', 'phg_excavation_mines', 'bloodshed_arena_underground', 'phg_headquarters_compound', 'phg_derailed_trainyard', 'alpha_centauri_3_colony', 'human_sphere_rage_war', 'new_way_city_1930', 'felicity_mining_outpost', 'avp_jaguar_colony_decks', 'capcom_san_drad_city', 'capcom_air_base_hangar', 'borgia_tower_penthouse', 'capcom_power_plant', 'widow_clan_dreadnought']);
+const INDUSTRIAL_SITES = new Set([
+  'romulus_station', 'charon_rogue_base', 'stargazer_facility', 'hadleys_hope_colony',
+  'fiorina_161_foundry', 'nostromo_refinery', 'usm_auriga_labs', 'sevastopol_station',
+  'gateway_station_labs', 'la_slaughterhouse_subway', 'new_way_city_neonopolis',
+  'gunnison_sewers_treatment', 'caparis_vii_outpost', 'camp_golgotha_jaguar',
+  'new_shanghai_snes', 'phg_excavation_mines', 'phg_headquarters_compound',
+  'phg_derailed_trainyard', 'alpha_centauri_3_colony', 'human_sphere_rage_war',
+  'felicity_mining_outpost', 'avp_jaguar_colony_decks', 'capcom_san_drad_city',
+  'capcom_air_base_hangar', 'borgia_tower_penthouse', 'capcom_power_plant'
+]);
 const NAMED_HUNTERS = Object.freeze({
   jungle_hunter_boss: 'jungle_hunter', city_hunter_boss: 'city_hunter',
   feral_predator_boss: 'feral_predator'
 });
 
 // Hostile synthetic security by maker: Seegson Working Joes on Sevastopol (Alien: Isolation),
-// Weyland-Yutani combat synthetics guarding Gateway's laboratory. Neither is USCM.
+// Weyland-Yutani / corporate combat synthetics guarding Gateway, Borgia Tower, and colony stations. Neither is USCM.
 const SYNTHETIC_SECURITY = Object.freeze({
   sevastopol_station: Object.freeze({ count: 3, profile: 'working_joe' }),
   gateway_station_labs: Object.freeze({ count: 2, profile: 'weyland_combat' }),
   bg386_freya_prospect: Object.freeze({ count: 2, profile: 'weyland_combat' }),
   new_way_city_neonopolis: Object.freeze({ count: 2, profile: 'weyland_combat' }),
+  borgia_tower_penthouse: Object.freeze({ count: 2, profile: 'weyland_combat' }),
   lord_sarcophagus_temple: Object.freeze({ count: 2, profile: 'weyland_combat' }),
   caparis_vii_outpost: Object.freeze({ count: 2, profile: 'weyland_combat' }),
   camp_golgotha_jaguar: Object.freeze({ count: 2, profile: 'weyland_combat' }),
