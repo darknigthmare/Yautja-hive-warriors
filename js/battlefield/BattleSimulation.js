@@ -2,6 +2,7 @@
  * systems; distant combat never damages the player or a materialized actor.
  * This is a game simulation, not a claim about canonical army organization. */
 
+import { remoteLossCeiling } from './MegaHordeLossPolicy.js';
 import { RemoteTargetQueue } from './RemoteTargetQueue.js';
 import { BattleIntel } from './BattleIntel.js';
 import { applyMusouOfficerBreak } from './MusouBattleFlow.js';
@@ -58,7 +59,6 @@ const speciesOf = value => value === 'xeno' ? 'xenomorph' : value;
  * despawnGroup(group, units) may return [{id,hp,position}] to preserve live poses.
  */
 const RESERVE_WAVE_SECONDS = 45;
-const REMOTE_DEATHS_PER_FRONT_TICK = 1;
 const BROOD_CHAMBER_RADIUS = 15;
 
 export class BattleSimulation {
@@ -913,6 +913,7 @@ export class BattleSimulation {
 
   _remoteCombat() {
     const pending = new Map(), pendingNodes = new Map(), frontGroups = this._groupsByFront();
+    const engagedCounts = new Map();
     const coordination = new Map([...this.factions.values()].map(faction => [faction.id, faction.moraleModel === 'hive' && !this._sourcesFor(faction.id).length ? .65 : 1]));
     this.targetingCounters = { groupVisits: this.groups.size, attackerVisits: 0, targetCandidateEntries: 0, attacksResolved: 0 };
     for (const front of this.fronts.values()) {
@@ -930,6 +931,7 @@ export class BattleSimulation {
           }
         }
       }
+      for (const [factionId, units] of byFaction) engagedCounts.set(`${front.id}:${factionId}`, units.filter(combatReady).length);
       const targetQueues = new Map();
       const queuesByTarget = new Map();
       for (const factionId of byFaction.keys()) {
@@ -991,12 +993,12 @@ export class BattleSimulation {
         }
       }
     }
-    // Readable losses (HW-DEC-113): at most REMOTE_DEATHS_PER_FRONT_TICK deaths per front and faction in
+    // Readable losses (HW-DEC-113): legacy ceiling is one; opt-in benchmark scales by engaged strength in
     // one strategic tick; a further lethal hit leaves its target at 1 HP. Nobody is created or healed.
     const remoteDeaths = new Map();
     for (const [unitId, hit] of [...pending].sort((a, b) => a[0].localeCompare(b[0]))) {
       const unit = this.units.get(unitId), deathKey = `${this.groups.get(unit.groupId)?.frontId}:${unit.factionId}`;
-      if (unit.hp - hit.damage <= 0 && (remoteDeaths.get(deathKey) ?? 0) >= REMOTE_DEATHS_PER_FRONT_TICK) hit.damage = Math.max(0, unit.hp - 1);
+      if (unit.hp - hit.damage <= 0 && (remoteDeaths.get(deathKey) ?? 0) >= remoteLossCeiling(engagedCounts.get(deathKey) ?? 0, this.config.context?.benchmark === true && this.config.context?.megaHordeLossPolicy === true)) hit.damage = Math.max(0, unit.hp - 1);
       else if (unit.hp - hit.damage <= 0) remoteDeaths.set(deathKey, (remoteDeaths.get(deathKey) ?? 0) + 1);
       if (hit.damage <= 0) continue;
       const actual = this.absorbExosuitDamage(unitId, hit.damage);
