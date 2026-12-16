@@ -10,6 +10,7 @@ import { MUSOU_CROWD_FRONT_POLICY, selectMusouFrontCandidates } from './MusouFro
 export const CROWD_VISUAL_POLICY = Object.freeze({
   version: 'musou-distant-instancing-v1',
   minDistance: 34, maxDistance: 205,
+  proximityRetentionDistance: 48,
   maxPerSpecies: 80, speciesCount: 4,
   refreshSeconds: .4, visualFidelity1to1Verified: false
 });
@@ -100,7 +101,9 @@ export class BattleCrowdProjection {
           this.environment?.getElevationAt?.(x,z) ?? 0;
         if(!Number.isFinite(y))continue;
         this.visibilitySphere.center.set(x,y+1,z);
-        if(this.frusta.length&&!this.frusta.some(frustum=>frustum.intersectsSphere(this.visibilitySphere)))continue;
+        // Keep a conservative near ring independent of camera direction.
+        // These are visual proxies only; detailed simulation is owned elsewhere.
+        if(entry.distSq>CROWD_VISUAL_POLICY.proximityRetentionDistance**2 && this.frusta.length&&!this.frusta.some(frustum=>frustum.intersectsSphere(this.visibilitySphere)))continue;
         const ground=new THREE.Vector3(x,y,z);
         if(this.environment?.navigation?.canStand &&
           !this.environment.navigation.canStand(ground,.35))continue;
