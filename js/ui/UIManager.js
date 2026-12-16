@@ -726,10 +726,13 @@ export class UIManager {
         hudAvatar.innerHTML = getHunterIllustration(charId);
       }
     }
-    // Player HP
+    // Player HP (+ active armor/shield pool when earned)
     const hpPct = Math.max(0, (player.hp / player.maxHp) * 100);
     this.hudHpFill.style.width = `${hpPct}%`;
-    this.hudHpText.innerText = `${Math.ceil(player.hp)} / ${player.maxHp} HP`;
+    const activeShield = Number.isFinite(player.shield) && player.shield > 0 ? Math.ceil(player.shield) : 0;
+    this.hudHpText.innerText = activeShield > 0
+      ? `${Math.ceil(player.hp)} / ${player.maxHp} HP (+${activeShield} BLD)`
+      : `${Math.ceil(player.hp)} / ${player.maxHp} HP`;
 
     // Critical health warning vignette, acid corrosion & EMP disruption visor overlays
     const criticalVignette = document.getElementById('critical-health-vignette');
@@ -969,21 +972,30 @@ export class UIManager {
     if (player.isBlocking || player.isShieldDeployed || player.isWhirlShieldActive) {
       chips.push({ id: 'shield', icon: 'shield', label: 'BOUCLIER', tone: 'amber' });
     }
+    if (Number.isFinite(player.shield) && player.shield > 0) {
+      chips.push({ id: 'armor_shield', icon: 'shield', label: `BLINDAGE +${Math.ceil(player.shield)}`, tone: 'cyan' });
+    }
     if (player.isPerched) {
       chips.push({ id: 'perch', icon: 'falcon_drone', label: 'AFFÛT PERCHÉ', tone: 'cyan' });
     }
     if (player.isExosuitActive) {
       chips.push({ id: 'exosuit', icon: 'bio_mask', label: 'EXOSQUELETTE', tone: 'cyan' });
     }
-    if ((player.visionMode ?? 0) > 0) {
-      const vLabel = ['', 'VISION IR', 'VISION XÉNO EM', 'SCAN TECH', 'SONAR'][player.visionMode] ?? 'VISION';
+    if (player.isUnmasked?.()) {
+      chips.push({ id: 'vision', icon: 'thermal_vision', label: 'VISION SANS MASQUE', tone: 'crimson' });
+    } else if ((player.visionMode ?? 0) > 0) {
+      const vLabel = ['', 'VISION IR', 'VISION XÉNO EM', 'SCAN TECH', 'SONAR', 'VISION UV'][player.visionMode] ?? 'VISION';
       chips.push({ id: 'vision', icon: 'thermal_vision', label: vLabel, tone: 'cyan' });
     }
     if (factions.lockedTarget || globalThis.window?.game?.lockedTargetPos) {
       chips.push({ id: 'lock', icon: 'target_lock', label: 'VERROUILLAGE', tone: 'crimson' });
     }
-    if (player.isMudCoated && (player.mudCoatedTimer ?? 0) > 0) {
-      chips.push({ id: 'mud', icon: 'mud_state', label: `BOUE ${Math.ceil(player.mudCoatedTimer)}S`, tone: 'earth' });
+    const mudRemaining = Math.max(
+      player.isMudCoated ? (player.mudCoatedTimer ?? 0) : 0,
+      player.isMudCamouflaged ? (player.mudCamouflageTimer ?? 0) : 0
+    );
+    if (mudRemaining > 0) {
+      chips.push({ id: 'mud', icon: 'mud_state', label: `BOUE ${Math.ceil(mudRemaining)}S`, tone: 'earth' });
     }
     if ((player.visorAcidBurn ?? 0) > 0.05) {
       chips.push({ id: 'acid', icon: 'acid_state', label: `ACIDE ${Math.round(player.visorAcidBurn * 100)}%`, tone: 'acid' });

@@ -8279,8 +8279,9 @@ export class ReferenceEnvironmentMechanisms {
           particles.emitSparks(term.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), 20);
         }
 
-        if (ui && ui.showNotification) {
-          ui.showNotification("⚡ WY CAPACITOR DÉCHARGÉ: RÉSERVE PLASMA 100% RESTAURÉE (CD 32s)", "success");
+        const notify = ui?.showNotification ?? ui?.showAnnouncement;
+        if (typeof notify === 'function') {
+          notify.call(ui, "⚡ WY CAPACITOR DÉCHARGÉ: RÉSERVE PLASMA 100% RESTAURÉE (CD 32s)", "success");
         }
         return true;
       }

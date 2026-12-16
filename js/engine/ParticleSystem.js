@@ -177,20 +177,25 @@ export class ParticleSystem {
     if (!pos) return;
     const customColor = maybeCount !== undefined && Number.isFinite(colorOrCount) ? colorOrCount : null;
     const rawCount = maybeCount !== undefined ? maybeCount : colorOrCount;
-    const mat = customColor !== null ? new THREE.MeshBasicMaterial({ color: customColor }) : this.explosionMat;
     const budget = Math.min(Math.max(1, Number(rawCount) || 24), Math.max(0, this.maxParticles - this.particles.length));
+    const ownedMat = customColor !== null && budget > 0 ? new THREE.MeshBasicMaterial({ color: customColor }) : null;
+    const mat = ownedMat ?? this.explosionMat;
+    if (ownedMat) ownedMat._refCount = 0;
     for (let i = 0; i < budget; i++) {
-      const mesh = new THREE.Mesh(this.bloodGeo, i % 3 === 0 ? this.goldMat : mat);
+      const useOwned = ownedMat !== null && i % 3 !== 0;
+      if (useOwned) ownedMat._refCount++;
+      const mesh = new THREE.Mesh(this.bloodGeo, useOwned ? ownedMat : (i % 3 === 0 ? this.goldMat : mat));
       mesh.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 1.2, 0.4 + Math.random() * 1.0, (Math.random() - 0.5) * 1.2));
       this.scene.add(mesh);
       this.particles.push({
         mesh,
-        ownedMat: customColor !== null && i % 3 !== 0 ? mat : null,
+        ownedMat: useOwned ? ownedMat : null,
         velocity: new THREE.Vector3((Math.random() - 0.5) * 20, Math.random() * 14 + 4, (Math.random() - 0.5) * 20),
         life: 0.55,
         maxLife: 0.55
       });
     }
+    if (ownedMat && ownedMat._refCount === 0) ownedMat.dispose();
     this.spawnPlasmaScorch(pos);
   }
 
@@ -680,8 +685,19 @@ export class ParticleSystem {
     this.decals.push({ meshes, hold, fade, life: hold + fade });
   }
 
+  _releaseParticle(p) {
+    this.scene.remove(p.mesh);
+    if (p.ownedMat) {
+      p.ownedMat._refCount = (p.ownedMat._refCount ?? 1) - 1;
+      if (p.ownedMat._refCount <= 0) {
+        p.ownedMat.dispose();
+      }
+      p.ownedMat = null;
+    }
+  }
+
   clear() {
-    this.particles.forEach(p => this.scene.remove(p.mesh));
+    this.particles.forEach(p => this._releaseParticle(p));
     this.particles = [];
     this.popups.forEach(p => p.element.remove());
     this.popups = [];
@@ -706,7 +722,7 @@ export class ParticleSystem {
       p.life -= delta;
 
       if (p.life <= 0) {
-        this.scene.remove(p.mesh);
+        this._releaseParticle(p);
         this.particles.splice(i, 1);
         continue;
       }
