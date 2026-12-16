@@ -2255,8 +2255,8 @@ class GameApp {
           this.player.clearNukeHoloMesh();
         }
 
-        const hits = this.horde.checkMeleeHits({ origin: this.player.position, radius: 90, damage: 10000 });
-        hits.push(...(this.synthetics?.checkHits({ origin: this.player.position, radius: 90, damage: 10000 }) ?? []));
+        const hits = this.horde.checkMeleeHits({ origin: this.player.position, radius: 90, damage: 10000, type: 'plasma' });
+        hits.push(...(this.synthetics?.checkHits({ origin: this.player.position, radius: 90, damage: 10000, type: 'plasma' }) ?? []));
         this.registerHits(hits);
         if (this.bosses.activeBoss) this.bosses.takeDamage(10000);
         if (this.badBlood.isActive) this.badBlood.takeDamage(10000);
@@ -5009,15 +5009,18 @@ class GameApp {
           }
         }
 
+        const plasmaBoltType = p.projectileKind === 'feral_bolt' ? (p.isSuperCharged ? 'heavy' : 'bolt') : 'plasma';
         if (p.isSuperCharged) {
           p.mesh.rotation.x += 12 * delta;
           p.mesh.rotation.y += 12 * delta;
           if (this.particles) this.particles.emitSparks(p.mesh.position, 2);
 
-          const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 8.5, damage: p.damage, type: 'heavy' });
+          const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 8.5, damage: p.damage, type: plasmaBoltType });
+          hits.push(...(this.synthetics?.checkHits({ origin: p.mesh.position, radius: 8.5, damage: p.damage, type: plasmaBoltType }) ?? []));
           const bossPos = this.bosses.activeBoss?.mesh?.position;
           const hitBossCharged = bossPos && Math.hypot(bossPos.x - p.mesh.position.x, bossPos.z - p.mesh.position.z) <= 5.2 && p.mesh.position.y >= bossPos.y - 0.8 && p.mesh.position.y <= bossPos.y + 7.2;
           if(hitBossCharged){const event=this.hitBossFromPlayer(p.damage,p.attackOrigin??p.owner?.position??p.mesh.position,'charged',p.mesh.position);hits.push({damage:p.damage,pos:p.mesh.position.clone(),killed:Boolean(event),event});}
+          this.operationWorld?.damageNear(this.operationObjectives,p.mesh.position,8.5,p.damage);
           if (hits.length > 0 || p.life <= 0) {
             this.particles.emitSparks(p.mesh.position, 35);
             if(p.projectileKind!=='feral_bolt')this.particles.spawnPlasmaScorch(p.mesh.position);
@@ -5028,8 +5031,8 @@ class GameApp {
             if (hits.length > 0) this.registerHits(hits);
           }
         } else {
-          const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 2.2, damage: p.damage });
-          hits.push(...this.synthetics.checkHits({origin:p.mesh.position,radius:2.2,damage:p.damage}));
+          const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 2.2, damage: p.damage, type: plasmaBoltType });
+          hits.push(...this.synthetics.checkHits({ origin: p.mesh.position, radius: 2.2, damage: p.damage, type: plasmaBoltType }));
           const bossPos = this.bosses.activeBoss?.mesh?.position;
           const hitBossDirect = bossPos && Math.hypot(bossPos.x - p.mesh.position.x, bossPos.z - p.mesh.position.z) <= 3.4 && p.mesh.position.y >= bossPos.y - 0.6 && p.mesh.position.y <= bossPos.y + 6.8;
           if(hitBossDirect){const event=this.hitBossFromPlayer(p.damage,p.attackOrigin??p.owner?.position??p.mesh.position,'projectile',p.mesh.position);hits.push({damage:p.damage,pos:p.mesh.position.clone(),killed:Boolean(event),event});}

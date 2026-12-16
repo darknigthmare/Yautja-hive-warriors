@@ -1895,7 +1895,13 @@ export class Player {
   }
 
   _isXenomorphActor(actor) {
-    return Boolean(actor) && !actor.isFauna && !['human', 'yautja', 'synthetic'].includes(actor.species);
+    return Boolean(actor) && !actor.isFauna && !['human', 'yautja', 'synthetic', 'neomorph'].includes(actor.species) && actor.type !== 'neomorph';
+  }
+
+  _cauterizeThermal(actor) {
+    if (!actor) return;
+    if (actor.regenActive) actor.regenActive = false;
+    if (actor.isFrontalShielded) actor.isFrontalShielded = false;
   }
 
   _emitXenomorphKillEffects(horde, actor, goreStyle = 'heavy', spawnAcidPool = true) {
@@ -3292,8 +3298,9 @@ export class Player {
         }
       }
 
-      if (!triggered && synthetics && synthetics.units) {
-        for (const s of synthetics.units) {
+      const synUnits = synthetics?.androids ?? synthetics?.units;
+      if (!triggered && Array.isArray(synUnits)) {
+        for (const s of synUnits) {
           if (!s || s.hp <= 0 || !s.mesh) continue;
           if (s.mesh.position.distanceTo(mine.pos) <= 7.0) {
             triggered = true;
@@ -3312,20 +3319,21 @@ export class Player {
           particles.emitSparks(mine.pos, 35);
         }
 
-        // Deal 550 area plasma damage in 7.5m radius
+        // Deal 550 area plasma damage in 7.5m radius (thermal plasma cauterizes regeneration & shields)
         if (horde) {
           horde.checkMeleeHits({
             origin: mine.pos,
             radius: 7.5,
             damage: 550,
-            type: 'heavy'
+            type: 'plasma'
           });
         }
         if (synthetics) {
           synthetics.checkHits({
             origin: mine.pos,
             radius: 7.5,
-            damage: 550
+            damage: 550,
+            type: 'plasma'
           });
         }
 
@@ -3426,6 +3434,7 @@ export class Player {
           const dot = forward.dot(toAlien);
           if (dot > 0.62) {
             if (!this._canHitLegacyAlien(horde, a, origin)) continue;
+            this._cauterizeThermal(a);
             a.hp -= 110.0 * delta;
             // Catch fire effect: spark spurts
             if (particles && particles.emitSparks && Math.random() < 0.25) {
@@ -3550,6 +3559,7 @@ export class Player {
                 const isCrit = Math.random() < 0.5;
                 const dmg = 95 * (isCrit ? 3.0 : 1.0);
                 if (!this._canHitLegacyAlien(horde, a, origin, environment)) continue;
+                this._cauterizeThermal(a);
                 a.hp -= dmg;
                 hitTarget = true;
 
@@ -4146,9 +4156,12 @@ export class Player {
             if (!al || al.hp <= 0 || !al.mesh) continue;
             const d = al.mesh.position.distanceTo(detPos);
             if (d <= g.radius) {
+              this._cauterizeThermal(al);
               al.hp -= g.damage;
-              const push = al.mesh.position.clone().sub(detPos).setY(0).normalize();
-              this._applySafeKnockback(al.mesh.position, push, 4.5, al.radius ?? 0.9);
+              const push = al.mesh.position.clone().sub(detPos).setY(0);
+              if (push.lengthSq() > 1e-6) {
+                this._applySafeKnockback(al.mesh.position, push.normalize(), 4.5, al.radius ?? 0.9);
+              }
               if (al.hp <= 0) {
                 this._emitXenomorphKillEffects(horde, al, 'heavy', true);
                 this._defeatLegacyAlien(horde, al, 'legacy_weapon');
@@ -4170,11 +4183,18 @@ export class Player {
 
         // Blast damage to synthetics
         if (synthetics && synthetics.androids) {
-          synthetics.androids.forEach(syn => {
+          const killerFaction = this.factionId ?? 'yautja';
+          for (let s = synthetics.androids.length - 1; s >= 0; s--) {
+            const syn = synthetics.androids[s];
+            if (!syn?.mesh || !(syn.hp > 0)) continue;
             if (syn.mesh.position.distanceTo(detPos) <= g.radius) {
               syn.hp -= g.damage;
+              syn.lastDamageFaction = killerFaction;
+              if (syn.hp <= 0) {
+                synthetics.defeatSynthetic?.(syn, { cause: 'm41a-grenade', killerFaction });
+              }
             }
-          });
+          }
         }
 
         // Detonate destructible urns in blast
@@ -4292,6 +4312,7 @@ export class Player {
           if (!this._canDamageLegacyAlien(horde, a)) continue;
         if (!a || a.hp <= 0 || !a.mesh) continue;
         if (a.mesh.position.distanceTo(beam.pos) <= 3.4) {
+          this._cauterizeThermal(a);
           a.hp -= 850 * delta;
           if (particles && particles.emitSparks && Math.random() < 0.35) {
             particles.emitSparks(a.mesh.position, 5);
@@ -4317,11 +4338,18 @@ export class Player {
 
     // Damage enemy synthetics
     if (synthetics && synthetics.androids) {
-      synthetics.androids.forEach(syn => {
-        if (syn.mesh && syn.mesh.position.distanceTo(beam.pos) <= 3.4) {
+      const killerFaction = this.factionId ?? 'yautja';
+      for (let s = synthetics.androids.length - 1; s >= 0; s--) {
+        const syn = synthetics.androids[s];
+        if (!syn?.mesh || !(syn.hp > 0)) continue;
+        if (syn.mesh.position.distanceTo(beam.pos) <= 3.4) {
           syn.hp -= 850 * delta;
+          syn.lastDamageFaction = killerFaction;
+          if (syn.hp <= 0) {
+            synthetics.defeatSynthetic?.(syn, { cause: 'scout-beam', killerFaction });
+          }
         }
-      });
+      }
     }
 
     if (beam.timer <= 0) {
@@ -4410,7 +4438,7 @@ export class Player {
               particles.emitSparks(a.mesh.position, 8);
             }
             if (a.hp <= 0) {
-              const isXeno = !a.isFauna && !['human', 'yautja', 'synthetic'].includes(a.species);
+              const isXeno = !a.isFauna && !['human', 'yautja', 'synthetic', 'neomorph'].includes(a.species) && a.type !== 'neomorph';
               if (isXeno) {
                 if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
                 horde.spawnAcidPool(a.mesh.position);
@@ -4676,8 +4704,10 @@ export class Player {
           if (!a || a.hp <= 0 || !a.mesh) continue;
           const d = a.mesh.position.distanceTo(trap.position);
           if (d <= trap.radius && d > 1.2) {
-            const pullDir = trap.position.clone().sub(a.mesh.position).normalize();
-            a.mesh.position.addScaledVector(pullDir, delta * 9.5);
+            const pullDir = trap.position.clone().sub(a.mesh.position).setY(0);
+            if (pullDir.lengthSq() > 1e-6) {
+              this._applySafeKnockback(a.mesh.position, pullDir.normalize(), delta * 9.5, a.radius ?? 0.9);
+            }
           }
         }
       }
@@ -5040,6 +5070,7 @@ export class Player {
           if (!a || a.hp <= 0 || !a.mesh) continue;
           if (a.mesh.position.distanceTo(p.pos) <= p.radius && canHitLegacyAirTarget(this.missionSupportContext, a)) {
             if (!this._canHitLegacyAlien(horde, a, p.pos)) continue;
+            this._cauterizeThermal(a);
             a.hp -= p.dps * delta;
             if (a.hp <= 0) {
               this._emitXenomorphKillEffects(horde, a, 'plasma', false);
@@ -5074,8 +5105,8 @@ export class Player {
             const perpDist = Math.sqrt(Math.max(0, dist * dist - proj * proj));
             if (proj > 0 && perpDist <= (a.radius || 1.2) + 1.2) {
               if (!this._canHitLegacyAlien(horde, a, origin)) continue;
+              this._cauterizeThermal(a);
               a.hp -= 920 * delta;
-              a.isFrontalShielded = false; // Melts frontal shields!
               if (a.hp <= 0) {
                 this._emitXenomorphKillEffects(horde, a, 'plasma', false);
                 this._defeatLegacyAlien(horde, a, 'legacy_weapon');
@@ -5086,9 +5117,10 @@ export class Player {
       }
 
       if (bosses && bosses.activeBoss && bosses.activeBoss.mesh) {
-        const toBoss = bosses.activeBoss.mesh.position.clone().sub(this.position);
-        toBoss.y = 0;
-        if (toBoss.length() <= 38.0 && toBoss.normalize().dot(forward) > 0.82) {
+        const toBoss = bosses.activeBoss.mesh.position.clone().sub(this.position).setY(0);
+        const bossDist = toBoss.length();
+        if (bossDist > 1e-6 && bossDist <= 38.0 && toBoss.normalize().dot(forward) > 0.82 && this._hasLegacyLineOfSight(bosses.activeBoss, origin)) {
+          this._cauterizeThermal(bosses.activeBoss);
           bosses.takeDamage(920 * delta, horde);
         }
       }
@@ -6033,37 +6065,54 @@ export class Player {
 
     let hitsCount = 0;
 
-    // Check piercing hits against horde along line
+    // Check piercing hits against horde along line (measure against torso height so shoulder-mounted muzzle hits grounded targets without hitting separate floors)
     if (horde && horde.aliens) {
-      horde.aliens.forEach(alien => {
-        if (!this._canDamageLegacyAlien(horde, alien)) return;
-        if (alien && alien.mesh) {
-          const toAlien = alien.mesh.position.clone().sub(beamStart);
+      for (let i = horde.aliens.length - 1; i >= 0; i--) {
+        const alien = horde.aliens[i];
+        if (!this._canDamageLegacyAlien(horde, alien)) continue;
+        if (alien && alien.hp > 0 && alien.mesh) {
+          const targetCenter = alien.mesh.position.clone();
+          targetCenter.y += 1.4;
+          const toAlien = targetCenter.sub(beamStart);
           const projDist = toAlien.dot(forward);
           if (projDist > 0 && projDist <= beamLength) {
             const perp = toAlien.clone().addScaledVector(forward, -projDist);
-            if (perp.length() <= 1.8) {
-              if (!this._canHitLegacyAlien(horde, alien, beamStart, environment)) return;
+            if (Math.hypot(perp.x, perp.z) <= 1.8 && Math.abs(perp.y) <= 2.8) {
+              if (!this._canHitLegacyAlien(horde, alien, beamStart, environment)) continue;
+              this._cauterizeThermal(alien);
               alien.lastDamageFaction = horde.battleSimulation?.config.playerFaction ?? 'player_clan';
               alien.hp -= lanceDamage;
               hitsCount++;
-              if (particles && particles.emitAlienBloodSpurt) {
-                particles.emitAlienBloodSpurt(alien.mesh.position, 16);
+              if (particles) {
+                if (this._isXenomorphActor(alien)) particles.emitAlienBloodSpurt?.(alien.mesh.position, 16);
+                else if (alien.species === 'yautja') particles.emitYautjaPhosphorBlood?.(alien.mesh.position, 16);
+                else if (alien.type === 'neomorph' || alien.species === 'neomorph') {
+                  particles.emitSporeCloud?.(alien.mesh.position, 14);
+                  particles.emitHumanBlood?.(alien.mesh.position, 12);
+                } else if (alien.species === 'synthetic') particles.emitSyntheticFluid?.(alien.mesh.position, 14);
+                else particles.emitHumanBlood?.(alien.mesh.position, 14);
+              }
+              if (alien.hp <= 0) {
+                this._emitXenomorphKillEffects(horde, alien, 'plasma', false);
+                this._defeatLegacyAlien(horde, alien, 'plasma_sniper_lance');
               }
             }
           }
         }
-      });
+      }
     }
 
     // Check piercing hit on boss
     const boss = bosses?.activeBoss;
     if (boss?.mesh && boss.hp > 0) {
-      const toBoss = boss.mesh.position.clone().sub(beamStart);
+      const bossCenter = boss.mesh.position.clone();
+      bossCenter.y += Math.min(2.5, (boss.definition?.height ?? 4) * 0.45);
+      const toBoss = bossCenter.sub(beamStart);
       const projDist = toBoss.dot(forward);
       if (projDist > 0 && projDist <= beamLength) {
         const perp = toBoss.clone().addScaledVector(forward, -projDist);
-        if (perp.length() <= 3.2 && this._hasLegacyLineOfSight(boss, beamStart, environment)) {
+        if (Math.hypot(perp.x, perp.z) <= 3.2 && Math.abs(perp.y) <= 3.8 && this._hasLegacyLineOfSight(boss, beamStart, environment)) {
+          this._cauterizeThermal(boss);
           bosses.takeDamage(lanceDamage, horde);
           hitsCount++;
         }
@@ -6074,21 +6123,27 @@ export class Player {
     if (synthetics && synthetics.androids) {
       const simulation = synthetics.battleSimulation;
       const playerFaction = simulation?.config.playerFaction ?? 'player_clan';
-      synthetics.androids.forEach(syn => {
+      for (let s = synthetics.androids.length - 1; s >= 0; s--) {
+        const syn = synthetics.androids[s];
         if (syn?.mesh && syn.hp > 0) {
-          if (simulation && syn.factionId && !simulation.areHostile(playerFaction, syn.factionId)) return;
-          const toSyn = syn.mesh.position.clone().sub(beamStart);
+          if (simulation && syn.factionId && !simulation.areHostile(playerFaction, syn.factionId)) continue;
+          const synCenter = syn.mesh.position.clone();
+          synCenter.y += 1.4;
+          const toSyn = synCenter.sub(beamStart);
           const projDist = toSyn.dot(forward);
           if (projDist > 0 && projDist <= beamLength) {
             const perp = toSyn.clone().addScaledVector(forward, -projDist);
-            if (perp.length() <= 1.8 && this._hasLegacyLineOfSight(syn, beamStart, environment)) {
+            if (Math.hypot(perp.x, perp.z) <= 1.8 && Math.abs(perp.y) <= 2.8 && this._hasLegacyLineOfSight(syn, beamStart, environment)) {
               syn.lastDamageFaction = playerFaction;
               syn.hp -= lanceDamage;
               hitsCount++;
+              if (syn.hp <= 0) {
+                synthetics.defeatSynthetic?.(syn, { cause: 'plasma_sniper_lance', killerFaction: playerFaction });
+              }
             }
           }
         }
-      });
+      }
     }
 
     if (ui && ui.showAnnouncement) {
