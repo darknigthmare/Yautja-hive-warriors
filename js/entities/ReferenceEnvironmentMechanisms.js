@@ -107,6 +107,95 @@ export class ReferenceEnvironmentMechanisms {
     if (spawnPool && horde?.spawnAcidPool) horde.spawnAcidPool(pos);
   }
 
+  _cauterizeReferenceThermal(actor) {
+    if (!actor) return;
+    if (actor.regenActive) actor.regenActive = false;
+    if (actor.isFrontalShielded) actor.isFrontalShielded = false;
+  }
+
+  _displaceReferenceActor(actor, direction, distance) {
+    const pos = actor?.mesh?.position;
+    if (!pos || !direction || !(distance > 0)) return;
+    const flatDir = direction.clone().setY(0);
+    if (flatDir.lengthSq() <= 1e-6) return;
+    flatDir.normalize();
+    const radius = actor.radius ?? 0.9;
+    if (typeof this.resolveKnockback === 'function') {
+      this.resolveKnockback(pos, flatDir, distance, radius);
+    } else {
+      pos.addScaledVector(flatDir, distance);
+      this.resolveMovement?.(pos, radius);
+    }
+  }
+
+  _damageReferenceBoss(bosses, damage, horde = null, {
+    origin = null,
+    radius = Infinity,
+    predicate = null,
+    stunSeconds = 0,
+    cause = 'environment-mechanism',
+    particles = null,
+    sparks = 0,
+    stripPhaseShield = false,
+    thermal = false
+  } = {}) {
+    if (!bosses || !(damage > 0) || !Number.isFinite(damage)) return 0;
+    const candidates = new Set();
+    if (bosses.activeBoss) candidates.add(bosses.activeBoss);
+    if (Array.isArray(bosses.activeBosses)) {
+      for (const b of bosses.activeBosses) if (b) candidates.add(b);
+    }
+    let hits = 0;
+    for (const boss of candidates) {
+      if (!boss || !(boss.hp > 0)) continue;
+      const bPos = boss.mesh?.position ?? boss.position;
+      if (origin && Number.isFinite(radius) && (!bPos || bPos.distanceTo(origin) > radius)) continue;
+      if (predicate && !predicate(boss, bPos)) continue;
+      if (stripPhaseShield) {
+        boss.hasPhaseShield = false;
+        boss.phaseShieldHp = 0;
+        if (boss.mesh?.userData?.phaseShield) boss.mesh.userData.phaseShield.visible = false;
+      }
+      if (thermal) this._cauterizeReferenceThermal(boss);
+      if (boss === bosses.activeBoss && typeof bosses.takeDamage === 'function') {
+        bosses.takeDamage(damage, horde, { cause, killerFaction: 'neutral', origin });
+      } else {
+        boss.hp = Math.max(0, boss.hp - damage);
+      }
+      if (stunSeconds > 0 && boss.hp > 0) {
+        boss.isStunned = true;
+        boss.stunTimer = Math.max(boss.stunTimer || 0, stunSeconds);
+      }
+      if (sparks > 0 && particles?.emitSparks && bPos) {
+        particles.emitSparks(bPos, sparks);
+      }
+      hits++;
+    }
+    return hits;
+  }
+
+  _damageReferenceHordeActor(horde, alien, damage, { cause = 'environment-mechanism', goreStyle = 'heavy', spawnPool = false, thermal = false } = {}) {
+    if (!alien) return false;
+    const alive = alien.isAlive !== undefined ? alien.isAlive : alien.hp > 0;
+    if (!alive) return false;
+    if (thermal) this._cauterizeReferenceThermal(alien);
+    if (typeof alien.takeDamage === 'function') {
+      alien.takeDamage(damage, true);
+      return true;
+    }
+    if (typeof horde?.applyDamage === 'function') {
+      horde.applyDamage(alien, damage, { cause, killerFaction: 'neutral' });
+      return true;
+    }
+    alien.hp -= damage;
+    if (alien.hp <= 0) {
+      this._emitReferenceXenoKill(horde, alien, goreStyle, spawnPool);
+      if (alien.mesh) this.removeReferenceObject(alien.mesh);
+      horde?.defeatAlien?.(alien, { cause, killerFaction: 'neutral' });
+    }
+    return true;
+  }
+
   constructor(scene) {
     this.scene = scene;
     this.environmentCombatEffects = new TemporaryCombatEffects();
@@ -1836,10 +1925,12 @@ export class ReferenceEnvironmentMechanisms {
         }
       }
 
-      // Check aliens caught in caustic acid trench
+      // Check non-Xenomorph actors caught in caustic acid trench (Xenomorphs are acid-immune in canon)
       if (horde && horde.aliens) {
-        for (let a of horde.aliens) {
+        for (let i = horde.aliens.length - 1; i >= 0; i--) {
+          const a = horde.aliens[i];
           if (!a || a.hp <= 0 || !a.mesh) continue;
+          if (this._isReferenceXenomorph(horde, a)) continue;
           const ax = a.mesh.position.x;
           const az = a.mesh.position.z;
           if (ax >= trench.minX && ax <= trench.maxX && az >= trench.minZ && az <= trench.maxZ) {
@@ -1852,6 +1943,9 @@ export class ReferenceEnvironmentMechanisms {
             }
             if (!onBridge && a.mesh.position.y <= -0.5) {
               a.hp -= 85 * delta;
+              if (a.hp <= 0) {
+                horde.defeatAlien?.(a, { cause: 'environment-acid-trench', killerFaction: 'neutral' });
+              }
               if (this.random() < 0.05 && audioEngine && audioEngine.playAcidTrenchBubble) {
                 audioEngine.playAcidTrenchBubble();
               }
@@ -4460,18 +4554,29 @@ export class ReferenceEnvironmentMechanisms {
         }
       });
 
-      // Environmental damage to player outside shelter (if not perched or blocking)
-      if (player && player.position && player.position.y <= 0.5) {
-        if (!player.isBlocking && !player.isCloaked) {
-          player.takeDamage(4 * delta, true);
+      // Environmental acid rain burns any player exposed to open sky (optical cloak cannot block rain and shimmers)
+      if (player && player.position) {
+        const sheltered = typeof this.canAccessAir === 'function'
+          ? !this.canAccessAir(player.position)
+          : (typeof this.hasLineOfSight === 'function'
+            ? this.hasLineOfSight(
+              player.position.clone().add(new THREE.Vector3(0, 1.8, 0)),
+              player.position.clone().add(new THREE.Vector3(0, 26.0, 0))
+            ) === false
+            : false);
+        if (!sheltered) {
+          player.takeDamage?.(4 * delta, true);
+          if (player.isCloaked) {
+            player.cloakFlickerTimer = Math.max(player.cloakFlickerTimer || 0, 0.35);
+          }
         }
       }
 
-      // Xenos energized by caustic atmosphere (+15% speed buff)
+      // Xenomorphs energized by caustic atmosphere (+15% speed buff via owned temporary effect)
       if (horde && horde.aliens) {
         horde.aliens.forEach(a => {
-          if (a && a.speed) {
-            a.mesh.position.y += Math.sin((this.referenceTime * 1000) * 0.01) * 0.005;
+          if (a && a.hp > 0 && a.mesh && this._isReferenceXenomorph(horde, a)) {
+            this.environmentCombatEffects.haste(a, 'acid-rain', 1.15, 0.3);
           }
         });
       }
@@ -5343,14 +5448,18 @@ export class ReferenceEnvironmentMechanisms {
     }
 
     // Check hit on active boss
-    if (bosses && bosses.activeBoss && bosses.activeBoss.mesh) {
-      const bPos = bosses.activeBoss.mesh.position;
-      const toB = bPos.clone().sub(origin);
-      if (toB.length() <= 45.0 && forward.dot(toB.normalize()) > 0.92) {
-        bosses.activeBoss.hp -= 48;
-        if (particles && particles.emitSparks) particles.emitSparks(bPos, 5);
-      }
-    }
+    this._damageReferenceBoss(bosses, 48, horde, {
+      origin,
+      radius: 45.0,
+      predicate: (_boss, bPos) => {
+        if (!bPos) return false;
+        const toB = bPos.clone().sub(origin);
+        return toB.lengthSq() > 1e-6 && forward.dot(toB.normalize()) > 0.92;
+      },
+      cause: 'environment-fireSmartgun',
+      particles,
+      sparks: 5
+    });
 
     // Check hit on horde
     if (horde && horde.aliens) {
@@ -9696,7 +9805,7 @@ export class ReferenceEnvironmentMechanisms {
             alien.hp -= 80;
             alien.isStunned = true;
             alien.stunTimer = 3.2;
-            alien.mesh.position.addScaledVector(v.wreckPos.clone().sub(alien.mesh.position).normalize(), 6.0);
+            this._displaceReferenceActor(alien, v.wreckPos.clone().sub(alien.mesh.position), 6.0);
             luredCount++;
           }
         });
@@ -9744,7 +9853,7 @@ export class ReferenceEnvironmentMechanisms {
             alien.hp -= 580;
             alien.isStunned = true;
             alien.stunTimer = 4.0;
-            alien.mesh.position.addScaledVector(alien.mesh.position.clone().sub(this.dutchLogTrap.pos).normalize(), 12.0);
+            this._displaceReferenceActor(alien, alien.mesh.position.clone().sub(this.dutchLogTrap.pos), 12.0);
             hitCount++;
             if (particles && particles.emitAlienBloodSpurt) {
               particles.emitAlienBloodSpurt(alien.mesh.position, 16);
@@ -9753,15 +9862,12 @@ export class ReferenceEnvironmentMechanisms {
         });
       }
 
-      if (bosses && bosses.activeBosses) {
-        bosses.activeBosses.forEach(boss => {
-          if (boss && boss.mesh && boss.hp > 0 && boss.mesh.position.distanceTo(this.dutchLogTrap.pos) <= 12.0) {
-            boss.hp -= 420;
-            boss.isStunned = true;
-            boss.stunTimer = 2.5;
-          }
-        });
-      }
+      this._damageReferenceBoss(bosses, 420, horde, {
+        origin: this.dutchLogTrap.pos,
+        radius: 12.0,
+        stunSeconds: 2.5,
+        cause: 'environment-dutch-log-trap'
+      });
 
       if (ui && ui.showAnnouncement) {
         ui.showAnnouncement(`🌲 PIÈGE À TRONC DE DUTCH DÉCLENCHÉ (PREDATOR 1987) : BALANCIER DÉVASTATEUR (${hitCount} XÉNOS PROJETÉS, 580 DMG) !`, 'warning');
@@ -9876,6 +9982,7 @@ export class ReferenceEnvironmentMechanisms {
       if (horde && horde.aliens) {
         horde.aliens.forEach(alien => {
           if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(this.rebelFuelDepot.pos) <= 16.0) {
+            this._cauterizeReferenceThermal(alien);
             alien.hp -= 550;
             alien.isStunned = true;
             alien.stunTimer = 4.5;
@@ -9887,15 +9994,13 @@ export class ReferenceEnvironmentMechanisms {
         });
       }
 
-      if (bosses && bosses.activeBosses) {
-        bosses.activeBosses.forEach(boss => {
-          if (boss && boss.mesh && boss.hp > 0 && boss.mesh.position.distanceTo(this.rebelFuelDepot.pos) <= 16.0) {
-            boss.hp -= 400;
-            boss.isStunned = true;
-            boss.stunTimer = 2.5;
-          }
-        });
-      }
+      this._damageReferenceBoss(bosses, 400, horde, {
+        origin: this.rebelFuelDepot.pos,
+        radius: 16.0,
+        stunSeconds: 2.5,
+        cause: 'environment-rebel-fuel-depot',
+        thermal: true
+      });
 
       if (ui && ui.showAnnouncement) {
         ui.showAnnouncement(`💥 DÉPÔT DE CARBURANT DE GUÉRILLA PULVÉRISÉ (PREDATOR 1987) : BRASIER 16M (${blownCount} XÉNOS CALCINÉS, 550 DMG) !`, "warning");
@@ -10031,10 +10136,11 @@ export class ReferenceEnvironmentMechanisms {
       if (horde && horde.aliens) {
         horde.aliens.forEach(alien => {
           if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(this.macPerimeterTripwire.pos) <= 14.0) {
+            this._cauterizeReferenceThermal(alien);
             alien.hp -= 480;
             alien.isStunned = true;
             alien.stunTimer = 3.5;
-            alien.mesh.position.addScaledVector(alien.mesh.position.clone().sub(this.macPerimeterTripwire.pos).normalize(), 8.0);
+            this._displaceReferenceActor(alien, alien.mesh.position.clone().sub(this.macPerimeterTripwire.pos), 8.0);
             claymoreHits++;
             if (particles && particles.emitSparks) {
               particles.emitSparks(alien.mesh.position, 16);
@@ -10043,15 +10149,13 @@ export class ReferenceEnvironmentMechanisms {
         });
       }
 
-      if (bosses && bosses.activeBosses) {
-        bosses.activeBosses.forEach(boss => {
-          if (boss && boss.mesh && boss.hp > 0 && boss.mesh.position.distanceTo(this.macPerimeterTripwire.pos) <= 14.0) {
-            boss.hp -= 350;
-            boss.isStunned = true;
-            boss.stunTimer = 2.0;
-          }
-        });
-      }
+      this._damageReferenceBoss(bosses, 350, horde, {
+        origin: this.macPerimeterTripwire.pos,
+        radius: 14.0,
+        stunSeconds: 2.0,
+        cause: 'environment-mac-claymore',
+        thermal: true
+      });
 
       if (ui && ui.showAnnouncement) {
         ui.showAnnouncement(`💥 PIÈGE DE PÉRIMÈTRE DE MAC (PREDATOR 1987) : FUSÉE ÉCLAIRANTE MAGNÉSIUM & CLAYMORE (480 DMG SUR ${claymoreHits} CIBLES) !`, "warning");
@@ -11130,24 +11234,31 @@ export class ReferenceEnvironmentMechanisms {
           timer: 8.0
         };
 
-        // Wash away and stagger xenos, electrocute synthetics
+        // Wash away and stagger xenos, short-circuit synthetics
         if (horde && horde.aliens) {
           horde.aliens.forEach(alien => {
-            if (alien && alien.mesh && alien.mesh.position.distanceTo(t.towerPos) <= 14.0) {
+            if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(t.towerPos) <= 14.0) {
               alien.hp -= 220;
               alien.isStunned = true;
               alien.stunTimer = 4.0;
-              alien.mesh.position.addScaledVector(alien.mesh.position.clone().sub(t.towerPos).normalize(), 8.0);
+              this._displaceReferenceActor(alien, alien.mesh.position.clone().sub(t.towerPos), 8.0);
             }
           });
         }
-        if (synthetics && synthetics.activeSynthetics) {
-          synthetics.activeSynthetics.forEach(syn => {
-            if (syn && syn.mesh && syn.mesh.position.distanceTo(t.towerPos) <= 14.0) {
+        const synList = synthetics?.androids ?? synthetics?.activeSynthetics;
+        if (Array.isArray(synList)) {
+          for (let s = synList.length - 1; s >= 0; s--) {
+            const syn = synList[s];
+            if (syn && syn.mesh && syn.hp > 0 && syn.mesh.position.distanceTo(t.towerPos) <= 14.0) {
               syn.hp -= 350;
+              syn.isEMPStunned = true;
+              syn.empStunTimer = Math.max(syn.empStunTimer || 0, 3.0);
               if (particles && particles.emitSparks) particles.emitSparks(syn.mesh.position, 16);
+              if (syn.hp <= 0) {
+                synthetics.defeatSynthetic?.(syn, { cause: 'environment-water-tower', killerFaction: 'neutral' });
+              }
             }
-          });
+          }
         }
       }
     }
@@ -11191,15 +11302,12 @@ export class ReferenceEnvironmentMechanisms {
         });
       }
 
-      if (bosses && bosses.activeBosses) {
-        bosses.activeBosses.forEach(boss => {
-          if (boss && boss.mesh && boss.hp > 0 && boss.mesh.position.distanceTo(spire.pos) <= 24.0) {
-            boss.hp -= 350;
-            boss.isStunned = true;
-            boss.stunTimer = 2.5;
-          }
-        });
-      }
+      this._damageReferenceBoss(bosses, 350, horde, {
+        origin: spire.pos,
+        radius: 24.0,
+        stunSeconds: 2.5,
+        cause: 'environment-eastern-columbia-lightning'
+      });
 
       if (ui && ui.showAnnouncement) {
         ui.showAnnouncement(`⚡ FOUDRE DE L'EASTERN COLUMBIA (PREDATOR 2 1990) : CANALISATION COMBI-STICK (+100% PLASMA, MUSOU MAX, AURA ÉLECTRIQUE 20S, ${shockHits} CIBLES FOUDROYÉES) !`, "warning");
@@ -11410,15 +11518,12 @@ export class ReferenceEnvironmentMechanisms {
         });
       }
 
-      if (bosses && bosses.activeBosses) {
-        bosses.activeBosses.forEach(boss => {
-          if (boss && boss.mesh && boss.hp > 0 && boss.mesh.position.distanceTo(this.neonTransformer.pos) <= 15.0) {
-            boss.hp -= 280;
-            boss.isStunned = true;
-            boss.stunTimer = 2.0;
-          }
-        });
-      }
+      this._damageReferenceBoss(bosses, 280, horde, {
+        origin: this.neonTransformer.pos,
+        radius: 15.0,
+        stunSeconds: 2.0,
+        cause: 'environment-neon-transformer'
+      });
 
       if (ui && ui.showAnnouncement) {
         ui.showAnnouncement(`⚡ TRANSFORMATEUR NÉON 109°F SURCHARGÉ (PREDATOR 2 1990) : DÉCHARGE ÉLECTRIQUE 10 000V (380 DMG SUR ${electrocuted} XÉNOS) !`, "warning");
@@ -11552,6 +11657,7 @@ export class ReferenceEnvironmentMechanisms {
       if (horde && horde.aliens) {
         horde.aliens.forEach(alien => {
           if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(this.boilingTarKettle.pos) <= 10.0) {
+            this._cauterizeReferenceThermal(alien);
             alien.hp -= 320;
             this.environmentCombatEffects.slow(alien, 'boiling-tar-impact', .15, 5);
             alien.isStunned = true;
@@ -11563,6 +11669,14 @@ export class ReferenceEnvironmentMechanisms {
           }
         });
       }
+
+      this._damageReferenceBoss(bosses, 260, horde, {
+        origin: this.boilingTarKettle.pos,
+        radius: 10.0,
+        stunSeconds: 2.5,
+        cause: 'environment-boiling-tar',
+        thermal: true
+      });
 
       if (ui && ui.showAnnouncement) {
         ui.showAnnouncement(`🔥 CHAUDIÈRE DE GOUDRON BOUILLANT RENVERSÉE (PREDATOR 2 1990) : BITUME 300°C (${glued} XÉNOS ENGLUÉS & BRÛLÉS, -85% VITESSE) !`, "warning");
@@ -12452,15 +12566,12 @@ export class ReferenceEnvironmentMechanisms {
       });
     }
 
-    if (bosses && bosses.activeBosses) {
-      bosses.activeBosses.forEach(boss => {
-        if (boss && boss.mesh && boss.hp > 0 && boss.mesh.position.distanceTo(trap.pos) <= 9.0) {
-          boss.hp -= 500;
-          boss.isStunned = true;
-          boss.stunTimer = 3.0;
-        }
-      });
-    }
+    this._damageReferenceBoss(bosses, 500, horde, {
+      origin: trap.pos,
+      radius: 9.0,
+      stunSeconds: 3.0,
+      cause: 'environment-boulder-deadfall'
+    });
 
     trap.boulderMesh.position.y = 1.4; // Boulder comes to rest on earth as heavy cover
     trap.isDropped = true;
@@ -13367,6 +13478,7 @@ export class ReferenceEnvironmentMechanisms {
       if (horde && horde.aliens) {
         horde.aliens.forEach(alien => {
           if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(this.nikolaiBlastMemorial.craterPos) <= 16.0) {
+            this._cauterizeReferenceThermal(alien);
             alien.hp -= 650;
             alien.isStunned = true;
             alien.stunTimer = 3.5;
@@ -13374,15 +13486,13 @@ export class ReferenceEnvironmentMechanisms {
           }
         });
       }
-      if (bosses && bosses.activeBosses) {
-        bosses.activeBosses.forEach(boss => {
-          if (boss && boss.mesh && boss.hp > 0 && boss.mesh.position.distanceTo(this.nikolaiBlastMemorial.craterPos) <= 16.0) {
-            boss.hp -= 650;
-            boss.isStunned = true;
-            boss.stunTimer = 3.0;
-          }
-        });
-      }
+      this._damageReferenceBoss(bosses, 650, horde, {
+        origin: this.nikolaiBlastMemorial.craterPos,
+        radius: 16.0,
+        stunSeconds: 3.0,
+        cause: 'environment-nikolai-claymore',
+        thermal: true
+      });
 
       player.grenades30mm = (player.grenades30mm || 0) + 6;
       if (player.addScore) player.addScore(2000);
@@ -13486,6 +13596,7 @@ export class ReferenceEnvironmentMechanisms {
       if (horde && horde.aliens) {
         horde.aliens.forEach(alien => {
           if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(this.superPredatorShipDais.pos) <= 26.0 && alien.mesh.position.z >= -32.0) {
+            this._cauterizeReferenceThermal(alien);
             alien.hp -= 750;
             alien.isStunned = true;
             alien.stunTimer = 4.0;
@@ -13493,15 +13604,14 @@ export class ReferenceEnvironmentMechanisms {
           }
         });
       }
-      if (bosses && bosses.activeBosses) {
-        bosses.activeBosses.forEach(boss => {
-          if (boss && boss.mesh && boss.hp > 0 && boss.mesh.position.distanceTo(this.superPredatorShipDais.pos) <= 26.0 && boss.mesh.position.z >= -32.0) {
-            boss.hp -= 750;
-            boss.isStunned = true;
-            boss.stunTimer = 3.5;
-          }
-        });
-      }
+      this._damageReferenceBoss(bosses, 750, horde, {
+        origin: this.superPredatorShipDais.pos,
+        radius: 26.0,
+        predicate: (_boss, bPos) => Boolean(bPos && bPos.z >= -32.0),
+        stunSeconds: 3.5,
+        cause: 'environment-super-predator-thruster',
+        thermal: true
+      });
 
       if (player.recordTrophy) {
         player.recordTrophy('Console de Commande du Vaisseau de Mr. Black (Predators 2010)', 2500);
@@ -13533,6 +13643,7 @@ export class ReferenceEnvironmentMechanisms {
       if (horde && horde.aliens) {
         horde.aliens.forEach(alien => {
           if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(this.royceTripwireTrap.pos) <= 12.0) {
+            this._cauterizeReferenceThermal(alien);
             alien.hp -= 480;
             alien.isStunned = true;
             alien.stunTimer = 3.0;
@@ -13540,6 +13651,13 @@ export class ReferenceEnvironmentMechanisms {
           }
         });
       }
+      this._damageReferenceBoss(bosses, 380, horde, {
+        origin: this.royceTripwireTrap.pos,
+        radius: 12.0,
+        stunSeconds: 2.0,
+        cause: 'environment-royce-tripwire',
+        thermal: true
+      });
 
       // Spawn persistent burning fire zone for 12 seconds
       const fireGeo = new THREE.CylinderGeometry(4.0, 4.0, 0.2, 12);
@@ -13626,6 +13744,7 @@ export class ReferenceEnvironmentMechanisms {
     if (horde && horde.aliens) {
       horde.aliens.forEach(alien => {
         if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(this.cuchilloAcousticDecoy.decoyPos) <= 14.0) {
+          this._cauterizeReferenceThermal(alien);
           alien.hp -= 520;
           alien.isStunned = true;
           alien.stunTimer = 3.5;
@@ -13633,6 +13752,13 @@ export class ReferenceEnvironmentMechanisms {
         }
       });
     }
+    this._damageReferenceBoss(bosses, 400, horde, {
+      origin: this.cuchilloAcousticDecoy.decoyPos,
+      radius: 14.0,
+      stunSeconds: 2.5,
+      cause: 'environment-cuchillo-decoy',
+      thermal: true
+    });
 
     if (ui && ui.showAnnouncement) {
       ui.showAnnouncement(`💣 PIÈGE D'EMBUSCADE DE CUCHILLO EXPLOSÉ (PREDATORS 2010) : SOUFFLE INCENDIAIRE (${kills} XÉNOS PULVÉRISÉS, 520 DMG) !`, 'warning');
@@ -13891,6 +14017,14 @@ export class ReferenceEnvironmentMechanisms {
         const fire = this.activeValVerdeFireZones[f];
         fire.timer -= delta;
         if (fire.light) fire.light.intensity = 2.5 + this.random() * 2.0;
+        if (horde && horde.aliens) {
+          horde.aliens.forEach(alien => {
+            if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(fire.pos) <= 8.5) {
+              this._cauterizeReferenceThermal(alien);
+              alien.hp -= delta * 110;
+            }
+          });
+        }
         if (fire.timer <= 0) {
           if (fire.mesh) this.removeReferenceObject(fire.mesh);
           if (fire.light) this.removeReferenceObject(fire.light);
@@ -13981,6 +14115,7 @@ export class ReferenceEnvironmentMechanisms {
         if (horde && horde.aliens) {
           horde.aliens.forEach(alien => {
             if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(p.pos) <= 10.0) {
+              this._cauterizeReferenceThermal(alien);
               alien.hp -= delta * 110;
               this.environmentCombatEffects.slow(alien, 'boiling-tar-contact', .2, .25);
             }
@@ -14043,6 +14178,7 @@ export class ReferenceEnvironmentMechanisms {
         if (horde && horde.aliens) {
           horde.aliens.forEach(alien => {
             if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(fire.pos) <= 6.5) {
+              this._cauterizeReferenceThermal(alien);
               alien.hp -= delta * 120;
             }
           });
@@ -15024,11 +15160,12 @@ export class ReferenceEnvironmentMechanisms {
             }
           });
         }
-        if (bosses && bosses.activeBoss && bosses.activeBoss.mesh && bosses.activeBoss.mesh.position.distanceTo(tank.pos) <= 14.0) {
-          bosses.activeBoss.hp -= 350;
-          bosses.activeBoss.isStunned = true;
-          bosses.activeBoss.stunTimer = 3.5;
-        }
+        this._damageReferenceBoss(bosses, 350, horde, {
+          origin: tank.pos,
+          radius: 14.0,
+          stunSeconds: 3.5,
+          cause: 'environment-cryo-nitrogen-tank'
+        });
 
         if (ui && ui.showAnnouncement) {
           ui.showAnnouncement(`❄️ CUVE D'AZOTE LIQUIDE STARGAZER PERCÉE (2018) : FLASH CRYOGÉNIQUE (${frozenCount} ENNEMIS CONGELÉS 6S, 280 DMG) !`, 'warning');
@@ -15049,17 +15186,20 @@ export class ReferenceEnvironmentMechanisms {
       let target = null;
       if (bosses && bosses.activeBoss && bosses.activeBoss.hp > 0) {
         target = bosses.activeBoss;
-        target.hp -= 700;
-        target.isStunned = true;
-        target.stunTimer = 4.5;
+        this._damageReferenceBoss(bosses, 700, horde, {
+          stunSeconds: 4.5,
+          cause: 'environment-nebraska-harpoon'
+        });
       } else if (horde && horde.aliens) {
         for (let a = 0; a < horde.aliens.length; a++) {
           const alien = horde.aliens[a];
           if (alien && alien.hp > 0) {
             target = alien;
-            target.hp -= 600;
-            target.isStunned = true;
-            target.stunTimer = 5.0;
+            this._damageReferenceHordeActor(horde, alien, 600, { cause: 'environment-nebraska-harpoon', spawnPool: true });
+            if (alien.hp > 0) {
+              alien.isStunned = true;
+              alien.stunTimer = 5.0;
+            }
             break;
           }
         }
@@ -15112,6 +15252,7 @@ export class ReferenceEnvironmentMechanisms {
       if (horde && horde.aliens) {
         horde.aliens.forEach(alien => {
           if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(this.crashedArkTurbine.pos) <= 24.0) {
+            this._cauterizeReferenceThermal(alien);
             alien.hp -= 900;
             vaporizedCount++;
             if (particles && particles.emitSparks) {
@@ -15121,15 +15262,15 @@ export class ReferenceEnvironmentMechanisms {
         });
       }
 
-      if (bosses && bosses.activeBoss && bosses.activeBoss.mesh) {
-        if (bosses.activeBoss.mesh.position.distanceTo(this.crashedArkTurbine.pos) <= 26.0) {
-          bosses.activeBoss.hp -= 900;
-          bosses.activeBoss.stunTimer = 6.0;
-          if (particles && particles.emitSparks) {
-            particles.emitSparks(bosses.activeBoss.mesh.position, 35);
-          }
-        }
-      }
+      this._damageReferenceBoss(bosses, 900, horde, {
+        origin: this.crashedArkTurbine.pos,
+        radius: 26.0,
+        stunSeconds: 6.0,
+        cause: 'environment-turbine-overload',
+        particles,
+        sparks: 35,
+        thermal: true
+      });
 
       if (player.addScore) player.addScore(3000);
 
@@ -16495,23 +16636,25 @@ export class ReferenceEnvironmentMechanisms {
       if (audio && audio.playStasisPodDecompression) audio.playStasisPodDecompression();
       if (audio && audio.playApexGladiatorRoar) audio.playApexGladiatorRoar();
 
-      // Damage surrounding horde
+      // Damage surrounding horde (supports real horde actors via mesh.position/hp as well as legacy test mocks)
       if (horde && horde.aliens) {
-        horde.aliens.forEach(alien => {
-          if (alien.isAlive && alien.position.distanceTo(this.trioCryoStasisPods.pos) <= 14.0) {
-            alien.takeDamage(1000, true);
+        for (let i = horde.aliens.length - 1; i >= 0; i--) {
+          const alien = horde.aliens[i];
+          const aPos = alien?.mesh?.position ?? alien?.position;
+          const alive = alien && (alien.isAlive !== undefined ? alien.isAlive : alien.hp > 0);
+          if (alive && aPos && aPos.distanceTo(this.trioCryoStasisPods.pos) <= 14.0) {
+            this._damageReferenceHordeActor(horde, alien, 1000, { cause: 'environment-stasis-trio', goreStyle: 'heavy', spawnPool: false });
           }
-        });
+        }
       }
 
-      // Stun and damage Boss
-      if (bosses && bosses.activeBoss && bosses.activeBoss.type === 'apex_gladiator_predator') {
-        bosses.activeBoss.hp -= 2000;
-        bosses.activeBoss.isStunned = true;
-        bosses.activeBoss.stunTimer = 6.0;
-        bosses.activeBoss.hasPhaseShield = false;
-        bosses.activeBoss.phaseShieldHp = 0;
-      }
+      // Strip phase shield, stun and damage Apex Gladiator boss through BossManager.takeDamage
+      this._damageReferenceBoss(bosses, 2000, horde, {
+        predicate: boss => boss.type === 'apex_gladiator_predator',
+        stunSeconds: 6.0,
+        stripPhaseShield: true,
+        cause: 'environment-stasis-trio'
+      });
 
       player.hp = player.maxHp || 100;
       player.shield = Math.min(200, (player.shield || 0) + 150);
@@ -16595,7 +16738,9 @@ export class ReferenceEnvironmentMechanisms {
 
       if (horde && horde.aliens) {
         horde.aliens.forEach(alien => {
-          if (alien.isAlive && alien.position.distanceTo(this.kenjiBambooDecoy.pos) <= 22.0) {
+          const aPos = alien?.mesh?.position ?? alien?.position;
+          const alive = alien && (alien.isAlive !== undefined ? alien.isAlive : alien.hp > 0);
+          if (alive && aPos && aPos.distanceTo(this.kenjiBambooDecoy.pos) <= 22.0) {
             alien.targetPosition = this.kenjiBambooDecoy.pos.clone();
             alien.distractionTimer = 8.0;
           }
@@ -16638,11 +16783,14 @@ export class ReferenceEnvironmentMechanisms {
       if (audio && audio.playBrowning50CalBurst) audio.playBrowning50CalBurst();
 
       if (horde && horde.aliens) {
-        horde.aliens.forEach(alien => {
-          if (alien.isAlive && alien.position.distanceTo(this.torresBrowningNest.pos) <= 25.0) {
-            alien.takeDamage(900, true);
+        for (let i = horde.aliens.length - 1; i >= 0; i--) {
+          const alien = horde.aliens[i];
+          const aPos = alien?.mesh?.position ?? alien?.position;
+          const alive = alien && (alien.isAlive !== undefined ? alien.isAlive : alien.hp > 0);
+          if (alive && aPos && aPos.distanceTo(this.torresBrowningNest.pos) <= 25.0) {
+            this._damageReferenceHordeActor(horde, alien, 900, { cause: 'environment-torres-browning', goreStyle: 'heavy', spawnPool: true });
           }
-        });
+        }
       }
 
       if (particles && particles.emitExplosion) {

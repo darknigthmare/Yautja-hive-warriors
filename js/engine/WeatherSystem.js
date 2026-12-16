@@ -177,7 +177,7 @@ export class WeatherSystem {
       this.effects.push({ mesh: fireball, elapsed: 0 });
       this.scene.remove(pipe.mesh);
       this.pipes.splice(i, 1);
-      horde?.checkMeleeHits({ origin: pipe.pos, radius: 15, damage: 850 });
+      horde?.checkMeleeHits({ origin: pipe.pos, radius: 15, damage: 850, type: 'incendiary' });
     }
   }
 
@@ -674,10 +674,12 @@ export class WeatherSystem {
         const puff = 1.0 + Math.sin(progress * 16) * 0.15;
         v.steamMesh.scale.set(puff, 1.0 + (1.0 - progress) * 0.35, puff);
 
-        // Scald & Launch Xenomorphs
+        // Scald, cauterize regeneration & launch Xenomorphs
         if (horde && horde.aliens) {
           horde.aliens.forEach(a => {
-            if (a.hp > 0 && a.mesh.position.distanceTo(v.pos) <= 2.5) {
+            if (!a || !(a.hp > 0) || !a.mesh) return;
+            if (a.mesh.position.distanceTo(v.pos) <= 2.5) {
+              if (a.regenActive) a.regenActive = false;
               a.hp -= 95 * delta;
               if (a.type === 'facehugger') a.hp = 0;
               if (!a.isAirborne && Math.random() < 1 - Math.exp(-17.26 * delta)) {

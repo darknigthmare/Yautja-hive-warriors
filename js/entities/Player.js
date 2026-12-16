@@ -3746,23 +3746,34 @@ export class Player {
 
       // Damage synthetics in radius
       if (synthetics && synthetics.androids) {
-        synthetics.androids.forEach(syn => {
+        const playerFaction = this.factionId ?? 'yautja';
+        for (let s = synthetics.androids.length - 1; s >= 0; s--) {
+          const syn = synthetics.androids[s];
+          if (!syn || !(syn.hp > 0) || !syn.mesh) continue;
           if (syn.mesh.position.distanceTo(slamCenter) <= radius) {
             syn.hp -= 280;
+            syn.lastDamageFaction = playerFaction;
             syn.isEMPStunned = true;
             syn.empStunTimer = 3.5;
-            synthetics.emitWhiteSyntheticBlood(syn.mesh.position);
+            synthetics.emitWhiteSyntheticBlood?.(syn.mesh.position);
             if (syn.hp <= 110 && !syn.isBisected) {
-              synthetics.bisectSynthetic(syn);
+              synthetics.bisectSynthetic?.(syn);
+            }
+            if (syn.hp <= 0) {
+              synthetics.defeatSynthetic?.(syn, { cause: 'cybernetic-slam', killerFaction: playerFaction });
             }
           }
-        });
+        }
       }
 
-      // Damage active boss
+      // Damage active boss via BossManager.takeDamage (respects shields, phases, and death handling)
       if (bosses && bosses.activeBoss && bosses.activeBoss.mesh) {
         if (this.bossInReach(bosses, slamCenter, radius)) {
-          bosses.activeBoss.hp -= 300;
+          if (typeof bosses.takeDamage === 'function') {
+            bosses.takeDamage(300, horde, { cause: 'heavy', origin: slamCenter, attacker: this });
+          } else {
+            bosses.activeBoss.hp = Math.max(0, bosses.activeBoss.hp - 300);
+          }
           if (particles && particles.emitSparks) particles.emitSparks(bosses.activeBoss.mesh.position, 12);
         }
       }
