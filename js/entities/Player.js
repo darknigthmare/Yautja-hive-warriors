@@ -969,18 +969,20 @@ export class Player {
 
     const whipAttack = { origin: this.position, radius: 10.5, damage: 420, type: 'spine_whip' };
 
-    // 1. Slash and reel in Xenomorphs
+    // 1. Slash and reel in Xenomorphs (respecting LOS and solid walls)
     if (horde) {
       horde.checkMeleeHits(whipAttack);
       horde.aliens.forEach(a => {
         if (!this._canDamageLegacyAlien(horde, a)) return;
+        if (!a || !(a.hp > 0) || !a.mesh) return;
         const toPlayer = this.position.clone().sub(a.mesh.position);
         const dist = toPlayer.length();
-        if (dist <= 10.5 && dist > 2.0) {
-          // Reel enemy towards the hunter!
+        if (dist <= 10.5 && dist > 2.0 && this._canHitLegacyAlien(horde, a, this.position)) {
+          // Reel enemy towards the hunter without clipping through solid walls!
           toPlayer.y = 0;
-          toPlayer.normalize();
-          a.mesh.position.addScaledVector(toPlayer, 4.5);
+          if (toPlayer.lengthSq() > 1e-6) {
+            this._applySafeKnockback(a.mesh.position, toPlayer.normalize(), Math.min(4.5, dist - 2.0), a.radius ?? 0.9);
+          }
         }
       });
     }
@@ -3994,14 +3996,15 @@ export class Player {
     const cleaveRadius = 5.5 * (this.meleeReachMultiplier || 1.0);
     const cleaveDmg = 380;
 
-    // Cleave all Xenomorphs within 360° reach
+    // Cleave all Xenomorphs within 360° reach (thermal plasma scythe cauterizes & respects LOS)
     if (horde && horde.aliens) {
       for (let i = horde.aliens.length - 1; i >= 0; i--) {
         const a = horde.aliens[i];
-          if (!this._canDamageLegacyAlien(horde, a)) continue;
+        if (!this._canDamageLegacyAlien(horde, a)) continue;
         if (!a || a.hp <= 0 || !a.mesh) continue;
         const d = a.mesh.position.distanceTo(this.position);
-        if (d <= cleaveRadius) {
+        if (d <= cleaveRadius && this._canHitLegacyAlien(horde, a, this.position, environment)) {
+          this._cauterizeThermal(a);
           a.hp -= cleaveDmg;
           if (particles && particles.emitSparks) {
             particles.emitSparks(a.mesh.position, 6);
@@ -4021,17 +4024,25 @@ export class Player {
     // Cleave active boss if within range
     if (bosses && bosses.activeBoss && bosses.activeBoss.mesh) {
       if (this.bossInReach(bosses, this.position, cleaveRadius + 1.5)) {
+        this._cauterizeThermal(bosses.activeBoss);
         bosses.takeDamage(cleaveDmg * 0.85, horde);
       }
     }
 
-    // Cleave synthetics
+    // Cleave synthetics (respecting LOS and clean defeat)
     if (synthetics && synthetics.androids) {
-      synthetics.androids.forEach(syn => {
-        if (syn.mesh.position.distanceTo(this.position) <= cleaveRadius) {
+      const killerFaction = this.factionId ?? 'yautja';
+      for (let s = synthetics.androids.length - 1; s >= 0; s--) {
+        const syn = synthetics.androids[s];
+        if (!syn?.mesh || !(syn.hp > 0)) continue;
+        if (syn.mesh.position.distanceTo(this.position) <= cleaveRadius && this._hasLegacyLineOfSight(syn, this.position, environment)) {
           syn.hp -= cleaveDmg;
+          syn.lastDamageFaction = killerFaction;
+          if (syn.hp <= 0) {
+            synthetics.defeatSynthetic?.(syn, { cause: 'plasma-scythe', killerFaction });
+          }
         }
-      });
+      }
     }
 
     // Cleave destructible Engineer urns in environment
@@ -4549,7 +4560,7 @@ export class Player {
     // Build transient 3D Yautja Gravity Maul & radial golden-cyan shockwave ring
     const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
     const slamPos = this.position.clone().add(forward.clone().multiplyScalar(2.6));
-    slamPos.y = 0.15;
+    slamPos.y = this.position.y + 0.15;
 
     const maulGroup = new THREE.Group();
     const shaft = new THREE.Mesh(
@@ -4599,10 +4610,10 @@ export class Player {
     if (horde && horde.aliens) {
       for (let i = horde.aliens.length - 1; i >= 0; i--) {
         const a = horde.aliens[i];
-          if (!this._canDamageLegacyAlien(horde, a)) continue;
+        if (!this._canDamageLegacyAlien(horde, a)) continue;
         if (!a || a.hp <= 0 || !a.mesh) continue;
         const d = a.mesh.position.distanceTo(slamPos);
-        if (d <= radius) {
+        if (d <= radius && this._canHitLegacyAlien(horde, a, slamPos, environment)) {
           // Shatters Crusher & Raven frontal chitinous shields permanently!
           // QA Audit #4 (balance): the slam only opens an execution stun once the sub-boss is below 35% HP.
           if (a.isFrontalShielded) {
@@ -4613,9 +4624,12 @@ export class Player {
             }
           }
           a.hp -= damage;
-          a.mesh.position.y += 1.4; // Launch airborne briefly
+          const floorY = (environment ?? this.gameContext?.env)?.getElevationAt?.(a.mesh.position.x, a.mesh.position.z, a.mesh.position.y) ?? a.mesh.position.y;
+          a.mesh.position.y = floorY + 1.4; // Launch airborne briefly above actual deck elevation
           this.schedule(() => {
-            if (a && a.mesh && !a.isFlying) a.mesh.position.y = 0;
+            if (a && a.mesh && !a.isFlying) {
+              a.mesh.position.y = (environment ?? this.gameContext?.env)?.getElevationAt?.(a.mesh.position.x, a.mesh.position.z, floorY) ?? floorY;
+            }
           }, 320);
           hitCount++;
 
@@ -4626,6 +4640,25 @@ export class Player {
               this.gameContext.comboHits++;
               this.gameContext.score += 210;
             }
+          }
+        }
+      }
+    }
+
+    if (synthetics && synthetics.androids) {
+      const killerFaction = this.factionId ?? 'yautja';
+      for (let s = synthetics.androids.length - 1; s >= 0; s--) {
+        const syn = synthetics.androids[s];
+        if (!syn?.mesh || !(syn.hp > 0)) continue;
+        if (syn.mesh.position.distanceTo(slamPos) <= radius && this._hasLegacyLineOfSight(syn, slamPos, environment)) {
+          syn.hp -= damage;
+          syn.lastDamageFaction = killerFaction;
+          syn.isEMPStunned = true;
+          syn.empStunTimer = Math.max(syn.empStunTimer || 0, 2.5);
+          synthetics.emitWhiteSyntheticBlood?.(syn.mesh.position);
+          hitCount++;
+          if (syn.hp <= 0) {
+            synthetics.defeatSynthetic?.(syn, { cause: 'tri-maul', killerFaction });
           }
         }
       }
@@ -4791,15 +4824,15 @@ export class Player {
     if (horde && horde.aliens) {
       for (let i = horde.aliens.length - 1; i >= 0; i--) {
         const a = horde.aliens[i];
-          if (!this._canDamageLegacyAlien(horde, a)) continue;
+        if (!this._canDamageLegacyAlien(horde, a)) continue;
         if (!a || a.hp <= 0 || !a.mesh) continue;
         const toEnemy = a.mesh.position.clone().sub(this.position);
         toEnemy.y = 0;
         const dist = toEnemy.length();
-        if (dist <= 38.0) {
+        if (dist <= beamLength) {
           const proj = toEnemy.dot(forward);
           const perpDist = Math.sqrt(Math.max(0, dist * dist - proj * proj));
-          if (proj > 0 && perpDist <= (a.radius || 1.2) + 0.85) {
+          if (proj > 0 && proj <= beamLength && perpDist <= (a.radius || 1.2) + 0.85) {
             if (!this._canHitLegacyAlien(horde, a, startPos)) continue;
             a.hp -= 680;
             // Cauterizes Ancient Predalien Elder regeneration and bypasses frontal armor!
@@ -4823,11 +4856,43 @@ export class Player {
       }
     }
 
+    // Alien: Isolation (2014) canon: Seegson Industrial Bolt Gun is the primary anti-Working-Joe/Synthetic weapon
+    if (!hitTarget && synthetics && synthetics.androids) {
+      const simulation = synthetics.battleSimulation;
+      const killerFaction = simulation?.config.playerFaction ?? this.factionId ?? 'player_clan';
+      for (let s = synthetics.androids.length - 1; s >= 0; s--) {
+        const syn = synthetics.androids[s];
+        if (!syn?.mesh || !(syn.hp > 0)) continue;
+        if (simulation && syn.factionId && !simulation.areHostile(killerFaction, syn.factionId)) continue;
+        const toSyn = syn.mesh.position.clone().sub(this.position);
+        toSyn.y = 0;
+        const dist = toSyn.length();
+        if (dist <= beamLength) {
+          const proj = toSyn.dot(forward);
+          const perpDist = Math.sqrt(Math.max(0, dist * dist - proj * proj));
+          if (proj > 0 && proj <= beamLength && perpDist <= 1.6 && this._hasLegacyLineOfSight(syn, startPos)) {
+            syn.hp -= 680;
+            syn.lastDamageFaction = killerFaction;
+            syn.isEMPStunned = true;
+            syn.empStunTimer = Math.max(syn.empStunTimer || 0, 3.0);
+            synthetics.emitWhiteSyntheticBlood?.(syn.mesh.position);
+            if (particles && particles.emitSparks) particles.emitSparks(syn.mesh.position, 14);
+            if (syn.hp <= 0) {
+              synthetics.defeatSynthetic?.(syn, { cause: 'seegson-bolt-gun', killerFaction });
+            }
+            hitTarget = true;
+            break;
+          }
+        }
+      }
+    }
+
     const boss = bosses?.activeBoss;
-    if (!hitTarget && boss?.mesh) {
-      const toBoss = boss.mesh.position.clone().sub(this.position);
-      toBoss.y = 0;
-      if (toBoss.length() <= 38.0 && toBoss.normalize().dot(forward) > 0.86 && this._hasLegacyLineOfSight(boss, startPos)) {
+    if (!hitTarget && boss?.mesh && boss.hp > 0) {
+      const toBoss = boss.mesh.position.clone().sub(this.position).setY(0);
+      const bossDist = toBoss.length();
+      if (bossDist > 1e-6 && bossDist <= beamLength && toBoss.normalize().dot(forward) > 0.86 && this._hasLegacyLineOfSight(boss, startPos)) {
+        this._cauterizeThermal(boss);
         bosses.takeDamage(680, horde);
         hitTarget = true;
       }
@@ -5195,12 +5260,14 @@ export class Player {
             const a = horde.aliens[i];
           if (!this._canDamageLegacyAlien(horde, a)) continue;
             if (!a || a.hp <= 0 || !a.mesh) continue;
-            if (a.mesh.position.distanceTo(slamPos) <= slamRadius) {
+            if (a.mesh.position.distanceTo(slamPos) <= slamRadius && this._canHitLegacyAlien(horde, a, slamPos)) {
               a.hp -= 580;
               a.isStunned = true;
               a.stunTimer = Math.max(a.stunTimer || 0, 2.5);
-              const knock = a.mesh.position.clone().sub(slamPos).setY(0).normalize();
-              this._applySafeKnockback(a.mesh.position, knock, 6.5, a.radius ?? 0.9);
+              const knock = a.mesh.position.clone().sub(slamPos).setY(0);
+              if (knock.lengthSq() > 1e-6) {
+                this._applySafeKnockback(a.mesh.position, knock.normalize(), 6.5, a.radius ?? 0.9);
+              }
               if (a.hp <= 0) {
                 this._emitXenomorphKillEffects(horde, a, 'heavy', false);
                 this._defeatLegacyAlien(horde, a, 'legacy_weapon');
@@ -5759,19 +5826,17 @@ export class Player {
 
     if (horde) {
       horde.checkMeleeHits(attack);
-      horde.aliens.forEach(a => {
-        if (!this._canDamageLegacyAlien(horde, a)) return;
-        if (a && a.mesh && a.mesh.position.distanceTo(this.position) <= 5.5) {
-          const push = a.mesh.position.clone().sub(this.position).setY(0).normalize().multiplyScalar(10.0);
-          a.mesh.position.add(push);
-        }
-      });
       if (horde.mantaSwarmers) {
-        horde.mantaSwarmers.forEach(m => {
-          if (m && m.mesh && m.mesh.position.distanceTo(this.position) <= 6.5) {
+        const killerFaction = this.factionId ?? 'yautja';
+        for (let mIdx = horde.mantaSwarmers.length - 1; mIdx >= 0; mIdx--) {
+          const m = horde.mantaSwarmers[mIdx];
+          if (m && m.hp > 0 && m.mesh && m.mesh.position.distanceTo(this.position) <= 6.5) {
             m.hp -= 420;
+            if (m.hp <= 0) {
+              horde.defeatAlien?.(m, { cause: 'combistick-cyclone', killerFaction });
+            }
           }
-        });
+        }
       }
     }
 

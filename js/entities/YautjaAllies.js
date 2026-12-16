@@ -48,7 +48,7 @@ export class YautjaAlliesManager {
       let target = null;
       if (ally.battleUnitId && this.battleSimulation) target = selectBattleTarget(this, ally, [], horde?.getActiveCombatants?.() ?? horde?.aliens ?? []);
       else {
-        const nearest = (horde?.aliens ?? []).filter(actor => actor.hp > 0 && actor.mesh.position.distanceTo(ally.mesh.position) < 25).sort((a,b) => a.mesh.position.distanceToSquared(ally.mesh.position) - b.mesh.position.distanceToSquared(ally.mesh.position))[0];
+        const nearest = (horde?.aliens ?? []).filter(actor => actor?.mesh && actor.hp > 0 && !actor.isBurrowed && !actor.isLatched && actor.mesh.position.distanceTo(ally.mesh.position) < 25).sort((a,b) => a.mesh.position.distanceToSquared(ally.mesh.position) - b.mesh.position.distanceToSquared(ally.mesh.position))[0];
         if (nearest) target = selectBattleTarget(this, ally, [], [nearest]);
       }
       if (!target) {
@@ -77,8 +77,16 @@ export class YautjaAlliesManager {
       const granted = target.isBattleNPC ? requestNPCStrike(ally, target, delta, { windup: .65, recovery: 1.1 })
         : requestHostileAttack(this, ally, target, delta, { kind: ranged ? 'ranged' : 'melee', windup: ranged ? 1.1 : .85, recovery: 1.6, duration: .35 });
       if (!granted) continue;
-      if (ranged) { ally.plasmaCooldown = 4; this.audioEngine?.playPlasmaShot?.(); }
-      else { ally.attackTimer = .95; this.audioEngine?.playSlash?.(); }
+      if (ranged) {
+        ally.plasmaCooldown = 4;
+        this.audioEngine?.playPlasmaShot?.();
+        const rawTarget = target.actor ?? target;
+        if (rawTarget?.regenActive) rawTarget.regenActive = false;
+        if (rawTarget?.isFrontalShielded) rawTarget.isFrontalShielded = false;
+      } else {
+        ally.attackTimer = .95;
+        this.audioEngine?.playSlash?.();
+      }
       const before = target.hp;
       target.takeDamage(ranged ? 60 : ally.damage, false, ally, { attackKind: ranged ? 'plasma' : 'melee', blockable: !ranged, parryable: !ranged });
       // A named companion's kills are tallied for the end-of-hunt count (Ascension rivalry with Harek).
