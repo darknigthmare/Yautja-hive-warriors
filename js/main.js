@@ -1372,7 +1372,7 @@ class GameApp {
       if (e.code === 'KeyX' && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
-          if (this.orbital.triggerStrike(this.player.position, this.horde, this.bosses, this.particles)) {
+          if (this.orbital.triggerStrike(this.player.position, this.horde, this.bosses, this.particles, this.synthetics)) {
             this.ui.showAnnouncement('🚀 FRAPPE PLASMA ORBITALE DÉCLENCHÉE !');
           }
         } else {

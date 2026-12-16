@@ -897,13 +897,16 @@ export class BossManager {
       metalness: 0.15
     });
 
-    // 1. Muscular Torso & Spiked Cuirass
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.4 * scale, 1.8 * scale, 1.0 * scale), armorMat);
+    // 1. Sculpted Muscular Torso & Spiked Cuirass
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.76 * scale, 0.58 * scale, 1.8 * scale, 10), armorMat);
+    torso.scale.set(1.0, 1.0, 0.72);
     torso.position.y = 2.4 * scale;
+    torso.castShadow = true;
     group.add(torso);
 
     // 2. Distinctive Mr. Black Bio-Mask
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.85 * scale, 1.1 * scale, 0.9 * scale), armorMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.46 * scale, 10, 8), armorMat);
+    head.scale.set(0.94, 1.12, 1.04);
     head.position.set(0, 3.6 * scale, 0.2 * scale);
     group.add(head);
 
@@ -914,15 +917,16 @@ export class BossManager {
     group.add(jawbone);
 
     // Red Tri-Laser Eye Visor
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff0033 });
-    const eyeLens = new THREE.Mesh(new THREE.BoxGeometry(0.55 * scale, 0.12 * scale, 0.08 * scale), eyeMat);
-    eyeLens.position.set(0, 3.65 * scale, 0.68 * scale);
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xff0033, emissive: 0xef4444, emissiveIntensity: 1.2, roughness: 0.2 });
+    const eyeLens = new THREE.Mesh(new THREE.CapsuleGeometry(0.06 * scale, 0.42 * scale, 4, 8), eyeMat);
+    eyeLens.rotation.z = Math.PI / 2;
+    eyeLens.position.set(0, 3.65 * scale, 0.64 * scale);
     group.add(eyeLens);
 
     // 3. Thick Crimson & Charcoal Dreadlocks
     const dreadMat = new THREE.MeshStandardMaterial({ color: 0x1a0505, roughness: 0.8 });
     for (let d = 0; d < 14; d++) {
-      const dread = new THREE.Mesh(new THREE.CylinderGeometry(0.06 * scale, 0.04 * scale, 1.6 * scale, 5), dreadMat);
+      const dread = new THREE.Mesh(new THREE.CylinderGeometry(0.06 * scale, 0.04 * scale, 1.6 * scale, 6), dreadMat);
       const angle = (d / 14) * Math.PI - Math.PI / 2;
       dread.position.set(Math.cos(angle) * 0.45 * scale, 3.4 * scale, -0.45 * scale);
       dread.rotation.set(-0.6, 0, Math.sin(angle) * 0.4);
@@ -932,7 +936,8 @@ export class BossManager {
     // 4. Shoulder Rotary Gatling Plasma Caster
     const gunGroup = new THREE.Group();
     gunGroup.position.set(-0.75 * scale, 3.5 * scale, -0.2 * scale);
-    const gunBase = new THREE.Mesh(new THREE.BoxGeometry(0.35 * scale, 0.35 * scale, 0.6 * scale), armorMat);
+    const gunBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.2 * scale, 0.6 * scale, 8), armorMat);
+    gunBase.rotation.x = Math.PI / 2;
     gunGroup.add(gunBase);
     const barrelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9 });
     for (let b = 0; b < 3; b++) {
@@ -945,26 +950,27 @@ export class BossManager {
     group.add(gunGroup);
 
     // 5. Right Arm with Colossal Extended Wristblade
-    const armR = new THREE.Mesh(new THREE.BoxGeometry(0.35 * scale, 1.4 * scale, 0.4 * scale), skinMat);
+    const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.2 * scale, 1.02 * scale, 6, 8), skinMat);
     armR.position.set(0.95 * scale, 2.5 * scale, 0.2 * scale);
     group.add(armR);
 
     const bladeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.95, roughness: 0.1 });
-    const wristblade = new THREE.Mesh(new THREE.BoxGeometry(0.12 * scale, 0.04 * scale, 2.8 * scale), bladeMat);
+    const wristblade = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, 2.65 * scale, 4), bladeMat);
+    wristblade.rotation.x = Math.PI / 2;
     wristblade.position.set(1.05 * scale, 1.8 * scale, 1.5 * scale);
     group.add(wristblade);
 
     // Left Arm
-    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.35 * scale, 1.4 * scale, 0.4 * scale), skinMat);
+    const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.2 * scale, 1.02 * scale, 6, 8), skinMat);
     armL.position.set(-0.95 * scale, 2.5 * scale, 0.2 * scale);
     group.add(armL);
 
     // 6. Heavy Legs & Greaves
-    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * scale, 0.18 * scale, 1.8 * scale, 6), armorMat);
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * scale, 0.18 * scale, 1.8 * scale, 8), armorMat);
     legL.position.set(-0.45 * scale, 0.9 * scale, 0);
     group.add(legL);
 
-    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * scale, 0.18 * scale, 1.8 * scale, 6), armorMat);
+    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * scale, 0.18 * scale, 1.8 * scale, 8), armorMat);
     legR.position.set(0.45 * scale, 0.9 * scale, 0);
     group.add(legR);
 
@@ -1002,30 +1008,32 @@ export class BossManager {
       roughness: 0.85
     });
 
-    // 1. Muscular Torso & Dorsal Spine Ridges
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.4 * scale, 1.8 * scale, 0.95 * scale), skinMat);
+    // 1. Sculpted Athletic Torso & Dorsal Spine Ridges
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.74 * scale, 0.54 * scale, 1.8 * scale, 10), skinMat);
+    torso.scale.set(1.0, 1.0, 0.72);
     torso.position.y = 2.2 * scale;
     torso.castShadow = true;
     group.add(torso);
 
     for (let s = 0; s < 5; s++) {
-      const spine = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, 0.35 * scale, 4), boneMat);
+      const spine = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, 0.35 * scale, 5), boneMat);
       spine.rotation.x = -Math.PI / 3;
       spine.position.set(0, (1.6 + s * 0.3) * scale, -0.52 * scale);
       group.add(spine);
     }
 
-    // 2. Feral Head, Exposed Animalistic Lower Mandibles & Carved Bone Skull Mask
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.75 * scale, 0.9 * scale, 0.85 * scale), skinMat);
+    // 2. Feral Head, Exposed Animalistic Lower Mandibles & Curved Carved Bone Skull Mask
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.44 * scale, 10, 8), skinMat);
+    head.scale.set(0.92, 1.08, 1.05);
     head.position.set(0, 3.4 * scale, 0.15 * scale);
     group.add(head);
 
-    const boneMask = new THREE.Mesh(new THREE.BoxGeometry(0.82 * scale, 0.55 * scale, 0.65 * scale), boneMat);
-    boneMask.position.set(0, 3.6 * scale, 0.32 * scale);
+    const boneMask = new THREE.Mesh(new THREE.SphereGeometry(0.46 * scale, 10, 8, -Math.PI * 0.45, Math.PI * 0.9, 0.25, Math.PI * 0.55), boneMat);
+    boneMask.position.set(0, 3.55 * scale, 0.24 * scale);
     group.add(boneMask);
 
     [-0.28, 0.28].forEach(mx => {
-      const mand = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, 0.45 * scale, 4), boneMat);
+      const mand = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, 0.46 * scale, 5), boneMat);
       mand.rotation.x = Math.PI / 4;
       mand.rotation.z = mx > 0 ? -0.4 : 0.4;
       mand.position.set(mx * scale, 3.1 * scale, 0.48 * scale);
@@ -1038,7 +1046,7 @@ export class BossManager {
     group.add(laserAperture);
 
     // 3. Right Arm: Telescopic Obsidian Spear / Cut Blade
-    const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.4 * scale, 1.5 * scale, 0.45 * scale), skinMat);
+    const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.2 * scale, 1.12 * scale, 6, 8), skinMat);
     rightArm.position.set(0.95 * scale, 2.1 * scale, 0);
     group.add(rightArm);
 
@@ -1052,24 +1060,26 @@ export class BossManager {
     spearTip.rotation.x = Math.PI / 3;
     group.add(spearTip);
 
-    // 4. Left Arm: Folding Expanding Bone Fan Shield on Forearm
-    const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.4 * scale, 1.5 * scale, 0.45 * scale), skinMat);
+    // 4. Left Arm: Curved Expanding Bone Fan Shield on Forearm
+    const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.2 * scale, 1.12 * scale, 6, 8), skinMat);
     leftArm.position.set(-0.95 * scale, 2.1 * scale, 0);
     group.add(leftArm);
 
-    const shieldPlate = new THREE.Mesh(new THREE.BoxGeometry(0.18 * scale, 1.2 * scale, 0.85 * scale), boneMat);
-    shieldPlate.position.set(-1.18 * scale, 1.8 * scale, 0.25 * scale);
+    const shieldPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.55 * scale, 0.42 * scale, 1.18 * scale, 8, 1, false, -Math.PI * 0.4, Math.PI * 0.8), boneMat);
+    shieldPlate.rotation.y = -Math.PI / 2;
+    shieldPlate.position.set(-1.12 * scale, 1.8 * scale, 0.25 * scale);
     group.add(shieldPlate);
 
     // 5. Powerful Digigrade Legs & Archaic Loincloth
     [-0.45, 0.45].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.48 * scale, 1.8 * scale, 0.52 * scale), skinMat);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.23 * scale, 1.34 * scale, 6, 8), skinMat);
       leg.position.set(lx * scale, 0.9 * scale, 0);
       leg.castShadow = true;
       group.add(leg);
     });
 
-    const loincloth = new THREE.Mesh(new THREE.BoxGeometry(1.1 * scale, 0.8 * scale, 0.65 * scale), leatherMat);
+    const loincloth = new THREE.Mesh(new THREE.CylinderGeometry(0.56 * scale, 0.64 * scale, 0.82 * scale, 10), leatherMat);
+    loincloth.scale.set(1.0, 1.0, 0.68);
     loincloth.position.set(0, 1.4 * scale, 0);
     group.add(loincloth);
 
@@ -1100,30 +1110,36 @@ export class BossManager {
       metalness: 0.92
     });
 
-    const plasmaGlowMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8
+    const plasmaGlowMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 1.1,
+      roughness: 0.2
     });
 
-    // 1. Massive Colosseum Armor Torso & Royal Pauldrons
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.5 * scale, 1.8 * scale, 1.1 * scale), armorMat);
+    // 1. Sculpted Colosseum Armor Torso & Royal Pauldrons
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.84 * scale, 0.64 * scale, 1.8 * scale, 10), armorMat);
+    torso.scale.set(1.0, 1.0, 0.72);
     torso.position.y = 2.4 * scale;
     torso.castShadow = true;
     group.add(torso);
 
     [-0.95, 0.95].forEach(px => {
-      const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.75 * scale, 0.45 * scale, 0.85 * scale), armorMat);
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.42 * scale, 10, 8), armorMat);
+      pauldron.scale.set(1.18, 0.78, 1.12);
       pauldron.position.set(px * scale, 3.1 * scale, 0);
       group.add(pauldron);
     });
 
-    // 2. Ceremonial Battle Skirt / Cape (Imperial Purple)
-    const capeMat = new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.85 });
-    const cape = new THREE.Mesh(new THREE.BoxGeometry(1.4 * scale, 1.6 * scale, 0.15 * scale), capeMat);
-    cape.position.set(0, 1.7 * scale, -0.55 * scale);
+    // 2. Draped Ceremonial Battle Cape (Imperial Purple)
+    const capeMat = new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.85, side: THREE.DoubleSide });
+    const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.68 * scale, 0.94 * scale, 1.68 * scale, 10, 1, true, Math.PI * 0.65, Math.PI * 0.7), capeMat);
+    cape.position.set(0, 1.75 * scale, -0.14 * scale);
     group.add(cape);
 
-    // 3. Ancient Bio-Mask with Horned Crest & 3 Red Optic Lenses
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.85 * scale, 0.95 * scale, 0.95 * scale), obsidianMat);
+    // 3. Ancient Bio-Mask with Horned Crest & Tri-Laser Optics
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.47 * scale, 10, 8), obsidianMat);
+    head.scale.set(0.94, 1.06, 1.08);
     head.position.set(0, 3.45 * scale, 0.2 * scale);
     group.add(head);
 
@@ -1149,23 +1165,25 @@ export class BossManager {
 
     // 4. Dual Forearm Plasma Glaives (Left & Right)
     [-0.95, 0.95].forEach(ax => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.42 * scale, 1.4 * scale, 0.45 * scale), skinMat);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.21 * scale, 1.02 * scale, 6, 8), skinMat);
       arm.position.set(ax * scale, 2.3 * scale, 0);
       group.add(arm);
 
-      // Curved Double-Edged Plasma Glaive
-      const glaive = new THREE.Mesh(new THREE.BoxGeometry(0.08 * scale, 1.9 * scale, 0.22 * scale), obsidianMat);
-      glaive.position.set(ax * scale, 2.2 * scale, 0.55 * scale);
+      // Tapered Double-Edged Plasma Glaive
+      const glaive = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 1.88 * scale, 4), obsidianMat);
+      glaive.rotation.x = Math.PI / 2 - 0.32;
+      glaive.position.set(ax * scale, 2.15 * scale, 0.72 * scale);
       group.add(glaive);
 
-      const edgeGlow = new THREE.Mesh(new THREE.BoxGeometry(0.04 * scale, 1.8 * scale, 0.05 * scale), plasmaGlowMat);
-      edgeGlow.position.set(ax * scale, 2.2 * scale, 0.68 * scale);
+      const edgeGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.025 * scale, 0.04 * scale, 1.65 * scale, 6), plasmaGlowMat);
+      edgeGlow.rotation.x = Math.PI / 2 - 0.32;
+      edgeGlow.position.set(ax * scale, 2.15 * scale, 0.78 * scale);
       group.add(edgeGlow);
     });
 
     // 5. Heavy Armored Legs & Greaves
     [-0.45, 0.45].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.52 * scale, 1.9 * scale, 0.55 * scale), armorMat);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.26 * scale, 1.38 * scale, 6, 8), armorMat);
       leg.position.set(lx * scale, 0.95 * scale, 0);
       leg.castShadow = true;
       group.add(leg);
@@ -1995,18 +2013,21 @@ export class BossManager {
       roughness: 0.2
     });
 
-    // 1. Colossal Muscular Torso & Armored Dermal Carapace
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.6 * scale, 2.0 * scale, 1.1 * scale), dermalMat);
+    // 1. Sculpted Colossal Muscular Torso & Armored Dermal Carapace
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.88 * scale, 0.66 * scale, 2.0 * scale, 10), dermalMat);
+    torso.scale.set(1.0, 1.0, 0.72);
     torso.position.y = 2.4 * scale;
     torso.castShadow = true;
     group.add(torso);
 
-    const chestPlates = new THREE.Mesh(new THREE.BoxGeometry(1.4 * scale, 1.2 * scale, 0.3 * scale), carapaceMat);
-    chestPlates.position.set(0, 2.7 * scale, 0.6 * scale);
+    const chestPlates = new THREE.Mesh(new THREE.SphereGeometry(0.74 * scale, 10, 8), carapaceMat);
+    chestPlates.scale.set(1.12, 0.86, 0.66);
+    chestPlates.position.set(0, 2.7 * scale, 0.28 * scale);
     group.add(chestPlates);
 
     // 2. Unmasked Terrifying Genetic Head & Flared Mandibles
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.9 * scale, 1.1 * scale, 1.0 * scale), dermalMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.5 * scale, 10, 8), dermalMat);
+    head.scale.set(0.94, 1.1, 1.06);
     head.position.set(0, 3.7 * scale, 0.2 * scale);
     group.add(head);
 
@@ -2048,7 +2069,8 @@ export class BossManager {
     }
 
     // 4. Heavy Shoulder Plasma Cannon Mount
-    const gunPod = new THREE.Mesh(new THREE.BoxGeometry(0.4 * scale, 0.35 * scale, 0.8 * scale), carapaceMat);
+    const gunPod = new THREE.Mesh(new THREE.CylinderGeometry(0.19 * scale, 0.22 * scale, 0.76 * scale, 8), carapaceMat);
+    gunPod.rotation.x = Math.PI / 2;
     gunPod.position.set(-0.85 * scale, 3.5 * scale, -0.1 * scale);
     group.add(gunPod);
 
@@ -2059,15 +2081,16 @@ export class BossManager {
 
     // 5. Dual Forearms with Integrated Retractable Heavy Blades
     [-1, 1].forEach(side => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.4 * scale, 1.6 * scale, 0.45 * scale), dermalMat);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.22 * scale, 1.18 * scale, 6, 8), dermalMat);
       arm.position.set(side * 1.05 * scale, 2.5 * scale, 0.2 * scale);
       group.add(arm);
 
-      const gauntlet = new THREE.Mesh(new THREE.BoxGeometry(0.46 * scale, 0.8 * scale, 0.5 * scale), carapaceMat);
+      const gauntlet = new THREE.Mesh(new THREE.CylinderGeometry(0.26 * scale, 0.24 * scale, 0.78 * scale, 8), carapaceMat);
       gauntlet.position.set(side * 1.05 * scale, 2.0 * scale, 0.2 * scale);
       group.add(gauntlet);
 
-      const dualBlade = new THREE.Mesh(new THREE.BoxGeometry(0.1 * scale, 0.04 * scale, 2.4 * scale), bladeMat);
+      const dualBlade = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, 2.35 * scale, 4), bladeMat);
+      dualBlade.rotation.x = Math.PI / 2;
       dualBlade.position.set(side * 1.15 * scale, 1.8 * scale, 1.4 * scale);
       group.add(dualBlade);
     });

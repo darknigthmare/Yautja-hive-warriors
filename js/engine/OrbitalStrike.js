@@ -13,7 +13,7 @@ export class OrbitalStrikeManager {
     this.maxCooldown = 30; // 30s cooldown
   }
 
-  triggerStrike(targetPos, horde, bossManager, particleSystem) {
+  triggerStrike(targetPos, horde, bossManager, particleSystem, synthetics = null) {
     if (this.cooldown > 0 || !canAccessLegacyAir(this.supportContext, targetPos, 30)) return false;
     this.cooldown = this.maxCooldown;
 
@@ -66,27 +66,34 @@ export class OrbitalStrikeManager {
       pos: targetPos.clone()
     };
 
-    this.audioEngine.playMusouBlast();
+    if (this.audioEngine?.playPlanetaryOrbitalBarrage) this.audioEngine.playPlanetaryOrbitalBarrage();
+    else this.audioEngine?.playMusouBlast?.();
 
-    // Damage all Xenomorphs & Bosses in 30m radius
+    // Thermal plasma orbital strike (cauterizes Xenomorph regeneration & frontal shields)
     const strikeAttack = {
       origin: targetPos,
       radius: 30,
-      damage: 2500
+      damage: 2500,
+      type: 'plasma'
     };
 
     const hits = [];
-    for (const target of [...(horde.aliens ?? [])]) {
+    for (const target of [...(horde?.aliens ?? [])]) {
       if (canHitLegacyAirTarget(this.supportContext, target)) hits.push(...horde.checkMeleeHits({ ...strikeAttack, targetOnly: target }));
+    }
+    if (synthetics?.androids?.length && typeof synthetics.checkHits === 'function') {
+      for (const syn of [...synthetics.androids]) {
+        if (canHitLegacyAirTarget(this.supportContext, syn)) hits.push(...synthetics.checkHits({ ...strikeAttack, targetOnly: syn }));
+      }
     }
     hits.forEach(h => {
       if (h.pos) {
-        particleSystem.emitSparks(h.pos, 15);
-        particleSystem.spawnDamagePopup(h.pos, h.damage, true);
+        particleSystem?.emitSparks?.(h.pos, 15);
+        particleSystem?.spawnDamagePopup?.(h.pos, h.damage, true);
       }
     });
 
-    if (bossManager.activeBoss && canHitLegacyAirTarget(this.supportContext, bossManager.activeBoss) && bossManager.activeBoss.mesh.position.distanceTo(targetPos) <= strikeAttack.radius) {
+    if (bossManager?.activeBoss && canHitLegacyAirTarget(this.supportContext, bossManager.activeBoss) && bossManager.activeBoss.mesh.position.distanceTo(targetPos) <= strikeAttack.radius) {
       bossManager.takeDamage(2000);
     }
 

@@ -1304,16 +1304,22 @@ export class Player {
 
     const empRadius = 18.0;
 
-    // 1. Stun and short-circuit Weyland-Yutani synthetics
-    if (synthetics) {
-      synthetics.androids.forEach(syn => {
+    // 1. Stun and short-circuit hostile Weyland-Yutani / Seegson synthetics
+    if (synthetics?.androids?.length) {
+      const empFaction = horde?.battleSimulation?.config.playerFaction ?? synthetics.battleSimulation?.config.playerFaction ?? 'player_clan';
+      for (const syn of [...synthetics.androids]) {
+        if (!syn?.mesh || syn.hp <= 0) continue;
+        if (synthetics.battleSimulation && syn.factionId && !synthetics.battleSimulation.areHostile(empFaction, syn.factionId)) continue;
         if (syn.mesh.position.distanceTo(this.position) <= empRadius) {
           syn.isEMPStunned = true;
           syn.empStunTimer = 5.0; // 5 second complete shutdown
-          synthetics.emitWhiteSyntheticBlood(syn.mesh.position);
+          synthetics.emitWhiteSyntheticBlood?.(syn.mesh.position);
           syn.hp -= 90; // High electrical damage to circuitry
+          if (syn.hp <= 0 && typeof synthetics.defeatSynthetic === 'function') {
+            synthetics.defeatSynthetic(syn, { cause: 'emp', killerFaction: empFaction });
+          }
         }
-      });
+      }
     }
 
     // 2. Shock and paralyze Xenomorph horde
@@ -1347,7 +1353,7 @@ export class Player {
       shockwaveMesh.material.opacity -= 0.08;
       if (shockwaveMesh.material.opacity <= 0 || scale >= empRadius) {
         this.cancelTimer(expandAnim);
-        disposeObject(shockwaveMesh);
+        this._removeOwnedEffect(shockwaveMesh);
         this._effects.delete(shockwaveMesh);
       }
     }, 30);
@@ -1588,11 +1594,13 @@ export class Player {
     }
 
     if (synthetics) {
-      synthetics.checkHits({
+      const synHits = synthetics.checkHits({
         origin: this.position,
         radius: cleaveRadius,
-        damage: cleaveDamage
+        damage: cleaveDamage,
+        type: 'heavy'
       });
+      if (synHits?.length) this.gameContext?.registerHits?.(synHits);
     }
 
     if (bosses && bosses.activeBoss) {
