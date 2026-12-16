@@ -24,5 +24,5 @@ export function buildMegaHordeScenario(preset,{groupSize=8,experimentalLargeAllo
    groups.push({id:groupId,factionId:f.id,frontId:'arena',state:'distant',units:Array.from({length:Math.min(groupSize,f.count-offset)},(_,i)=>({id:f.id+'_u'+(offset+i),profileId:'bench_'+f.id}))});
   }
  }
- return {id:'mega_bench_'+preset.id,mode:'original',playerFaction:factions[0].id,factions,relations,fronts,routes,profiles,groups,budgets:{active:32,byFaction:Object.fromEntries(preset.forces.map(f=>[f.id,{total:f.count,reserve:0,active:0}]))},objectives:{},context:{benchmark:true,experimentalLargeAllocation:experimentalLargeAllocation===true,megaHordeLossPolicy:true,visualFidelity1to1Verified:false}};
+ return {id:'mega_bench_'+preset.id,mode:'original',playerFaction:factions[0].id,factions,relations,fronts,routes,profiles,groups,budgets:{active:32,byFaction:Object.fromEntries(preset.forces.map(f=>[f.id,{total:f.count,reserve:0,active:0}]))},objectives:{},context:{benchmark:true,distributedFactionTargeting:true,experimentalLargeAllocation:experimentalLargeAllocation===true,megaHordeLossPolicy:true,visualFidelity1to1Verified:false}};
 }
