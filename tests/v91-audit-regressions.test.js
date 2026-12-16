@@ -28,5 +28,6 @@ test('rounded XP does not report completed promotion before threshold', () => {
   assert.equal(standing.xp,21990);
   assert.equal(standing.rankId,'elder');
   assert.equal(standing.nextProgressPct,99);
+  assert.equal(standing.nextXpProgressPct,99);
   assert.equal(computeYautjaStanding({totalKos:1125,skullsCollected:35,highestCombo:250}).nextProgressPct,100);
 });
