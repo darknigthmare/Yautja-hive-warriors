@@ -1478,7 +1478,7 @@ export class UIManager {
     const rankBanner = document.getElementById('trophy-rank-standing');
     if (rankBanner) {
       const standing = this.getHunterStanding();
-      rankBanner.textContent = `RANG DU CLAN : ${standing.rankLabel} (${standing.rankFrLabel}) · NIVEAU ${standing.hunterLevel} · ${standing.xp} XP${standing.nextRankLabel ? ` · PROCHAIN RANG : ${standing.nextRankLabel} (${standing.nextProgressPct}%)` : ' · SOMMET ATTEINT'}`;
+      rankBanner.textContent = `RANG DU CLAN : ${standing.rankLabel} (${standing.rankFrLabel}) · NIVEAU ${standing.hunterLevel} · ${standing.xp} XP${standing.nextRankLabel ? ` · PROCHAIN RANG : ${standing.nextRankLabel} (${standing.nextXpProgressPct}% XP${standing.nextSkullsRequired ? ` · ${standing.nextSkullsRequired} trophée${standing.nextSkullsRequired > 1 ? 's' : ''} manquant${standing.nextSkullsRequired > 1 ? 's' : ''}` : ''})` : ' · SOMMET ATTEINT'}`;
       rankBanner.style.color = standing.color;
     }
     this.updateMainMenuTelemetry();
