@@ -150,7 +150,7 @@ test('v78: XenomorphHorde gates Zero-G acid globules to orbital stations and tag
   const xenoMesh = new THREE.Group();
   xenoMesh.position.set(2, 0, 0);
   scene.add(xenoMesh);
-  horde.aliens.push({ mesh: xenoMesh, type: 'warrior', hp: 10, maxHp: 10, radius: 1 });
+  horde.aliens.push({ mesh: xenoMesh, type: 'warrior', isOfficer: true, hp: 10, maxHp: 10, radius: 1 });
 
   const faunaMesh = new THREE.Group();
   faunaMesh.position.set(2.2, 0, 0);

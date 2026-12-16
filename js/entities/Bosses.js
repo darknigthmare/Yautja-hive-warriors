@@ -51,6 +51,32 @@ export function measureBossFootprint(visualModel) {
   return THREE.MathUtils.clamp(Number.isFinite(body) ? body : BOSS_FOOTPRINT_LIMITS.min, BOSS_FOOTPRINT_LIMITS.min, BOSS_FOOTPRINT_LIMITS.max);
 }
 
+const QUEEN_BOSS_IDS = new Set(['xenomorph_queen', 'queen', 'imperial_queen', 'empress_matriarch', 'predalien_queen', 'predalien_matriarch_titan']);
+const BERSERKER_BOSS_IDS = new Set(['berserker_super_predator', 'super_last_hunt_boss', 'mad_predator_boss']);
+const GLADIATOR_BOSS_IDS = new Set(['apex_gladiator_predator', 'grendel_king_boss']);
+const ROGUE_KING_BOSS_IDS = new Set(['rogue_king_prime', 'hybrid_king_boss']);
+
+export function resolveBossSpawnAudioCue(type, definition = null) {
+  const def = definition ?? (type ? getBossDefinition(type) : null);
+  const id = def?.id ?? type;
+  const species = String(def?.species ?? '').toLowerCase();
+  if (id === 'feral_predator_boss') return 'playFeralPredatorPrimalRoar';
+  if (id === 'the_offspring') return 'playOffspringShriek';
+  if (id === 'vydrach_boss') return 'playVydrachRoar';
+  if (id === 'predator_king_boss') return 'playPredatorKingRoar';
+  if (id === 'ultimate_upgrade_predator') return 'playUltimatePredatorRoar';
+  if (BERSERKER_BOSS_IDS.has(id)) return 'playBerserkerRoar';
+  if (GLADIATOR_BOSS_IDS.has(id)) return 'playApexGladiatorRoar';
+  if (ROGUE_KING_BOSS_IDS.has(id)) return 'playRogueKingRoar';
+  if (id === 'awakened_engineer' || species === 'engineer') return 'playEngineerAwakeningRoar';
+  if (id === 'paradise_neomorph' || species === 'neomorph') return 'playNeomorphShriek';
+  if (QUEEN_BOSS_IDS.has(id)) return 'playAlienQueenPheromoneHiss';
+  if (species === 'yautja') return 'playYautjaRoar';
+  if (species === 'xenomorph' || species === 'hybrid') return 'playRavenXenoShriek';
+  if (species === 'fauna' || species === 'organism') return 'playHellhoundSnarlRoar';
+  return 'playBossPhaseRoar';
+}
+
 export class BossManager {
   constructor(scene, audioEngine) {
     this.scene = scene;
@@ -105,10 +131,10 @@ export class BossManager {
       weaponSequence: 0, pressureAim: null, exposedUntil: 0 };
     this.activeBoss.combatManager = this;
     this.activeBoss.takeDamage = (amount, details = {}) => this.takeDamage(amount, null, { killerFaction: 'player_clan', ...details });
-    const cue = type === 'feral_predator_boss' ? 'playFeralPredatorPrimalRoar'
-      : type === 'the_offspring' ? 'playOffspringShriek' : 'playYautjaRoar';
+    const cue = resolveBossSpawnAudioCue(type, definition);
     this._updateAttackReadout(this.activeBoss);
-    this.audioEngine?.[cue]?.();
+    if (typeof this.audioEngine?.[cue] === 'function') this.audioEngine[cue]();
+    else this.audioEngine?.playBossPhaseRoar?.();
     return this.activeBoss;
   }
 
@@ -1741,36 +1767,57 @@ export class BossManager {
 
   buildArachnoidMesh(scale = 2.8) {
     const group = new THREE.Group();
-    const chitinMat = new THREE.MeshStandardMaterial({ color: 0x162a21, roughness: 0.26, metalness: 0.72 });
-    const spineMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.36, metalness: 0.54 });
-    const venomMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+    const chitinMat = new THREE.MeshStandardMaterial({ color: 0x162a21, roughness: 0.24, metalness: 0.72 });
+    const spineMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.34, metalness: 0.56 });
+    const venomMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x4ade80, emissiveIntensity: 0.9, roughness: 0.25 });
 
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.56 * scale, 1.38 * scale, 1.72 * scale), chitinMat);
-    body.position.set(0, 2.08 * scale, 0);
-    body.castShadow = true;
-    group.add(body);
+    // Sculpted chitinous thorax & abdomen (Capcom AvP 1994 Arachnoid Xenomorph)
+    const thorax = new THREE.Mesh(new THREE.SphereGeometry(0.86 * scale, 12, 10), chitinMat);
+    thorax.scale.set(0.95, 0.78, 1.25);
+    thorax.position.set(0, 2.02 * scale, 0.08 * scale);
+    thorax.castShadow = true;
+    group.add(thorax);
 
-    const dome = new THREE.Mesh(new THREE.BoxGeometry(0.76 * scale, 0.72 * scale, 2.1 * scale), chitinMat);
-    dome.position.set(0, 3.04 * scale, 0.52 * scale);
+    const abdomen = new THREE.Mesh(new THREE.SphereGeometry(0.68 * scale, 10, 8), spineMat);
+    abdomen.scale.set(0.9, 0.72, 1.3);
+    abdomen.position.set(0, 1.88 * scale, -0.98 * scale);
+    abdomen.castShadow = true;
+    group.add(abdomen);
+
+    // Elongated domed cranium & translucent dorsal venom crest
+    const dome = new THREE.Mesh(new THREE.CapsuleGeometry(0.38 * scale, 1.38 * scale, 6, 10), chitinMat);
+    dome.rotation.x = Math.PI / 2 - 0.14;
+    dome.position.set(0, 2.82 * scale, 0.72 * scale);
+    dome.castShadow = true;
     group.add(dome);
 
-    const crest = new THREE.Mesh(new THREE.BoxGeometry(0.28 * scale, 0.24 * scale, 1.75 * scale), venomMat);
-    crest.position.set(0, 3.44 * scale, 0.28 * scale);
+    const crest = new THREE.Mesh(new THREE.ConeGeometry(0.24 * scale, 1.45 * scale, 8), venomMat);
+    crest.rotation.x = -Math.PI / 2 + 0.12;
+    crest.position.set(0, 3.24 * scale, 0.42 * scale);
     group.add(crest);
 
-    [-0.96, 0.96].forEach(sx => {
-      [-0.52, 0.48].forEach(sz => {
-        const limb = new THREE.Mesh(new THREE.BoxGeometry(0.32 * scale, 1.88 * scale, 0.34 * scale), spineMat);
-        limb.position.set(sx * scale, 0.96 * scale, sz * scale);
-        limb.rotation.z = sx > 0 ? -0.18 : 0.18;
-        limb.castShadow = true;
-        group.add(limb);
+    // Jointed arachnid-chitin limbs (upper femur + lower spiked tarsus)
+    [-0.92, 0.92].forEach(sx => {
+      [-0.56, 0.46].forEach(sz => {
+        const femur = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * scale, 0.18 * scale, 1.12 * scale, 8), spineMat);
+        femur.position.set(sx * 0.85 * scale, 1.56 * scale, sz * scale);
+        femur.rotation.z = sx > 0 ? 0.42 : -0.42;
+        femur.castShadow = true;
+        group.add(femur);
+
+        const tarsus = new THREE.Mesh(new THREE.ConeGeometry(0.16 * scale, 1.32 * scale, 8), chitinMat);
+        tarsus.rotation.x = Math.PI;
+        tarsus.position.set(sx * 1.12 * scale, 0.66 * scale, sz * scale);
+        tarsus.rotation.z = sx > 0 ? -0.14 : 0.14;
+        tarsus.castShadow = true;
+        group.add(tarsus);
       });
     });
 
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.22 * scale, 0.24 * scale, 1.65 * scale), venomMat);
-    tail.position.set(0, 1.56 * scale, -1.42 * scale);
-    tail.rotation.x = 0.32;
+    // Segmented venomous stinger tail
+    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * scale, 0.18 * scale, 1.65 * scale, 8), venomMat);
+    tail.rotation.x = Math.PI / 2 - 0.34;
+    tail.position.set(0, 1.72 * scale, -1.72 * scale);
     group.add(tail);
 
     group.castShadow = true;

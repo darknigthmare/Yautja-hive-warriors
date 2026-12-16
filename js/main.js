@@ -1354,7 +1354,7 @@ class GameApp {
       }
 
       if (e.code === 'KeyR') {
-        const nearSentry = this.sentryGun && this.sentryGun.isDeployed && this.player && this.player.position.distanceTo(this.sentryGun.mesh.position) < 3.5;
+        const nearSentry = this.sentryGun?.findNearestSentry?.(this.player?.position, 3.5) ?? null;
         if (nearSentry) {
           const rotY = this.player.mesh ? this.player.mesh.rotation.y : this.player.rotationY;
           if (this.sentryGun.calibrateDirection(this.player.position, rotY)) {
@@ -2165,7 +2165,7 @@ class GameApp {
       synthetics: this.synthetics?.androids,
       allies: this.allies?.allies,
       badBlood: this.badBlood?.badBlood,
-      techObjects: [this.apc?.mesh, this.sentryGun?.mesh, this.dropship?.shipMesh].filter(Boolean)
+      techObjects: [this.apc?.mesh, ...(this.sentryGun?.sentries?.map(s => s.group) ?? []), this.dropship?.shipMesh].filter(Boolean)
     });
   }
 
@@ -4249,16 +4249,44 @@ class GameApp {
     }
     this.weather.setFocus?.(this.player.hp > 0 ? this.player.position : (this.player2?.position ?? this.player.position));
 
-    // Karim QA Audit #3: Dynamic Surface Footstep Synthesizer (Metal Catwalk, Water Basin, Ash)
+    // Aquatic cloak disruption (Predator 1987) + storm rain static shimmer (AVP:R) + biome footsteps
+    const inAurigaWater = Boolean(
+      this.env?.aurigaBasin &&
+      Math.abs(this.player.position.x - this.env.aurigaBasin.pos.x) <= 9.0 &&
+      Math.abs(this.player.position.z - this.env.aurigaBasin.pos.z) <= 7.0
+    );
+    const inWaterfallWater = Boolean(
+      this.env?.mudWaterfallBasin &&
+      this.player.position.distanceTo(this.env.mudWaterfallBasin.pos) <= 4.5
+    );
+    const inWaterSurface = inAurigaWater || inWaterfallWater;
+    this.player.isWaterSubmerged = inWaterSurface;
+    if (inWaterSurface && this.player.isCloaked) {
+      this.player.triggerWaterCloakDisruption?.(this.audio, this.particles, this.ui);
+    } else if (this.player.isCloaked && (this.weather?.weatherType === 'rain' || this.weather?.weatherType === 'storm')) {
+      this._rainCloakFlickerTimer = (this._rainCloakFlickerTimer ?? 0) + delta;
+      if (this._rainCloakFlickerTimer >= 4.2) {
+        this._rainCloakFlickerTimer = 0;
+        this.player.cloakFlickerTimer = Math.max(this.player.cloakFlickerTimer || 0, 0.22);
+        this.particles?.emitCloakSparkFlicker?.(this.player.position, 6);
+        this.audio?.playCloakFlicker?.();
+      }
+    } else {
+      this._rainCloakFlickerTimer = 0;
+    }
+
+    // Karim QA Audit #3: Dynamic Surface Footstep Synthesizer (Biome-aware: Water, Soil, Sand, Stone, Resin, Grid, Metal)
     this._footstepClock = Math.max(0, (this._footstepClock ?? 0) - delta);
     if (moveDirP1.lengthSq() > 0.01 && this._footstepClock === 0 && this.audio && this.audio.playFootstepSurface) {
       this._footstepClock = this.player.isSprinting ? .24 : .38;
-      let surf = 'metal';
-      if (this.env && this.env.aurigaBasin) {
-        const dx = Math.abs(this.player.position.x - this.env.aurigaBasin.pos.x);
-        const dz = Math.abs(this.player.position.z - this.env.aurigaBasin.pos.z);
-        if (dx <= 9.0 && dz <= 7.0) surf = 'water';
-      }
+      const envType = this.env?.type;
+      const surf = inWaterSurface ? 'water'
+        : (envType === 'forest' || envType === 'jungle') ? 'earth'
+        : envType === 'desert' ? 'sand'
+        : envType === 'temple' ? 'stone'
+        : envType === 'hive' ? 'resin'
+        : (envType === 'rooftop' || envType === 'city') ? 'grid'
+        : 'metal';
       this.audio.playFootstepSurface(surf);
     }
 
@@ -4424,7 +4452,7 @@ class GameApp {
     this.synthetics.update(delta, livingTarget, this.horde);
     this.dropship.update(delta, this.horde);
     this.apc.update(delta, this.horde, this.bosses);
-    this.sentryGun.update(delta, this.horde);
+    this.sentryGun.update(delta, this.horde, this.env);
     this.falconDrone.update(delta, this.player.position, this.horde);
     const driver=this.operationTransport?.driver??this.player,driverIndex=driver===this.player2?1:0;
     const analogDrive=this.gamepadBridge.moves[driverIndex];
@@ -4947,13 +4975,17 @@ class GameApp {
     }
 
     // Sentry Gun Proximity HUD Prompt (Chantier 5)
-    const isNearSentry = this.sentryGun && this.sentryGun.isDeployed && this.player && this.player.position.distanceTo(this.sentryGun.mesh.position) < 3.5;
-    this.ui.updateSentryProximityPrompt(isNearSentry, this.sentryGun);
+    const nearSentry = this.sentryGun?.findNearestSentry?.(this.player?.position, 3.5) ?? null;
+    this.ui.updateSentryProximityPrompt(
+      Boolean(nearSentry),
+      nearSentry ? { isDeployed: true, ammo: nearSentry.ammo, maxAmmo: nearSentry.maxAmmo } : this.sentryGun
+    );
 
     // Trax-Net Wall-Penetrating Tracker HUD (Chantier 3)
     const traxTargets = [];
     if (this.horde && this.horde.aliens) traxTargets.push(...this.horde.aliens.filter(a => a && a.isTraxTagged));
-    if (this.synthetics && this.synthetics.units) traxTargets.push(...this.synthetics.units.filter(s => s && s.isTraxTagged));
+    const synList = this.synthetics?.androids ?? this.synthetics?.units ?? [];
+    if (synList.length) traxTargets.push(...synList.filter(s => s && s.isTraxTagged));
     if (this.bosses && this.bosses.activeBoss && this.bosses.activeBoss.isTraxTagged) traxTargets.push(this.bosses.activeBoss);
     this.ui.updateTraxNetTelemetry(traxTargets, this.renderer.camera, this.player);
 
@@ -5019,18 +5051,34 @@ class GameApp {
       else grapplePrompt.classList.add('hidden');
     }
 
-    // USCM M314 Motion Tracker Proximity Sonar Ping
+    // USCM M314 Motion Tracker Proximity Sonar Ping (tracks active moving hostiles: horde, boss, synthetics, bad blood; silent when unmasked)
     let nearestDist = Infinity, nearCount = 0;
+    const trackCandidate = (pos, isActiveThreat, isMobile = true) => {
+      if (!pos) return;
+      const d = pos.distanceTo(this.player.position);
+      if (isMobile && d < nearestDist) nearestDist = d;
+      if (d < 25 && isActiveThreat) nearCount++;
+    };
     this.horde.aliens.forEach(a => {
-      const d = a.mesh.position.distanceTo(this.player.position);
-      if (d < nearestDist) nearestDist = d;
-      if (d < 25 && a.hp > 0 && !a.isFleeing) nearCount++;
+      if (!a?.mesh || a.hp <= 0) return;
+      trackCandidate(a.mesh.position, !a.isFleeing, !a.isStunned && !a.isBurrowed);
     });
+    if (this.bosses?.activeBoss?.mesh && this.bosses.activeBoss.hp > 0) {
+      const activeBoss = this.bosses.activeBoss;
+      trackCandidate(activeBoss.mesh.position, true, !activeBoss.isStunned && activeBoss.mesh.visible !== false);
+    }
+    for (const syn of this.synthetics?.androids ?? []) {
+      if (!syn?.mesh || syn.hp <= 0) continue;
+      trackCandidate(syn.mesh.position, true, !syn.isEMPStunned);
+    }
+    if (this.badBlood?.badBlood?.mesh && this.badBlood.badBlood.hp > 0) {
+      trackCandidate(this.badBlood.badBlood.mesh.position, true, true);
+    }
     this.closestEnemyDist = nearestDist;
     this.updateMusicDanger(delta, nearCount);
 
-    if (nearestDist < 25.0) {
-      // Cadence accelerates as enemies close in: from 1.2s at 25m down to 0.18s at 3m
+    if (nearestDist < 25.0 && !this.player.isUnmasked?.()) {
+      // Cadence accelerates as moving enemies close in: from 1.2s at 25m down to 0.18s at 3m
       const pingInterval = 0.18 + (nearestDist / 25.0) * 0.9;
       this.motionTrackerTimer += delta;
       if (this.motionTrackerTimer >= pingInterval) {
@@ -6005,8 +6053,9 @@ class GameApp {
     // A hard lock (Q or the gamepad) names its own target instead of the nearest one in front.
     const hardLock = this.player.targetLockEnemy;
     if (hardLock?.hp > 0 && hardLock.mesh) {
-      bestTarget = { pos: hardLock.mesh.position.clone().add(new THREE.Vector3(0, 1.6, 0)), dist: hardLock.mesh.position.distanceTo(this.player.position),
-        name: String(hardLock.name ?? hardLock.type ?? 'CIBLE').toUpperCase(), weakpoint: 'VERROUILLAGE ACTIF — [Q] CIBLE SUIVANTE' };
+      const aimPos = this.player.getLockedTargetAimPosition?.(hardLock) ?? hardLock.mesh.position.clone().add(new THREE.Vector3(0, 1.6, 0));
+      bestTarget = { pos: aimPos, dist: hardLock.mesh.position.distanceTo(this.player.position),
+        name: String(hardLock.profileName ?? hardLock.name ?? hardLock.type ?? 'CIBLE').toUpperCase(), weakpoint: 'VERROUILLAGE ACTIF — [Q] CIBLE SUIVANTE' };
       minDistance = -1;
     }
 

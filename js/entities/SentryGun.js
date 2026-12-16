@@ -10,6 +10,39 @@ export class SentryGun {
     this.audioEngine = audioEngine;
     this.particles = particles;
     this.sentries = [];
+    this.tracers = [];
+    this.simTime = 0;
+  }
+
+  get isDeployed() {
+    return this.sentries.length > 0;
+  }
+
+  get mesh() {
+    return this.sentries[this.sentries.length - 1]?.group ?? null;
+  }
+
+  get ammo() {
+    return this.sentries[this.sentries.length - 1]?.ammo ?? 0;
+  }
+
+  get maxAmmo() {
+    return this.sentries[this.sentries.length - 1]?.maxAmmo ?? 500;
+  }
+
+  findNearestSentry(pos, maxDist = 3.5) {
+    if (!pos?.isVector3 || !this.sentries.length) return null;
+    let best = null;
+    let bestDist = maxDist;
+    for (const sentry of this.sentries) {
+      if (!sentry?.group) continue;
+      const d = pos.distanceTo(sentry.group.position);
+      if (d <= bestDist) {
+        bestDist = d;
+        best = sentry;
+      }
+    }
+    return best;
   }
 
   setParticles(particles) {
@@ -127,8 +160,25 @@ export class SentryGun {
     return sentry;
   }
 
-  update(delta, horde) {
+  update(delta, horde, environment = null) {
+    if (!Number.isFinite(delta) || delta < 0) return;
+    this.simTime += delta;
+
+    // Expire transient 10mm caseless tracer lines in simulation time
+    for (let t = this.tracers.length - 1; t >= 0; t--) {
+      const tracer = this.tracers[t];
+      tracer.life -= delta;
+      if (tracer.mesh?.material) {
+        tracer.mesh.material.opacity = Math.max(0, tracer.life / tracer.maxLife);
+      }
+      if (tracer.life <= 0) {
+        disposeObject(tracer.mesh);
+        this.tracers.splice(t, 1);
+      }
+    }
+
     if (!horde || !horde.aliens) return;
+    const env = environment ?? horde.environment ?? null;
 
     for (let s = this.sentries.length - 1; s >= 0; s--) {
       const sentry = this.sentries[s];
@@ -148,8 +198,8 @@ export class SentryGun {
         }
         continue;
       } else if (sentry.ammo < 80) {
-        // Red flashing when critical
-        const isBlink = Math.sin(Date.now() * 0.02) > 0;
+        // Red flashing when critical (simulation-time deterministic blink)
+        const isBlink = Math.sin(this.simTime * 18) > 0;
         sentry.screen.material.color.setHex(isBlink ? 0xff0000 : 0x440000);
       } else if (sentry.ammo < 250) {
         sentry.screen.material.color.setHex(0xffaa00);
@@ -157,18 +207,28 @@ export class SentryGun {
         sentry.screen.material.color.setHex(0x00ff66);
       }
 
-      // Find closest alive Xenomorph in range
+      // Canonical UA 571-C forward 120° sensor arc (±60°, dot >= 0.5) + physical Line of Sight
+      const sentryForward = new THREE.Vector3(Math.sin(sentry.group.rotation.y), 0, Math.cos(sentry.group.rotation.y)).normalize();
+      const muzzleOrigin = sentry.group.position.clone().add(new THREE.Vector3(0, 1.05, 0));
+      const ownerFaction = sentry.factionId ?? horde.battleSimulation?.config.playerFaction ?? 'player_clan';
+
       let closestAlien = null;
       let closestDist = sentry.range;
 
       for (let i = 0; i < horde.aliens.length; i++) {
         const a = horde.aliens[i];
         if (!a || !a.mesh || a.hp <= 0) continue;
+        if (horde.battleSimulation && a.factionId && !horde.battleSimulation.areHostile(ownerFaction, a.factionId)) continue;
         const d = sentry.group.position.distanceTo(a.mesh.position);
-        if (d < closestDist) {
-          closestDist = d;
-          closestAlien = a;
+        if (d >= closestDist) continue;
+        const toTargetXZ = new THREE.Vector3(a.mesh.position.x - sentry.group.position.x, 0, a.mesh.position.z - sentry.group.position.z);
+        if (toTargetXZ.lengthSq() > 1e-4 && toTargetXZ.normalize().dot(sentryForward) < 0.5) continue;
+        if (env?.hasLineOfSight) {
+          const targetAim = a.mesh.position.clone().add(new THREE.Vector3(0, a.type === 'facehugger' ? 0.35 : 1.1, 0));
+          if (!env.hasLineOfSight(muzzleOrigin, targetAim)) continue;
         }
+        closestDist = d;
+        closestAlien = a;
       }
 
       sentry.target = closestAlien;
@@ -199,22 +259,41 @@ export class SentryGun {
     }
   }
 
+  _spawnTracer(fromPos, toPos) {
+    if (!this.scene || !fromPos?.isVector3 || !toPos?.isVector3) return;
+    if (this.tracers.length >= 16) disposeObject(this.tracers.shift().mesh);
+    const geo = new THREE.BufferGeometry().setFromPoints([fromPos.clone(), toPos.clone()]);
+    const mat = new THREE.LineBasicMaterial({ color: 0xffdd77, transparent: true, opacity: 0.9 });
+    const line = new THREE.Line(geo, mat);
+    line.name = 'sentry-10mm-tracer';
+    this.scene.add(line);
+    this.tracers.push({ mesh: line, life: 0.08, maxLife: 0.08 });
+  }
+
   fireBurst(sentry, target, horde) {
     sentry.fireCooldown = 0.45; // Interval between 5-round bursts
     const roundsToFire = Math.min(5, sentry.ammo);
+    if (roundsToFire <= 0) return;
     sentry.ammo -= roundsToFire;
 
     this.audioEngine.playSentryGunBurst();
-    sentry.flashLight.intensity = 4.5;
+    if (sentry.flashLight) sentry.flashLight.intensity = 4.5;
 
-    // Eject spent 10mm explosive-tip caseless/brass sparks on lateral side
-    if (this.particles) {
-      const ejectPos = sentry.group.position.clone().add(new THREE.Vector3(0.3, 1.2, 0));
-      this.particles.emitSparks(ejectPos, roundsToFire * 3);
+    // Eject spent 10mm explosive-tip caseless sparks & tracer line from real muzzle
+    if (sentry.group) {
+      if (this.particles) {
+        const ejectPos = sentry.group.position.clone().add(new THREE.Vector3(0.3, 1.2, 0));
+        this.particles.emitSparks(ejectPos, roundsToFire * 3);
+      }
+      if (target?.mesh) {
+        const muzzle = sentry.group.position.clone().add(new THREE.Vector3(0, 1.05, 0));
+        const impact = target.mesh.position.clone().add(new THREE.Vector3(0, target.type === 'facehugger' ? 0.35 : 1.1, 0));
+        this._spawnTracer(muzzle, impact);
+      }
     }
 
-    // Deal damage to target and small splash
-    if (target && target.mesh) {
+    // Deal damage to target
+    if (target && target.mesh && target.hp > 0) {
       const damageTotal = roundsToFire * 42; // Up to 210 burst damage!
       target.hp -= damageTotal;
 
@@ -222,17 +301,26 @@ export class SentryGun {
         this.particles.emitSparks(target.mesh.position, 12);
       }
 
-      // Check kill
+      // Check kill (only true Xenomorphs spawn black chitin limbs & molecular acid pools)
       if (target.hp <= 0) {
         const idx = horde.aliens.indexOf(target);
         if (idx !== -1) {
-          if (horde.goreEngine) {
-            horde.goreEngine.spawnDismemberment(target.mesh.position, 'heavy');
+          const isXeno = typeof horde.isXenomorphActor === 'function'
+            ? horde.isXenomorphActor(target)
+            : (!target.isFauna && !['human', 'yautja', 'synthetic'].includes(target.species));
+          if (isXeno) {
+            if (horde.goreEngine) {
+              horde.goreEngine.spawnDismemberment(target.mesh.position, 'heavy');
+            }
+            horde.spawnAcidPool(target.mesh.position);
           }
-          horde.spawnAcidPool(target.mesh.position);
-          horde.recordDefeat(target);
-          disposeObject(target.mesh, horde.sharedResources);
-          horde.aliens.splice(idx, 1);
+          if (typeof horde.defeatAlien === 'function') {
+            horde.defeatAlien(target, { cause: 'sentry', killerFaction: sentry.factionId ?? horde.battleSimulation?.config.playerFaction ?? 'player_clan' });
+          } else {
+            horde.recordDefeat(target);
+            disposeObject(target.mesh, horde.sharedResources);
+            horde.aliens.splice(idx, 1);
+          }
         }
       }
     }
@@ -243,6 +331,8 @@ export class SentryGun {
       disposeObject(s.group);
     });
     this.sentries = [];
+    this.tracers.forEach(t => disposeObject(t.mesh));
+    this.tracers = [];
   }
 
   /* Chantier 5: USCM Sentry Gun Reload & Directional Arc Calibration (Aliens 1986 Canon 1:1) */

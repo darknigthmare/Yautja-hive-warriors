@@ -1056,11 +1056,13 @@ export class XenomorphHorde {
         continue;
       }
 
-      // Check collision with nearby aliens
+      // Xenomorphs are biologically immune to their own molecular acid (Alien / Romulus canon);
+      // only non-Xenomorph actors (fauna, humans, Yautja, synthetics) suffer acid burns from globules.
       for (let j = 0; j < this.aliens.length; j++) {
         const al = this.aliens[j];
+        if (!al?.mesh || al.hp <= 0 || this.isXenomorphActor(al)) continue;
         if (al.mesh.position.distanceTo(glob.mesh.position) < 1.3) {
-          al.hp -= 140; // Molecular acid dissolving xenomorph carapace
+          al.hp -= 140;
           if (this.audioEngine && this.audioEngine.playAcidGlobuleHiss) {
             this.audioEngine.playAcidGlobuleHiss();
           }

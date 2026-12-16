@@ -356,10 +356,15 @@ export class FalconDrone {
       if (target.hp <= 0) {
         const idx = horde.aliens.indexOf(target);
         if (idx !== -1) {
-          if (horde.goreEngine) {
-            horde.goreEngine.spawnDismemberment(target.mesh.position, 'heavy');
+          const isXeno = typeof horde.isXenomorphActor === 'function'
+            ? horde.isXenomorphActor(target)
+            : (!target.isFauna && !['human', 'yautja', 'synthetic'].includes(target.species));
+          if (isXeno) {
+            if (horde.goreEngine) {
+              horde.goreEngine.spawnDismemberment(target.mesh.position, 'heavy');
+            }
+            horde.spawnAcidPool(target.mesh.position);
           }
-          horde.spawnAcidPool(target.mesh.position);
           horde.recordDefeat(target);
           disposeObject(target.mesh, horde.sharedResources);
           horde.aliens.splice(idx, 1);

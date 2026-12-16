@@ -2709,6 +2709,9 @@ export class Player {
       }
       this.triggerCloakFlicker(this.audioEngine, this.particles);
     }
+    if (isAcid && this.bioMaskIndex === 1) {
+      amount *= 0.75; // Celtic Bio-Mask (AVP 2004): +25% acid resistance
+    }
     if (isAcid && this.hasEnkiduArmor) {
       amount *= (1.0 - (this.acidResistance || 0.40));
     }

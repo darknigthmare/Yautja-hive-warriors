@@ -2080,6 +2080,34 @@ export class AudioEngine {
       osc.frequency.exponentialRampToValueAtTime(70, now + 0.12);
       gain.gain.setValueAtTime(0.15, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+    } else if (surface === 'earth') {
+      // Soft forest/jungle soil & foliage thud
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(88 + Math.random() * 24, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.10);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.10);
+    } else if (surface === 'sand') {
+      // Dry granular desert crunch
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140 + Math.random() * 45, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.08);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+    } else if (surface === 'stone') {
+      // Heavy pyramid / obsidian temple slab strike
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(155 + Math.random() * 35, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.085);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.085);
+    } else if (surface === 'resin') {
+      // Organic damped Xenomorph hive bio-resin step
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(105 + Math.random() * 30, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.11);
     } else if (surface === 'grid') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(320 + Math.random() * 80, now);
