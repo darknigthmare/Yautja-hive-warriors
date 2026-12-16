@@ -14,6 +14,18 @@ import { advanceCarrierFacehuggerFlight } from '../battlefield/ExtinctionCarrier
 import { isUpgradedRavager } from '../battlefield/ExtinctionRavagerRegenesis.js';
 import { updateRavagerCatalepsyPose } from '../graphics/RavagerCatalepsyPose.js';
 
+const ORBITAL_ZERO_G_LEVELS = new Set([
+  'romulus_station',
+  'nostromo_refinery',
+  'usm_auriga_labs',
+  'sevastopol_station',
+  'gateway_station_labs',
+  'yautja_clan_ship',
+  'camp_golgotha_jaguar',
+  'avp_jaguar_colony_decks',
+  'widow_clan_dreadnought'
+]);
+
 export class XenomorphHorde {
   constructor(scene, audioEngine, goreEngine = null) {
     this.scene = scene;
@@ -671,8 +683,10 @@ export class XenomorphHorde {
         else a.hp -= dealt;
         const killed = a.hp <= 0;
 
+        const isXeno = this.isXenomorphActor(a);
+
         // Reactive Acid Splashback Physics (slashing xenos sprays pressurized molecular acid back at attacker)
-        if (attack.origin && !a.isFauna) {
+        if (attack.origin && isXeno) {
           this.spawnAcidSplash(a.mesh.position, attack.origin, { source: a });
         }
 
@@ -704,6 +718,7 @@ export class XenomorphHorde {
           pos: a.mesh.position.clone(),
           damage: dealt,
           killed: killed,
+          faction: this.actorBloodFaction(a),
           isOfficer: a.isOfficer || false,
           officerTitle: a.officerTitle || null
         });
@@ -712,21 +727,24 @@ export class XenomorphHorde {
           if (a.type === 'boiler') {
             this.detonateBoiler(a, attack.origin, { cause: attack.type ?? 'melee', killerFaction: attackingFaction });
           } else {
-            if (this.goreEngine) {
+            if (this.goreEngine && isXeno) {
               this.goreEngine.spawnDismemberment(a.mesh.position, attack.type || 'wristblades');
             }
 
-            // Fauna has no xenomorph biology: no chestburster, acid pool or globule (spec 002).
-            if (!a.isFauna && Math.random() < 0.15 && a.type !== 'crusher' && !a.isOfficer) {
+            // Non-Xenomorph targets (fauna, humans, Yautja, synthetics) have no xenomorph biology:
+            // no chestburster, chitin limbs, acid pool, or Zero-G acid globules.
+            if (isXeno && Math.random() < 0.15 && a.type !== 'crusher' && !a.isOfficer) {
               this.spawnChestburster(a.mesh.position);
             }
 
-            if (!a.isFauna) {
+            if (isXeno) {
               this.spawnAcidPool(a.mesh.position);
-              // Spawn 1-2 Zero-G Floating Acid Globules (Alien: Romulus 2024 Lore)
-              const globCount = Math.floor(1 + Math.random() * 2);
-              for (let g = 0; g < globCount; g++) {
-                this.spawnZeroGAcidGlobule(a.mesh.position);
+              // Zero-G Floating Acid Globules (Alien: Romulus 2024 canon): orbital/station decks only, never planetary 1G maps.
+              if (this.isZeroGravityEnvironment()) {
+                const globCount = Math.floor(1 + Math.random() * 2);
+                for (let g = 0; g < globCount; g++) {
+                  this.spawnZeroGAcidGlobule(a.mesh.position);
+                }
               }
             }
             this.defeatAlien(a, { cause: attack.type ?? 'melee', killerFaction: attackingFaction });
@@ -815,6 +833,28 @@ export class XenomorphHorde {
     this.audioEngine.playXenoHiss();
   }
 
+
+  isXenomorphActor(actor) {
+    return Boolean(actor) && !actor.isFauna && !['human', 'yautja', 'synthetic'].includes(actor.species);
+  }
+
+  actorBloodFaction(actor) {
+    if (!actor) return 'xenomorph';
+    if (actor.isFauna) return 'human';
+    if (actor.species === 'human' || actor.species === 'yautja' || actor.species === 'synthetic') return actor.species;
+    return 'xenomorph';
+  }
+
+  isZeroGravityEnvironment() {
+    if (this.isZeroGravity === true) return true;
+    if (this.environment?.zeroGravity === true || this.environment?.isZeroGravity === true) return true;
+    const levelId = this.environment?.levelId
+      ?? (typeof this.environment?.root?.name === 'string' && this.environment.root.name.startsWith('arena-')
+        ? this.environment.root.name.slice('arena-'.length)
+        : null);
+    if (levelId) return ORBITAL_ZERO_G_LEVELS.has(levelId);
+    return String(this.environment?.type ?? '').toLowerCase() === 'station';
+  }
 
   spawnAcidPool(pos) {
     this.limitHazards(this.acidPools, 80);
@@ -906,8 +946,10 @@ export class XenomorphHorde {
       } else if (alien.hp <= 0) {
         if (alien.type === 'boiler') this.detonateBoiler(alien, player);
         else {
-          this.goreEngine?.spawnDismemberment(alien.mesh.position);
-          if (!alien.isFauna) this.spawnAcidPool(alien.mesh.position);
+          if (this.isXenomorphActor(alien)) {
+            this.goreEngine?.spawnDismemberment(alien.mesh.position);
+            this.spawnAcidPool(alien.mesh.position);
+          }
           disposeObject(alien.mesh, this.sharedResources);
           this.aliens.splice(i, 1);
           this.recordDefeat(alien);

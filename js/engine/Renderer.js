@@ -458,6 +458,10 @@ export class EngineRenderer {
       this.ambientLight.color.setHex(0x1a2b4c);
       this.dirLight.color.setHex(0xff7700);
       this.renderer.toneMappingExposure = 1.35;
+    } else if (mode === 'em') {
+      this.ambientLight.color.setHex(0x0c2420);
+      this.dirLight.color.setHex(0x22ff88);
+      this.renderer.toneMappingExposure = 1.28;
     } else if (mode === 'tech') {
       this.ambientLight.color.setHex(0x0e2f3d);
       this.dirLight.color.setHex(0x00d2ff);
@@ -466,6 +470,10 @@ export class EngineRenderer {
       this.ambientLight.color.setHex(0x193315);
       this.dirLight.color.setHex(0x84cc16);
       this.renderer.toneMappingExposure = 1.25;
+    } else if (mode === 'unmasked') {
+      this.ambientLight.color.setHex(0x3a0b0b);
+      this.dirLight.color.setHex(0xff3b1f);
+      this.renderer.toneMappingExposure = 1.18;
     } else {
       this.ambientLight.color.setHex(this._lightingRest?.ambient ?? 0xc0dfe4);
       this.dirLight.color.setHex(this.currentSkyColor);

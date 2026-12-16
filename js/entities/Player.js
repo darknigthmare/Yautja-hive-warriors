@@ -1362,7 +1362,14 @@ export class Player {
   }
 
   cycleVisionMode() {
-    this.visionMode = (this.visionMode + 1) % 5;
+    // Canon (Predator 1987 / Predator 2 / AVP): without the Bio-Mask, electronic spectrum
+    // filters are offline — the hunter sees only in natural crimson Yautja vision (mode 5).
+    if (this.isUnmasked?.()) {
+      this.visionMode = 5;
+      this.gameContext?.ui?.showAnnouncement?.('BIO-MASQUE RETIRÉ — VISION NATURELLE YAUTJA UNIQUEMENT');
+      return this.visionMode;
+    }
+    this.visionMode = (this.visionMode + 1) % 6;
     this.audioEngine.playVisionSwitch(this.visionMode);
     return this.visionMode;
   }
@@ -1847,6 +1854,18 @@ export class Player {
     const from = origin ?? this.position.clone().add(new THREE.Vector3(0, 2, 0));
     const target = visual.position.clone().add(new THREE.Vector3(0, actor.type === 'facehugger' ? .2 : 1.2, 0));
     return environment.hasLineOfSight(from, target, { radius: .03 });
+  }
+
+  _isXenomorphActor(actor) {
+    return Boolean(actor) && !actor.isFauna && !['human', 'yautja', 'synthetic'].includes(actor.species);
+  }
+
+  _emitXenomorphKillEffects(horde, actor, goreStyle = 'heavy', spawnAcidPool = true) {
+    if (!this._isXenomorphActor(actor)) return;
+    const pos = actor.mesh?.position ?? actor.position;
+    if (!pos) return;
+    if (horde?.goreEngine?.spawnDismemberment) horde.goreEngine.spawnDismemberment(pos, goreStyle);
+    if (spawnAcidPool && horde?.spawnAcidPool) horde.spawnAcidPool(pos);
   }
 
   _defeatLegacyAlien(horde, actor, cause) {
@@ -3372,8 +3391,7 @@ export class Player {
               particles.emitSparks(a.mesh.position, 4);
             }
             if (a.hp <= 0) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-              horde.spawnAcidPool(a.mesh.position);
+              this._emitXenomorphKillEffects(horde, a, 'heavy', true);
               this._defeatLegacyAlien(horde, a, 'legacy_weapon');
               if (this.gameContext && !horde?.centralDeathScoring) {
                 this.gameContext.comboHits++;
@@ -3497,8 +3515,7 @@ export class Player {
                 if (particles && particles.emitSparks) particles.emitSparks(a.mesh.position, 6);
 
                 if (a.hp <= 0) {
-                  if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-                  horde.spawnAcidPool(a.mesh.position);
+                  this._emitXenomorphKillEffects(horde, a, 'heavy', true);
                   this._defeatLegacyAlien(horde, a, 'legacy_weapon');
                   if (this.gameContext && !horde?.centralDeathScoring) {
                     this.gameContext.comboHits++;
@@ -3591,8 +3608,7 @@ export class Player {
 
       // Check kill on target
       if (targetAlien.hp <= 0 && horde && horde.aliens) {
-        if (horde.goreEngine) horde.goreEngine.spawnDismemberment(targetAlien.mesh.position, 'heavy');
-        horde.spawnAcidPool(targetAlien.mesh.position);
+        this._emitXenomorphKillEffects(horde, targetAlien, 'heavy', true);
         this._defeatLegacyAlien(horde, targetAlien, 'gauntlet_grapple');
         if (this.gameContext && !horde?.centralDeathScoring) {
           this.gameContext.comboHits += 2;
@@ -3676,8 +3692,7 @@ export class Player {
             }
 
             if (a.hp <= 0) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-              horde.spawnAcidPool(a.mesh.position);
+              this._emitXenomorphKillEffects(horde, a, 'heavy', true);
               this._defeatLegacyAlien(horde, a, 'legacy_weapon');
               if (this.gameContext && !horde?.centralDeathScoring) {
                 this.gameContext.comboHits += 2;
@@ -3930,10 +3945,7 @@ export class Player {
             particles.emitSparks(a.mesh.position, 6);
           }
           if (a.hp <= 0) {
-            if (horde.goreEngine && horde.goreEngine.spawnDismemberment) {
-              horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-            }
-            horde.spawnAcidPool(a.mesh.position);
+            this._emitXenomorphKillEffects(horde, a, 'heavy', true);
             this._defeatLegacyAlien(horde, a, 'legacy_weapon');
             if (this.gameContext && !horde?.centralDeathScoring) {
               this.gameContext.comboHits = (this.gameContext.comboHits || 0) + 1;
@@ -4086,10 +4098,7 @@ export class Player {
               const push = al.mesh.position.clone().sub(detPos).setY(0).normalize();
               this._applySafeKnockback(al.mesh.position, push, 4.5, al.radius ?? 0.9);
               if (al.hp <= 0) {
-                if (horde.goreEngine && horde.goreEngine.spawnDismemberment) {
-                  horde.goreEngine.spawnDismemberment(al.mesh.position, 'heavy');
-                }
-                horde.spawnAcidPool(al.mesh.position);
+                this._emitXenomorphKillEffects(horde, al, 'heavy', true);
                 this._defeatLegacyAlien(horde, al, 'legacy_weapon');
                 if (this.gameContext && !horde?.centralDeathScoring) {
                   this.gameContext.comboHits = (this.gameContext.comboHits || 0) + 1;
@@ -4228,7 +4237,7 @@ export class Player {
             particles.emitSparks(a.mesh.position, 5);
           }
           if (a.hp <= 0) {
-            if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'plasma');
+            this._emitXenomorphKillEffects(horde, a, 'plasma', false);
             this._defeatLegacyAlien(horde, a, 'legacy_weapon');
             if (this.gameContext && !horde?.centralDeathScoring) {
               this.gameContext.comboHits++;
@@ -4341,8 +4350,11 @@ export class Player {
               particles.emitSparks(a.mesh.position, 8);
             }
             if (a.hp <= 0) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-              horde.spawnAcidPool(a.mesh.position);
+              const isXeno = !a.isFauna && !['human', 'yautja', 'synthetic'].includes(a.species);
+              if (isXeno) {
+                if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
+                horde.spawnAcidPool(a.mesh.position);
+              }
               this._defeatLegacyAlien(horde, a, 'legacy_weapon');
               if (this.gameContext && !horde?.centralDeathScoring) {
                 this.gameContext.comboHits++;
@@ -4520,8 +4532,7 @@ export class Player {
           hitCount++;
 
           if (a.hp <= 0) {
-            if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-            horde.spawnAcidPool(a.mesh.position);
+            this._emitXenomorphKillEffects(horde, a, 'heavy', true);
             this._defeatLegacyAlien(horde, a, 'legacy_weapon');
             if (this.gameContext && !horde?.centralDeathScoring) {
               this.gameContext.comboHits++;
@@ -4632,8 +4643,7 @@ export class Player {
                 a.stunTimer = Math.max(a.stunTimer || 0, 4.0);
               }
               if (a.hp <= 0) {
-                if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-                horde.spawnAcidPool(a.mesh.position);
+                this._emitXenomorphKillEffects(horde, a, 'heavy', true);
                 this._defeatLegacyAlien(horde, a, 'legacy_weapon');
               }
             }
@@ -4710,7 +4720,7 @@ export class Player {
               particles.emitSparks(a.mesh.position, 14);
             }
             if (a.hp <= 0) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
+              this._emitXenomorphKillEffects(horde, a, 'heavy', false);
               this._defeatLegacyAlien(horde, a, 'legacy_weapon');
               if (this.gameContext && !horde?.centralDeathScoring) {
                 this.gameContext.comboHits++;
@@ -4884,7 +4894,7 @@ export class Player {
             if (a.mesh.position.distanceTo(bombPos) <= 4.8 && canHitLegacyAirTarget(this.missionSupportContext, a)) {
               a.hp -= 420;
               if (a.hp <= 0) {
-                if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'plasma');
+                this._emitXenomorphKillEffects(horde, a, 'plasma', false);
                 this._defeatLegacyAlien(horde, a, 'legacy_weapon');
               }
             }
@@ -4972,7 +4982,7 @@ export class Player {
             if (!this._canHitLegacyAlien(horde, a, p.pos)) continue;
             a.hp -= p.dps * delta;
             if (a.hp <= 0) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'plasma');
+              this._emitXenomorphKillEffects(horde, a, 'plasma', false);
               this._defeatLegacyAlien(horde, a, 'legacy_weapon');
             }
           }
@@ -5007,7 +5017,7 @@ export class Player {
               a.hp -= 920 * delta;
               a.isFrontalShielded = false; // Melts frontal shields!
               if (a.hp <= 0) {
-                if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'plasma');
+                this._emitXenomorphKillEffects(horde, a, 'plasma', false);
                 this._defeatLegacyAlien(horde, a, 'legacy_weapon');
               }
             }
@@ -5100,7 +5110,7 @@ export class Player {
               const knock = a.mesh.position.clone().sub(slamPos).setY(0).normalize();
               this._applySafeKnockback(a.mesh.position, knock, 6.5, a.radius ?? 0.9);
               if (a.hp <= 0) {
-                if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
+                this._emitXenomorphKillEffects(horde, a, 'heavy', false);
                 this._defeatLegacyAlien(horde, a, 'legacy_weapon');
                 killedCount++;
               }
@@ -5788,7 +5798,7 @@ export class Player {
         if (particles && particles.emitSparks) {
           particles.emitSparks(tgtPos, 16);
         }
-        if (horde && horde.goreEngine && horde.goreEngine.spawnDismemberment) {
+        if (this._isXenomorphActor(tgt) && horde && horde.goreEngine && horde.goreEngine.spawnDismemberment) {
           horde.goreEngine.spawnDismemberment(tgtPos, 'smart_disc');
         }
       }, idx * 90);

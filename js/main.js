@@ -120,6 +120,7 @@ import {
   getCanonicalCraftSpec,
   readInsertionPreference
 } from './data/CanonicalInsertions.js';
+import { VisionSpectrumSignature, visionModeKeyFor } from './graphics/VisionSpectrumSignature.js';
 
 class GameApp {
   constructor() {
@@ -128,6 +129,7 @@ class GameApp {
     this.audio = new AudioEngine();
     this.particles = new ParticleSystem(this.renderer.scene);
     this.gore = new GoreEngine(this.renderer.scene);
+    this.visionSpectrum = new VisionSpectrumSignature();
     this.orbital = new OrbitalStrikeManager(this.renderer.scene, this.audio);
     this.weather = new WeatherSystem(this.renderer.scene);
     this.forge = new ForgeShop(this.audio);
@@ -1803,6 +1805,8 @@ class GameApp {
       'first-person-mask-overlay', 'nuke-countdown-overlay', 'true-musou-banner',
       'acid-corrosion-overlay', 'emp-glitch-overlay', 'critical-health-vignette', 'berserker-rage-overlay', 'facehugger-qte-prompt',
       'hud-tri-target-lock', 'execution-prompt', 'hallucination-overlay', 'clan-honor-vault-modal', 'clan-armory-forge-modal', 'mothership-bridge-modal', 'sacred-blood-ritual-overlay', 'honor-duel-qte-overlay', 'command-map-modal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    this.visionSpectrum?.restore();
+    this._lastUnmaskedVisual = false;
     this.renderer.setVisionMode?.('normal');
     this.renderer.requestRender?.();
   }
@@ -2150,6 +2154,21 @@ class GameApp {
     });
   }
 
+  _syncVisionSpectrum(mode = this.player?.visionMode ?? 0) {
+    if (!this.visionSpectrum) return;
+    const unmasked = Boolean(this.player?.isUnmasked?.());
+    const key = typeof visionModeKeyFor === 'function' ? visionModeKeyFor(mode, unmasked) : 'normal';
+    this.visionSpectrum.apply(key, {
+      aliens: this.horde?.aliens,
+      boss: this.bosses?.activeBoss,
+      marines: this.marines?.marines,
+      synthetics: this.synthetics?.androids,
+      allies: this.allies?.allies,
+      badBlood: this.badBlood?.badBlood,
+      techObjects: [this.apc?.mesh, this.sentryGun?.mesh, this.dropship?.shipMesh].filter(Boolean)
+    });
+  }
+
   updateVisionOverlays(mode) {
     const thermal = document.getElementById('thermal-overlay');
     const em = document.getElementById('em-overlay');
@@ -2160,35 +2179,50 @@ class GameApp {
 
     [thermal, em, tech, uv, sonar].forEach(el => { if (el) el.classList.add('hidden'); });
 
-    if (mode === 1) {
+    const unmasked = Boolean(this.player?.isUnmasked?.());
+    const effectiveMode = unmasked ? 5 : (Number.isInteger(mode) ? mode : 0);
+
+    if (effectiveMode === 0) {
+      if (tag) { tag.innerText = 'VISION : STANDARD'; tag.style.color = '#cbd5e1'; }
+      this.renderer.setVisionMode?.('normal');
+      this.audio.stopThermalHum();
+    } else if (effectiveMode === 1) {
       if (thermal) thermal.classList.remove('hidden');
       if (tag) { tag.innerText = 'VISION : THERMIQUE IR'; tag.style.color = '#ff4d4d'; }
       this.renderer.setVisionMode?.('thermal');
       this.audio.startThermalHum();
-    } else if (mode === 2) {
+    } else if (effectiveMode === 2) {
       if (em) em.classList.remove('hidden');
-      if (tag) { tag.innerText = 'VISION : ÉLECTROMAGNÉTIQUE XENO'; tag.style.color = '#00d2ff'; }
+      if (tag) { tag.innerText = 'VISION : ÉLECTROMAGNÉTIQUE XENO'; tag.style.color = '#22ff88'; }
+      this.renderer.setVisionMode?.('em');
+      this.audio.stopThermalHum();
+    } else if (effectiveMode === 3) {
+      if (tech) tech.classList.remove('hidden');
+      if (tag) { tag.innerText = 'VISION : TECH WIREFRAME SCAN'; tag.style.color = '#38bdf8'; }
       this.renderer.setVisionMode?.('tech');
       this.audio.stopThermalHum();
-    } else if (mode === 3) {
-      if (tech) tech.classList.remove('hidden');
-      if (tag) { tag.innerText = 'VISION : TECH WIREFRAME SCAN'; tag.style.color = '#39ff14'; }
-      this.renderer.setVisionMode?.('neuro');
-      this.audio.stopThermalHum();
-    } else if (mode === 4) {
+    } else if (effectiveMode === 4) {
       if (sonar) sonar.classList.remove('hidden');
       if (tag) { tag.innerText = 'VISION : RÉSONANCE ACOUSTIQUE SONAR'; tag.style.color = '#38bdf8'; }
       this.renderer.setVisionMode?.('tech');
       this.audio.stopThermalHum();
     } else {
       if (uv) uv.classList.remove('hidden');
-      if (tag) { tag.innerText = 'VISION : NATURELLE ULTRAVIOLETTE'; tag.style.color = '#ffaa00'; }
-      this.renderer.setVisionMode?.('normal');
+      if (tag) {
+        tag.innerText = unmasked ? 'VISION : NATURELLE YAUTJA (SANS MASQUE)' : 'VISION : NATURELLE INFRAROUGE';
+        tag.style.color = unmasked ? '#ef4444' : '#ffaa00';
+      }
+      this.renderer.setVisionMode?.('unmasked');
       this.audio.stopThermalHum();
     }
+    this._syncVisionSpectrum(effectiveMode);
   }
 
   triggerNukeCountdownSequence() {
+    if (!this.player || (typeof this.player.canUseArsenalEquipment === 'function' && !this.player.canUseArsenalEquipment('nuke'))) {
+      this.ui?.showAnnouncement?.('AUCUN DISPOSITIF D’AUTODESTRUCTION SUR CET ARSENAL.');
+      return false;
+    }
     this.nukeCountingDown = true;
     const nukeModal = document.getElementById('nuke-countdown-overlay');
     const timerText = document.getElementById('nuke-timer-seconds');
@@ -2222,6 +2256,7 @@ class GameApp {
         }
 
         const hits = this.horde.checkMeleeHits({ origin: this.player.position, radius: 90, damage: 10000 });
+        hits.push(...(this.synthetics?.checkHits({ origin: this.player.position, radius: 90, damage: 10000 }) ?? []));
         this.registerHits(hits);
         if (this.bosses.activeBoss) this.bosses.takeDamage(10000);
         if (this.badBlood.isActive) this.badBlood.takeDamage(10000);
@@ -2229,6 +2264,7 @@ class GameApp {
         this.ui.showAnnouncement('☢️ ANNIHILATION THERMONUCLÉAIRE PURIFICATRICE 1987 ACCOMPLIE !');
       }
     }, second);
+    return true;
   }
 
   inputNukeKeypad(glyph) {
@@ -3539,7 +3575,7 @@ class GameApp {
       if(species==='yautja')this.particles.emitYautjaPhosphorBlood?.(to,event?28:14);
       else if(species==='neomorph')this.particles.emitSporeCloud?.(to,event?22:10);
       else if(species==='synthetic')this.particles.emitSyntheticFluid?.(to,event?22:12);
-      else if(species==='human')this.particles.emitHumanBlood?.(to,event?18:10);
+      else if(species==='human'||species==='fauna'||species==='organism'||species==='engineer')this.particles.emitHumanBlood?.(to,event?20:10);
       else if(this.particles.emitAlienBloodSpurt)this.particles.emitAlienBloodSpurt(to,event?26:12);
       else this.particles.emitBlood?.(to,10,true);
     }
@@ -4897,6 +4933,18 @@ class GameApp {
     this.gore.update(delta);
     this.particles.update(delta, this.renderer.camera);
     this.updateTargetLockReticle();
+    // Sync Bio-Mask unmask transition and live per-species vision spectrum highlights
+    const nowUnmasked = Boolean(this.player?.isUnmasked?.());
+    if (nowUnmasked !== Boolean(this._lastUnmaskedVisual)) {
+      this._lastUnmaskedVisual = nowUnmasked;
+      this.updateVisionOverlays(this.player?.visionMode ?? 0);
+    } else if (nowUnmasked || (this.player?.visionMode ?? 0) !== 0) {
+      this._visionSyncTimer = (this._visionSyncTimer ?? 0) + delta;
+      if (this._visionSyncTimer >= 0.18) {
+        this._visionSyncTimer = 0;
+        this._syncVisionSpectrum(this.player?.visionMode ?? 0);
+      }
+    }
 
     // Sentry Gun Proximity HUD Prompt (Chantier 5)
     const isNearSentry = this.sentryGun && this.sentryGun.isDeployed && this.player && this.player.position.distanceTo(this.sentryGun.mesh.position) < 3.5;
@@ -5943,6 +5991,14 @@ class GameApp {
     const infoEl = document.getElementById('hud-target-info');
     if (!reticleEl || !infoEl) return;
 
+    // Without Bio-Mask, electronic Tri-Laser lock HUD is offline (Predator 1987 canon).
+    if (this.player.isUnmasked?.()) {
+      this.player.updateLaserLock(null);
+      this.lockedTargetPos = null;
+      reticleEl.classList.add('hidden');
+      return;
+    }
+
     let bestTarget = null;
     let minDistance = 35.0; // Max lock range 35m
 
@@ -6110,6 +6166,8 @@ class GameApp {
   endGame(isVictory) {
     if (!this.isPlaying) return;
     if (this.player) this.player.visionMode = 0;
+    this.visionSpectrum?.restore();
+    this._lastUnmaskedVisual = false;
     this.audio?.stopThermalHum?.();
     this.renderer?.setVisionMode?.('normal');
     ['thermal-overlay', 'em-overlay', 'tech-overlay', 'uv-overlay', 'sonar-overlay', 'acid-corrosion-overlay', 'emp-glitch-overlay', 'critical-health-vignette'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
