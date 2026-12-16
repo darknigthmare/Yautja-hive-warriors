@@ -1,3 +1,4 @@
+import { epicBenchmarkProfile } from './MegaHordeEpicProfiles.js';
 /* Headless synthetic benchmark only; not a playable or canonical map. */
 export const MEGA_HORDE_CURRENT_LIMIT=4096;
 const actorTypes={yautja:'clan_hunter',xenomorph:'warrior',human:'marine',synthetic:'synthetic'};
@@ -16,7 +17,7 @@ export function buildMegaHordeScenario(preset,{groupSize=8,experimentalLargeAllo
  for(let i=0;i<factions.length;i++)for(let j=i+1;j<factions.length;j++)relations.push({a:factions[i].id,b:factions[j].id,state:'hostile'});
  const fronts=[{id:'arena',position:[0,0],owner:null,radius:100},{id:'rear',position:[180,0],owner:null,radius:50}];
  const routes=[{id:'arena_rear',from:'arena',to:'rear',travelSeconds:30}];
- const profiles=preset.forces.map(f=>({id:'bench_'+f.id,species:f.species,actorType:actorTypes[f.species],maxHp:180,damage:12,attackInterval:2,fidelity:'original'}));
+ const profiles=preset.forces.map(f=>({id:'bench_'+f.id,species:f.species,actorType:actorTypes[f.species],maxHp:180,damage:12,attackInterval:2,fidelity:'original',...epicBenchmarkProfile(preset.id,f)}));
  const groups=[];
  for(const f of preset.forces){
   for(let offset=0;offset<f.count;offset+=groupSize){
