@@ -37,7 +37,7 @@ export function computeYautjaStanding({
 
   const next = YAUTJA_SEVEN_RANKS[current.index + 1] ?? null;
   const nextXpProgressPct = next
-    ? Math.max(0, Math.min(100, Math.round(((xp - current.minXp) / Math.max(1, next.minXp - current.minXp)) * 100)))
+    ? Math.max(0, Math.min(100, Math.floor(((xp - current.minXp) / Math.max(1, next.minXp - current.minXp)) * 100)))
     : 100;
   const nextSkullsRequired = next ? Math.max(0, next.minSkulls - skulls) : 0;
   // Rounding can also reach 100 before the XP threshold itself is met.
