@@ -38,6 +38,7 @@ export class BattleCrowdProjection {
     this.elapsed=0;this.disposed=false;this.refreshes=0;
     this.geometry=new THREE.CapsuleGeometry(.25,.82,2,5);
     this.meshes=new Map();this.materials=new Map();this.dummy=new THREE.Object3D();
+    this.frusta=[];this.frustumMatrix=new THREE.Matrix4();this.visibilitySphere=new THREE.Sphere(new THREE.Vector3(),3);
     this.colors=new Map();this.byRole={};this.byFront={};this.floorProbes=0;
     this.visibleCounts=Object.fromEntries(Object.keys(TYPES).map(id=>[id,0]));
     this.sourceCount=0;
@@ -54,11 +55,18 @@ export class BattleCrowdProjection {
     }
   }
 
-  update(delta, players, {force=false}={}) {
+  update(delta, players, {force=false,cameras=[]}={}) {
     if (this.disposed || !Number.isFinite(delta) || delta<0) return false;
     this.elapsed+=delta;
     if(!force && this.elapsed<CROWD_VISUAL_POLICY.refreshSeconds) return false;
     this.elapsed=0;this.refreshes++;
+    this.frusta=[];
+    for(const camera of cameras??[]){
+      if(!camera?.isCamera)continue;
+      camera.updateMatrixWorld();
+      this.frustumMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      this.frusta.push(new THREE.Frustum().setFromProjectionMatrix(this.frustumMatrix));
+    }
     const observers=(players??[]).map(point).filter(Boolean), near2=CROWD_VISUAL_POLICY.minDistance**2,
       far2=CROWD_VISUAL_POLICY.maxDistance**2;
     const buckets=new Map(Object.keys(TYPES).map(type=>[type,[]]));
@@ -91,6 +99,8 @@ export class BattleCrowdProjection {
         const y=this.environment?.getPlacementElevationAt?.(x,z) ??
           this.environment?.getElevationAt?.(x,z) ?? 0;
         if(!Number.isFinite(y))continue;
+        this.visibilitySphere.center.set(x,y+1,z);
+        if(this.frusta.length&&!this.frusta.some(frustum=>frustum.intersectsSphere(this.visibilitySphere)))continue;
         const ground=new THREE.Vector3(x,y,z);
         if(this.environment?.navigation?.canStand &&
           !this.environment.navigation.canStand(ground,.35))continue;
