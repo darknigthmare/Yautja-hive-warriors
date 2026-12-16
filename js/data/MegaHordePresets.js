@@ -30,6 +30,7 @@ export const MEGA_HORDE_PRESETS=Object.freeze([
  preset("bad_blood_pursuit",[["enforcers","yautja",80],["bad_bloods","yautja",300]],"prime",'spectator'),
  preset("prime_capital_siege",[["royal_clan","yautja",2000],["rebel_clan","yautja",3000],["hive","xenomorph",5000]],"prime",'spectator'),
  preset("orbital_station_siege",[["uscm","human",800],["synthetics","synthetic",1000],["hive","xenomorph",3000]],"orbital_station",'spectator'),
+ preset('clan_hive_stress_10000',[['clan','yautja',5000],['hive','xenomorph',5000]]),
  preset('stress_10000',[['clan','yautja',2500],['hive','xenomorph',2500],['uscm','human',2500],['synthetics','synthetic',2500]]),
  preset('stress_20000',[['clan','yautja',5000],['hive','xenomorph',5000],['uscm','human',5000],['synthetics','synthetic',5000]])
 ]);
