@@ -21,7 +21,7 @@ jobs:
           node-version: '24'
       - run: npm ci
       - name: Targeted regressions
-        run: node --test --test-concurrency=1 tests/v91-mega-horde-presets.test.js tests/v91-mega-horde-scenario.test.js tests/v91-mega-horde-loss-policy.test.js tests/v91-remote-target-queue.test.js tests/v91-crowd-motion.test.js tests/v91-epic-profiles.test.js tests/v91-mega-horde-hunter-reference.test.js tests/v91-mega-horde-trio.test.js
+        run: node --test --test-concurrency=1 tests/v91-mega-horde-presets.test.js tests/v91-mega-horde-scenario.test.js tests/v91-mega-horde-loss-policy.test.js tests/v91-remote-target-queue.test.js tests/v91-crowd-motion.test.js tests/v91-epic-profiles.test.js tests/v91-mega-horde-hunter-reference.test.js tests/v91-mega-horde-trio.test.js tests/v91-all-hunter-allocation.test.js tests/v91-remote-hunter-musou.test.js
       - name: Headless benchmark
         run: |
           set -o pipefail
