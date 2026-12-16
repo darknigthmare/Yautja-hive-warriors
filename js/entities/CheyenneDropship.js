@@ -186,7 +186,7 @@ export class CheyenneDropship {
       rocket.life -= delta; const step = Math.min(distance, rocket.speed * delta);
       rocket.mesh.position.addScaledVector(rocket.dir, step);
       if (distance <= step + .05) {
-        if (this.policy.airAccess(rocket.target).accepted) (horde ?? rocket.horde)?.checkMeleeHits({ origin: rocket.target, radius: 3.8, damage: 210, type: 'heavy', killerFaction: this.policy.context?.factionId ?? 'player_clan' });
+        if (this.policy.airAccess(rocket.target).accepted) (horde ?? rocket.horde)?.checkMeleeHits({ origin: rocket.target, radius: 3.8, damage: 210, type: 'incendiary', killerFaction: this.policy.context?.factionId ?? 'player_clan' });
         this.particles?.emitSparks?.(rocket.target, 12); disposeObject(rocket.mesh); this.microRockets.splice(i, 1);
       } else if (rocket.life <= 0) { disposeObject(rocket.mesh); this.microRockets.splice(i, 1); }
     }

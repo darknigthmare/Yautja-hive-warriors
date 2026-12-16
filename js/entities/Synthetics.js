@@ -365,15 +365,15 @@ export class SyntheticsManager {
           if (!syn.isBisected) {
             // Cut in half! Enter crawling torso state!
             this.bisectSynthetic(syn);
-            hits.push({ pos: syn.mesh.position.clone(), damage: attack.damage, killed: false, bisected: true, faction: 'synthetic' });
+            hits.push({ android: syn, pos: syn.mesh.position.clone(), damage: attack.damage, killed: false, bisected: true, faction: 'synthetic' });
           } else {
             // Terminated bisected android
             this.audioEngine.playSyntheticShortCircuit();
             const event = this.defeatSynthetic(syn, { cause: attack.type ?? 'melee', killerFaction: faction });
-            hits.push({ pos: syn.mesh.position.clone(), damage: attack.damage, killed: true, faction: 'synthetic', event });
+            hits.push({ android: syn, pos: syn.mesh.position.clone(), damage: attack.damage, killed: true, faction: 'synthetic', event });
           }
         } else {
-          hits.push({ pos: syn.mesh.position.clone(), damage: attack.damage, killed: false, faction: 'synthetic' });
+          hits.push({ android: syn, pos: syn.mesh.position.clone(), damage: attack.damage, killed: false, faction: 'synthetic' });
         }
       }
     }

@@ -304,6 +304,7 @@ export class XenomorphHorde {
   _canParasitize(target, royal = false) {
     const actor = target?.actor ?? target;
     return !!target && !target.isSupport && target.canBeFacehugged !== false && actor.canBeFacehugged !== false &&
+      actor.species !== 'synthetic' && actor.data?.species !== 'synthetic' &&
       !['synthetic', 'weyland_combat', 'working_joe'].includes(actor.type) && (royal || typeof target.triggerFacehuggerLatch === 'function');
   }
 
@@ -684,9 +685,10 @@ export class XenomorphHorde {
         const killed = a.hp <= 0;
 
         const isXeno = this.isXenomorphActor(a);
+        const hasAcidBlood = isXeno && a.type !== 'neomorph' && a.species !== 'neomorph';
 
-        // Reactive Acid Splashback Physics (slashing xenos sprays pressurized molecular acid back at attacker)
-        if (attack.origin && isXeno) {
+        // Reactive Acid Splashback Physics (slashing pressurized acid-blood xenos sprays acid; Neomorphs & non-xenos do not)
+        if (attack.origin && hasAcidBlood) {
           this.spawnAcidSplash(a.mesh.position, attack.origin, { source: a });
         }
 
@@ -715,6 +717,7 @@ export class XenomorphHorde {
         }
 
         hits.push({
+          alien: a,
           pos: a.mesh.position.clone(),
           damage: dealt,
           killed: killed,
@@ -727,17 +730,17 @@ export class XenomorphHorde {
           if (a.type === 'boiler') {
             this.detonateBoiler(a, attack.origin, { cause: attack.type ?? 'melee', killerFaction: attackingFaction });
           } else {
-            if (this.goreEngine && isXeno) {
+            if (this.goreEngine && hasAcidBlood) {
               this.goreEngine.spawnDismemberment(a.mesh.position, attack.type || 'wristblades');
             }
 
-            // Non-Xenomorph targets (fauna, humans, Yautja, synthetics) have no xenomorph biology:
-            // no chestburster, chitin limbs, acid pool, or Zero-G acid globules.
-            if (isXeno && Math.random() < 0.15 && a.type !== 'crusher' && !a.isOfficer) {
+            // Non-Xenomorph targets (fauna, humans, Yautja, synthetics) and Neomorph Bloodbursters have no
+            // Ovomorph/Chestburster or pressurized molecular-acid biology.
+            if (hasAcidBlood && Math.random() < 0.15 && a.type !== 'crusher' && !a.isOfficer) {
               this.spawnChestburster(a.mesh.position);
             }
 
-            if (isXeno) {
+            if (hasAcidBlood) {
               this.spawnAcidPool(a.mesh.position);
               // Zero-G Floating Acid Globules (Alien: Romulus 2024 canon): orbital/station decks only, never planetary 1G maps.
               if (this.isZeroGravityEnvironment()) {
@@ -841,6 +844,7 @@ export class XenomorphHorde {
   actorBloodFaction(actor) {
     if (!actor) return 'xenomorph';
     if (actor.isFauna) return 'human';
+    if (actor.type === 'neomorph' || actor.species === 'neomorph') return 'neomorph';
     if (actor.species === 'human' || actor.species === 'yautja' || actor.species === 'synthetic') return actor.species;
     return 'xenomorph';
   }
@@ -2627,8 +2631,10 @@ export class XenomorphHorde {
         }
       } else if (this.royalFacehuggers.includes(actor)) {
         actor.type ??= 'royal_facehugger';
-        if (distance > 1.2) position.addScaledVector(direction.normalize(), Math.min((actor.glideSpeed ?? 15) * delta, distance - 1.2));
-        else if (!target.isRoyalFacehuggerLatched && !(target.executionProtectionTimer > 0) && this._requestAttack(actor, target, { windup: 1.1, recovery: 2 })) {
+        if (distance > 1.2) {
+          position.addScaledVector(direction.normalize(), Math.min((actor.glideSpeed ?? 15) * delta, distance - 1.2));
+          this.environment?.resolveMovement?.(position, 0.55);
+        } else if (this._canParasitize(target, true) && !target.isRoyalFacehuggerLatched && !(target.executionProtectionTimer > 0) && this._requestAttack(actor, target, { windup: 1.1, recovery: 2 })) {
           actor.isLatched = true; actor.latchedTo = target; actor.latchTimer = 5;
           target.isRoyalFacehuggerLatched = true; target.royalFacehuggerHoldTimer = 5;
         }

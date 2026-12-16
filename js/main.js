@@ -2863,17 +2863,26 @@ class GameApp {
     if (this.vanguardFrenzyActive) {
       attack.damage *= 1.35;
     }
-    this.consumeWeaponSwapFinisher(attack);
+    this.consumeWeaponSwapFinisher?.(attack);
 
     attack.origin = this.player.position;
     attack=createHunterStealthAttack(this.player,attack,this.horde);
     const hits = this.horde.checkMeleeHits(attack);
     if (hits.length > 0) {
       if (!this.battleSimulation && typeof applyWeaponRuneHit === 'function' && this.player?.equippedWeaponRune?.id !== 'none') {
+        const killerFaction = 'player_clan';
         for (const h of hits) {
           if (h?.alien && !h.killed) {
-            const runeHit = applyWeaponRuneHit({ player: this.player, target: h.alien, baseDamage: attack.damage, targetKind: 'xenomorph', particles: this.particles, audio: this.audio, isBattleSimulation: false });
-            if (runeHit.bonusDamage > 0) h.alien.hp -= runeHit.bonusDamage;
+            const targetKind = ['human', 'yautja', 'synthetic', 'neomorph'].includes(h.faction) ? h.faction : 'xenomorph';
+            const runeHit = applyWeaponRuneHit({ player: this.player, target: h.alien, baseDamage: attack.damage, targetKind, particles: this.particles, audio: this.audio, isBattleSimulation: false });
+            if (runeHit.bonusDamage > 0) {
+              h.alien.hp -= runeHit.bonusDamage;
+              h.damage += runeHit.bonusDamage;
+              if (h.alien.hp <= 0) {
+                h.killed = true;
+                h.event = this.horde.defeatAlien?.(h.alien, { cause: 'weapon-rune', killerFaction }) ?? h.alien.combatDeathEvent;
+              }
+            }
           }
         }
       }
@@ -2885,7 +2894,19 @@ class GameApp {
       for (const sh of synthHits) {
         if (sh?.android && !sh.killed) {
           const runeHit = applyWeaponRuneHit({ player: this.player, target: sh.android, baseDamage: attack.damage, targetKind: 'synthetic', particles: this.particles, audio: this.audio, isBattleSimulation: false });
-          if (runeHit.bonusDamage > 0) sh.android.hp -= runeHit.bonusDamage;
+          if (runeHit.bonusDamage > 0) {
+            sh.android.hp -= runeHit.bonusDamage;
+            sh.damage += runeHit.bonusDamage;
+            if (sh.android.hp <= 0) {
+              if (!sh.android.isBisected && typeof this.synthetics.bisectSynthetic === 'function') {
+                this.synthetics.bisectSynthetic(sh.android);
+                sh.bisected = true;
+              } else {
+                sh.killed = true;
+                sh.event = this.synthetics.defeatSynthetic?.(sh.android, { cause: 'weapon-rune', killerFaction: 'player_clan' });
+              }
+            }
+          }
         }
       }
     }
@@ -2980,16 +3001,25 @@ class GameApp {
     if (this.vanguardFrenzyActive) {
       attack.damage *= 1.35;
     }
-    this.consumeWeaponSwapFinisher(attack);
+    this.consumeWeaponSwapFinisher?.(attack);
 
     attack.origin = this.player.position;
     const hits = this.horde.checkMeleeHits(attack);
     if (hits.length > 0) {
       if (!this.battleSimulation && typeof applyWeaponRuneHit === 'function' && this.player?.equippedWeaponRune?.id !== 'none') {
+        const killerFaction = 'player_clan';
         for (const h of hits) {
           if (h?.alien && !h.killed) {
-            const runeHit = applyWeaponRuneHit({ player: this.player, target: h.alien, baseDamage: attack.damage, targetKind: 'xenomorph', particles: this.particles, audio: this.audio, isBattleSimulation: false });
-            if (runeHit.bonusDamage > 0) h.alien.hp -= runeHit.bonusDamage;
+            const targetKind = ['human', 'yautja', 'synthetic', 'neomorph'].includes(h.faction) ? h.faction : 'xenomorph';
+            const runeHit = applyWeaponRuneHit({ player: this.player, target: h.alien, baseDamage: attack.damage, targetKind, particles: this.particles, audio: this.audio, isBattleSimulation: false });
+            if (runeHit.bonusDamage > 0) {
+              h.alien.hp -= runeHit.bonusDamage;
+              h.damage += runeHit.bonusDamage;
+              if (h.alien.hp <= 0) {
+                h.killed = true;
+                h.event = this.horde.defeatAlien?.(h.alien, { cause: 'weapon-rune', killerFaction }) ?? h.alien.combatDeathEvent;
+              }
+            }
           }
         }
       }
@@ -3001,7 +3031,19 @@ class GameApp {
       for (const sh of synthHeavyHits) {
         if (sh?.android && !sh.killed) {
           const runeHit = applyWeaponRuneHit({ player: this.player, target: sh.android, baseDamage: attack.damage, targetKind: 'synthetic', particles: this.particles, audio: this.audio, isBattleSimulation: false });
-          if (runeHit.bonusDamage > 0) sh.android.hp -= runeHit.bonusDamage;
+          if (runeHit.bonusDamage > 0) {
+            sh.android.hp -= runeHit.bonusDamage;
+            sh.damage += runeHit.bonusDamage;
+            if (sh.android.hp <= 0) {
+              if (!sh.android.isBisected && typeof this.synthetics.bisectSynthetic === 'function') {
+                this.synthetics.bisectSynthetic(sh.android);
+                sh.bisected = true;
+              } else {
+                sh.killed = true;
+                sh.event = this.synthetics.defeatSynthetic?.(sh.android, { cause: 'weapon-rune', killerFaction: 'player_clan' });
+              }
+            }
+          }
         }
       }
     }
@@ -3867,8 +3909,13 @@ class GameApp {
 
           }
 
-          // Chantier 1 & Elena Immersion QA (v54.0): Cautérisation Rituelle du Sang Acide (Sacred Blood Mark Ritual)
-          if (player.triggerSacredBloodMarkRitual) {
+          const isAcidXeno = (typeof this.horde.isXenomorphActor === 'function'
+            ? this.horde.isXenomorphActor(a)
+            : (!a.isFauna && !['human', 'yautja', 'synthetic'].includes(a.species)))
+            && a.type !== 'neomorph' && a.species !== 'neomorph';
+
+          // Chantier 1 & Elena Immersion QA (v54.0): Cautérisation Rituelle du Sang Acide (Sacred Blood Mark Ritual — acid-blooded Xenomorphs only)
+          if (isAcidXeno && player.triggerSacredBloodMarkRitual) {
             player.triggerSacredBloodMarkRitual(this.audio, this.particles, this.ui);
           }
 
@@ -3880,10 +3927,19 @@ class GameApp {
             this.horde.triggerFearPulse(player.position, 16.0, 3.8);
           }
 
-          if (this.gore) {
-            this.gore.spawnDismemberment(a.mesh.position, 'spine_rip');
+          if (isAcidXeno) {
+            if (this.gore) {
+              this.gore.spawnDismemberment(a.mesh.position, 'spine_rip');
+            }
+            this.horde.spawnAcidPool(a.mesh.position);
+          } else if (this.particles) {
+            if (a.species === 'yautja') this.particles.emitYautjaPhosphorBlood?.(a.mesh.position, 24);
+            else if (a.type === 'neomorph' || a.species === 'neomorph') {
+              this.particles.emitSporeCloud?.(a.mesh.position, 18);
+              this.particles.emitHumanBlood?.(a.mesh.position, 14);
+            } else if (a.species === 'synthetic') this.particles.emitSyntheticFluid?.(a.mesh.position, 20);
+            else this.particles.emitHumanBlood?.(a.mesh.position, 20);
           }
-          this.horde.spawnAcidPool(a.mesh.position);
           this.horde.defeatAlien(a, { cause: 'execution', killerFaction: this.battleSimulation?.config.playerFaction ?? 'player_clan' });
 
           if (this.ui.showOfficerDefeatedBanner) {
@@ -4054,10 +4110,14 @@ class GameApp {
       if (h.pos) {
         if (h.faction === 'synthetic' && this.particles.emitSyntheticFluid) {
           this.particles.emitSyntheticFluid(h.pos, h.killed ? 18 : 9);
-        } else if (h.faction === 'human' && this.particles.emitHumanBlood) {
+        } else if ((h.faction === 'human' || h.faction === 'fauna') && this.particles.emitHumanBlood) {
           this.particles.emitHumanBlood(h.pos, h.killed ? 16 : 8);
         } else if (h.faction === 'yautja' && this.particles.emitYautjaPhosphorBlood) {
           this.particles.emitYautjaPhosphorBlood(h.pos, h.killed ? 18 : 9);
+        } else if (h.faction === 'neomorph') {
+          this.particles.emitSporeCloud?.(h.pos, h.killed ? 14 : 6);
+          if (this.particles.emitHumanBlood) this.particles.emitHumanBlood(h.pos, h.killed ? 12 : 6);
+          else this.particles.emitBlood?.(h.pos, 8, false);
         } else if (h.killed && this.particles.emitAlienBloodSpurt) {
           this.particles.emitAlienBloodSpurt(h.pos, h.isOfficer ? 22 : 12);
         } else {

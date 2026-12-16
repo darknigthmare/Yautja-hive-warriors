@@ -297,8 +297,19 @@ export class BossManager {
     if (Math.hypot(boss.mesh.position.x - player.position.x, boss.mesh.position.z - player.position.z) <= 8.5 &&
         player.position.y < boss.mesh.position.y + 1.2 && aimed) {
       this.applyBossDamage(player, 100, 'tail', boss);
-      const direction = player.position.clone().sub(boss.mesh.position).setY(0).normalize();
-      player.position.addScaledVector(direction, 4); player.mesh?.position.copy(player.position);
+      const direction = player.position.clone().sub(boss.mesh.position).setY(0);
+      if (direction.lengthSq() > 1e-6) {
+        direction.normalize();
+        const radius = player.radius ?? 0.75;
+        const height = player.getCollisionHeight?.() ?? 1.4;
+        if (typeof this.environment?.resolveKnockback === 'function') {
+          this.environment.resolveKnockback(player.position, direction, 4, radius, height);
+        } else {
+          player.position.addScaledVector(direction, 4);
+          this.environment?.resolveMovement?.(player.position, radius, height);
+        }
+        player.mesh?.position.copy(player.position);
+      }
     }
     return true;
   }

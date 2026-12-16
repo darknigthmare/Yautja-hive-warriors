@@ -269,6 +269,8 @@ export function applyWeaponRuneHit({
     if (isArmored && Number.isFinite(baseDamage) && baseDamage > 0) {
       bonusDamage = Math.round(baseDamage * (rune.effects.armoredDamageMult - 1));
     }
+    if (target.regenActive) target.regenActive = false;
+    if (target.isFrontalShielded) target.isFrontalShielded = false;
     statusApplied = 'thermal';
     if (pos) particles?.emitSparks?.(pos, 10);
     audio?.playThermalEdgeSizzle?.();
@@ -279,6 +281,8 @@ export function applyWeaponRuneHit({
       }
       target.isStunned = true;
       target.stunTimer = Math.max(target.stunTimer || 0, rune.effects.stunSeconds);
+      target.isEMPStunned = true;
+      target.empStunTimer = Math.max(target.empStunTimer || 0, rune.effects.stunSeconds);
     }
     statusApplied = 'ionic';
     if (pos) particles?.emitIonicArc?.(pos, 10);
@@ -315,6 +319,9 @@ export function applyWeaponRuneHit({
     if (Number.isFinite(player.musouEnergy) && Number.isFinite(player.maxMusouEnergy)) {
       player.musouEnergy = Math.min(player.maxMusouEnergy, player.musouEnergy + rune.effects.musouOnHit);
     }
+    if (Number.isFinite(player.plasmaEnergy) && Number.isFinite(player.maxPlasmaEnergy)) {
+      player.plasmaEnergy = Math.min(player.maxPlasmaEnergy, player.plasmaEnergy + rune.effects.plasmaOnHit);
+    }
     if (Number.isFinite(player.energy) && Number.isFinite(player.maxEnergy)) {
       player.energy = Math.min(player.maxEnergy, player.energy + rune.effects.plasmaOnHit);
     }
@@ -339,6 +346,8 @@ export function applyWeaponRuneHit({
     if (Number.isFinite(baseDamage) && baseDamage > 0) {
       bonusDamage = Math.round(baseDamage * (rune.effects.magmaDamageMult - 1));
     }
+    if (target.regenActive) target.regenActive = false;
+    if (target.isFrontalShielded) target.isFrontalShielded = false;
     target._runeBleedTimer = rune.effects.bleedDuration;
     target._runeBleedDps = rune.effects.bleedDps;
     statusApplied = 'magma';
@@ -388,6 +397,11 @@ export function applyWeaponRuneHit({
   } else if (rune.id === 'widow_clan_plasma_edge') {
     if (Number.isFinite(baseDamage) && baseDamage > 0) {
       bonusDamage = Math.round(baseDamage * (rune.effects.meleeDamageMult - 1));
+    }
+    if (target.regenActive) target.regenActive = false;
+    if (target.isFrontalShielded) target.isFrontalShielded = false;
+    if (Number.isFinite(player.plasmaEnergy) && Number.isFinite(player.maxPlasmaEnergy)) {
+      player.plasmaEnergy = Math.min(player.maxPlasmaEnergy, player.plasmaEnergy + rune.effects.plasmaOnHit);
     }
     if (Number.isFinite(player.energy) && Number.isFinite(player.maxEnergy)) {
       player.energy = Math.min(player.maxEnergy, player.energy + rune.effects.plasmaOnHit);

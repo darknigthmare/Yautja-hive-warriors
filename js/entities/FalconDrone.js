@@ -348,6 +348,9 @@ export class FalconDrone {
     }
 
     if (target?.mesh && target.hp > 0 && horde?.aliens.includes(target)) {
+      // Micro-plasma cauterizes Xenomorph regeneration & melts frontal carapace armor
+      if (target.regenActive) target.regenActive = false;
+      if (target.isFrontalShielded) target.isFrontalShielded = false;
       target.hp -= target.isTargetPainted ? 200 : 150;
       if (this.particles) {
         this.particles.emitSparks(target.mesh.position, 15);
@@ -356,18 +359,23 @@ export class FalconDrone {
       if (target.hp <= 0) {
         const idx = horde.aliens.indexOf(target);
         if (idx !== -1) {
-          const isXeno = typeof horde.isXenomorphActor === 'function'
+          const isAcidXeno = (typeof horde.isXenomorphActor === 'function'
             ? horde.isXenomorphActor(target)
-            : (!target.isFauna && !['human', 'yautja', 'synthetic'].includes(target.species));
-          if (isXeno) {
+            : (!target.isFauna && !['human', 'yautja', 'synthetic'].includes(target.species)))
+            && target.type !== 'neomorph' && target.species !== 'neomorph';
+          if (isAcidXeno) {
             if (horde.goreEngine) {
               horde.goreEngine.spawnDismemberment(target.mesh.position, 'heavy');
             }
-            horde.spawnAcidPool(target.mesh.position);
+            horde.spawnAcidPool?.(target.mesh.position);
           }
-          horde.recordDefeat(target);
-          disposeObject(target.mesh, horde.sharedResources);
-          horde.aliens.splice(idx, 1);
+          if (typeof horde.defeatAlien === 'function') {
+            horde.defeatAlien(target, { cause: 'falcon-drone', killerFaction: horde.battleSimulation?.config.playerFaction ?? 'player_clan' });
+          } else {
+            horde.recordDefeat?.(target);
+            disposeObject(target.mesh, horde.sharedResources);
+            horde.aliens.splice(idx, 1);
+          }
         }
       }
     }

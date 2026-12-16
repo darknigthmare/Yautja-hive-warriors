@@ -219,10 +219,12 @@ export class BadBloodManager {
     this.duelKeyLabel = 'F';
     this.duelPromptText = 'PARADE ÉCLAIR DE LAMES';
 
-    // Position Bad Blood face-to-face with player
-    const lookDir = player.position.clone().sub(this.badBlood.mesh.position).normalize();
-    lookDir.y = 0;
+    // Position Bad Blood face-to-face with player without clipping into solid walls
+    const lookDir = player.position.clone().sub(this.badBlood.mesh.position).setY(0);
+    if (lookDir.lengthSq() <= 1e-6) lookDir.set(0, 0, 1);
+    else lookDir.normalize();
     this.badBlood.mesh.position.copy(player.position).addScaledVector(lookDir, -1.8);
+    this.environment?.resolveMovement?.(this.badBlood.mesh.position, 1.2);
     this.badBlood.mesh.rotation.y = Math.atan2(lookDir.x, lookDir.z);
 
     this.audioEngine.playYautjaRoar();
@@ -375,14 +377,17 @@ export class BadBloodManager {
     if (this.audioEngine.playSlash) this.audioEngine.playSlash();
     if (player) {
       player.takeDamage(65, false, this.badBlood, { attackKind: 'failed-duel', blockable: false, parryable: false });
-      const knock = player.position.clone().sub(this.badBlood.mesh.position).setY(0).normalize();
-      const env = this.environment ?? player.gameContext?.env;
-      if (env?.resolveKnockback) env.resolveKnockback(player.position, knock, 6.0, 0.75, player.getCollisionHeight?.() ?? 1.4);
-      else {
-        player.position.addScaledVector(knock, 6.0);
-        env?.resolveMovement?.(player.position, 0.75, player.getCollisionHeight?.() ?? 1.4);
+      const knock = player.position.clone().sub(this.badBlood.mesh.position).setY(0);
+      if (knock.lengthSq() > 1e-6) {
+        knock.normalize();
+        const env = this.environment ?? player.gameContext?.env;
+        if (env?.resolveKnockback) env.resolveKnockback(player.position, knock, 6.0, 0.75, player.getCollisionHeight?.() ?? 1.4);
+        else {
+          player.position.addScaledVector(knock, 6.0);
+          env?.resolveMovement?.(player.position, 0.75, player.getCollisionHeight?.() ?? 1.4);
+        }
+        if (player.mesh) player.mesh.position.copy(player.position);
       }
-      if (player.mesh) player.mesh.position.copy(player.position);
     }
     if (ui && ui.showAnnouncement) {
       ui.showAnnouncement('⚠️ DUEL D\'HONNEUR ROMPU : CONTRE-ATTAQUE DU BAD BLOOD (-65 PV) !');
