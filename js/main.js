@@ -4660,7 +4660,7 @@ class GameApp {
           if (glob && glob.mesh && glob.mesh.position.distanceTo(p.mesh.position) <= 2.2) {
             this.particles.emitSparks(glob.mesh.position, 8);
             if (this.audio && this.audio.playAcidGlobuleHiss) this.audio.playAcidGlobuleHiss();
-            this.renderer.scene.remove(glob.mesh);
+            disposeObject(glob.mesh, this.horde.sharedResources);
             this.horde.zeroGAcidGlobules.splice(g, 1);
             break;
           }
@@ -4926,7 +4926,7 @@ class GameApp {
           continue;
         }
 
-        const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 2.2, damage: p.damage, type: 'arrow' });
+        const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 2.2, damage: p.damage, type: 'plasma_arrow' });
         if (hits.length > 0) {
           this.audio.playArrowPinImpact();
           this.particles.emitSparks(p.mesh.position, 10);

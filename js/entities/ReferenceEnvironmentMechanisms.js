@@ -95,6 +95,7 @@ function preyCreatePowderFire(environment, position, timer, ownerFaction) {
 export class ReferenceEnvironmentMechanisms {
   _isReferenceXenomorph(horde, actor) {
     if (!actor) return false;
+    if (actor.type === 'neomorph' || actor.species === 'neomorph') return false;
     if (typeof horde?.isXenomorphActor === 'function') return horde.isXenomorphActor(actor);
     return !actor.isFauna && !['human', 'yautja', 'synthetic'].includes(actor.species);
   }
@@ -2063,15 +2064,14 @@ export class ReferenceEnvironmentMechanisms {
       const breachPos = airlock.pos.clone().add(new THREE.Vector3(0, 1.5, 0));
       const suctionRadius = 24.0;
 
-      // Suction on Xenomorphs
+      // Suction on Xenomorphs (wall-safe horizontal pull with zero-vector guard)
       if (horde && horde.aliens) {
         for (let i = horde.aliens.length - 1; i >= 0; i--) {
           const a = horde.aliens[i];
           if (!a || !a.mesh) continue;
           const dist = a.mesh.position.distanceTo(breachPos);
           if (dist <= suctionRadius) {
-            const pullDir = breachPos.clone().sub(a.mesh.position).normalize();
-            a.mesh.position.addScaledVector(pullDir, 18.0 * delta);
+            this._displaceReferenceActor(a, breachPos.clone().sub(a.mesh.position), 18.0 * delta);
 
             // Ejected into outer space void!
             if (dist <= 3.4 && a.mesh.position.z >= 65.0) {
@@ -2083,13 +2083,23 @@ export class ReferenceEnvironmentMechanisms {
         }
       }
 
-      // Suction on Player
+      // Suction on Player (wall-safe horizontal pull with zero-vector guard)
       if (player && player.position) {
         const pDist = player.position.distanceTo(breachPos);
         if (pDist <= 18.0) {
-          const pullDir = breachPos.clone().sub(player.position).normalize();
-          player.position.addScaledVector(pullDir, 6.0 * delta);
-          player.mesh.position.copy(player.position);
+          const pullDir = breachPos.clone().sub(player.position).setY(0);
+          if (pullDir.lengthSq() > 1e-6) {
+            pullDir.normalize();
+            const pRadius = player.radius ?? 0.75;
+            const pHeight = player.getCollisionHeight?.() ?? 1.4;
+            if (typeof this.resolveKnockback === 'function') {
+              this.resolveKnockback(player.position, pullDir, 6.0 * delta, pRadius, pHeight);
+            } else {
+              player.position.addScaledVector(pullDir, 6.0 * delta);
+              this.resolveMovement?.(player.position, pRadius, pHeight);
+            }
+            player.mesh?.position.copy(player.position);
+          }
         }
       }
 
@@ -2114,20 +2124,20 @@ export class ReferenceEnvironmentMechanisms {
           );
         }
 
-        // Damage aliens in 6m jet cone
+        // Damage aliens in 6m scalding steam cone (thermal steam cauterizes regeneration)
         if (horde && horde.aliens) {
           horde.aliens.forEach(a => {
             if (a && a.hp > 0 && a.mesh && a.mesh.position.distanceTo(c.pos) <= 6.0) {
+              if (a.regenActive) a.regenActive = false;
               a.hp -= 35 * delta;
               this.environmentCombatEffects.slow(a, 'steam-contact', .7, .25);
             }
           });
         }
 
-        // Damage player in 6m jet cone
+        // Scalding steam hurts player thermally (water steam is not corrosive Xenomorph acid)
         if (player && player.position && player.position.distanceTo(c.pos) <= 6.0) {
           player.takeDamage(16 * delta, false);
-          if (player.inflictVisorAcidBurn) player.inflictVisorAcidBurn();
         }
 
         if (c.steamTimer <= 0) {
@@ -8080,15 +8090,16 @@ export class ReferenceEnvironmentMechanisms {
           const blastRadius = 6.5;
           const blastDamage = 650;
 
-          // Damage Xenomorphs in radius
+          // Damage enemies in blast radius (thermal JP-4 jet fuel cauterizes regen & frontal shields)
           if (horde && horde.aliens) {
             horde.aliens.forEach(alien => {
-              if (alien && alien.mesh) {
+              if (alien && alien.mesh && alien.hp > 0) {
                 const d = alien.mesh.position.distanceTo(barrel.pos);
                 if (d <= blastRadius) {
                   const falloff = 1 - (d / blastRadius);
+                  this._cauterizeReferenceThermal(alien);
                   alien.hp -= blastDamage * (0.5 + 0.5 * falloff);
-                  if (particles && particles.emitAlienBloodSpurt) {
+                  if (particles && this._isReferenceXenomorph(horde, alien) && particles.emitAlienBloodSpurt) {
                     particles.emitAlienBloodSpurt(alien.mesh.position, 12);
                   }
                 }
@@ -8096,23 +8107,28 @@ export class ReferenceEnvironmentMechanisms {
             });
           }
 
-          // Damage synthetics if present
-          if (synthetics && Array.isArray(synthetics)) {
-            synthetics.forEach(syn => {
-              if (syn && syn.mesh) {
+          // Damage synthetics (supports real SyntheticsManager.androids as well as plain arrays)
+          const synList = Array.isArray(synthetics) ? synthetics : synthetics?.androids;
+          if (Array.isArray(synList)) {
+            for (let s = synList.length - 1; s >= 0; s--) {
+              const syn = synList[s];
+              if (syn && syn.mesh && syn.hp > 0) {
                 const d = syn.mesh.position.distanceTo(barrel.pos);
                 if (d <= blastRadius) {
                   syn.hp -= blastDamage * 0.8;
+                  if (syn.hp <= 0) {
+                    synthetics?.defeatSynthetic?.(syn, { cause: 'environment-jp4-barrel', killerFaction: 'neutral' });
+                  }
                 }
               }
-            });
+            }
           }
 
-          // Damage player if caught in blast
+          // Damage player thermally if caught in blast (isAcid = false: JP-4 fuel is fire, not acid)
           if (player && player.position) {
             const pDist = player.position.distanceTo(barrel.pos);
             if (pDist <= 5.5) {
-              player.takeDamage(120 * (1 - pDist / 5.5), 'JP-4 Fuel Barrel Blast');
+              player.takeDamage(120 * (1 - pDist / 5.5), false);
             }
           }
 
@@ -8148,10 +8164,11 @@ export class ReferenceEnvironmentMechanisms {
       zone.mesh.rotation.y += delta * 1.8;
       zone.mesh.material.opacity = Math.max(0, (zone.timer / 8.0) * 0.65);
 
-      // Periodic burning to horde
+      // Periodic burning to horde (thermal JP-4 fuel cauterizes regen & shields)
       if (horde && horde.aliens) {
         horde.aliens.forEach(alien => {
-          if (alien && alien.mesh && alien.mesh.position.distanceTo(zone.pos) <= zone.radius) {
+          if (alien && alien.mesh && alien.hp > 0 && alien.mesh.position.distanceTo(zone.pos) <= zone.radius) {
+            this._cauterizeReferenceThermal(alien);
             alien.hp -= 95 * delta;
             if (particles && particles.emitSparks && this.random() < 0.08) {
               particles.emitSparks(alien.mesh.position, 2);
@@ -8160,9 +8177,9 @@ export class ReferenceEnvironmentMechanisms {
         });
       }
 
-      // Burning to player if reckless
+      // Thermal burning to player if reckless (isAcid = false)
       if (player && player.position && player.position.distanceTo(zone.pos) <= zone.radius) {
-        player.takeDamage(15 * delta, 'JP-4 Residual Fire Puddle');
+        player.takeDamage(15 * delta, false);
       }
 
       if (zone.timer <= 0) {
@@ -11394,6 +11411,8 @@ export class ReferenceEnvironmentMechanisms {
       this.dannyBoyNetgun.isClaimed = true;
       if (audio && audio.playNetgunConstrictionSlice) audio.playNetgunConstrictionSlice();
 
+      player.traxNetCooldown = 0;
+      player.combiStickCooldown = 0;
       player.traxNetAmmo = Math.min(10, (player.traxNetAmmo || 0) + 4);
       player.combistickAmmo = Math.min(6, (player.combistickAmmo || 0) + 2);
       if (this.game) {
@@ -11585,7 +11604,8 @@ export class ReferenceEnvironmentMechanisms {
       this.cartelPenthouse.isLooted = true;
       if (audio && audio.playCartelMac10Burst) audio.playCartelMac10Burst();
 
-      player.m41aGrenadeCharges = Math.min(6, (player.m41aGrenadeCharges || 0) + 6);
+      player.m41aGrenadeCharges = Math.min(8, (player.m41aGrenadeCharges || 0) + 6);
+      player.flechetteCooldown = 0;
       player.guidedFlechetteAmmo = Math.min(12, (player.guidedFlechetteAmmo || 0) + 6);
       if (this.game) {
         this.game.score += 2000;
@@ -12194,8 +12214,9 @@ export class ReferenceEnvironmentMechanisms {
       this.cryptReliquaryVault.isOpened = true;
       if (audio && audio.playCryptReliquaryOpen) audio.playCryptReliquaryOpen();
 
-      player.plasmaEnergy = 100;
-      player.armor = Math.min(player.maxArmor || 600, player.armor + 300);
+      player.plasmaEnergy = player.maxPlasmaEnergy || 100;
+      player.armor = Math.min(player.maxArmor || 600, (player.armor || 0) + 300);
+      player.medicompCharges = Math.min(6, (player.medicompCharges || 0) + 2);
       player.medicompVials = (player.medicompVials || 0) + 2;
 
       if (ui && ui.showAnnouncement) {
@@ -13408,8 +13429,10 @@ export class ReferenceEnvironmentMechanisms {
         timer: 18.0
       };
 
-      // Scavenged ordnance & survival ammo
+      // Scavenged ordnance & survival ammo (write real Player fields + legacy compat)
+      player.m77GaussAmmo = Math.min(12, (player.m77GaussAmmo || 0) + 4);
       player.gaussSlugs = (player.gaussSlugs || 0) + 4;
+      player.plasmaEnergy = Math.min(player.maxPlasmaEnergy || 100, (player.plasmaEnergy || 0) + 40);
       player.plasmaCharges = Math.min(player.maxPlasmaCharges || 10, (player.plasmaCharges || 0) + 4);
       player.shield = Math.min(player.maxShield || 600, player.shield + 350);
       if (player.addScore) player.addScore(1500);
@@ -13494,6 +13517,7 @@ export class ReferenceEnvironmentMechanisms {
         thermal: true
       });
 
+      player.m41aGrenadeCharges = Math.min(8, (player.m41aGrenadeCharges || 0) + 6);
       player.grenades30mm = (player.grenades30mm || 0) + 6;
       if (player.addScore) player.addScore(2000);
 
@@ -13565,6 +13589,7 @@ export class ReferenceEnvironmentMechanisms {
       // Plunge player down safely into the river plunge pool
       player.position.set(-28, 0.5, -18.2);
       if (player.stamina !== undefined) player.stamina = player.maxStamina || 100;
+      if (player.visorAcidBurn !== undefined) player.visorAcidBurn = 0;
       if (player.acidBurnTimer !== undefined) player.acidBurnTimer = 0;
       if (player.addScore) player.addScore(1000);
 
@@ -13718,8 +13743,9 @@ export class ReferenceEnvironmentMechanisms {
         this.cuchilloAcousticDecoy.light.color.setHex(0x22c55e); // Disarmed green
       }
 
+      player.m41aGrenadeCharges = Math.min(8, (player.m41aGrenadeCharges || 0) + 4);
       player.grenades30mm = (player.grenades30mm || 0) + 4;
-      player.medicompCharges = Math.min(5, (player.medicompCharges || 0) + 3);
+      player.medicompCharges = Math.min(6, (player.medicompCharges || 0) + 3);
       if (player.addScore) player.addScore(1500);
 
       if (ui && ui.showAnnouncement) {
@@ -13859,6 +13885,7 @@ export class ReferenceEnvironmentMechanisms {
       this.isabelleSniperStash.isClaimed = true;
       if (audio && audio.playSniperRifleBoltCycle) audio.playSniperRifleBoltCycle();
 
+      player.m77GaussAmmo = Math.min(12, (player.m77GaussAmmo || 0) + 8);
       player.gaussSlugs = (player.gaussSlugs || 0) + 8;
       if (player.addScore) player.addScore(1500);
 
@@ -16718,6 +16745,8 @@ export class ReferenceEnvironmentMechanisms {
       if (audio && audio.playKatanaIaijutsuDraw) audio.playKatanaIaijutsuDraw();
 
       if (player.applyKenjiReflexes) player.applyKenjiReflexes(30.0);
+      player.smartDiscCooldown = 0;
+      player.shurikenCooldown = 0;
       player.smartDiscCharges = Math.min(8, (player.smartDiscCharges || 0) + 4);
       if (player.addScore) player.addScore(2500);
 
