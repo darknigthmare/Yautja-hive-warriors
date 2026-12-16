@@ -12,7 +12,7 @@ export const CROWD_VISUAL_POLICY = Object.freeze({
   minDistance: 34, maxDistance: 205,
   proximityRetentionDistance: 48,
   maxPerSpecies: 80, speciesCount: 4,
-  refreshSeconds: .4, visualFidelity1to1Verified: false
+  refreshSeconds: .4, cameraRefreshSeconds: .1, cameraTurnDegrees: 15, visualFidelity1to1Verified: false
 });
 
 const TYPES = Object.freeze({
@@ -39,6 +39,7 @@ export class BattleCrowdProjection {
     this.elapsed=0;this.disposed=false;this.refreshes=0;
     this.geometry=new THREE.CapsuleGeometry(.25,.82,2,5);
     this.meshes=new Map();this.materials=new Map();this.dummy=new THREE.Object3D();
+    this.cameraSnapshots=[];this.cameraDirection=new THREE.Vector3();
     this.frusta=[];this.frustumMatrix=new THREE.Matrix4();this.visibilitySphere=new THREE.Sphere(new THREE.Vector3(),3);
     this.colors=new Map();this.byRole={};this.byFront={};this.floorProbes=0;
     this.visibleCounts=Object.fromEntries(Object.keys(TYPES).map(id=>[id,0]));
@@ -59,10 +60,17 @@ export class BattleCrowdProjection {
   update(delta, players, {force=false,cameras=[]}={}) {
     if (this.disposed || !Number.isFinite(delta) || delta<0) return false;
     this.elapsed+=delta;
-    if(!force && this.elapsed<CROWD_VISUAL_POLICY.refreshSeconds) return false;
+    const activeCameras=(cameras??[]).filter(camera=>camera?.isCamera);
+    const cameraChanged=activeCameras.length!==this.cameraSnapshots.length || activeCameras.some((camera,i)=>{
+      const previous=this.cameraSnapshots[i];
+      camera.getWorldDirection(this.cameraDirection);
+      return !previous || previous.camera!==camera || previous.direction.dot(this.cameraDirection)<Math.cos(CROWD_VISUAL_POLICY.cameraTurnDegrees*Math.PI/180);
+    });
+    if(!force && this.elapsed<CROWD_VISUAL_POLICY.refreshSeconds && !(cameraChanged&&this.elapsed>=CROWD_VISUAL_POLICY.cameraRefreshSeconds)) return false;
+    this.cameraSnapshots=activeCameras.map(camera=>({camera,direction:camera.getWorldDirection(new THREE.Vector3())}));
     this.elapsed=0;this.refreshes++;
     this.frusta=[];
-    for(const camera of cameras??[]){
+    for(const camera of activeCameras){
       if(!camera?.isCamera)continue;
       camera.updateMatrixWorld();
       this.frustumMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
