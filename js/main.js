@@ -94,6 +94,7 @@ import { operationSceneOptions, createMissionSupportContext } from './engine/Mis
 import { traceSingleProjectileImpact } from './engine/SingleProjectileImpact.js';
 import { canAccessLegacyAir, canHitLegacyAirTarget } from './engine/LegacyAirstrikePolicy.js';
 import { hunterMusouProfile, musouCovers } from './data/hunterMusouProfiles.js';
+import { hunterMusouGain } from './data/HunterMusouCharge.js';
 import { humanWeaponCacheCount, emptyHumanWeaponAmmo, openHumanWeaponCache } from './engine/HumanWeaponCaches.js';
 import { MouseCamera } from './engine/MouseCamera.js';
 import { ASCENSION_WORLDS, ascensionWorld, ascensionLevel, ascensionToolGates, ritekitGates } from './data/AscensionWorlds.js';
@@ -4056,7 +4057,7 @@ class GameApp {
     const earnedHonor = Math.max(1, Math.round((event.honorValue ?? 100) * honorMult));
     this.forge.honorLedger?.earn({ ...reward, amount: earnedHonor, kind: 'combat', trophy: event.trophyName });
     if (this.player) {
-      const musouGain = Math.round(6 * (this.player.relicMusouGainMult ?? 1));
+      const musouGain = hunterMusouGain(true, this.player.relicMusouGainMult ?? 1);
       this.player.musouEnergy = Math.min(this.player.maxMusouEnergy, this.player.musouEnergy + musouGain);
     }
     this.ui.showCombo(this.comboHits);
@@ -4078,7 +4079,7 @@ class GameApp {
         this.sessionMaxCombo = Math.max(this.sessionMaxCombo ?? 0, this.comboHits);
         this.comboTimer = 2.5;
         this.score += 25;
-        const hitMusouGain = Math.round(2 * (this.player.relicMusouGainMult ?? 1));
+        const hitMusouGain = hunterMusouGain(false, this.player.relicMusouGainMult ?? 1);
         this.player.musouEnergy = Math.min(this.player.maxMusouEnergy, this.player.musouEnergy + hitMusouGain);
       }
 
