@@ -1,7 +1,7 @@
-/* Diegetic biome-crafted perimeters and non-square polygonal floors.
- * Replaces greybox boundary walls with natural embankments, canyon cliffs,
- * biomechanical hive ribs, temple masonry, urban facades, and armored bulkheads.
- * Every geometry & material is owned by EnvironmentManager for single disposal. */
+/* Diegetic biome-crafted perimeters and seamless sub-biome polygonal floors.
+ * Natural outdoor biomes replace prototype room walls with low mossy root-banks,
+ * dense multi-depth living treelines, coastal ocean vistas, and boulder groves
+ * while preserving watertight physical union colliders and single disposal. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { battlefieldUnionBoundary } from '../data/BattlefieldTopology.js';
@@ -21,52 +21,111 @@ function applyTriplanarUV(geometry, tile = 5) {
   return geometry;
 }
 
+function pointInAnyRect(x, z, rects) {
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i];
+    if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return true;
+  }
+  return false;
+}
+
 /**
- * Builds a non-square chamfered/organic polygonal floor mesh in local sector
- * coordinates (centered at [0,0] for placement at sector.center).
+ * Builds a subdivided, non-square polygonal floor mesh in local sector
+ * coordinates with radial vertex-color blending: the inner clearing carries
+ * its narrative sub-biome palette (coastal sand, mossy loam, muddy camp,
+ * wet riverbank, volcanic ash) and feathers softly at its rim into the
+ * surrounding continuous world terrain so no hard room outline appears.
  */
 export function buildPolygonalSectorFloorGeometry(sector) {
   const [cx, cz] = sector.center;
   const points = sector.footprint;
+  const tint = sector.narrative?.groundTint ?? [0.88, 0.88, 0.88];
+  const edgeFade = sector.narrative?.edgeFade ?? 0.84;
+
   if (!Array.isArray(points) || points.length < 3) {
     const width = sector.bounds.maxX - sector.bounds.minX;
     const depth = sector.bounds.maxZ - sector.bounds.minZ;
     const plane = new THREE.PlaneGeometry(width, depth, 12, 12);
     plane.rotateX(-Math.PI / 2);
     projectGroundUV(plane);
-    plane.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: plane.attributes.position.count * 3 }, () => 0.87), 3));
+    const count = plane.attributes.position.count;
+    const colors = new Float32Array(count * 3);
+    const hw = Math.max(1, width * 0.5), hd = Math.max(1, depth * 0.5);
+    for (let i = 0; i < count; i++) {
+      const x = plane.attributes.position.getX(i), z = plane.attributes.position.getZ(i);
+      const rim = Math.min(1, Math.max(Math.abs(x) / hw, Math.abs(z) / hd));
+      const blend = rim * rim;
+      const noise = Math.sin((x + cx) * 0.08 + (z + cz) * 0.07) * 0.035;
+      colors[i * 3] = THREE.MathUtils.lerp(tint[0] * 0.9, edgeFade, blend) + noise;
+      colors[i * 3 + 1] = THREE.MathUtils.lerp(tint[1] * 0.9, edgeFade, blend) + noise;
+      colors[i * 3 + 2] = THREE.MathUtils.lerp(tint[2] * 0.9, edgeFade, blend) + noise;
+    }
+    plane.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     return plane;
   }
-  const shape = new THREE.Shape();
-  // Plane rotates -PI/2 around X: (x, y) -> (x, 0, -y), so feed (px - cx, -(pz - cz))
-  points.forEach(([px, pz], idx) => {
-    const sx = px - cx;
-    const sy = -(pz - cz);
-    if (idx === 0) shape.moveTo(sx, sy);
-    else shape.lineTo(sx, sy);
-  });
-  shape.closePath();
-  const geometry = new THREE.ShapeGeometry(shape, 1);
-  geometry.rotateX(-Math.PI / 2);
-  projectGroundUV(geometry);
-  const count = geometry.attributes.position.count;
-  const colors = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const x = geometry.attributes.position.getX(i);
-    const z = geometry.attributes.position.getZ(i);
-    const shade = 0.84 + Math.sin(x * 0.08 + z * 0.07) * 0.04;
-    colors[i * 3] = shade;
-    colors[i * 3 + 1] = shade;
-    colors[i * 3 + 2] = shade;
+
+  // Subdivided radial fan (center + mid clearing ring + feathered outer boundary)
+  // keeps all vertices strictly on Y=0 with exact isotropic 5m ground UVs.
+  const n = points.length;
+  const localPts = points.map(([px, pz]) => [px - cx, pz - cz]);
+  const positions = [0, 0, 0];
+  const colors = [];
+  const indices = [];
+
+  const pushColor = (x, z, edgeWeight) => {
+    const ripple = Math.sin((x + cx) * 0.075 + (z + cz) * 0.065) * 0.035
+      + Math.cos((z + cz) * 0.11 - (x + cx) * 0.05) * 0.025;
+    const r = THREE.MathUtils.clamp(THREE.MathUtils.lerp(tint[0] * 0.9, edgeFade, edgeWeight) + ripple, 0.45, 1.35);
+    const g = THREE.MathUtils.clamp(THREE.MathUtils.lerp(tint[1] * 0.9, edgeFade, edgeWeight) + ripple, 0.45, 1.35);
+    const b = THREE.MathUtils.clamp(THREE.MathUtils.lerp(tint[2] * 0.9, edgeFade, edgeWeight) + ripple, 0.45, 1.35);
+    colors.push(r, g, b);
+  };
+
+  pushColor(0, 0, 0);
+  for (let i = 0; i < n; i++) {
+    const mx = localPts[i][0] * 0.62, mz = localPts[i][1] * 0.62;
+    positions.push(mx, 0, mz);
+    pushColor(mx, mz, 0.18);
   }
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  for (let i = 0; i < n; i++) {
+    const ox = localPts[i][0], oz = localPts[i][1];
+    positions.push(ox, 0, oz);
+    pushColor(ox, oz, 1.0);
+  }
+
+  // Winding order in XZ plane: ensure upward +Y normals regardless of polygon chirality
+  let signedArea = 0;
+  for (let i = 0; i < n; i++) {
+    const [x1, z1] = localPts[i];
+    const [x2, z2] = localPts[(i + 1) % n];
+    signedArea += x1 * z2 - x2 * z1;
+  }
+  const flip = signedArea > 0;
+  const pushTri = (a, b, c) => {
+    if (flip) indices.push(a, c, b);
+    else indices.push(a, b, c);
+  };
+
+  for (let i = 0; i < n; i++) {
+    const next = (i + 1) % n;
+    const midA = 1 + i, midB = 1 + next;
+    const outA = 1 + n + i, outB = 1 + n + next;
+    pushTri(0, midA, midB);
+    pushTri(midA, outA, outB);
+    pushTri(midA, outB, midB);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  projectGroundUV(geometry);
   geometry.computeVertexNormals();
   return geometry;
 }
 
 /**
- * Creates a tapered, non-box extruded trapezoidal/organic wall segment along X
- * of given length so no perimeter looks like a flat rectangular prototype slab.
+ * Creates a tapered, sculpted embankment/cliff/wall segment along X.
  */
 function buildSculptedWallSegment(length, height, bottomHalf, topHalf, crestWave = 0, segments = 4) {
   const segCount = Math.max(1, segments);
@@ -76,7 +135,7 @@ function buildSculptedWallSegment(length, height, bottomHalf, topHalf, crestWave
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
-    const tY = (y + height * 0.5) / height; // 0 at base, 1 at crest
+    const tY = (y + height * 0.5) / height;
     const widthScale = THREE.MathUtils.lerp(1, topHalf / Math.max(0.1, bottomHalf), tY);
     const wave = crestWave > 0 && tY > 0.35
       ? Math.sin(x * 0.19 + tY * 2.1) * crestWave * tY + Math.cos(x * 0.09) * crestWave * 0.45 * tY
@@ -109,8 +168,76 @@ function createInstancedBatch(env, name, geometry, material, entries, castShadow
 }
 
 /**
- * Replaces flat greybox walls with diegetic biome-matched perimeters + sculpted
- * non-square corner masses while preserving watertight physical union colliders.
+ * Builds a coastal ocean & surf shoreline vista strictly behind the rear
+ * non-exit beach edge of coastal insertion maps (e.g. Val Verde beach landing).
+ */
+function buildCoastalBeachShoreline(env, coastalEdge, outX, outZ, levelConfig) {
+  const isArctic = levelConfig?.weather === 'snow';
+  const alongX = coastalEdge.axis === 'z';
+  const length = Math.max(150, (coastalEdge.end - coastalEdge.start) + 96);
+  const middle = (coastalEdge.start + coastalEdge.end) * 0.5;
+  const oceanDepth = 170;
+  const surfDepth = 16;
+
+  const waterMat = env.material('coastal-ocean-water', {
+    color: isArctic ? 0x264b63 : 0x1a6875,
+    emissive: isArctic ? 0x0a1e2c : 0x092b33,
+    emissiveIntensity: 0.22,
+    roughness: 0.18,
+    metalness: 0.25,
+    surface: 'stone'
+  });
+  const surfMat = env.material('coastal-surf-foam', {
+    color: isArctic ? 0xbdd7e6 : 0xb8dfd8,
+    emissive: isArctic ? 0x2c485a : 0x2b6e6c,
+    emissiveIntensity: 0.18,
+    roughness: 0.42,
+    metalness: 0.06,
+    surface: 'soil'
+  });
+
+  const waterW = alongX ? length : oceanDepth;
+  const waterD = alongX ? oceanDepth : length;
+  const waterGeo = env.geometry('coastal-ocean-plane', () => {
+    const g = new THREE.PlaneGeometry(waterW, waterD, 4, 4);
+    g.rotateX(-Math.PI / 2);
+    return g;
+  });
+  const wx = (alongX ? middle : coastalEdge.at) + outX * (oceanDepth * 0.5 + 3.5);
+  const wz = (alongX ? coastalEdge.at : middle) + outZ * (oceanDepth * 0.5 + 3.5);
+  const ocean = env.mesh(waterGeo, waterMat, [wx, -0.02, wz]);
+  ocean.name = 'detail-coastal-ocean-shoreline';
+  ocean.castShadow = false;
+
+  const surfW = alongX ? length : surfDepth;
+  const surfD = alongX ? surfDepth : length;
+  const surfGeo = env.geometry('coastal-surf-strip', () => {
+    const g = new THREE.PlaneGeometry(surfW, surfD, 16, 2);
+    g.rotateX(-Math.PI / 2);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const wave = Math.sin((alongX ? x : z) * 0.12) * 1.4 + Math.cos((alongX ? x : z) * 0.29) * 0.55;
+      if (alongX) pos.setZ(i, z + wave);
+      else pos.setX(i, x + wave);
+    }
+    g.computeVertexNormals();
+    return g;
+  });
+  const sx = (alongX ? middle : coastalEdge.at) + outX * (surfDepth * 0.5 + 1.2);
+  const sz = (alongX ? coastalEdge.at : middle) + outZ * (surfDepth * 0.5 + 1.2);
+  const surf = env.mesh(surfGeo, surfMat, [sx, -0.008, sz]);
+  surf.name = 'detail-coastal-surf-foam';
+  surf.castShadow = false;
+}
+
+/**
+ * Replaces prototype box walls with seamless biome-matched perimeters:
+ * - Organic biomes (`jungle`, `forest`): low natural mossy embankments completely
+ *   screened by dense multi-depth living treelines & moss boulders (plus open
+ *   ocean coastline on coastal beach insertion maps) — zero visible dungeon walls!
+ * - Architectural & arid biomes: canyon cliffs, hive ribs, temple masonry,
+ *   urban facades, and armored bulkheads.
  */
 export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
   const layout = env.battlefieldLayout;
@@ -135,7 +262,9 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
     : isVolcanic ? 'obsidian-caldera-cliff'
     : 'monolithic-temple-retaining-wall';
 
-  const baseHeight = isOrganic ? 5.2 : isDesert ? 6.8 : isHive ? 7.8 : isUrban ? 2.4 : isStation ? 7.2 : 6.6;
+  // Organic biomes use low natural soil root-banks concealed behind dense living forest
+  // walls so clearings and forest trails NEVER look like walled rooms or tunnels.
+  const baseHeight = isOrganic ? 1.25 : isDesert ? 6.8 : isHive ? 7.8 : isUrban ? 2.4 : isStation ? 7.2 : 6.6;
   const wallPieces = [];
   const trimPieces = [];
   const propEntries = [];
@@ -147,6 +276,17 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
     ...layout.corridors.map(corridor => corridor.bounds)
   ];
   const edges = battlefieldUnionBoundary(rectangles);
+
+  // Determine the rear ocean direction for coastal insertion maps (opposite first trail exit)
+  let coastalDirX = 0, coastalDirZ = 0;
+  const insertionBounds = layout.sectors[0]?.bounds;
+  if (layout.coastalInsertion && layout.sectors.length >= 2) {
+    const s0 = layout.sectors[0].center, s1 = layout.sectors[1].center;
+    const dx = s1[0] - s0[0], dz = s1[1] - s0[1];
+    if (Math.abs(dx) >= Math.abs(dz)) coastalDirX = -Math.sign(dx || 1);
+    else coastalDirZ = -Math.sign(dz || 1);
+  }
+  let coastalShoreBuilt = false;
 
   for (let edgeIdx = 0; edgeIdx < edges.length; edgeIdx++) {
     const edge = edges[edgeIdx];
@@ -160,24 +300,45 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
     const colW = alongX ? length : 2;
     const colD = alongX ? 2 : length;
 
-    // Preserve exact physical containment collider along the union boundary
-    env.addBoxCollider(cx, cz, colW / 2, colD / 2, Math.max(6, baseHeight));
+    // Exact outward unit normal pointing into the non-playable exterior
+    let outX = 0, outZ = 0;
+    if (alongX) {
+      outZ = pointInAnyRect(cx, cz + 1.2, rectangles) ? -1 : 1;
+    } else {
+      outX = pointInAnyRect(cx + 1.2, cz, rectangles) ? -1 : 1;
+    }
 
-    // Build sculpted, non-box diegetic edge geometry
-    const bottomHalf = isOrganic ? 2.15 : isDesert ? 2.3 : isHive ? 1.85 : isTemple ? 1.95 : isUrban ? 0.9 : 1.15;
-    const topHalf = isOrganic ? 0.72 : isDesert ? 0.95 : isHive ? 1.25 : isTemple ? 1.05 : isUrban ? 0.65 : 0.95;
-    const crestWave = isOrganic ? 0.95 : isDesert ? 0.85 : isHive ? 0.55 : isVolcanic || isSnow ? 0.8 : 0;
-    const segs = Math.max(1, Math.min(8, Math.round(length / 22)));
+    // Preserve exact physical containment collider along the union boundary (Contract #5)
+    env.addBoxCollider(cx, cz, colW / 2, colD / 2, Math.max(6, isOrganic ? 6.5 : baseHeight));
 
-    const seg = buildSculptedWallSegment(length + 0.4, baseHeight, bottomHalf, topHalf, crestWave, segs);
+    const isCoastalEdge = Boolean(
+      layout.coastalInsertion && isOrganic && insertionBounds &&
+      ((coastalDirZ !== 0 && alongX && outZ === coastalDirZ && Math.abs(cz - (coastalDirZ > 0 ? insertionBounds.maxZ : insertionBounds.minZ)) < 4 && cx >= insertionBounds.minX - 6 && cx <= insertionBounds.maxX + 6) ||
+       (coastalDirX !== 0 && !alongX && outX === coastalDirX && Math.abs(cx - (coastalDirX > 0 ? insertionBounds.maxX : insertionBounds.minX)) < 4 && cz >= insertionBounds.minZ - 6 && cz <= insertionBounds.maxZ + 6))
+    );
+
+    if (isCoastalEdge && !coastalShoreBuilt && length >= 40) {
+      buildCoastalBeachShoreline(env, edge, outX, outZ, levelConfig);
+      coastalShoreBuilt = true;
+    }
+
+    // Sculpted biome edge geometry (coastal shoreline stays flat beach sand)
+    const segHeight = isCoastalEdge ? 0.24 : baseHeight;
+    const bottomHalf = isOrganic ? (isCoastalEdge ? 2.8 : 3.2) : isDesert ? 2.5 : isHive ? 1.85 : isTemple ? 1.95 : isUrban ? 0.9 : 1.15;
+    const topHalf = isOrganic ? (isCoastalEdge ? 1.8 : 0.58) : isDesert ? 0.95 : isHive ? 1.25 : isTemple ? 1.05 : isUrban ? 0.65 : 0.95;
+    const crestWave = isOrganic ? (isCoastalEdge ? 0.06 : 0.42) : isDesert ? 0.9 : isHive ? 0.55 : isVolcanic || isSnow ? 0.8 : 0;
+    const segs = Math.max(1, Math.min(8, Math.round(length / 20)));
+
+    const seg = buildSculptedWallSegment(length + 0.6, segHeight, bottomHalf, topHalf, crestWave, segs);
     if (!alongX) seg.rotateY(Math.PI / 2);
-    seg.translate(cx, baseHeight * 0.5 - 0.15, cz);
+    // Offset natural embankments slightly outward so the combat lane feels open and unboxed
+    const outwardShift = isOrganic ? 1.35 : 0;
+    seg.translate(cx + outX * outwardShift, segHeight * 0.5 - 0.16, cz + outZ * outwardShift);
     applyTriplanarUV(seg, 5);
     wallPieces.push(seg);
 
-    // Secondary stepped ledges / cornices / rails (architectural detail, never a flat slab)
     if (isDesert) {
-      const midLedge = buildSculptedWallSegment(length, baseHeight * 0.42, 2.75, 1.85, 0.35, segs);
+      const midLedge = buildSculptedWallSegment(length, baseHeight * 0.42, 2.95, 1.95, 0.4, segs);
       if (!alongX) midLedge.rotateY(Math.PI / 2);
       midLedge.translate(cx, baseHeight * 0.21, cz);
       applyTriplanarUV(midLedge, 5);
@@ -187,72 +348,90 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
       rail.translate(cx, baseHeight - 0.12, cz);
       trimPieces.push(rail.index ? rail.toNonIndexed() : rail);
     } else if (isUrban) {
-      // Parapet steel rail along street/rooftop barrier
       const rail = block.clone().scale(alongX ? length : 0.3, 0.18, alongX ? 0.3 : length);
       rail.translate(cx, baseHeight + 0.35, cz);
       trimPieces.push(rail.index ? rail.toNonIndexed() : rail);
     } else if (isVolcanic) {
-      // Glowing magma seam along caldera cliff base
       const seam = block.clone().scale(alongX ? length * 0.9 : 2.3, 0.22, alongX ? 2.3 : length * 0.9);
       seam.translate(cx, 0.25, cz);
       trimPieces.push(seam.index ? seam.toNonIndexed() : seam);
     }
 
-    // Place instanced diegetic perimeter features along the segment (strictly outside/on the wall line)
-    const step = isOrganic ? 26 : isUrban ? 18 : isDesert ? 16 : isHive ? 14 : 14;
-    const count = Math.floor(length / step);
+    // Place instanced diegetic perimeter features strictly on/outside the boundary line
+    const organicStep = layout.sectors.length >= 7 ? 19.5 : 16;
+    const step = isOrganic ? (isCoastalEdge ? 34 : organicStep) : isUrban ? 18 : isDesert ? 15 : isHive ? 14 : 14;
+    const count = Math.max(isOrganic && !isCoastalEdge && length >= 12 ? 1 : 0, Math.floor(length / step));
     for (let k = 0; k < count; k++) {
       const offset = -length * 0.5 + (k + 0.5) * (length / count);
-      const px = alongX ? cx + offset : cx;
-      const pz = alongX ? cz : cz + offset;
+      const jitterAlong = isOrganic ? Math.sin(edgeIdx * 5.7 + k * 2.9) * Math.min(3.4, step * 0.24) : 0;
+      const basePx = alongX ? cx + offset + jitterAlong : cx;
+      const basePz = alongX ? cz : cz + offset + jitterAlong;
       const yaw = alongX ? 0 : Math.PI / 2;
 
       if (isOrganic) {
-        // Living treeline + boulders crowning the embankment
-        const sc = 0.85 + ((edgeIdx * 7 + k * 3) % 5) * 0.12;
-        propEntries.push({ position: [px, 1.4, pz], scale: [sc, sc * 1.15, sc], yaw: (edgeIdx + k) * 1.37 });
-        if ((k + edgeIdx) % 2 === 0) {
+        // Inner living treeline framing the trail/clearing edge (pushed strictly outward!)
+        const seedHash = (edgeIdx * 13 + k * 7) % 11;
+        const innerPush = isCoastalEdge ? 2.2 : (2.2 + (seedHash % 3) * 0.9);
+        const sc = isCoastalEdge ? (0.95 + (seedHash % 3) * 0.14) : (1.18 + (seedHash % 5) * 0.14);
+        const leanX = isCoastalEdge ? outZ * -0.18 : Math.sin(edgeIdx + k * 2.1) * 0.06;
+        const leanZ = isCoastalEdge ? outX * 0.18 : Math.cos(edgeIdx * 1.7 + k) * 0.06;
+        propEntries.push({
+          position: [basePx + outX * innerPush, 0.15, basePz + outZ * innerPush],
+          scale: [sc, sc * (1.06 + (k % 3) * 0.14), sc],
+          rotation: [leanX, (edgeIdx * 1.1 + k * 1.73), leanZ]
+        });
+
+        // Second deeper forest wall row so trails & clearings dissolve into endless woods
+        if (!isCoastalEdge && (k + edgeIdx) % 4 === 0) {
+          const outerPush = 7.8 + (seedHash % 4) * 1.8;
+          const scOuter = 1.38 + (seedHash % 4) * 0.16;
+          propEntries.push({
+            position: [basePx + outX * outerPush, -0.05, basePz + outZ * outerPush],
+            scale: [scOuter, scOuter * 1.24, scOuter],
+            rotation: [-leanX * 0.7, (edgeIdx * 2.3 + k * 2.11), -leanZ * 0.7]
+          });
+        }
+
+        // Mossy boulders & coastal driftwood outcrops hugging the natural boundary
+        if ((k + edgeIdx) % 3 === 0) {
+          const rockPush = isCoastalEdge ? 1.8 : (1.25 + (seedHash % 3) * 0.55);
           secondaryPropEntries.push({
-            position: [px, 0.85, pz],
-            scale: [1.9 + (k % 3) * 0.45, 1.35 + (k % 2) * 0.4, 1.7 + (edgeIdx % 2) * 0.4],
-            rotation: [0.1, (k + edgeIdx) * 0.9, -0.08]
+            position: [basePx + outX * rockPush, isCoastalEdge ? 0.35 : 0.65, basePz + outZ * rockPush],
+            scale: [2.2 + (k % 3) * 0.55, (isCoastalEdge ? 0.68 : 1.18) + (k % 2) * 0.45, 2.0 + (edgeIdx % 2) * 0.5],
+            rotation: [0.12, (k + edgeIdx) * 0.9, -0.09]
           });
         }
       } else if (isDesert) {
-        // Eroded sandstone monoliths & scree rock formations
         const h = 4.5 + ((edgeIdx + k * 5) % 5) * 1.4;
-        propEntries.push({ position: [px, h * 0.5, pz], scale: [2.6, h, 2.4], yaw: (k + edgeIdx) * 0.65 });
+        propEntries.push({ position: [basePx + outX * 1.2, h * 0.5, basePz + outZ * 1.2], scale: [2.8, h, 2.6], yaw: (k + edgeIdx) * 0.65 });
       } else if (isHive) {
-        // Curving biomechanical resin ribs arching over the cavern rim
-        propEntries.push({ position: [px, 4.2, pz], scale: [1.3, 1.2 + (k % 3) * 0.16, 1.3], yaw });
+        propEntries.push({ position: [basePx, 4.2, basePz], scale: [1.3, 1.2 + (k % 3) * 0.16, 1.3], yaw });
         if (k % 2 === 0) {
-          secondaryPropEntries.push({ position: [px, 5.6, pz], scale: [0.42, 0.42, 0.42], yaw });
+          secondaryPropEntries.push({ position: [basePx, 5.6, basePz], scale: [0.42, 0.42, 0.42], yaw });
         }
       } else if (isUrban) {
-        // Recessed multi-story surrounding urban building blocks & glowing window bands
         const h = 11 + ((edgeIdx * 3 + k * 7) % 6) * 2.8;
-        propEntries.push({ position: [px, h * 0.5, pz], scale: [alongX ? 12 : 4.2, h, alongX ? 4.2 : 12], yaw: 0 });
+        propEntries.push({ position: [basePx, h * 0.5, basePz], scale: [alongX ? 12 : 4.2, h, alongX ? 4.2 : 12], yaw: 0 });
         secondaryPropEntries.push({
-          position: [px, h * 0.62, pz],
+          position: [basePx, h * 0.62, basePz],
           scale: [alongX ? 9.6 : 4.35, 0.65, alongX ? 4.35 : 9.6],
           yaw: 0
         });
       } else if (isStation) {
-        // Structural angled bulkhead rib gantries + glowing deck status strips
-        propEntries.push({ position: [px, baseHeight * 0.5, pz], scale: [alongX ? 1.1 : 2.9, baseHeight + 0.5, alongX ? 2.9 : 1.1], yaw: 0 });
-        secondaryPropEntries.push({ position: [px, 3.2, pz], scale: [alongX ? 5.2 : 2.25, 0.24, alongX ? 2.25 : 5.2], yaw: 0 });
+        propEntries.push({ position: [basePx, baseHeight * 0.5, basePz], scale: [alongX ? 1.1 : 2.9, baseHeight + 0.5, alongX ? 2.9 : 1.1], yaw: 0 });
+        secondaryPropEntries.push({ position: [basePx, 3.2, basePz], scale: [alongX ? 5.2 : 2.25, 0.24, alongX ? 2.25 : 5.2], yaw: 0 });
       } else {
-        // Temple / glacial / volcanic perimeter monolith pilasters
         const h = baseHeight + 1.4 + (k % 3) * 0.9;
-        propEntries.push({ position: [px, h * 0.5, pz], scale: [2.4, h, 2.4], yaw: isSnow || isVolcanic ? k * 0.7 : 0 });
+        propEntries.push({ position: [basePx, h * 0.5, basePz], scale: [2.4, h, 2.4], yaw: isSnow || isVolcanic ? k * 0.7 : 0 });
       }
     }
   }
 
-  // Sculpted non-square corner masses inside each sector's 4 outer corners
-  // (strictly clear of corridor axes & objectives, giving rooms authentic non-box silhouettes!)
+  // Non-square corner framing inside each non-insertion sector's 4 outer corners.
+  // Natural biomes use dense organic tree groves & mossy boulder clusters instead
+  // of straight diagonal wall slabs so clearings read as wild open terrain!
   for (const sector of layout.sectors) {
-    if (sector.id === 'insertion') continue; // Keep insertion reference landmarks 100% untouched
+    if (sector.id === 'insertion') continue;
     const cut = sector.cornerCut ?? 18;
     const { minX, maxX, minZ, maxZ } = sector.bounds;
     const [ox, oz] = sector.objective.position;
@@ -262,27 +441,48 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
       [maxX - cut * 0.36, maxZ - cut * 0.36, Math.PI * 0.25],
       [minX + cut * 0.36, maxZ - cut * 0.36, -Math.PI * 0.25]
     ];
-    for (const [kx, kz, rot] of corners) {
-      // Never intrude near the objective or corridor axis centerlines
+    for (let ci = 0; ci < corners.length; ci++) {
+      const [kx, kz, rot] = corners[ci];
       if (Math.hypot(kx - ox, kz - oz) < cut + 10) continue;
       if (Math.abs(kx - sector.center[0]) < 20 || Math.abs(kz - sector.center[1]) < 20) continue;
       const diagLen = cut * 1.12;
       const diagThick = Math.max(3.6, cut * 0.34);
-      const h = isUrban ? baseHeight + 3.2 : baseHeight + 0.8;
-      const cornerGeo = buildSculptedWallSegment(diagLen, h, diagThick * 0.55, diagThick * 0.32, crestWaveOf(isOrganic, isDesert, isHive, isVolcanic), 2);
-      cornerGeo.rotateY(rot);
-      cornerGeo.translate(kx, h * 0.5 - 0.1, kz);
-      applyTriplanarUV(cornerGeo, 5);
-      wallPieces.push(cornerGeo);
+      const h = isOrganic ? 6.5 : isUrban ? baseHeight + 3.2 : baseHeight + 0.8;
+
+      if (isOrganic) {
+        // Organic grove of layered broad trees + mossy boulders forming a rounded clearing edge
+        for (const t of [-0.85, 0.85]) {
+          const along = t * (diagLen * 0.36);
+          const tx = kx + Math.cos(rot) * along;
+          const tz = kz - Math.sin(rot) * along;
+          const sc = 1.15 + ((sector.index + ci + (t > 0 ? 1 : 0)) % 3) * 0.16;
+          propEntries.push({
+            position: [tx, 0, tz],
+            scale: [sc, sc * 1.2, sc],
+            rotation: [t * 0.04, (sector.index * 1.7 + ci * 0.9 + t), -t * 0.03]
+          });
+          secondaryPropEntries.push({
+            position: [tx, 0.78, tz],
+            scale: [2.5 + (ci % 2) * 0.5, 1.25 + (t > 0 ? 0.3 : 0), 2.3 + (ci % 2) * 0.45],
+            rotation: [0.08, rot + t * 0.6, -0.06]
+          });
+        }
+      } else {
+        const cornerGeo = buildSculptedWallSegment(diagLen, h, diagThick * 0.55, diagThick * 0.32, crestWaveOf(isOrganic, isDesert, isHive, isVolcanic), 2);
+        cornerGeo.rotateY(rot);
+        cornerGeo.translate(kx, h * 0.5 - 0.1, kz);
+        applyTriplanarUV(cornerGeo, 5);
+        wallPieces.push(cornerGeo);
+      }
       env.addBoxCollider(kx, kz, diagLen * 0.45, diagThick * 0.45, h, rot);
     }
   }
 
   const boundaryMaterial = env.material('battlefield-boundary', {
-    color: isSnow ? 0x8ea4b8 : isVolcanic ? 0x332422 : env.wallMat.color.getHex(),
-    roughness: isOrganic || isDesert || isTemple ? 0.95 : isUrban ? 0.72 : 0.62,
-    metalness: isOrganic || isDesert || isTemple ? 0.03 : isStation ? 0.48 : 0.22,
-    surface: isOrganic || isDesert || isTemple ? 'stone' : isHive ? 'chitin' : 'metal'
+    color: isSnow ? 0x8ea4b8 : isVolcanic ? 0x332422 : isOrganic ? new THREE.Color(levelConfig.floorColor ?? env.floorMat.color.getHex()).multiplyScalar(0.86).getHex() : env.wallMat.color.getHex(),
+    roughness: isOrganic || isDesert || isTemple ? 0.96 : isUrban ? 0.72 : 0.62,
+    metalness: isOrganic || isDesert || isTemple ? 0.02 : isStation ? 0.48 : 0.22,
+    surface: isOrganic ? 'soil' : isDesert || isTemple ? 'stone' : isHive ? 'chitin' : 'metal'
   });
 
   if (wallPieces.length) {
@@ -291,6 +491,7 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
     const wallMesh = env.mesh(wallGeo, boundaryMaterial);
     wallMesh.name = 'battlefield-walls';
     wallMesh.userData.diegeticStyle = diegeticStyle;
+    wallMesh.userData.seamlessOrganicPerimeter = isOrganic;
   }
 
   if (trimPieces.length) {
@@ -304,22 +505,30 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
     trimMesh.castShadow = false;
   }
 
-  // Emit diegetic biome perimeter instanced dressings (dedicated low-poly silhouettes
-  // so 4–9 sector maps stay well inside the 500k visible / 1.2M resident triangle budget)
+  // Emit diegetic biome perimeter instanced dressings (kept low-poly so even
+  // lush 9-sector forests stay comfortably inside 500k visible / 1.2M resident tris).
   if (isOrganic && propEntries.length) {
     const trunkGeo = env.geometry('perimeter-trunk', () => {
-      const g = new THREE.CylinderGeometry(0.42, 0.88, 9.2, 5, 1, true);
-      g.translate(0, 4.4, 0);
+      const g = new THREE.CylinderGeometry(0.4, 0.98, 10.8, 4, 1, true);
+      g.translate(0, 5.2, 0);
       return g;
     });
     const canopyGeo = env.geometry('perimeter-canopy', () => {
-      const g = new THREE.IcosahedronGeometry(3.8, 0);
+      const g = new THREE.IcosahedronGeometry(5.1, 0);
       const pos = g.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-        const ripple = 0.9 + 0.14 * Math.sin(vx * 1.4 + vz * 1.1);
-        pos.setXYZ(i, vx * ripple * 1.16, vy * ripple * 0.78 + 8.4, vz * ripple * 1.16);
+        const ripple = 0.88 + 0.16 * Math.sin(vx * 1.25 + vz * 1.1);
+        const y = vy * ripple * 0.76 + 9.2;
+        pos.setXYZ(i, vx * ripple * 1.26, y, vz * ripple * 1.26);
+        const yNorm = THREE.MathUtils.clamp((y - 5.5) / 7.5, 0, 1);
+        const shade = 0.72 + yNorm * 0.28;
+        colors[i * 3] = shade * 0.88;
+        colors[i * 3 + 1] = shade;
+        colors[i * 3 + 2] = shade * 0.78;
       }
+      g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       g.computeVertexNormals();
       return g;
     });
@@ -362,5 +571,5 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
 }
 
 function crestWaveOf(isOrganic, isDesert, isHive, isVolcanic) {
-  return isOrganic ? 0.75 : isDesert ? 0.65 : isHive ? 0.45 : isVolcanic ? 0.65 : 0;
+  return isOrganic ? 0.55 : isDesert ? 0.65 : isHive ? 0.45 : isVolcanic ? 0.65 : 0;
 }

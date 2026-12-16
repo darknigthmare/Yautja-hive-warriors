@@ -256,7 +256,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.trimMat = this.material('trim', { color: this.organic || isArid ? 0x9b8c74 : accent, emissive: accent, emissiveIntensity: this.organic || isArid ? 0.18 : 0.5, roughness: this.organic || isArid ? 0.72 : 0.35, metalness: isArid ? 0.12 : 0.45 });
     this.darkMat = this.material('dark', { color: isArid ? 0x3b2d22 : 0x182228, roughness: isArid ? 0.92 : 0.8, metalness: isArid ? 0.06 : 0.35 });
     this.pathMat = this.material('path', { color: this.organic ? 0x50594b : isArid ? 0x86674a : levelConfig.wallColor, roughness: this.organic || isArid ? 0.96 : 0.85, metalness: this.organic || isArid ? 0 : 0.1, vertexColors: this.organic, repeat: [1, 1] });
-    this.landingMat = this.material('landing-metal', { color: this.organic ? 0x5b6660 : levelConfig.wallColor, roughness: 0.64, metalness: 0.55, surface: 'metal', repeat: [1, 1] });
+    this.landingMat = this.material('landing-metal', { color: this.organic ? 0x5c6154 : levelConfig.wallColor, roughness: this.organic ? 0.82 : 0.64, metalness: this.organic ? 0.24 : 0.55, surface: 'metal', repeat: [1, 1] });
 
     this.buildGround();
     this.buildRoutes();
@@ -324,6 +324,31 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       firstDetails.add(child);
     }
     this.root.add(firstDetails); this.sectorVisuals.set('insertion', firstDetails);
+    // Coastal insertion maps (e.g. Val Verde beach landing) tint the rear half
+    // of the tessellated Y0 ground smoothly from warm coastal sand into jungle earth.
+    if (this.battlefieldLayout.coastalInsertion && this.battlefieldLayout.sectors.length >= 2) {
+      const groundMesh = this.root.getObjectByName('detail-tessellated-ground');
+      const posAttr = groundMesh?.geometry?.attributes?.position;
+      const colAttr = groundMesh?.geometry?.attributes?.color;
+      if (posAttr && colAttr) {
+        const s0 = this.battlefieldLayout.sectors[0].center, s1 = this.battlefieldLayout.sectors[1].center;
+        const dx = s1[0] - s0[0], dz = s1[1] - s0[1];
+        const coastX = Math.abs(dx) >= Math.abs(dz) ? -Math.sign(dx || 1) : 0;
+        const coastZ = Math.abs(dx) >= Math.abs(dz) ? 0 : -Math.sign(dz || 1);
+        const half = Math.max(1, this.halfSize);
+        for (let i = 0; i < posAttr.count; i++) {
+          const x = posAttr.getX(i), z = posAttr.getZ(i);
+          const towardShore = (x * coastX + z * coastZ) / half; // -1 inland .. +1 beach edge
+          const sandMix = THREE.MathUtils.smoothstep(towardShore + Math.sin((x + z) * 0.08) * 0.14, -0.25, 0.72);
+          const base = colAttr.getX(i);
+          const r = THREE.MathUtils.lerp(base * 0.94, base * 1.32, sandMix);
+          const g = THREE.MathUtils.lerp(base * 0.98, base * 1.21, sandMix);
+          const b = THREE.MathUtils.lerp(base * 0.86, base * 0.92, sandMix);
+          colAttr.setXYZ(i, r, g, b);
+        }
+        colAttr.needsUpdate = true;
+      }
+    }
     for (const sector of this.battlefieldLayout.sectors) {
       if (sector.id !== 'insertion') {
         const roomFloor = this.geometry(`battlefield-room-${sector.id}-${sector.index}`, () => buildPolygonalSectorFloorGeometry(sector));
@@ -359,8 +384,22 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
             plane.translate(along === 0 ? (start + end) / 2 : 0, 0, along === 1 ? (start + end) / 2 : 0); pieces.push(plane);
           }
           geometry = mergeGeometries(pieces, false); pieces.forEach(piece => piece.dispose()); geometry.userData.bridgeGap = bridge.id;
-        } else { geometry = new THREE.PlaneGeometry(width, depth); geometry.rotateX(-Math.PI / 2); }
-        projectGroundUV(geometry); geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: geometry.attributes.position.count * 3 }, () => 1), 3)); return geometry;
+          projectGroundUV(geometry);
+          geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: geometry.attributes.position.count * 3 }, () => 1), 3));
+        } else if (this.organic) {
+          // Organic worn forest trail blends its irregular edges into the terrain
+          // instead of stamping a stark rectangular hallway plank across the jungle.
+          const trailWidth = corridor.axis === 'x' ? depth : width;
+          const trailLength = corridor.axis === 'x' ? width : depth;
+          geometry = wornTrailGeometry(trailWidth, trailLength, this.trailEdgeColor());
+          if (corridor.axis === 'x') geometry.rotateY(Math.PI / 2);
+          projectGroundUV(geometry);
+        } else {
+          geometry = new THREE.PlaneGeometry(width, depth); geometry.rotateX(-Math.PI / 2);
+          projectGroundUV(geometry);
+          geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: geometry.attributes.position.count * 3 }, () => 1), 3));
+        }
+        return geometry;
       });
       const floor = this.mesh(geometry, this.pathMat, [corridor.center[0], 0.012, corridor.center[1]]);
       floor.name = corridor.id; floor.castShadow = false;
@@ -370,29 +409,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.buildBattlefieldHorizonLandscape(levelConfig);
     const sealMat = this.material('battlefield-seal', { color: 0xf58b57, emissive: 0xc34918, emissiveIntensity: 0.75, roughness: 0.4, metalness: 0.25, transparent: true, opacity: 0.72, depthWrite: false, surface: 'metal' });
     for (const gate of this.battlefieldLayout.gates) {
-      const doorHalf = this.battlefieldLayout.corridorWidth / 2;
-      const frame = new THREE.Group(); frame.name = gate.id; frame.position.set(gate.center[0], 0, gate.center[1]);
-      if (gate.axis === 'x') frame.rotation.y = Math.PI / 2;
-      for (const side of [-1, 1]) {
-        this.box(this.wallMat, [side * (doorHalf + 1), 6, 0], [2, 12, 3], frame);
-        this.box(this.trimMat, [side * (doorHalf + 1), 6.4, -1.56], [0.35, 8.8, 0.12], frame);
-      }
-      this.box(this.wallMat, [0, 12, 0], [doorHalf * 2 + 4, 1.4, 3], frame);
-      const panel = new THREE.Group(); panel.name = `${gate.id}-seal`; frame.add(panel);
-      this.box(sealMat, [0, 5.65, 0], [doorHalf * 2, 11.3, 0.35], panel);
-      for (let bar = -3; bar <= 3; bar++) this.box(this.trimMat, [bar * 2.4, 5.65, -0.23], [0.06, 10.8, 0.05], panel);
-      // A gate keeps its moving seal separate while sharing three material
-      // submissions for posts, frame trim and seal ribs instead of 13 draws.
-      for (const [parent, material, suffix] of [[frame, this.wallMat, 'frame'], [frame, this.trimMat, 'trim'], [panel, this.trimMat, 'ribs']]) {
-        const sources = parent.children.filter(child => child.isMesh && child.material === material);
-        const pieces = sources.map(child => { child.updateMatrix(); return child.geometry.clone().applyMatrix4(child.matrix); });
-        const geometry = this.geometry(`${gate.id}-${suffix}`, () => mergeGeometries(pieces, false));
-        pieces.forEach(piece => piece.dispose()); sources.forEach(child => child.removeFromParent());
-        const mesh = this.mesh(geometry, material, [0, 0, 0], [1, 1, 1], parent); mesh.name = `${gate.id}-${suffix}`;
-      }
-      // Gate barriers remain effective during jumps and skimmer movement.
-      const collider = { x: gate.center[0], z: gate.center[1], halfWidth: gate.axis === 'x' ? 1 : doorHalf, halfDepth: gate.axis === 'z' ? 1 : doorHalf, height: Infinity, rotation: 0, gateId: gate.id };
-      this.colliders.push(collider); this.root.add(frame); this.gateVisuals.set(gate.id, { frame, panel, collider });
+      this.buildDiegeticGate(gate, this.battlefieldLayout.corridorWidth / 2, sealMat);
     }
     for (const spec of this.battlefieldLayout.tacticalBridges) this.tacticalBridges.set(spec.id, new TacticalBridge(this, spec));
     this.setActiveSector(this.battlefieldLayout.entrySectorId);
@@ -413,8 +430,9 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       mesh.name = `battlefield-${sector.id}-${name}`; mesh.castShadow = shadows; mesh.receiveShadow = true; parent.add(mesh); return mesh;
     };
     if (this.organic) {
-      for (let index = 0; index < 14; index++) {
-        const angle = index / 14 * Math.PI * 2 + sector.index * 0.41, radius = 42 + (index % 3) * 5;
+      const innerTrees = this.type === 'jungle' ? 10 : 14;
+      for (let index = 0; index < innerTrees; index++) {
+        const angle = index / innerTrees * Math.PI * 2 + sector.index * 0.41, radius = 42 + (index % 3) * 5;
         const x = cx + Math.cos(angle) * radius, z = cz + Math.sin(angle) * radius;
         if (Math.abs(x - cx) < 12 || Math.abs(z - cz) < 12) continue;
         const scale = 0.8 + (index % 4) * 0.09;
@@ -424,7 +442,8 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       addBatch('tree-trunks', this.geometries.get('tree-wood-sculpt'), this.materials.get('bark'), entries);
       addBatch('canopies', this.geometries.get('canopy-sculpt'), this.materials.get('leaf'), entries);
       const ferns = [];
-      for (let index = 0; index < 45; index++) {
+      const fernCount = this.type === 'jungle' ? 24 : 45;
+      for (let index = 0; index < fernCount; index++) {
         const angle = index * 2.399963, radius = 34 + index % 5 * 4;
         const x = cx + Math.cos(angle) * radius, z = cz + Math.sin(angle) * radius;
         if (Math.abs(x - cx) < 11 || Math.abs(z - cz) < 11) continue;
@@ -438,6 +457,26 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
         rocks.push({ position: [cx + x, 1.4, cz + z], scale: [2.3, 1.8, 2.4], yaw: sector.index }); this.addCollider(cx + x, cz + z, 2.3, 3.5);
       }
       addBatch('weathered-cover', this.geometries.get('rock-hd'), this.materials.get('rock'), rocks);
+      if (sector.narrative?.waterBed) {
+        const streamMat = this.material('river-ford-water', {
+          color: 0x2a6972, emissive: 0x0c2c33, emissiveIntensity: 0.22,
+          roughness: 0.16, metalness: 0.28, transparent: true, opacity: 0.72, depthWrite: false, surface: 'stone'
+        });
+        const streamGeo = this.geometry(`river-ford-${sector.id}`, () => {
+          const g = new THREE.PlaneGeometry(Math.min(hw * 1.45, 76), 14, 10, 2);
+          g.rotateX(-Math.PI / 2);
+          const pos = g.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i), z = pos.getZ(i);
+            pos.setZ(i, z + Math.sin(x * 0.12) * 2.6);
+          }
+          g.computeVertexNormals();
+          return g;
+        });
+        const ford = this.mesh(streamGeo, streamMat, [cx, 0.016, cz], [1, 1, 1], parent);
+        ford.name = `battlefield-${sector.id}-river-ford`;
+        ford.castShadow = false;
+      }
     } else {
       const blocks = [], accents = [];
       for (const [x, z] of [[-35, -35], [35, -35], [-35, 35], [35, 35]]) {
@@ -475,6 +514,153 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     }
   }
 
+  /**
+   * Builds a biome-diegetic tactical barricade gate (felled jungle timber
+   * roadblock, desert rockslide, hive resin membrane, carved obsidian monolith,
+   * urban steel roadblock, or pressurized station bulkhead) with <= 3 draws.
+   */
+  buildDiegeticGate(gate, doorHalf, sealMat) {
+    const frame = new THREE.Group();
+    frame.name = gate.id;
+    frame.position.set(gate.center[0], 0, gate.center[1]);
+    if (gate.axis === 'x') frame.rotation.y = Math.PI / 2;
+    const panel = new THREE.Group();
+    panel.name = `${gate.id}-seal`;
+    frame.add(panel);
+
+    const mergeByMaterial = (parent, material, suffix) => {
+      const sources = parent.children.filter(child => child.isMesh && child.material === material);
+      if (!sources.length) return;
+      const pieces = sources.map(child => {
+        child.updateMatrix();
+        const g = child.geometry.index ? child.geometry.toNonIndexed() : child.geometry.clone();
+        if (g.attributes.color) g.deleteAttribute('color');
+        g.applyMatrix4(child.matrix);
+        return g;
+      });
+      const geometry = this.geometry(`${gate.id}-${suffix}`, () => mergeGeometries(pieces, false));
+      pieces.forEach(piece => piece.dispose());
+      sources.forEach(child => child.removeFromParent());
+      const mesh = this.mesh(geometry, material, [0, 0, 0], [1, 1, 1], parent);
+      mesh.name = `${gate.id}-${suffix}`;
+    };
+
+    const cylGeo = this.geometry('gate-log-cyl', () => new THREE.CylinderGeometry(0.5, 0.56, 1, 8));
+    const rockGeo = this.geometry('gate-rock-chunk', () => new THREE.OctahedronGeometry(1, 1));
+    let gateStyle = 'pressurized-airlock-bulkhead';
+
+    if (this.organic) {
+      // Natural jungle / forest trail choke: gnarled flanking root-trunks + felled
+      // timber logs & lashed guerrilla wooden cheval-de-frise (ZERO sci-fi doors!).
+      gateStyle = 'felled-timber-barricade';
+      const barkMat = this.materials.get('bark') ?? this.material('gate-timber-bark', { color: 0x6c5b46, roughness: 0.95, surface: 'bark' });
+      const flareMat = this.material('gate-jungle-flare', { color: 0xd99b4e, emissive: 0x9c5518, emissiveIntensity: 0.42, roughness: 0.55, surface: 'wood' });
+      for (const side of [-1, 1]) {
+        const post = this.mesh(cylGeo, barkMat, [side * (doorHalf + 0.9), 2.8, 0], [1.6, 5.8, 1.6], frame);
+        post.rotation.z = side * -0.07;
+        const root = this.mesh(rockGeo, barkMat, [side * (doorHalf + 0.6), 0.75, 0.4], [1.45, 0.95, 1.4], frame);
+        root.rotation.y = side * 0.6;
+        this.box(flareMat, [side * (doorHalf + 0.4), 3.6, -0.9], [0.24, 0.42, 0.24], frame);
+      }
+      // Stacked felled ancient trunks + slanted sharpened timber stakes across the path
+      for (const [y, z, tilt, rad] of [[0.78, 0, 0.04, 1.45], [1.85, 0.35, -0.05, 1.2], [2.75, -0.25, 0.03, 1.05]]) {
+        const log = this.mesh(cylGeo, barkMat, [0, y, z], [rad, doorHalf * 2.08, rad], panel);
+        log.rotation.z = Math.PI / 2 + tilt;
+      }
+      for (let stake = -3; stake <= 3; stake++) {
+        const p = this.mesh(cylGeo, barkMat, [stake * (doorHalf * 0.27), 1.65, stake % 2 ? -0.45 : 0.45], [0.28, 3.8, 0.28], panel);
+        p.rotation.x = stake % 2 ? 0.42 : -0.42;
+        p.rotation.z = (stake % 3 - 1) * 0.14;
+      }
+      this.box(flareMat, [0, 2.9, -0.65], [doorHalf * 1.4, 0.14, 0.14], panel);
+      mergeByMaterial(frame, barkMat, 'frame');
+      mergeByMaterial(frame, flareMat, 'trim');
+      mergeByMaterial(panel, barkMat, 'seal');
+      mergeByMaterial(panel, flareMat, 'ribs');
+    } else if (this.type === 'desert') {
+      gateStyle = 'canyon-rockslide-barricade';
+      for (const side of [-1, 1]) {
+        const spire = this.mesh(cylGeo, this.wallMat, [side * (doorHalf + 1.1), 3.3, 0], [2.1, 6.6, 2.2], frame);
+        spire.rotation.z = side * -0.05;
+        this.box(this.trimMat, [side * (doorHalf + 0.4), 3.6, -1.15], [0.28, 1.8, 0.14], frame);
+      }
+      for (let i = -3; i <= 3; i++) {
+        const rock = this.mesh(rockGeo, this.wallMat, [i * (doorHalf * 0.27), 1.3 + (Math.abs(i) % 2) * 0.7, (i % 2) * 0.35], [2.1, 1.65 + (i % 2) * 0.45, 1.85], panel);
+        rock.rotation.set(i * 0.3, i * 0.8, 0.1);
+      }
+      this.box(this.trimMat, [0, 2.6, -0.8], [doorHalf * 1.75, 0.22, 0.22], panel);
+      mergeByMaterial(frame, this.wallMat, 'frame');
+      mergeByMaterial(frame, this.trimMat, 'trim');
+      mergeByMaterial(panel, this.wallMat, 'seal');
+      mergeByMaterial(panel, this.trimMat, 'ribs');
+    } else if (this.type === 'hive') {
+      gateStyle = 'chitin-resin-membrane';
+      const hiveMembraneMat = this.material('battlefield-hive-membrane', {
+        color: 0x5d4473, emissive: 0x3b2452, emissiveIntensity: 0.65,
+        roughness: 0.35, metalness: 0.18, transparent: true, opacity: 0.78, depthWrite: false, surface: 'chitin'
+      });
+      for (const side of [-1, 1]) {
+        const col = this.mesh(cylGeo, this.wallMat, [side * (doorHalf + 0.9), 4.6, 0], [1.9, 9.2, 2.1], frame);
+        col.rotation.z = side * 0.08;
+        this.box(this.trimMat, [side * (doorHalf + 0.4), 4.8, -1.05], [0.25, 6.8, 0.14], frame);
+      }
+      this.box(this.wallMat, [0, 9.4, 0], [doorHalf * 2 + 2.8, 1.3, 2.4], frame);
+      this.box(hiveMembraneMat, [0, 4.5, 0], [doorHalf * 2, 9.0, 0.35], panel);
+      for (let rib = -3; rib <= 3; rib++) {
+        const strand = this.mesh(cylGeo, this.trimMat, [rib * 2.2, 4.5, -0.22], [0.16, 9.0, 0.16], panel);
+        strand.rotation.z = (rib % 2 ? 1 : -1) * 0.26;
+      }
+      mergeByMaterial(frame, this.wallMat, 'frame');
+      mergeByMaterial(frame, this.trimMat, 'trim');
+      mergeByMaterial(panel, this.trimMat, 'ribs');
+    } else if (this.type === 'temple') {
+      gateStyle = 'obsidian-glyph-monolith';
+      for (const side of [-1, 1]) {
+        this.box(this.wallMat, [side * (doorHalf + 1.1), 4.8, 0], [2.4, 9.6, 3.2], frame);
+        this.box(this.trimMat, [side * (doorHalf + 1.1), 4.8, -1.65], [0.32, 7.6, 0.12], frame);
+      }
+      this.box(this.wallMat, [0, 9.9, 0], [doorHalf * 2 + 4.8, 1.5, 3.4], frame);
+      this.box(this.wallMat, [0, 4.4, 0], [doorHalf * 2, 8.8, 0.72], panel);
+      for (let glyph = -3; glyph <= 3; glyph++) {
+        this.box(this.trimMat, [glyph * 2.3, 4.4, -0.4], [0.16, 6.8, 0.08], panel);
+      }
+      mergeByMaterial(frame, this.wallMat, 'frame');
+      mergeByMaterial(frame, this.trimMat, 'trim');
+      mergeByMaterial(panel, this.trimMat, 'ribs');
+    } else if (this.type === 'city' || this.type === 'rooftop') {
+      gateStyle = 'tactical-roadblock-barricade';
+      for (const side of [-1, 1]) {
+        this.box(this.wallMat, [side * (doorHalf + 0.9), 2.3, 0], [1.6, 4.6, 2.2], frame);
+        this.box(this.trimMat, [side * (doorHalf + 0.9), 3.9, -1.15], [0.65, 0.32, 0.14], frame);
+      }
+      this.box(this.wallMat, [0, 1.75, 0], [doorHalf * 2, 3.5, 0.65], panel);
+      for (let bar = -3; bar <= 3; bar++) {
+        this.box(this.trimMat, [bar * 2.5, 2.75, -0.38], [1.1, 0.28, 0.08], panel);
+      }
+      mergeByMaterial(frame, this.wallMat, 'frame');
+      mergeByMaterial(frame, this.trimMat, 'trim');
+      mergeByMaterial(panel, this.trimMat, 'ribs');
+    } else {
+      for (const side of [-1, 1]) {
+        this.box(this.wallMat, [side * (doorHalf + 1), 6, 0], [2, 12, 3], frame);
+        this.box(this.trimMat, [side * (doorHalf + 1), 6.4, -1.56], [0.35, 8.8, 0.12], frame);
+      }
+      this.box(this.wallMat, [0, 12, 0], [doorHalf * 2 + 4, 1.4, 3], frame);
+      this.box(sealMat, [0, 5.65, 0], [doorHalf * 2, 11.3, 0.35], panel);
+      for (let bar = -3; bar <= 3; bar++) this.box(this.trimMat, [bar * 2.4, 5.65, -0.23], [0.06, 10.8, 0.05], panel);
+      mergeByMaterial(frame, this.wallMat, 'frame');
+      mergeByMaterial(frame, this.trimMat, 'trim');
+      mergeByMaterial(panel, this.trimMat, 'ribs');
+    }
+
+    frame.userData.gateStyle = gateStyle;
+    // Gate barriers remain effective during jumps and skimmer movement.
+    const collider = { x: gate.center[0], z: gate.center[1], halfWidth: gate.axis === 'x' ? 1 : doorHalf, halfDepth: gate.axis === 'z' ? 1 : doorHalf, height: Infinity, rotation: 0, gateId: gate.id };
+    this.colliders.push(collider);
+    this.root.add(frame);
+    this.gateVisuals.set(gate.id, { frame, panel, collider });
+  }
+
   buildBattlefieldWalls(levelConfig = {}) {
     return buildDiegeticBattlefieldWalls(this, levelConfig);
   }
@@ -508,7 +694,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     const isStation = this.type === 'station';
 
     const baseFloorHex = levelConfig.floorColor ?? this.floorMat?.color?.getHex?.() ?? 0x26322b;
-    const skirtColor = new THREE.Color(baseFloorHex).multiplyScalar(isSnow ? 1.05 : isVolcanic ? 0.65 : 0.78);
+    const skirtColor = new THREE.Color(baseFloorHex).multiplyScalar(isSnow ? 1.05 : isVolcanic ? 0.65 : this.organic ? 0.88 : 0.8);
     const skirtMat = this.material('battlefield-outer-skirt', {
       color: skirtColor.getHex(),
       roughness: isUrban || isStation ? 0.68 : 0.96,
@@ -521,24 +707,45 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     const centerX = (minX + maxX) * 0.5, centerZ = (minZ + maxZ) * 0.5;
     const apron = 240;
     const skirtPieces = [];
-    const pushApron = (w, d, cx, cz, y = -0.06) => {
+    const pushApron = (w, d, cx, cz, y = -0.05) => {
+      if (w <= 0.5 || d <= 0.5) return;
       const plane = new THREE.PlaneGeometry(w, d, 2, 2);
       plane.rotateX(-Math.PI / 2);
       plane.translate(cx, y, cz);
-      projectGroundUV(plane, 10);
+      projectGroundUV(plane, 5);
       skirtPieces.push(plane);
     };
-    // 4 non-overlapping aprons outside [minX, maxX] x [minZ, maxZ]
-    pushApron(spanX + apron * 2, apron, centerX, minZ - apron * 0.5, -0.06);
-    pushApron(spanX + apron * 2, apron, centerX, maxZ + apron * 0.5, -0.06);
-    pushApron(apron, spanZ, minX - apron * 0.5, centerZ, -0.06);
-    pushApron(apron, spanZ, maxX + apron * 0.5, centerZ, -0.06);
-    // Deep recessed exterior basin beneath inter-sector gaps (strictly below -5m bridge chasms)
-    pushApron(spanX + 24, spanZ + 24, centerX, centerZ, -8.2);
+    // 4 non-overlapping outer aprons outside [minX, maxX] x [minZ, maxZ]
+    pushApron(spanX + apron * 2, apron, centerX, minZ - apron * 0.5, -0.05);
+    pushApron(spanX + apron * 2, apron, centerX, maxZ + apron * 0.5, -0.05);
+    pushApron(apron, spanZ, minX - apron * 0.5, centerZ, -0.05);
+    pushApron(apron, spanZ, maxX + apron * 0.5, centerZ, -0.05);
+    // Seamless continuous world terrain between sectors (only recessing to -8.2m
+    // strictly underneath an authored tactical bridge chasm so zones never look
+    // like disconnected platforms floating over an abyss).
+    const bridges = this.battlefieldLayout.tacticalBridges ?? [];
+    const bMinX = minX - 12, bMaxX = maxX + 12, bMinZ = minZ - 12, bMaxZ = maxZ + 12;
+    if (!bridges.length) {
+      pushApron(bMaxX - bMinX, bMaxZ - bMinZ, (bMinX + bMaxX) * 0.5, (bMinZ + bMaxZ) * 0.5, -0.045);
+    } else {
+      const bridge = bridges[0];
+      const gx = bridge.axis === 'x' ? bridge.halfSpan + 2 : bridge.halfWidth + 2;
+      const gz = bridge.axis === 'z' ? bridge.halfSpan + 2 : bridge.halfWidth + 2;
+      const gMinX = THREE.MathUtils.clamp(bridge.center[0] - gx, bMinX, bMaxX);
+      const gMaxX = THREE.MathUtils.clamp(bridge.center[0] + gx, bMinX, bMaxX);
+      const gMinZ = THREE.MathUtils.clamp(bridge.center[1] - gz, bMinZ, bMaxZ);
+      const gMaxZ = THREE.MathUtils.clamp(bridge.center[1] + gz, bMinZ, bMaxZ);
+      pushApron(bMaxX - bMinX, gMinZ - bMinZ, (bMinX + bMaxX) * 0.5, (bMinZ + gMinZ) * 0.5, -0.045);
+      pushApron(bMaxX - bMinX, bMaxZ - gMaxZ, (bMinX + bMaxX) * 0.5, (gMaxZ + bMaxZ) * 0.5, -0.045);
+      pushApron(gMinX - bMinX, gMaxZ - gMinZ, (bMinX + gMinX) * 0.5, (gMinZ + gMaxZ) * 0.5, -0.045);
+      pushApron(bMaxX - gMaxX, gMaxZ - gMinZ, (gMaxX + bMaxX) * 0.5, (gMinZ + gMaxZ) * 0.5, -0.045);
+      pushApron(gMaxX - gMinX + 8, gMaxZ - gMinZ + 8, (gMinX + gMaxX) * 0.5, (gMinZ + gMaxZ) * 0.5, -8.2);
+    }
     const skirtGeo = this.geometry('battlefield-outer-skirt-geo', () => mergeGeometries(skirtPieces, false));
     skirtPieces.forEach(p => p.dispose());
     const skirtMesh = this.mesh(skirtGeo, skirtMat, [0, 0, 0], [1, 1, 1], horizonGroup);
     skirtMesh.name = 'detail-battlefield-outer-skirt';
+    skirtMesh.userData.seamlessContinuousTerrain = true;
     skirtMesh.castShadow = false;
 
     const silhouetteHex = isSnow ? 0x6f8498
@@ -568,6 +775,13 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
 
     const silhouettes = [];
     const accents = [];
+    let coastDirX = 0, coastDirZ = 0;
+    if (this.battlefieldLayout.coastalInsertion && this.battlefieldLayout.sectors.length >= 2) {
+      const s0 = this.battlefieldLayout.sectors[0].center, s1 = this.battlefieldLayout.sectors[1].center;
+      const dx = s1[0] - s0[0], dz = s1[1] - s0[1];
+      if (Math.abs(dx) >= Math.abs(dz)) coastDirX = -Math.sign(dx || 1);
+      else coastDirZ = -Math.sign(dz || 1);
+    }
     const addPerimeterRing = (countPerSide, minMargin, maxMargin, heightRange, widthRange, depthRange) => {
       const sides = [
         { axis: 'x', fixed: minZ, dirZ: -1, dirX: 0, start: minX - 40, end: maxX + 40 },
@@ -577,11 +791,14 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       ];
       for (let s = 0; s < sides.length; s++) {
         const side = sides[s];
+        const isOceanSide = (coastDirX !== 0 && side.dirX === coastDirX) || (coastDirZ !== 0 && side.dirZ === coastDirZ);
         for (let i = 0; i < countPerSide; i++) {
+          // Leave the central coastal bay open to the sea; frame only distant outer headlands
+          if (isOceanSide && i >= 2 && i <= countPerSide - 3) continue;
           const t = (i + 0.5) / countPerSide;
           const jitter = (this.random() - 0.5) * 18;
           const along = side.start + (side.end - side.start) * t + jitter;
-          const margin = minMargin + this.random() * (maxMargin - minMargin);
+          const margin = (isOceanSide ? minMargin + 75 : minMargin) + this.random() * (maxMargin - minMargin);
           const x = side.axis === 'x' ? along : side.fixed + side.dirX * margin;
           const z = side.axis === 'z' ? along : side.fixed + side.dirZ * margin;
           const w = widthRange[0] + this.random() * (widthRange[1] - widthRange[0]);
@@ -611,6 +828,23 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       addPerimeterRing(13, 34, 94, [20, 56], [8, 16], [8, 16]);
     } else if (this.organic) {
       addPerimeterRing(14, 34, 104, [18, 48], [20, 46], [20, 44]);
+      // Fill non-playable inter-sector exterior pockets with forest hills so the
+      // jungle/forest reads as a single continuous wilderness between all clearings.
+      const playableRects = [
+        ...this.battlefieldLayout.sectors.map(s => s.bounds),
+        ...this.battlefieldLayout.corridors.map(c => c.bounds)
+      ];
+      const pad = 28;
+      for (let gx = minX + 36; gx <= maxX - 36; gx += 68) {
+        for (let gz = minZ + 36; gz <= maxZ - 36; gz += 68) {
+          const px = gx + (this.random() - 0.5) * 16;
+          const pz = gz + (this.random() - 0.5) * 16;
+          const insideAny = playableRects.some(r => px >= r.minX - pad && px <= r.maxX + pad && pz >= r.minZ - pad && pz <= r.maxZ + pad);
+          if (insideAny) continue;
+          const w = 22 + this.random() * 18, d = 22 + this.random() * 18, h = 14 + this.random() * 18;
+          silhouettes.push({ position: [px, h * 0.5 - 1.5, pz], scale: [w, h, d], yaw: this.random() * Math.PI });
+        }
+      }
     } else {
       // Temple / volcanic / glacial sanctuary ridges + ziggurat silhouettes
       addPerimeterRing(12, 38, 108, [22, 58], [22, 48], [22, 46]);

@@ -2,6 +2,7 @@ import { makeTacticalBridgeSpec } from '../entities/TacticalBridge.js';
 import { getBattlefieldMapVariant } from './BattlefieldMapVariants.js';
 import { variantSectorCenters, createStrategicRoutes, normalizeBattlefieldSeed } from './BattlefieldTopology.js';
 import { planBattlefieldSectors } from './BattlefieldSectorPlanning.js';
+import { resolveSectorNarrative } from './BattlefieldStageNarratives.js';
 
 /* Connected combat zones with varied counts (4–9), 8 non-overlapping spatial
  * dispositions, non-square aspect ratios, and chamfered/organic polygons. */
@@ -290,10 +291,12 @@ export function createBattlefieldLayout(level = {}) {
             ? (index === 1 ? 'Vainquez le commandant de l’avant-poste' : 'Vainquez le gardien du bastion')
             : `Éliminez ${target} ennemis dans cette zone`;
 
+    const narrative = resolveSectorNarrative(level, type, index, ids.length);
     return {
       id,
       index,
-      name: names[index] ?? `${variant?.name ?? level.name ?? type} · Zone ${index + 1}`,
+      name: narrative.name ?? names[index] ?? `${variant?.name ?? level.name ?? type} · Zone ${index + 1}`,
+      narrative,
       center,
       bounds,
       shape: baseShape,
@@ -358,6 +361,7 @@ export function createBattlefieldLayout(level = {}) {
     sectorScale: scale,
     corridorWidth,
     strategicMode: level.strategicMode === true,
+    coastalInsertion: Boolean(sectors[0]?.narrative?.coastalInsertion),
     mapSeed,
     generation: {
       seed: mapSeed,
