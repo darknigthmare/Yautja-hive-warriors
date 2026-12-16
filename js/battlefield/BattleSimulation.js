@@ -206,7 +206,8 @@ export class BattleSimulation {
       initializeFormation(group); group.revealedUntil = 0;
       this.groups.set(group.id, group);
     }
-    if (!this.units.size || this.units.size > 4096) fail('allocate one to 4096 finite units');
+    const allocationLimit = this.config.context?.benchmark === true && this.config.context?.experimentalLargeAllocation === true ? 20000 : 4096;
+    if (!this.units.size || this.units.size > allocationLimit) fail(`allocate one to ${allocationLimit} finite units`);
     this.initialAllocated = this.units.size;
     for (const [factionId, faction] of this.factions) {
       const units = [...this.units.values()].filter(unit => unit.factionId === factionId), budget = this.budgets.byFaction?.[factionId];
