@@ -68,10 +68,11 @@ export class YautjaSkimmer {
     if (cannon) cannon.emissiveIntensity = 0.2 + this.weaponFlash * 3;
   }
 
-  update(delta, player, horde, keys) {
+  update(delta, player, horde, keys, environment = null) {
     if (!this.mesh.visible || !player || player.hp <= 0) return;
     if (this.mountCooldown > 0) this.mountCooldown -= delta;
     if (this.cannonCooldown > 0) this.cannonCooldown -= delta;
+    const env = environment ?? horde?.environment ?? null;
 
     if (!this.isMounted) {
       this.updateVisual(delta);
@@ -95,6 +96,7 @@ export class YautjaSkimmer {
     if (dir.lengthSq() > 0) {
       dir.normalize();
       this.position.addScaledVector(dir, this.speed * delta);
+      env?.resolveMovement?.(this.position, 1.35);
       this.rotationY = Math.atan2(dir.x, dir.z);
 
       this.mesh.position.copy(this.position);
@@ -102,26 +104,31 @@ export class YautjaSkimmer {
 
       player.position.copy(this.position); // Keep player synced
 
-      // Ramming Xenomorphs at high speed!
-      const ramAttack = { origin: this.position, radius: 3.5, damage: 320 * delta };
+      // Ramming hostiles at high speed (respects environment collision before ram check)
+      const ramAttack = { origin: this.position, radius: 3.5, damage: 320 * delta, type: 'heavy' };
       const hits = horde.checkMeleeHits(ramAttack);
       if (hits.length > 0) {
         this.audioEngine.playSlash();
       }
     }
 
-    // Vehicle Dual Plasma Cannons (Space or Shift while mounted)
+    // Vehicle Dual Plasma Cannons (Space or Shift while mounted — thermal plasma cauterizes regen & shields)
     if ((keys['Space'] || keys['ShiftLeft']) && this.cannonCooldown <= 0) {
       this.cannonCooldown = 0.28;
       this.audioEngine.playPlasmaShot();
       this.weaponFlash = 1;
       const fwd = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
-      const fireAttack = {
-        origin: this.position.clone().addScaledVector(fwd, 4.0),
-        radius: 4.5,
-        damage: 260
-      };
-      horde.checkMeleeHits(fireAttack);
+      const fireOrigin = this.position.clone().addScaledVector(fwd, 4.0);
+      const blocked = env?.traceSegment?.(this.position.clone().add(new THREE.Vector3(0, 1.0, 0)), fireOrigin.clone().add(new THREE.Vector3(0, 1.0, 0)), { radius: 0.12 });
+      if (!blocked) {
+        const fireAttack = {
+          origin: fireOrigin,
+          radius: 4.5,
+          damage: 260,
+          type: 'plasma'
+        };
+        horde.checkMeleeHits(fireAttack);
+      }
     }
     this.updateVisual(delta, dir.lengthSq() > 0);
 

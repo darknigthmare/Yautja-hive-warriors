@@ -44,26 +44,33 @@ export class HellHoundsManager {
     }
 
     this.isActive = true;
-    this.audioEngine.playYautjaRoar();
+    // Predators (2010) Canon: Tracker Predator whistle & Hell-Hound snarl on pack release
+    if (this.audioEngine?.playTrackerHoundWhistle) this.audioEngine.playTrackerHoundWhistle();
+    if (this.audioEngine?.playHellhoundSnarlRoar) this.audioEngine.playHellhoundSnarlRoar();
+    else this.audioEngine?.playYautjaRoar?.();
   }
 
   createHellHoundMesh() {
     return createHoundModel(this.skinMat, this.spikeMat);
   }
 
-  update(delta, player, horde) {
+  update(delta, player, horde, environment = null) {
     if (!this.isActive || this.hounds.length === 0) return;
+    const env = environment ?? horde?.environment ?? null;
+    const ownerFaction = horde?.battleSimulation?.config.playerFaction ?? 'player_clan';
 
     this.hounds.forEach((hound, idx) => {
       if (hound.pounceLife > 0) {
         hound.pounceLife -= delta;
         if (hound.pounceLife <= 0) hound.mesh.position.y = 0;
       }
-      // Find nearest Xenomorph to attack
+      // Find nearest living hostile target
       let target = null;
       let nearestDist = Infinity;
 
-      horde.aliens.forEach(a => {
+      (horde?.aliens ?? []).forEach(a => {
+        if (!a?.mesh || a.hp <= 0) return;
+        if (horde?.battleSimulation && a.factionId && !horde.battleSimulation.areHostile(ownerFaction, a.factionId)) return;
         const d = hound.mesh.position.distanceTo(a.mesh.position);
         if (d < nearestDist) {
           nearestDist = d;
@@ -77,13 +84,16 @@ export class HellHoundsManager {
         if (dir.length() > 1.8) {
           dir.normalize();
           hound.mesh.position.addScaledVector(dir, hound.speed * delta);
+          env?.resolveMovement?.(hound.mesh.position, 0.85);
           hound.mesh.rotation.y = Math.atan2(dir.x, dir.z);
         } else {
           // Bite & maul attack with pounce arc!
           if (hound.attackCooldown <= 0) {
             hound.attackCooldown = 0.85;
-            this.audioEngine.playSlash();
-            if (this.audioEngine.playHoundSnarl) {
+            this.audioEngine?.playSlash?.();
+            if (this.audioEngine?.playHellhoundSnarlRoar) {
+              this.audioEngine.playHellhoundSnarlRoar();
+            } else if (this.audioEngine?.playHoundSnarl) {
               this.audioEngine.playHoundSnarl();
             }
             hound.mesh.position.y = 1.2; // Quick pounce leap
@@ -91,13 +101,20 @@ export class HellHoundsManager {
 
             target.hp -= hound.damage * 1.5;
             if (target.hp <= 0) {
-              // Target slain by hound
-              const hit = { pos: target.mesh.position.clone(), damage: hound.damage, killed: true };
-              horde.checkMeleeHits({ origin: target.mesh.position, radius: 0.1, damage: 1 });
+              if (typeof horde?.defeatAlien === 'function') {
+                const isXeno = typeof horde.isXenomorphActor === 'function' ? horde.isXenomorphActor(target) : !target.isFauna;
+                if (isXeno) {
+                  horde.goreEngine?.spawnDismemberment?.(target.mesh.position, 'heavy');
+                  horde.spawnAcidPool?.(target.mesh.position);
+                }
+                horde.defeatAlien(target, { cause: 'hellhound', killerFaction: ownerFaction });
+              } else {
+                horde?.checkMeleeHits?.({ origin: target.mesh.position, radius: 0.1, damage: 1 });
+              }
             }
           }
         }
-      } else {
+      } else if (player?.position) {
         // Return to player side
         const returnPos = player.position.clone().add(new THREE.Vector3(idx === 0 ? -3 : 3, 0, 2));
         const dir = returnPos.sub(hound.mesh.position);
@@ -105,6 +122,7 @@ export class HellHoundsManager {
         if (dir.length() > 1.0) {
           dir.normalize();
           hound.mesh.position.addScaledVector(dir, (hound.speed * 0.7) * delta);
+          env?.resolveMovement?.(hound.mesh.position, 0.85);
           hound.mesh.rotation.y = Math.atan2(dir.x, dir.z);
         }
       }

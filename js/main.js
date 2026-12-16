@@ -4448,7 +4448,7 @@ class GameApp {
     this.env.updateBattlefieldVisibility?.([this.player, this.player2].filter(player => player?.hp > 0));
 
     const livingTarget = this.player.hp > 0 ? this.player : (this.player2 ?? this.player);
-    this.hellHounds.update(delta, livingTarget, this.horde);
+    this.hellHounds.update(delta, livingTarget, this.horde, this.env);
     this.synthetics.update(delta, livingTarget, this.horde);
     this.dropship.update(delta, this.horde);
     this.apc.update(delta, this.horde, this.bosses);
@@ -4457,7 +4457,7 @@ class GameApp {
     const driver=this.operationTransport?.driver??this.player,driverIndex=driver===this.player2?1:0;
     const analogDrive=this.gamepadBridge.moves[driverIndex];
     const drivingKeys={...this.keys,KeyW:this.keys.KeyW||analogDrive.y>.2,KeyS:this.keys.KeyS||analogDrive.y<-.2,KeyA:this.keys.KeyA||analogDrive.x<-.2,KeyD:this.keys.KeyD||analogDrive.x>.2,ShiftLeft:this.keys.ShiftLeft||this.gamepadBridge.vehicleFire?.[driverIndex]};
-    if(!this.operationTransport?.update(delta,driver,drivingKeys))this.skimmer.update(delta,driver,this.horde,drivingKeys);
+    if(!this.operationTransport?.update(delta,driver,drivingKeys))this.skimmer.update(delta,driver,this.horde,drivingKeys,this.env);
     if (this.skimmer.isMounted) {
       this.env.resolveMovement?.(this.skimmer.position, 1.2);
       this.dropPod.resolveMovement?.(this.skimmer.position, 2);
@@ -4720,9 +4720,7 @@ class GameApp {
           const synHits = this.synthetics.checkHits({ origin: p.mesh.position, radius: 2.8, damage: p.damage });
           if (synHits.length > 0) {
             this.particles.emitSparks(p.mesh.position, 6);
-            if (this.gore && this.gore.spawnDismemberment) {
-              this.gore.spawnDismemberment(p.mesh.position, 'smart_disc');
-            }
+            this.registerHits(synHits);
           }
         }
 
@@ -4733,14 +4731,23 @@ class GameApp {
           this.audio.playShieldBlock();
         }
       } else if (p.isCombiStick) {
+        const prevStickPos = p.mesh.position.clone();
         p.mesh.position.addScaledVector(p.direction, p.speed * delta);
+        const stickWall = this.env?.traceSegment?.(prevStickPos, p.mesh.position, { radius: 0.08 });
+        if (stickWall) {
+          this.particles.emitSparks(p.mesh.position, 8);
+          this.audio.playCombiStickImpale();
+          this.removeEffectMesh(p.mesh);
+          this.projectiles.splice(i, 1);
+          continue;
+        }
 
         const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 2.2, damage: p.damage, type: 'combistick' });
         if (hits.length > 0) {
           hits.forEach((h) => {
             this.audio.playCombiStickImpale();
             this.particles.emitSparks(p.mesh.position, 8);
-            if (h.killed && this.gore && this.gore.spawnWallPinnedPart) {
+            if (h.killed && h.faction === 'xenomorph' && this.gore && this.gore.spawnWallPinnedPart) {
               this.gore.spawnWallPinnedPart(p.mesh.position, p.direction, 'combistick');
             }
           });
@@ -4749,7 +4756,7 @@ class GameApp {
         }
 
         if (this.canProjectileHitBoss(p)) {
-          this.bosses.takeDamage(p.damage);
+          this.hitBossFromPlayer(p.damage, p.attackOrigin ?? this.player?.position ?? prevStickPos, 'heavy', p.mesh.position);
           this.audio.playCombiStickImpale();
           p.pierceRemaining--;
         }
@@ -4766,8 +4773,17 @@ class GameApp {
           this.projectiles.splice(i, 1);
         }
       } else if (p.isShuriken) {
+        const prevShurikenPos = p.mesh.position.clone();
         p.mesh.position.addScaledVector(p.direction, p.speed * delta);
         p.mesh.rotation.y += 35 * delta;
+        const shurikenWall = this.env?.traceSegment?.(prevShurikenPos, p.mesh.position, { radius: 0.08 });
+        if (shurikenWall) {
+          this.particles.emitSparks(p.mesh.position, 8);
+          this.audio.playShurikenSlice();
+          this.removeEffectMesh(p.mesh);
+          this.projectiles.splice(i, 1);
+          continue;
+        }
 
         const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: p.radius || 3.0, damage: p.damage });
         if (hits.length > 0) {
@@ -4778,7 +4794,7 @@ class GameApp {
         }
 
         if (this.canProjectileHitBoss(p)) {
-          this.bosses.takeDamage(p.damage);
+          this.hitBossFromPlayer(p.damage, p.attackOrigin ?? this.player?.position ?? prevShurikenPos, 'light', p.mesh.position);
           this.audio.playShurikenSlice();
           p.pierceRemaining--;
         }
@@ -4839,14 +4855,23 @@ class GameApp {
       } else if (p.projectileKind==='taabe_arrow') {
         if(this.advancePreyArrow(p,delta)){this.removeEffectMesh(p.mesh);this.projectiles.splice(i,1);}
       } else if (p.isChargedArrow) {
+        const prevArrowPos = p.mesh.position.clone();
         p.mesh.position.addScaledVector(p.direction, p.speed * delta);
+        const arrowWall = this.env?.traceSegment?.(prevArrowPos, p.mesh.position, { radius: 0.08 });
+        if (arrowWall) {
+          this.particles.emitSparks(p.mesh.position, 8);
+          this.audio.playArrowPinImpact();
+          this.removeEffectMesh(p.mesh);
+          this.projectiles.splice(i, 1);
+          continue;
+        }
 
         const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 2.2, damage: p.damage, type: 'arrow' });
         if (hits.length > 0) {
           this.audio.playArrowPinImpact();
           this.particles.emitSparks(p.mesh.position, 10);
           hits.forEach((h) => {
-            if (h.killed && this.gore && this.gore.spawnWallPinnedPart) {
+            if (h.killed && h.faction === 'xenomorph' && this.gore && this.gore.spawnWallPinnedPart) {
               this.gore.spawnWallPinnedPart(p.mesh.position, p.direction, 'arrow');
             }
           });
@@ -4854,8 +4879,8 @@ class GameApp {
           p.pierceRemaining -= hits.length;
         }
 
-        if (this.bosses.activeBoss && p.mesh.position.distanceTo(this.bosses.activeBoss.mesh.position) <= 4.0) {
-          this.hitBossFromPlayer(p.damage,p.attackOrigin??p.owner?.position??p.mesh.position,'charged',p.mesh.position);
+        if (this.canProjectileHitBoss(p)) {
+          this.hitBossFromPlayer(p.damage, p.attackOrigin ?? p.owner?.position ?? prevArrowPos, 'charged', p.mesh.position);
           this.audio.playArrowPinImpact();
           p.pierceRemaining--;
         }
@@ -4864,6 +4889,7 @@ class GameApp {
         if (synHits.length > 0) {
           p.pierceRemaining -= synHits.length;
           this.audio.playArrowPinImpact();
+          this.registerHits(synHits);
         }
 
         if (p.pierceRemaining <= 0 || p.life <= 0) {

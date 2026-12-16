@@ -1514,9 +1514,21 @@ export class Player {
   useAcidSolvent(horde) {
     if (this.acidSolventCharges <= 0) return false;
     this.acidSolventCharges--;
-    horde.acidPools.forEach(pool => disposeObject(pool.mesh));
-    horde.acidPools = [];
-    this.audioEngine.playAcidSizzle();
+    // AVP: Requiem (2007) Wolf Blue Solvent: neutralizes all acid pools, Zero-G globules & visor burn cleanly
+    if (horde?.acidPools?.length) {
+      if (typeof horde.removeAcidPool === 'function') {
+        for (const pool of [...horde.acidPools]) horde.removeAcidPool(pool);
+      } else {
+        horde.acidPools.forEach(pool => disposeObject(pool.mesh, horde.sharedResources));
+        horde.acidPools = [];
+      }
+    }
+    if (horde?.zeroGAcidGlobules?.length) {
+      horde.zeroGAcidGlobules.forEach(glob => disposeObject(glob.mesh, horde.sharedResources));
+      horde.zeroGAcidGlobules = [];
+    }
+    this.visorAcidBurn = 0;
+    this.audioEngine?.playAcidSizzle?.();
     return true;
   }
 

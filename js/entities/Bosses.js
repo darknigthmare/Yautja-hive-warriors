@@ -1184,44 +1184,49 @@ export class BossManager {
     const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.32, metalness: 0.85 });
     const boneMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.48, metalness: 0.12 });
     const cloakMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.84, metalness: 0.08 });
-    const visorMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+    const visorMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 1.0, roughness: 0.2 });
 
     // 1. Armored Warlord Torso & Heavy Spiked Pauldrons
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.55 * scale, 1.9 * scale, 1.05 * scale), ironMat);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.86 * scale, 0.66 * scale, 1.9 * scale, 10), ironMat);
+    torso.scale.set(1.0, 1.0, 0.72);
     torso.position.y = 2.4 * scale;
     torso.castShadow = true;
     group.add(torso);
 
-    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(1.32 * scale, 1.1 * scale, 0.28 * scale), bronzeMat);
-    chestPlate.position.set(0, 2.6 * scale, 0.56 * scale);
+    const chestPlate = new THREE.Mesh(new THREE.SphereGeometry(0.7 * scale, 10, 8), bronzeMat);
+    chestPlate.scale.set(1.12, 0.85, 0.66);
+    chestPlate.position.set(0, 2.6 * scale, 0.24 * scale);
     group.add(chestPlate);
 
     [-1.0, 1.0].forEach(px => {
-      const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.76 * scale, 0.52 * scale, 0.86 * scale), bronzeMat);
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.45 * scale, 10, 8), bronzeMat);
+      pauldron.scale.set(1.16, 0.8, 1.12);
       pauldron.position.set(px * scale, 3.15 * scale, 0);
       group.add(pauldron);
-      const trophy = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.55 * scale, 5), boneMat);
-      trophy.position.set(px * 1.12 * scale, 3.62 * scale, 0.05 * scale);
+      const trophy = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.58 * scale, 6), boneMat);
+      trophy.position.set(px * 1.12 * scale, 3.64 * scale, 0.05 * scale);
       trophy.rotation.z = px < 0 ? 0.3 : -0.3;
       group.add(trophy);
     });
 
-    // 2. Crimson War-Cape Plates
-    const cape = new THREE.Mesh(new THREE.BoxGeometry(1.5 * scale, 1.95 * scale, 0.16 * scale), cloakMat);
-    cape.position.set(0, 1.85 * scale, -0.58 * scale);
+    // 2. Draped Crimson War-Cape
+    const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.72 * scale, 0.96 * scale, 1.95 * scale, 10, 1, true, Math.PI * 0.65, Math.PI * 0.7), cloakMat);
+    cape.position.set(0, 1.92 * scale, -0.14 * scale);
     group.add(cape);
 
     // 3. Horned Iron Warlord Crown & Bio-Mask
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.84 * scale, 0.96 * scale, 0.92 * scale), ironMat);
-    head.position.set(0, 3.55 * scale, 0.18 * scale);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.47 * scale, 10, 8), ironMat);
+    head.scale.set(0.94, 1.06, 1.06);
+    head.position.set(0, 3.56 * scale, 0.18 * scale);
     group.add(head);
 
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.56 * scale, 0.14 * scale, 0.1 * scale), visorMat);
-    visor.position.set(0, 3.62 * scale, 0.66 * scale);
+    const visor = new THREE.Mesh(new THREE.CapsuleGeometry(0.06 * scale, 0.44 * scale, 4, 8), visorMat);
+    visor.rotation.z = Math.PI / 2;
+    visor.position.set(0, 3.62 * scale, 0.62 * scale);
     group.add(visor);
 
     [-0.36, 0, 0.36].forEach((cx, idx) => {
-      const crownHorn = new THREE.Mesh(new THREE.ConeGeometry((idx === 1 ? 0.12 : 0.09) * scale, (idx === 1 ? 0.78 : 0.62) * scale, 5), boneMat);
+      const crownHorn = new THREE.Mesh(new THREE.ConeGeometry((idx === 1 ? 0.12 : 0.09) * scale, (idx === 1 ? 0.8 : 0.64) * scale, 6), boneMat);
       crownHorn.position.set(cx * scale, 4.22 * scale, 0.12 * scale);
       crownHorn.rotation.z = cx < 0 ? 0.38 : cx > 0 ? -0.38 : 0;
       group.add(crownHorn);
@@ -1229,22 +1234,23 @@ export class BossManager {
 
     // 4. Twin War-Gauntlets & Heavy Cleaver Forearms
     [-0.98, 0.98].forEach(ax => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.45 * scale, 1.48 * scale, 0.46 * scale), skinMat);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.22 * scale, 1.08 * scale, 6, 8), skinMat);
       arm.position.set(ax * scale, 2.25 * scale, 0.05 * scale);
       group.add(arm);
 
-      const gauntlet = new THREE.Mesh(new THREE.BoxGeometry(0.52 * scale, 0.65 * scale, 0.56 * scale), bronzeMat);
+      const gauntlet = new THREE.Mesh(new THREE.CylinderGeometry(0.26 * scale, 0.24 * scale, 0.66 * scale, 8), bronzeMat);
       gauntlet.position.set(ax * scale, 1.62 * scale, 0.16 * scale);
       group.add(gauntlet);
 
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08 * scale, 1.55 * scale, 0.24 * scale), ironMat);
-      blade.position.set(ax * 1.1 * scale, 1.82 * scale, 0.52 * scale);
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.12 * scale, 1.52 * scale, 4), ironMat);
+      blade.rotation.x = Math.PI / 2 - 0.25;
+      blade.position.set(ax * 1.1 * scale, 1.78 * scale, 0.68 * scale);
       group.add(blade);
     });
 
     // 5. Armored Greaves & Heavy Legs
     [-0.46, 0.46].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.54 * scale, 1.92 * scale, 0.58 * scale), ironMat);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.26 * scale, 1.42 * scale, 6, 8), ironMat);
       leg.position.set(lx * scale, 0.96 * scale, 0);
       leg.castShadow = true;
       group.add(leg);
@@ -1262,29 +1268,31 @@ export class BossManager {
     const fleshMat = new THREE.MeshStandardMaterial({ color: 0x58233a, roughness: 0.62, metalness: 0.15 });
     const crestMat = new THREE.MeshStandardMaterial({ color: 0x1e0e19, roughness: 0.28, metalness: 0.68 });
     const fangMat = new THREE.MeshStandardMaterial({ color: 0xfef2f2, roughness: 0.32, metalness: 0.1 });
-    const bioGlowMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+    const bioGlowMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 1.1, roughness: 0.2 });
 
     // 1. Hunched Armored Apex Body & Dorsal Ridge
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.5 * scale, 1.55 * scale, 1.75 * scale), carapaceMat);
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.92 * scale, 12, 10), carapaceMat);
+    torso.scale.set(0.92, 0.88, 1.16);
     torso.position.set(0, 2.05 * scale, 0);
     torso.castShadow = true;
     group.add(torso);
 
     for (let s = 0; s < 4; s++) {
-      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.16 * scale, 0.72 * scale, 5), crestMat);
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.16 * scale, 0.72 * scale, 6), crestMat);
       spike.position.set(0, (2.95 - s * 0.14) * scale, (0.45 - s * 0.42) * scale);
       spike.rotation.x = -0.35;
       group.add(spike);
     }
 
     // 2. Armored Crest Head & Bioluminescent Eye-Nodes + Sweeping Mandibles
-    const head = new THREE.Mesh(new THREE.BoxGeometry(1.05 * scale, 0.92 * scale, 1.18 * scale), crestMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.58 * scale, 10, 8), crestMat);
+    head.scale.set(0.96, 0.86, 1.14);
     head.position.set(0, 2.62 * scale, 1.05 * scale);
     group.add(head);
 
-    const crestPlate = new THREE.Mesh(new THREE.BoxGeometry(1.28 * scale, 0.38 * scale, 0.88 * scale), carapaceMat);
-    crestPlate.position.set(0, 3.12 * scale, 0.82 * scale);
-    crestPlate.rotation.x = -0.25;
+    const crestPlate = new THREE.Mesh(new THREE.ConeGeometry(0.68 * scale, 0.92 * scale, 6), carapaceMat);
+    crestPlate.rotation.x = -Math.PI / 2 - 0.22;
+    crestPlate.position.set(0, 3.06 * scale, 0.78 * scale);
     group.add(crestPlate);
 
     [-0.36, -0.14, 0.14, 0.36].forEach(ex => {
@@ -1294,7 +1302,7 @@ export class BossManager {
     });
 
     [-0.48, 0.48].forEach(mx => {
-      const mandible = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.75 * scale, 5), fangMat);
+      const mandible = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.78 * scale, 6), fangMat);
       mandible.position.set(mx * scale, 2.28 * scale, 1.62 * scale);
       mandible.rotation.set(Math.PI / 2.6, 0, mx > 0 ? -0.45 : 0.45);
       group.add(mandible);
@@ -1302,30 +1310,30 @@ export class BossManager {
 
     // 3. Multi-Limbed Stalker Arms (Upper Claws & Lower Grasping Limbs)
     [-0.95, 0.95].forEach(ax => {
-      const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.38 * scale, 1.55 * scale, 0.44 * scale), fleshMat);
+      const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.2 * scale, 1.15 * scale, 6, 8), fleshMat);
       upperArm.position.set(ax * scale, 1.95 * scale, 0.45 * scale);
       upperArm.rotation.x = 0.25;
       group.add(upperArm);
 
-      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.78 * scale, 4), fangMat);
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.8 * scale, 5), fangMat);
       claw.position.set(ax * scale, 1.15 * scale, 0.82 * scale);
       claw.rotation.x = Math.PI / 3;
       group.add(claw);
 
-      const lowerArm = new THREE.Mesh(new THREE.BoxGeometry(0.28 * scale, 1.05 * scale, 0.32 * scale), carapaceMat);
+      const lowerArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.15 * scale, 0.76 * scale, 5, 8), carapaceMat);
       lowerArm.position.set(ax * 0.85 * scale, 1.52 * scale, -0.05 * scale);
       group.add(lowerArm);
     });
 
     // 4. Muscular Hind Legs & Bioluminescent Tail Spine
     [-0.55, 0.55].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.48 * scale, 1.65 * scale, 0.62 * scale), fleshMat);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.26 * scale, 1.18 * scale, 6, 8), fleshMat);
       leg.position.set(lx * scale, 0.82 * scale, -0.35 * scale);
       leg.castShadow = true;
       group.add(leg);
     });
 
-    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.08 * scale, 1.65 * scale, 6), carapaceMat);
+    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.08 * scale, 1.65 * scale, 8), carapaceMat);
     tail.position.set(0, 1.45 * scale, -1.25 * scale);
     tail.rotation.x = Math.PI / 2.6;
     group.add(tail);
@@ -1340,26 +1348,28 @@ export class BossManager {
     const group = new THREE.Group();
     const skinMat = new THREE.MeshStandardMaterial({ color: 0x4b2824, roughness: 0.62, metalness: 0.2 });
     const armorMat = new THREE.MeshStandardMaterial({ color: 0x26171a, roughness: 0.35, metalness: 0.85 });
-    const crimsonMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.2, roughness: 0.2 });
     const bladeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.94 });
     const boneMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.48, metalness: 0.12 });
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.48 * scale, 1.85 * scale, 1.0 * scale), armorMat);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.8 * scale, 0.62 * scale, 1.85 * scale, 10), armorMat);
+    torso.scale.set(1.0, 1.0, 0.72);
     torso.position.y = 2.35 * scale;
     torso.castShadow = true;
     group.add(torso);
 
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.82 * scale, 0.94 * scale, 0.9 * scale), skinMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.45 * scale, 10, 8), skinMat);
+    head.scale.set(0.94, 1.06, 1.04);
     head.position.set(0, 3.5 * scale, 0.18 * scale);
     group.add(head);
 
     // Cracked half bio-mask & glowing berserk optic
-    const halfMask = new THREE.Mesh(new THREE.BoxGeometry(0.46 * scale, 0.72 * scale, 0.34 * scale), armorMat);
-    halfMask.position.set(-0.22 * scale, 3.55 * scale, 0.52 * scale);
+    const halfMask = new THREE.Mesh(new THREE.CylinderGeometry(0.47 * scale, 0.43 * scale, 0.68 * scale, 8, 1, false, -Math.PI * 0.5, Math.PI * 0.52), armorMat);
+    halfMask.position.set(0, 3.52 * scale, 0.18 * scale);
     group.add(halfMask);
 
     const optic = new THREE.Mesh(new THREE.SphereGeometry(0.09 * scale, 8, 8), crimsonMat);
-    optic.position.set(0.2 * scale, 3.6 * scale, 0.65 * scale);
+    optic.position.set(0.2 * scale, 3.6 * scale, 0.62 * scale);
     group.add(optic);
 
     [-0.96, 0.96].forEach(ax => {
@@ -1367,17 +1377,18 @@ export class BossManager {
       pauldron.position.set(ax * scale, 3.12 * scale, 0.04 * scale);
       group.add(pauldron);
 
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.42 * scale, 1.45 * scale, 0.44 * scale), skinMat);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.21 * scale, 1.06 * scale, 6, 8), skinMat);
       arm.position.set(ax * scale, 2.2 * scale, 0.08 * scale);
       group.add(arm);
 
-      const glaive = new THREE.Mesh(new THREE.BoxGeometry(0.08 * scale, 1.68 * scale, 0.24 * scale), bladeMat);
-      glaive.position.set(ax * 1.12 * scale, 1.88 * scale, 0.54 * scale);
+      const glaive = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 1.62 * scale, 4), bladeMat);
+      glaive.rotation.x = Math.PI / 2 - 0.3;
+      glaive.position.set(ax * 1.12 * scale, 1.78 * scale, 0.68 * scale);
       group.add(glaive);
     });
 
     [-0.45, 0.45].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5 * scale, 1.88 * scale, 0.54 * scale), armorMat);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.24 * scale, 1.4 * scale, 6, 8), armorMat);
       leg.position.set(lx * scale, 0.94 * scale, 0);
       leg.castShadow = true;
       group.add(leg);
@@ -1393,25 +1404,28 @@ export class BossManager {
     const group = new THREE.Group();
     const chitinMat = new THREE.MeshStandardMaterial({ color: 0x1a1d1a, roughness: 0.28, metalness: 0.65 });
     const boneMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.42, metalness: 0.18 });
-    const acidMat = new THREE.MeshBasicMaterial({ color: 0x84cc16 });
+    const acidMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, emissive: 0x65a30d, emissiveIntensity: 1.0, roughness: 0.25 });
     const plateMat = new THREE.MeshStandardMaterial({ color: 0x3b2c40, roughness: 0.36, metalness: 0.78 });
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.56 * scale, 1.95 * scale, 1.12 * scale), chitinMat);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.86 * scale, 0.64 * scale, 1.95 * scale, 10), chitinMat);
+    torso.scale.set(1.0, 1.0, 0.76);
     torso.position.y = 2.4 * scale;
     torso.castShadow = true;
     group.add(torso);
 
-    const chestCrest = new THREE.Mesh(new THREE.BoxGeometry(1.18 * scale, 1.15 * scale, 0.34 * scale), plateMat);
-    chestCrest.position.set(0, 2.55 * scale, 0.6 * scale);
+    const chestCrest = new THREE.Mesh(new THREE.SphereGeometry(0.66 * scale, 10, 8), plateMat);
+    chestCrest.scale.set(1.06, 0.88, 0.68);
+    chestCrest.position.set(0, 2.55 * scale, 0.26 * scale);
     group.add(chestCrest);
 
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.9 * scale, 1.0 * scale, 1.48 * scale), chitinMat);
-    head.position.set(0, 3.65 * scale, 0.35 * scale);
+    const head = new THREE.Mesh(new THREE.CapsuleGeometry(0.44 * scale, 0.95 * scale, 6, 10), chitinMat);
+    head.rotation.x = Math.PI / 2 - 0.15;
+    head.position.set(0, 3.65 * scale, 0.38 * scale);
     group.add(head);
 
     // Sovereign Crown Ridges & Acid Glowing Mandible Nodes
     [-0.38, 0, 0.38].forEach((hx, i) => {
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, (i === 1 ? 0.95 : 0.72) * scale, 5), boneMat);
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, (i === 1 ? 0.96 : 0.74) * scale, 6), boneMat);
       horn.position.set(hx * scale, 4.32 * scale, -0.1 * scale);
       horn.rotation.set(-0.4, 0, hx < 0 ? 0.35 : hx > 0 ? -0.35 : 0);
       group.add(horn);
@@ -1423,24 +1437,24 @@ export class BossManager {
     });
 
     [-1.02, 1.02].forEach(ax => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.44 * scale, 1.56 * scale, 0.48 * scale), plateMat);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.22 * scale, 1.12 * scale, 6, 8), plateMat);
       arm.position.set(ax * scale, 2.25 * scale, 0.14 * scale);
       group.add(arm);
 
-      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.12 * scale, 0.92 * scale, 4), boneMat);
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.12 * scale, 0.94 * scale, 5), boneMat);
       claw.position.set(ax * 1.1 * scale, 1.55 * scale, 0.65 * scale);
       claw.rotation.x = Math.PI / 2.6;
       group.add(claw);
     });
 
     [-0.48, 0.48].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.54 * scale, 1.92 * scale, 0.58 * scale), chitinMat);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.26 * scale, 1.42 * scale, 6, 8), chitinMat);
       leg.position.set(lx * scale, 0.96 * scale, 0);
       leg.castShadow = true;
       group.add(leg);
     });
 
-    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.08 * scale, 1.9 * scale, 6), chitinMat);
+    const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.08 * scale, 1.9 * scale, 8), chitinMat);
     tail.position.set(0, 1.55 * scale, -1.25 * scale);
     tail.rotation.x = Math.PI / 2.4;
     group.add(tail);
@@ -1897,41 +1911,43 @@ export class BossManager {
     const group = new THREE.Group();
     const hideMat = new THREE.MeshStandardMaterial({ color: 0x4a2918, roughness: 0.56, metalness: 0.22 });
     const boneMat = new THREE.MeshStandardMaterial({ color: 0xd6c7b2, roughness: 0.48, metalness: 0.14 });
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 1.1, roughness: 0.2 });
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.76 * scale, 1.82 * scale, 1.64 * scale), hideMat);
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.98 * scale, 12, 10), hideMat);
+    torso.scale.set(0.96, 1.02, 0.92);
     torso.position.set(0, 2.26 * scale, 0);
     torso.castShadow = true;
     group.add(torso);
 
-    const head = new THREE.Mesh(new THREE.BoxGeometry(1.06 * scale, 0.96 * scale, 1.38 * scale), hideMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.6 * scale, 10, 8), hideMat);
+    head.scale.set(0.94, 0.88, 1.18);
     head.position.set(0, 3.44 * scale, 0.42 * scale);
     group.add(head);
 
     [-0.36, 0.36].forEach(hx => {
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.86 * scale, 5), boneMat);
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.14 * scale, 0.88 * scale, 6), boneMat);
       horn.position.set(hx * scale, 4.08 * scale, 0.36 * scale);
       horn.rotation.x = 0.35;
       group.add(horn);
 
-      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.16 * scale, 0.12 * scale, 0.12 * scale), eyeMat);
-      eye.position.set(hx * 0.85 * scale, 3.52 * scale, 1.12 * scale);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08 * scale, 6, 6), eyeMat);
+      eye.position.set(hx * 0.85 * scale, 3.52 * scale, 1.08 * scale);
       group.add(eye);
     });
 
     [-1.1, 1.1].forEach(ax => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.52 * scale, 1.56 * scale, 0.58 * scale), hideMat);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.25 * scale, 1.12 * scale, 6, 8), hideMat);
       arm.position.set(ax * scale, 1.98 * scale, 0.26 * scale);
       group.add(arm);
 
-      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.16 * scale, 0.72 * scale, 5), boneMat);
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.16 * scale, 0.76 * scale, 6), boneMat);
       claw.position.set(ax * scale, 1.18 * scale, 0.62 * scale);
       claw.rotation.x = Math.PI / 2;
       group.add(claw);
     });
 
     [-0.56, 0.56].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.6 * scale, 1.76 * scale, 0.64 * scale), hideMat);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.28 * scale, 1.24 * scale, 6, 8), hideMat);
       leg.position.set(lx * scale, 0.88 * scale, -0.1 * scale);
       leg.castShadow = true;
       group.add(leg);

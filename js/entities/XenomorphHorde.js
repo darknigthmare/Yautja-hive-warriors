@@ -961,14 +961,15 @@ export class XenomorphHorde {
     this.eggs.forEach(egg => {
       if (this.battleSimulation) return; // No unallocated local births in a finite operation.
       const eggTarget = this._nearestPlayer(egg.mesh.position, livingPlayers);
-      if (!egg.hatched && !egg.isOpen && !this.combatDirector?.isInGrace && egg.mesh.position.distanceTo(eggTarget.position) < 7) {
+      if (!egg.hatched && !egg.isOpen && eggTarget && !this.combatDirector?.isInGrace && egg.mesh.position.distanceTo(eggTarget.position) < 7) {
         egg.isOpen = true;
         egg.hatchTimer = 0.8;
         egg.petals.forEach(p => {
           p.rotation.x *= 2.2;
           p.rotation.z *= 2.2;
         });
-        this.audioEngine.playXenoHiss();
+        if (this.audioEngine?.playEggPetalPeel) this.audioEngine.playEggPetalPeel();
+        else this.audioEngine?.playXenoHiss?.();
       }
       if (egg.hatched || !egg.isOpen) return;
       egg.hatchTimer -= delta;
@@ -978,6 +979,7 @@ export class XenomorphHorde {
       this.scene.add(facehugger);
       this.aliens.push({ combatManager: this, mesh: facehugger, type: 'facehugger', pressureId: this.spawnSequence++, hp: 40, maxHp: 40,
         speed: 17, damage: 15, radius: 0.6, isLatched: false });
+      this.audioEngine?.playFacehuggerEggHatchChirp?.();
       egg.hatched = true;
     });
 
