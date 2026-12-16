@@ -22,3 +22,11 @@ test('Smart Disc ricochet has exactly one method declaration', () => {
   const source = readFileSync(new URL('../js/engine/AudioEngine.js',import.meta.url),'utf8');
   assert.equal((source.match(/^  playSmartDiscRicochet\(\) \{/gm)||[]).length,1);
 });
+
+test('rounded XP does not report completed promotion before threshold', () => {
+  const standing = computeYautjaStanding({totalKos:1124,skullsCollected:35,highestCombo:250});
+  assert.equal(standing.xp,21990);
+  assert.equal(standing.rankId,'elder');
+  assert.equal(standing.nextProgressPct,99);
+  assert.equal(computeYautjaStanding({totalKos:1125,skullsCollected:35,highestCombo:250}).nextProgressPct,100);
+});
