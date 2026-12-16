@@ -9,6 +9,11 @@ export const MEGA_HORDE_PRESETS=Object.freeze([
  preset('synthetic_siege',[['synthetics','synthetic',1000],['hive','xenomorph',2000]]),
  preset('three_way',[['clan','yautja',1000],['uscm','human',1000],['hive','xenomorph',3000]]),
  preset('prime_spectator_5800',[['clan','yautja',2300],['hive','xenomorph',2000],['uscm','human',1000],['synthetics','synthetic',500]],'prime'),
+ // Cinematic adaptations: counts are gameplay targets, not film casualty claims.
+ preset('avp_ancient_pyramid_last_stand',[['ancient_hunters','yautja',3],['hive','xenomorph',1000]],'ancient_pyramid','hunter'),
+ preset('avp_ancient_pyramid_siege',[['ancient_hunters','yautja',3],['hive','xenomorph',3000]],'ancient_pyramid','hunter'),
+ preset('hadley_colony_last_stand',[['uscm','human',24],['hive','xenomorph',1000]],'hadleys_hope','hunter'),
+ preset('isolated_clan_defense',[['clan','yautja',12],['hive','xenomorph',2000]],'prime','hunter'),
  preset('stress_10000',[['clan','yautja',2500],['hive','xenomorph',2500],['uscm','human',2500],['synthetics','synthetic',2500]]),
  preset('stress_20000',[['clan','yautja',5000],['hive','xenomorph',5000],['uscm','human',5000],['synthetics','synthetic',5000]])
 ]);
