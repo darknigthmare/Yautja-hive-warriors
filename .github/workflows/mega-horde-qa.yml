@@ -7,6 +7,7 @@ on:
       - 'js/data/MegaHorde*'
       - 'tests/v91-*.test.js'
       - 'scripts/benchmark-mega-horde*.mjs'
+      - 'scripts/benchmark-all-hunters.mjs'
       - '.github/workflows/mega-horde-qa.yml'
 permissions:
   contents: read
@@ -34,6 +35,10 @@ jobs:
         run: |
           set -o pipefail
           node scripts/benchmark-mega-horde-save.mjs | tee mega-horde-save.jsonl
+      - name: All playable hunters melee baseline
+        run: |
+          set -o pipefail
+          node scripts/benchmark-all-hunters.mjs --full | tee mega-horde-heroes.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -41,4 +46,5 @@ jobs:
           path: |
             mega-horde-benchmark.jsonl
             mega-horde-save.jsonl
+            mega-horde-heroes.jsonl
           if-no-files-found: ignore
