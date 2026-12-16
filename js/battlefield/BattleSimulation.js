@@ -939,7 +939,7 @@ export class BattleSimulation {
         const targets = [...byFaction].filter(([other]) => this.areHostile(factionId, other)).flatMap(([, units]) => units);
         const queue = new RemoteTargetQueue(targets, pending);
         const partitions = [];
-        if (this.config.context?.benchmark === true && this.config.context?.distributedFactionTargeting === true) {
+        if (this.config.context?.benchmark === true && this.config.context?.distributedFactionTargeting === true && [...byFaction.keys()].filter(other => this.areHostile(factionId, other)).length > 1) {
           for (const [other, units] of byFaction) {
             if (!this.areHostile(factionId, other) || !units.length) continue;
             const partition = new RemoteTargetQueue(units, pending);
