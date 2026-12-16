@@ -15,7 +15,9 @@ export function buildMegaHordeScenario(preset,{groupSize=8,experimentalLargeAllo
  if(total>(experimentalLargeAllocation===true?20000:MEGA_HORDE_CURRENT_LIMIT))throw new RangeError('Preset exceeds current simulation allocation limit');
  const trio=preset.id==='avp_2004_trio_benchmark';
  const heroIds={scar:'scar_predator',celtic:'celtic_predator',chopper:'chopper_predator'};
- const heroRef=f=>trio&&Object.hasOwn(heroIds,f.id)?megaHordeHunterReference(heroIds[f.id]):null;
+ const heroRef=f=>{ const id=trio&&Object.hasOwn(heroIds,f.id)?heroIds[f.id]:f.hunterId; if(id===undefined)return null; const ref=megaHordeHunterReference(id); if(!ref||f.species!=='yautja'||f.count!==1)throw new TypeError('Invalid unique hunter force'); return ref; };
+ const namedHeroes=preset.forces.map(heroRef).filter(Boolean).map(h=>h.id);
+ if(new Set(namedHeroes).size!==namedHeroes.length)throw new TypeError('Duplicate hunter identity');
  const factions=preset.forces.map(f=>({id:f.id,species:f.species}));
  const relations=[];
  for(let i=0;i<factions.length;i++)for(let j=i+1;j<factions.length;j++)relations.push({a:factions[i].id,b:factions[j].id,state:trio&&factions[i].species==='yautja'&&factions[j].species==='yautja'?'allied':'hostile'});
