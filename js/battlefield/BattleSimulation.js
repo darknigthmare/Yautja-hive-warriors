@@ -2,6 +2,7 @@
  * systems; distant combat never damages the player or a materialized actor.
  * This is a game simulation, not a claim about canonical army organization. */
 
+import { RemoteTargetQueue } from './RemoteTargetQueue.js';
 import { BattleIntel } from './BattleIntel.js';
 import { applyMusouOfficerBreak } from './MusouBattleFlow.js';
 import { APC_SECTION_RULES, M577_ROUTE_RULES, m577RouteWaypoints, m577PositionOnRoute, planM577Embark, validateM577Manifest } from './APCSectionManifest.js';
@@ -59,16 +60,6 @@ const speciesOf = value => value === 'xeno' ? 'xenomorph' : value;
 const RESERVE_WAVE_SECONDS = 45;
 const REMOTE_DEATHS_PER_FRONT_TICK = 1;
 const BROOD_CHAMBER_RADIUS = 15;
-
-function focusedRemoteTarget(targets, pending) {
-  let best = null, bestRemaining = Infinity;
-  for (const target of targets) {
-    const remaining = target.hp - (pending.get(target.id)?.damage ?? 0);
-    if (remaining <= 0) continue;
-    if (remaining < bestRemaining || remaining === bestRemaining && target.id < best.id) { best = target; bestRemaining = remaining; }
-  }
-  return best;
-}
 
 export class BattleSimulation {
   constructor(configuration, callbacks = {}) {
@@ -939,8 +930,19 @@ export class BattleSimulation {
           }
         }
       }
+      const targetQueues = new Map();
+      const queuesByTarget = new Map();
+      for (const factionId of byFaction.keys()) {
+        const targets = [...byFaction].filter(([other]) => this.areHostile(factionId, other)).flatMap(([, units]) => units);
+        const queue = new RemoteTargetQueue(targets, pending);
+        targetQueues.set(factionId, { targets, queue });
+        for (const target of targets) {
+          if (!queuesByTarget.has(target.id)) queuesByTarget.set(target.id, []);
+          queuesByTarget.get(target.id).push(queue);
+        }
+      }
       for (const [factionId, attackers] of byFaction) {
-        const targets = [...byFaction].filter(([targetFaction]) => this.areHostile(factionId, targetFaction)).flatMap(([, units]) => units);
+        const { targets, queue: targetQueue } = targetQueues.get(factionId);
         // Nodes are valid strategic targets only after the local hostile
         // soldiers have been cleared. This keeps each existing shooter on
         // ONE attack budget per tick (soldier OR structure, never both).
@@ -973,7 +975,7 @@ export class BattleSimulation {
           attacker.nextAttack = this.time + Math.max(profile.attackInterval, rule?.cooldown ?? 0);
           // Focused fire (HW-DEC-92): shoot the hostile closest to falling once this tick's queued damage
           // is counted, so remote fronts take real losses; the seeded rotation only breaks exhausted cases.
-          const target = nodeTarget ?? focusedRemoteTarget(targets, pending) ?? targets[(this.attackSeeds.get(attacker.id) + this.tick) % targets.length];
+          const target = nodeTarget ?? targetQueue.peek() ?? targets[(this.attackSeeds.get(attacker.id) + this.tick) % targets.length];
           const tacticMultiplier = group.tactic && group.tactic.expires > this.time ? { pincer: 1.2, hold_line: 1.05, ambush: 1.15, fallback: .5 }[group.tactic.type] ?? 1 : 1;
           const orderMultiplier = ({ attack: 1, defend: .85, escort: .6 }[group.order.type] ?? .85) * tacticMultiplier;
           const moraleMultiplier = faction.moraleModel === 'hive' ? coordination.get(factionId) * group.coordinationStrength : .5 + group.morale / 200;
@@ -981,6 +983,7 @@ export class BattleSimulation {
           if (!queue.has(target.id)) queue.set(target.id, { damage: 0, killerFaction: factionId,
             attackers: 0 });
           queue.get(target.id).damage += (rule?.damage ?? profile.damage) * orderMultiplier * moraleMultiplier * formationAttackMultiplier(group, this.time);
+          if (!nodeTarget) for (const targetIndex of queuesByTarget.get(target.id) ?? []) targetIndex.notify(target.id);
           if(attacker.actorType==='flametrooper')
             queue.get(target.id).damageType='fire';
           if (nodeTarget) queue.get(target.id).attackers++;
