@@ -26,6 +26,10 @@ jobs:
         run: |
           set -o pipefail
           node scripts/benchmark-mega-horde.mjs | tee mega-horde-benchmark.jsonl
+      - name: Experimental large allocation benchmark
+        run: |
+          set -o pipefail
+          node scripts/benchmark-mega-horde.mjs --experimental-large prime_spectator_5800 clan_hive_stress_10000 stress_20000 | tee -a mega-horde-benchmark.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
