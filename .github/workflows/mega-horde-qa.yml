@@ -1,0 +1,34 @@
+name: Mega Horde QA
+on:
+  pull_request:
+    paths:
+      - 'js/battlefield/**'
+      - 'js/graphics/**'
+      - 'js/data/MegaHorde*'
+      - 'tests/v91-*.test.js'
+      - 'scripts/benchmark-mega-horde.mjs'
+      - '.github/workflows/mega-horde-qa.yml'
+permissions:
+  contents: read
+jobs:
+  headless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Targeted regressions
+        run: node --test --test-concurrency=1 tests/v91-mega-horde-presets.test.js tests/v91-mega-horde-scenario.test.js tests/v91-mega-horde-loss-policy.test.js tests/v91-remote-target-queue.test.js tests/v91-crowd-motion.test.js
+      - name: Headless benchmark
+        run: |
+          set -o pipefail
+          node scripts/benchmark-mega-horde.mjs | tee mega-horde-benchmark.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mega-horde-benchmark
+          path: mega-horde-benchmark.jsonl
+          if-no-files-found: ignore
