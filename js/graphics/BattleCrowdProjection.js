@@ -39,7 +39,7 @@ export class BattleCrowdProjection {
     this.elapsed=0;this.disposed=false;this.refreshes=0;
     this.geometry=new THREE.CapsuleGeometry(.25,.82,2,5);
     this.meshes=new Map();this.materials=new Map();this.dummy=new THREE.Object3D();
-    this.cameraSnapshots=[];this.cameraDirection=new THREE.Vector3();
+    this.cameraSnapshots=[];this.culledByCamera=0;this.cameraDirection=new THREE.Vector3();
     this.frusta=[];this.frustumMatrix=new THREE.Matrix4();this.visibilitySphere=new THREE.Sphere(new THREE.Vector3(),3);
     this.motion=new Map();this.colors=new Map();this.byRole={};this.byFront={};this.floorProbes=0;
     this.visibleCounts=Object.fromEntries(Object.keys(TYPES).map(id=>[id,0]));
@@ -80,7 +80,7 @@ export class BattleCrowdProjection {
     const observers=(players??[]).map(point).filter(Boolean), near2=CROWD_VISUAL_POLICY.minDistance**2,
       far2=CROWD_VISUAL_POLICY.maxDistance**2;
     const buckets=new Map(Object.keys(TYPES).map(type=>[type,[]]));
-    this.sourceCount=0;
+    this.sourceCount=0;this.culledByCamera=0;
     for(const unit of this.simulation.units.values()) {
       if(unit.state!=='distant'||!(unit.hp>0)||!validPoint(unit.position))continue;
       const type=speciesOf(unit),list=buckets.get(type);if(!list)continue;
@@ -113,7 +113,7 @@ export class BattleCrowdProjection {
         this.visibilitySphere.center.set(x,y+1,z);
         // Keep a conservative near ring independent of camera direction.
         // These are visual proxies only; detailed simulation is owned elsewhere.
-        if(entry.distSq>CROWD_VISUAL_POLICY.proximityRetentionDistance**2 && this.frusta.length&&!this.frusta.some(frustum=>frustum.intersectsSphere(this.visibilitySphere)))continue;
+        if(entry.distSq>CROWD_VISUAL_POLICY.proximityRetentionDistance**2 && this.frusta.length&&!this.frusta.some(frustum=>frustum.intersectsSphere(this.visibilitySphere))){this.culledByCamera++;continue;}
         const ground=new THREE.Vector3(x,y,z);
         if(this.environment?.navigation?.canStand &&
           !this.environment.navigation.canStand(ground,.35))continue;
@@ -169,7 +169,8 @@ export class BattleCrowdProjection {
       visible:Object.values(this.visibleCounts).reduce((a,b)=>a+b,0),
       bySpecies:{...this.visibleCounts},byRole:{...this.byRole},
       byFront:{...this.byFront},floorProbes:this.floorProbes,
-      sourceDistantUnits:this.sourceCount,
+      sourceDistantUnits:this.sourceCount,cameraRejectedCandidates:this.culledByCamera,
+      trackedMotionInstances:this.motion.size,
       refreshes:this.refreshes,visualFidelity1to1Verified:false};
   }
 
