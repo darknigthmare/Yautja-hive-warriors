@@ -36,9 +36,11 @@ export function computeYautjaStanding({
   }
 
   const next = YAUTJA_SEVEN_RANKS[current.index + 1] ?? null;
-  const nextProgressPct = next
+  const nextXpProgressPct = next
     ? Math.max(0, Math.min(100, Math.round(((xp - current.minXp) / Math.max(1, next.minXp - current.minXp)) * 100)))
     : 100;
+  const nextSkullsRequired = next ? Math.max(0, next.minSkulls - skulls) : 0;
+  const nextProgressPct = nextSkullsRequired > 0 ? Math.min(99, nextXpProgressPct) : nextXpProgressPct;
 
   return Object.freeze({
     rankId: current.id,
@@ -50,6 +52,8 @@ export function computeYautjaStanding({
     xp,
     nextRankLabel: next?.label ?? null,
     nextProgressPct,
+    nextXpProgressPct,
+    nextSkullsRequired,
     badgeText: `${current.label} · NV ${hunterLevel}`
   });
 }
