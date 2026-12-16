@@ -1209,13 +1209,21 @@ export class Player {
       this.audioEngine.playNetWireTighten();
 
       targets.forEach((target, idx) => {
+        const isXeno = this._isXenomorphActor(target);
+        const isGrid = target.type === 'grid_alien';
+        // AVP (2004) Canon: Xenomorph molecular acid blood corrodes Yautja razor-netting faster;
+        // Grid Alien shreds free rapidly with acid sizzle.
+        const netDuration = isGrid ? 1.6 : isXeno ? 3.2 : 4.5;
         target.isNetEntangled = true;
-        target.netTimer = 4.5;
+        target.netTimer = netDuration;
+        if (isGrid && this.audioEngine?.playAcidSizzle) {
+          this.audioEngine.playAcidSizzle();
+        }
 
         const wallStart = target.mesh.position.clone().add(new THREE.Vector3(0, 1, 0));
         const wallEnd = wallStart.clone().addScaledVector(forward, Math.max(1, target.radius ?? 1) + .8);
         if (this.gameContext?.env?.traceSegment?.(wallStart, wallEnd, { radius: .04 })) {
-          target.isPinned = true; target.pinTimer = 4.5;
+          target.isPinned = true; target.pinTimer = netDuration;
         }
 
         // Visual expanding/tightening diamond-mesh net group
@@ -1244,7 +1252,7 @@ export class Player {
         this._addOwnedEffect(netGroup);
 
         // Wire tightening animation interval
-        let netLife = 4.5;
+        let netLife = netDuration;
         const netAnim = this.scheduleInterval(() => {
           netLife -= 0.1;
           if (!this._canDamageLegacyAlien(horde, target)) {
@@ -1254,17 +1262,27 @@ export class Player {
           if (target.mesh && target.isNetEntangled) {
             netGroup.position.copy(target.mesh.position).add(new THREE.Vector3(0, 1.2, 0));
             netGroup.scale.multiplyScalar(0.995); // Visible constriction tension
-            // Chantier 2 (v55.0): Razor Wire Progressive Constriction Slicing (Predator 2 Canon)
-            target.hp -= 8.5; // Progressive slicing through chitin & flesh
-            if (this.particles && this.particles.emitAlienBloodSpurt && Math.random() < 0.25) {
-              this.particles.emitAlienBloodSpurt(target.mesh.position, 2);
+            // Chantier 2 (v55.0): Razor Wire Progressive Constriction Slicing (Predator 2 / AVP Canon)
+            target.hp -= 8.5;
+            if (this.particles && Math.random() < 0.25) {
+              if (isXeno && this.particles.emitAlienBloodSpurt) {
+                this.particles.emitAlienBloodSpurt(target.mesh.position, 2);
+              } else if (target.species === 'synthetic' && this.particles.emitSyntheticFluid) {
+                this.particles.emitSyntheticFluid(target.mesh.position, 3);
+              } else if (target.species === 'yautja' && this.particles.emitYautjaPhosphorBlood) {
+                this.particles.emitYautjaPhosphorBlood(target.mesh.position, 3);
+              } else if (this.particles.emitHumanBlood) {
+                this.particles.emitHumanBlood(target.mesh.position, 3);
+              }
             }
           }
           if (netLife <= 0 || !target.isNetEntangled || target.hp <= 0) {
             target.isNetEntangled = false; target.netTimer = 0; target.isPinned = false; target.pinTimer = 0;
             this.cancelTimer(netAnim);
             this._removeOwnedEffect(netGroup);
-            if (this.audioEngine && this.audioEngine.playNetgunConstrictionSlice) {
+            if (isXeno && netLife <= 0 && target.hp > 0 && this.audioEngine?.playAcidSizzle) {
+              this.audioEngine.playAcidSizzle();
+            } else if (this.audioEngine && this.audioEngine.playNetgunConstrictionSlice) {
               this.audioEngine.playNetgunConstrictionSlice();
             }
           }
@@ -4146,6 +4164,18 @@ export class Player {
       return false;
     }
 
+    const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
+    const startPos = this.position.clone().addScaledVector(forward, 6.0);
+    startPos.y = 0;
+
+    // Respect physical ceiling/indoor hull clearance when mission support context is active
+    if (this.missionSupportContext && !canAccessLegacyAir(this.missionSupportContext, startPos, 3.4)) {
+      if (ui && ui.showAnnouncement) {
+        ui.showAnnouncement('⚠️ FRAPPE ORBITALE BLOQUÉE : ZONE COUVERTE OU STRUCTURE FERMÉE.');
+      }
+      return false;
+    }
+
     this.scoutBeamCooldown = 32.0 * (this.bioMaskIndex === 3 ? 0.7 : 1.0); // Wolf Bio-Mask reduces cooldown by 30%
 
     if (this.audioEngine && this.audioEngine.playScoutShipOrbitalBeam) {
@@ -4155,10 +4185,6 @@ export class Player {
     if (ui && ui.showAnnouncement) {
       ui.showAnnouncement('🛸 FRAPPE ORBITALE DU VAISSEAU ÉCLAIREUR YAUTJA (AVP 2004) : FAISCEAU THERMIQUE STRATOSPHÉRIQUE (850 DÉGÂTS/S) !');
     }
-
-    const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
-    const startPos = this.position.clone().addScaledVector(forward, 6.0);
-    startPos.y = 0;
 
     const beamGroup = new THREE.Group();
     beamGroup.position.copy(startPos);

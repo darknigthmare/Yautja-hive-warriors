@@ -3431,7 +3431,7 @@ class GameApp {
 
   triggerLaserGuidedFlechettes() {
     if (!this.player) return;
-    const data = this.player.triggerFlechetteVolley(this.targetLockEnemy);
+    const data = this.player.triggerFlechetteVolley(this.player.targetLockEnemy ?? null);
     if (!data) return;
 
     // Launch 3 aerodynamic flechette bolts (Prey 2022 Feral Predator Canon 1:1)
@@ -4701,16 +4701,17 @@ class GameApp {
         const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 2.8, damage: p.damage });
         if (hits.length > 0) {
           this.particles.emitSparks(p.mesh.position, 6);
-          if (this.gore && this.gore.spawnDismemberment) {
+          if (this.gore && this.gore.spawnDismemberment && hits.some(h => h.faction === 'xenomorph')) {
             this.gore.spawnDismemberment(p.mesh.position, 'smart_disc');
           }
           this.registerHits(hits);
         }
 
         if (this.canProjectileHitBoss(p)) {
-          this.bosses.takeDamage(p.damage);
+          const bossSpecies = this.bosses.activeBoss?.definition?.species;
+          this.hitBossFromPlayer(p.damage, p.attackOrigin ?? this.player?.position ?? p.mesh.position, 'heavy', p.mesh.position);
           this.particles.emitSparks(p.mesh.position, 8);
-          if (this.gore && this.gore.spawnDismemberment) {
+          if (this.gore && this.gore.spawnDismemberment && (bossSpecies === 'xenomorph' || bossSpecies === 'hybrid')) {
             this.gore.spawnDismemberment(p.mesh.position, 'smart_disc');
           }
         }
@@ -4757,6 +4758,7 @@ class GameApp {
         if (synHits.length > 0) {
           p.pierceRemaining -= synHits.length;
           this.audio.playCombiStickImpale();
+          this.registerHits(synHits);
         }
 
         if (p.pierceRemaining <= 0 || p.life <= 0) {
@@ -4785,6 +4787,7 @@ class GameApp {
         if (synHits.length > 0) {
           p.pierceRemaining -= synHits.length;
           this.audio.playShurikenSlice();
+          this.registerHits(synHits);
         }
 
         if (p.pierceRemaining <= 0 || p.life <= 0) {
@@ -4792,26 +4795,43 @@ class GameApp {
           this.projectiles.splice(i, 1);
         }
       } else if (p.isGuidedFlechette) {
-        // Dynamic homing steering towards target or laser reticle
+        // Dynamic homing steering towards locked target (Prey 2022 Feral Predator Canon)
         if (p.target && p.target.mesh && p.target.hp > 0) {
-          const targetPos = p.target.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0));
+          const targetPos = this.player?.getLockedTargetAimPosition?.(p.target)
+            ?? p.target.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0));
           const steerDir = targetPos.sub(p.mesh.position).normalize();
-          p.direction.lerp(steerDir, 9.0 * delta).normalize();
+          p.direction.lerp(steerDir, Math.min(1, 9.0 * delta)).normalize();
         }
+        const prevFlechettePos = p.mesh.position.clone();
         p.mesh.position.addScaledVector(p.direction, p.speed * delta);
         p.mesh.lookAt(p.mesh.position.clone().add(p.direction));
 
-        const hits = this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 1.8, damage: p.damage, type: 'flechette' });
-        if (hits.length > 0 || p.life <= 0) {
+        const wallHit = this.env?.traceSegment?.(prevFlechettePos, p.mesh.position, { radius: 0.08 });
+        const hits = wallHit ? [] : this.horde.checkMeleeHits({ origin: p.mesh.position, radius: 1.8, damage: p.damage, type: 'flechette' });
+        const synHits = (!wallHit && hits.length === 0 && this.synthetics)
+          ? this.synthetics.checkHits({ origin: p.mesh.position, radius: 1.8, damage: p.damage, type: 'flechette' })
+          : [];
+        const hitBoss = !wallHit && hits.length === 0 && synHits.length === 0 && this.canProjectileHitBoss(p);
+        if (wallHit || hits.length > 0 || synHits.length > 0 || hitBoss || p.life <= 0) {
           if (hits.length > 0) {
             this.audio.playFlechetteImpale();
             this.particles.emitSparks(p.mesh.position, 8);
             hits.forEach((h) => {
-              if (h.killed && this.gore && this.gore.spawnWallPinnedPart && Math.random() < 0.5) {
+              if (h.killed && h.faction === 'xenomorph' && this.gore && this.gore.spawnWallPinnedPart && Math.random() < 0.5) {
                 this.gore.spawnWallPinnedPart(p.mesh.position, p.direction, 'arrow');
               }
             });
             this.registerHits(hits);
+          } else if (synHits.length > 0) {
+            this.audio.playFlechetteImpale();
+            this.particles.emitSparks(p.mesh.position, 8);
+            this.registerHits(synHits);
+          } else if (hitBoss) {
+            this.hitBossFromPlayer(p.damage, p.attackOrigin ?? this.player?.position ?? prevFlechettePos, 'light', p.mesh.position);
+            this.audio.playFlechetteImpale();
+            this.particles.emitSparks(p.mesh.position, 10);
+          } else if (wallHit) {
+            this.particles.emitSparks(p.mesh.position, 6);
           }
           this.removeEffectMesh(p.mesh);
           this.projectiles.splice(i, 1);

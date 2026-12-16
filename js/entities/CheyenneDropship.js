@@ -152,13 +152,13 @@ export class CheyenneDropship {
       damage: 70
     });
 
-    // Immediate blast damage
+    // Immediate incendiary blast damage (thermal fire cauterizes Xenomorph regeneration & frontal shields)
     if (horde) {
       horde.checkMeleeHits({
         origin: pos,
         radius: 4.5,
         damage: 180,
-        type: 'heavy', killerFaction: this.policy.context?.factionId ?? 'player_clan'
+        type: 'incendiary', killerFaction: this.policy.context?.factionId ?? 'player_clan'
       });
     }
     return true;
@@ -217,13 +217,13 @@ export class CheyenneDropship {
         1.0 + Math.sin((this.elapsed * 1000) * 0.02) * 0.15
       );
 
-      // Continuous burn damage to any Xenomorphs walking into fire
+      // Continuous incendiary burn damage (thermal flame cauterizes Xenomorph regen & carapace)
       if (horde) {
         horde.checkMeleeHits({
           origin: p.pos,
           radius: 3.8,
           damage: p.damage * burnStep,
-          type: 'light', killerFaction: this.policy.context?.factionId ?? 'player_clan'
+          type: 'flame', killerFaction: this.policy.context?.factionId ?? 'player_clan'
         });
       }
 
