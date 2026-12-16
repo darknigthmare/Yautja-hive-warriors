@@ -938,14 +938,27 @@ export class BattleSimulation {
       for (const factionId of byFaction.keys()) {
         const targets = [...byFaction].filter(([other]) => this.areHostile(factionId, other)).flatMap(([, units]) => units);
         const queue = new RemoteTargetQueue(targets, pending);
-        targetQueues.set(factionId, { targets, queue });
+        const partitions = [];
+        if (this.config.context?.benchmark === true && this.config.context?.distributedFactionTargeting === true) {
+          for (const [other, units] of byFaction) {
+            if (!this.areHostile(factionId, other) || !units.length) continue;
+            const partition = new RemoteTargetQueue(units, pending);
+            partitions.push(partition);
+            for (const target of units) {
+              if (!queuesByTarget.has(target.id)) queuesByTarget.set(target.id, []);
+              queuesByTarget.get(target.id).push(partition);
+            }
+          }
+        }
+        targetQueues.set(factionId, { targets, queue, partitions });
         for (const target of targets) {
           if (!queuesByTarget.has(target.id)) queuesByTarget.set(target.id, []);
           queuesByTarget.get(target.id).push(queue);
         }
       }
       for (const [factionId, attackers] of byFaction) {
-        const { targets, queue: targetQueue } = targetQueues.get(factionId);
+        const { targets, queue: targetQueue, partitions } = targetQueues.get(factionId);
+        let engagementCursor = this.tick;
         // Nodes are valid strategic targets only after the local hostile
         // soldiers have been cleared. This keeps each existing shooter on
         // ONE attack budget per tick (soldier OR structure, never both).
@@ -978,7 +991,14 @@ export class BattleSimulation {
           attacker.nextAttack = this.time + Math.max(profile.attackInterval, rule?.cooldown ?? 0);
           // Focused fire (HW-DEC-92): shoot the hostile closest to falling once this tick's queued damage
           // is counted, so remote fronts take real losses; the seeded rotation only breaks exhausted cases.
-          const target = nodeTarget ?? targetQueue.peek() ?? targets[(this.attackSeeds.get(attacker.id) + this.tick) % targets.length];
+          let distributedTarget = null;
+          if (!nodeTarget && partitions.length > 1) {
+            for (let attempt=0;attempt<partitions.length;attempt++) {
+              distributedTarget=partitions[engagementCursor++ % partitions.length].peek();
+              if (distributedTarget) break;
+            }
+          }
+          const target = nodeTarget ?? distributedTarget ?? targetQueue.peek() ?? targets[(this.attackSeeds.get(attacker.id) + this.tick) % targets.length];
           const tacticMultiplier = group.tactic && group.tactic.expires > this.time ? { pincer: 1.2, hold_line: 1.05, ambush: 1.15, fallback: .5 }[group.tactic.type] ?? 1 : 1;
           const orderMultiplier = ({ attack: 1, defend: .85, escort: .6 }[group.order.type] ?? .85) * tacticMultiplier;
           const moraleMultiplier = faction.moraleModel === 'hive' ? coordination.get(factionId) * group.coordinationStrength : .5 + group.morale / 200;
