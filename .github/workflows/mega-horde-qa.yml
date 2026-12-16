@@ -6,7 +6,7 @@ on:
       - 'js/graphics/**'
       - 'js/data/MegaHorde*'
       - 'tests/v91-*.test.js'
-      - 'scripts/benchmark-mega-horde.mjs'
+      - 'scripts/benchmark-mega-horde*.mjs'
       - '.github/workflows/mega-horde-qa.yml'
 permissions:
   contents: read
@@ -30,9 +30,15 @@ jobs:
         run: |
           set -o pipefail
           node scripts/benchmark-mega-horde.mjs --experimental-large prime_spectator_5800 clan_hive_stress_10000 stress_20000 | tee -a mega-horde-benchmark.jsonl
+      - name: Large checkpoint roundtrip
+        run: |
+          set -o pipefail
+          node scripts/benchmark-mega-horde-save.mjs | tee mega-horde-save.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mega-horde-benchmark
-          path: mega-horde-benchmark.jsonl
+          path: |
+            mega-horde-benchmark.jsonl
+            mega-horde-save.jsonl
           if-no-files-found: ignore
