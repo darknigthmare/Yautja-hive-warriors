@@ -119,6 +119,8 @@ export class Player {
     // Stats
     this.hp = charData.stats.hp;
     this.maxHp = charData.stats.maxHp;
+    this.shield = 0;
+    this.maxShield = 300;
     this.moveSpeed = charData.stats.moveSpeed * this.combatStyle.mobility;
     this.meleeDamage = charData.stats.meleeDamage;
     this.plasmaDamage = charData.stats.plasmaDamage;
@@ -1845,6 +1847,23 @@ export class Player {
     return true;
   }
 
+  grantArmorShield(amount, cap = this.maxShield || 300) {
+    if (!Number.isFinite(amount) || amount <= 0) return this.shield || 0;
+    const maxCap = Number.isFinite(cap) && cap > 0 ? Math.max(this.maxShield || 300, cap) : (this.maxShield || 300);
+    const current = Number.isFinite(this.shield) && this.shield > 0 ? this.shield : 0;
+    this.shield = Math.min(maxCap, current + amount);
+    return this.shield;
+  }
+
+  addScore(points) {
+    if (!Number.isFinite(points) || points <= 0) return 0;
+    const game = this.gameContext;
+    if (game && Number.isFinite(game.score)) {
+      game.score += points;
+    }
+    return points;
+  }
+
   recordTrophy(trophyName, honorPoints) {
     const trophy = {
       name: trophyName,
@@ -2346,7 +2365,8 @@ export class Player {
     if (this.activeWeapon==='naru_axe') this.naruAxeCharges--;
     this.isAttacking = true;
     this.attackComboStep = (this.attackComboStep % this.combatStyle.lightChainLength) + 1;
-    this.attackTimer = 0.28 * this.weaponProfile.timing * (this.attackCooldownFactor || 1);
+    const jerryCadence = this.isJerryLastStandActive ? (1 / 1.5) : 1.0;
+    this.attackTimer = 0.28 * this.weaponProfile.timing * (this.attackCooldownFactor || 1) * jerryCadence;
     this.comboResetTimer = 1.4;
 
     this.audioEngine.playSlash();
@@ -2508,7 +2528,8 @@ export class Player {
     this.attackComboStep = 0;
     this.comboResetTimer = 0;
     this.currentChargeName = chargeName;
-    this.attackTimer *= (this.attackCooldownFactor || 1.0);
+    const jerryCadence = this.isJerryLastStandActive ? (1 / 1.5) : 1.0;
+    this.attackTimer *= (this.attackCooldownFactor || 1.0) * jerryCadence;
     radius *= (this.meleeReachMultiplier || 1.0);
 
     const mudMult = this.isMudCamouflaged ? 1.40 : 1.0;
@@ -2779,6 +2800,12 @@ export class Player {
     // Chantier 1 & Elena QA (v54.0): Blooded Warrior Sacred Mark 15% Damage Reduction
     if (this.isBloodedWarrior) {
       amount *= (this.bloodedDamageResistance || 0.85);
+    }
+    // Earned armor / shield layer absorbs incoming damage before HP
+    if (Number.isFinite(this.shield) && this.shield > 0 && amount > 0) {
+      const absorbed = Math.min(this.shield, amount);
+      this.shield = Math.max(0, this.shield - absorbed);
+      amount -= absorbed;
     }
     this.hp = Math.max(0, this.hp - amount);
     if (amount > 0) this.cancelAttack('hit');
@@ -5453,7 +5480,7 @@ export class Player {
   applyUrsaBerserk(duration = 30.0) {
     this.ursaBerserkTimer = duration;
     this.isUrsaBerserkActive = true;
-    this.shield = Math.min(200, (this.shield || 0) + 150);
+    this.grantArmorShield(150);
   }
 
   applyKenjiReflexes(duration = 30.0) {
@@ -5505,6 +5532,7 @@ export class Player {
 
   getThermalSignatureMultiplier() {
     if(this.isOrangeFlowerActive&&this.orangeFlowerTimer>0)return .35;
+    if(this.isMudCamouflaged&&this.mudCamouflageTimer>0)return .55;
     if(this.isMudCoated&&this.mudCoatedTimer>0)return .6;
     return 1;
   }
@@ -5528,13 +5556,14 @@ export class Player {
     this.caseyDeconTimer = duration;
     this.isCaseyDeconActive = true;
     this.hp = Math.min(this.maxHp || 100, (this.hp || 0) + 75);
-    this.shield = Math.min(200, (this.shield || 0) + 100);
+    this.visorAcidBurn = 0;
+    this.grantArmorShield(100);
   }
 
   applyPredatorKillerNano(duration = 30.0) {
     this.predatorKillerTimer = duration;
     this.isPredatorKillerNanoActive = true;
-    this.shield = Math.min(200, (this.shield || 0) + 100);
+    this.grantArmorShield(100);
   }
 
   applyDillonGrit(duration = 30.0) {

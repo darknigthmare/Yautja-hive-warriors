@@ -9923,7 +9923,8 @@ export class ReferenceEnvironmentMechanisms {
 
       player.m41aGrenadeCharges = Math.min(6, (player.m41aGrenadeCharges || 0) + 4);
       player.medicompCharges = Math.min(6, (player.medicompCharges || 0) + 3);
-      player.armor = Math.min(player.maxArmor || 600, player.armor + 350);
+      if (player.grantArmorShield) player.grantArmorShield(350, 600);
+      else player.shield = Math.min(player.maxShield || 600, (player.shield || 0) + 350);
 
       if (ui && ui.showAnnouncement) {
         ui.showAnnouncement("🎒 SACOCHE MILITAIRE DU CAPITAINE JIM HOPPER (PREDATOR 1987) : +4 GRENADES, +3 MEDICOMP, BLINDAGE +350 !", "success");
@@ -11458,8 +11459,10 @@ export class ReferenceEnvironmentMechanisms {
       if (audio && audio.playCityHunterCauterization) audio.playCityHunterCauterization();
 
       player.hp = Math.min(player.maxHp || 1000, player.hp + 400);
-      player.armor = player.maxArmor || 600;
+      if (player.grantArmorShield) player.grantArmorShield(300, 600);
+      else player.shield = player.maxShield || 300;
       player.medicompCharges = Math.min(6, (player.medicompCharges || 0) + 3);
+      if (player.visorAcidBurn !== undefined) player.visorAcidBurn = 0;
       player.isBleeding = false;
       player.bleedTimer = 0;
 
@@ -11479,7 +11482,8 @@ export class ReferenceEnvironmentMechanisms {
 
       player.m41aGrenadeCharges = Math.min(6, (player.m41aGrenadeCharges || 0) + 5);
       player.seegsonBoltAmmo = Math.min(12, (player.seegsonBoltAmmo || 0) + 4);
-      player.armor = Math.min(player.maxArmor || 600, player.armor + 350);
+      if (player.grantArmorShield) player.grantArmorShield(350, 600);
+      else player.shield = Math.min(player.maxShield || 600, (player.shield || 0) + 350);
       if (this.game) {
         this.game.score += 1000;
       }
@@ -12215,7 +12219,8 @@ export class ReferenceEnvironmentMechanisms {
       if (audio && audio.playCryptReliquaryOpen) audio.playCryptReliquaryOpen();
 
       player.plasmaEnergy = player.maxPlasmaEnergy || 100;
-      player.armor = Math.min(player.maxArmor || 600, (player.armor || 0) + 300);
+      if (player.grantArmorShield) player.grantArmorShield(300, 600);
+      else player.shield = Math.min(player.maxShield || 600, (player.shield || 0) + 300);
       player.medicompCharges = Math.min(6, (player.medicompCharges || 0) + 2);
       player.medicompVials = (player.medicompVials || 0) + 2;
 
@@ -13434,7 +13439,8 @@ export class ReferenceEnvironmentMechanisms {
       player.gaussSlugs = (player.gaussSlugs || 0) + 4;
       player.plasmaEnergy = Math.min(player.maxPlasmaEnergy || 100, (player.plasmaEnergy || 0) + 40);
       player.plasmaCharges = Math.min(player.maxPlasmaCharges || 10, (player.plasmaCharges || 0) + 4);
-      player.shield = Math.min(player.maxShield || 600, player.shield + 350);
+      if (player.grantArmorShield) player.grantArmorShield(350, 600);
+      else player.shield = Math.min(player.maxShield || 600, (player.shield || 0) + 350);
       if (player.addScore) player.addScore(1500);
 
       if (ui && ui.showAnnouncement) {
@@ -16707,7 +16713,8 @@ export class ReferenceEnvironmentMechanisms {
       if (audio && audio.playVikingShieldBlock) audio.playVikingShieldBlock();
 
       if (player.applyUrsaBerserk) player.applyUrsaBerserk(30.0);
-      player.shield = Math.min(200, (player.shield || 0) + 150);
+      else if (player.grantArmorShield) player.grantArmorShield(150);
+      else player.shield = Math.min(200, (player.shield || 0) + 150);
       if (player.addScore) player.addScore(2000);
 
       if (ui && ui.showAnnouncement) {
