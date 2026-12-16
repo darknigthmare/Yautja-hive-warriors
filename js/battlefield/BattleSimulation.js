@@ -1535,7 +1535,8 @@ export class BattleSimulation {
 
   static fromState(configuration, saved, callbacks = {}) {
     const simulation = new BattleSimulation(configuration, callbacks);
-    try { if (JSON.stringify(saved).length > 8 * 1024 * 1024) fail('saved operation exceeds its bounded data budget'); }
+    const checkpointBudget = simulation.config.context?.benchmark === true && simulation.config.context?.experimentalLargeAllocation === true ? 24 * 1024 * 1024 : 8 * 1024 * 1024;
+    try { if (JSON.stringify(saved).length > checkpointBudget) fail('saved operation exceeds its bounded data budget'); }
     catch (error) { if (String(error.message).startsWith('BattleSimulation:')) throw error; fail('saved operation is not serializable'); }
     if (!saved || saved.version !== 1 || saved.id !== simulation.config.id || saved.configDigest !== simulation.digest || !number(saved.time, 0, 1e8) || !Number.isInteger(saved.tick) || saved.tick < 0 || !number(saved.accumulator, 0, simulation.step)) fail('save does not match this operation or has an invalid clock');
     for (const [name, source, expected] of [['units', saved.units, simulation.units], ['groups', saved.groups, simulation.groups], ['fronts', saved.fronts, simulation.fronts], ['routes', saved.routes, simulation.routes]]) {
