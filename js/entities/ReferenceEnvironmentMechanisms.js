@@ -93,6 +93,20 @@ function preyCreatePowderFire(environment, position, timer, ownerFaction) {
 }
 
 export class ReferenceEnvironmentMechanisms {
+  _isReferenceXenomorph(horde, actor) {
+    if (!actor) return false;
+    if (typeof horde?.isXenomorphActor === 'function') return horde.isXenomorphActor(actor);
+    return !actor.isFauna && !['human', 'yautja', 'synthetic'].includes(actor.species);
+  }
+
+  _emitReferenceXenoKill(horde, actor, goreStyle = 'heavy', spawnPool = false) {
+    if (!this._isReferenceXenomorph(horde, actor)) return;
+    const pos = actor.mesh?.position ?? actor.position;
+    if (!pos) return;
+    if (horde?.goreEngine?.spawnDismemberment) horde.goreEngine.spawnDismemberment(pos, goreStyle);
+    if (spawnPool && horde?.spawnAcidPool) horde.spawnAcidPool(pos);
+  }
+
   constructor(scene) {
     this.scene = scene;
     this.environmentCombatEffects = new TemporaryCombatEffects();
@@ -1727,10 +1741,7 @@ export class ReferenceEnvironmentMechanisms {
                 alien.hp -= 320 * delta;
 
                 if (alien.hp <= 0) {
-                  if (horde.goreEngine) {
-                    horde.goreEngine.spawnDismemberment(alien.mesh.position, 'heavy');
-                  }
-                  horde.spawnAcidPool(alien.mesh.position);
+                  this._emitReferenceXenoKill(horde, alien, 'heavy', true);
                   this.removeReferenceObject(alien.mesh);
                   horde.defeatAlien?.(alien, { cause: 'environment-updateReferenceMechanisms', killerFaction: 'neutral' });
                 }
@@ -1902,10 +1913,11 @@ export class ReferenceEnvironmentMechanisms {
             if (!a || !a.mesh) continue;
             if (Math.abs(a.mesh.position.x - crane.pos.x) <= 3.6 && Math.abs(a.mesh.position.z - crane.pos.z) <= 2.8) {
               a.hp -= 1500;
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-              horde.spawnAcidPool(a.mesh.position);
-              this.removeReferenceObject(a.mesh);
-              horde.defeatAlien?.(a, { cause: 'environment-updateReferenceMechanisms', killerFaction: 'neutral' });
+              if (a.hp <= 0) {
+                this._emitReferenceXenoKill(horde, a, 'heavy', true);
+                this.removeReferenceObject(a.mesh);
+                horde.defeatAlien?.(a, { cause: 'environment-updateReferenceMechanisms', killerFaction: 'neutral' });
+              }
             }
           }
         }
@@ -1969,7 +1981,7 @@ export class ReferenceEnvironmentMechanisms {
 
             // Ejected into outer space void!
             if (dist <= 3.4 && a.mesh.position.z >= 65.0) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
+              this._emitReferenceXenoKill(horde, a, 'heavy', false);
               this.removeReferenceObject(a.mesh);
               horde.defeatAlien?.(a, { cause: 'environment-updateReferenceMechanisms', killerFaction: 'neutral' });
             }
@@ -4735,8 +4747,7 @@ export class ReferenceEnvironmentMechanisms {
           }
 
           if (a.hp <= 0) {
-            if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-            horde.spawnAcidPool(a.mesh.position);
+            this._emitReferenceXenoKill(horde, a, 'heavy', true);
             this.removeReferenceObject(a.mesh);
             horde.defeatAlien?.(a, { cause: 'environment-updateDrivableAPC', killerFaction: 'neutral' });
             if (this.game) {
@@ -4812,8 +4823,7 @@ export class ReferenceEnvironmentMechanisms {
         if (a.mesh.position.distanceTo(hitCenter) <= 4.0) {
           a.hp -= 75;
           if (a.hp <= 0) {
-            if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-            horde.spawnAcidPool(a.mesh.position);
+            this._emitReferenceXenoKill(horde, a, 'heavy', true);
             this.removeReferenceObject(a.mesh);
             horde.defeatAlien?.(a, { cause: 'environment-fireAPCCannon', killerFaction: 'neutral' });
           }
@@ -5354,8 +5364,7 @@ export class ReferenceEnvironmentMechanisms {
           if (particles && particles.emitSparks) particles.emitSparks(a.mesh.position, 4);
 
           if (a.hp <= 0) {
-            if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-            horde.spawnAcidPool(a.mesh.position);
+            this._emitReferenceXenoKill(horde, a, 'heavy', true);
             this.removeReferenceObject(a.mesh);
             horde.defeatAlien?.(a, { cause: 'environment-fireSmartgun', killerFaction: 'neutral' });
             if (this.game) {
@@ -5687,8 +5696,10 @@ export class ReferenceEnvironmentMechanisms {
               if (particles && particles.emitSparks && this.random() < 0.3) {
                 particles.emitSparks(a.mesh.position, 3);
               }
+              a.regenActive = false;
+              a.isFrontalShielded = false;
               if (a.hp <= 0) {
-                if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
+                this._emitReferenceXenoKill(horde, a, 'heavy', false);
                 this.removeReferenceObject(a.mesh);
                 horde.defeatAlien?.(a, { cause: 'environment-updateFuelLines', killerFaction: 'neutral' });
               }
@@ -6263,11 +6274,14 @@ export class ReferenceEnvironmentMechanisms {
           const dz = Math.abs(a.mesh.position.z - f.channelCenter.z);
           if (dx <= 2.5 && dz <= 7.0) {
             a.hp -= 280 * delta;
+            // Alien 3 (1992) Canon: 330°C molten lead thermal shock cauterizes regen & softens chitin
+            a.regenActive = false;
+            a.isFrontalShielded = false;
             if (particles && particles.emitSparks && this.random() < 0.25) {
               particles.emitSparks(a.mesh.position, 4);
             }
             if (a.hp <= 0) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'plasma');
+              this._emitReferenceXenoKill(horde, a, 'plasma', false);
               this.removeReferenceObject(a.mesh);
               horde.defeatAlien?.(a, { cause: 'environment-updateMoltenLeadFoundry', killerFaction: 'neutral' });
               if (this.game) {
@@ -6423,7 +6437,7 @@ export class ReferenceEnvironmentMechanisms {
           if (nearestTarget.hp <= 0 && horde) {
             const idx = horde.aliens.indexOf(nearestTarget);
             if (idx !== -1) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(nearestTarget.mesh.position, 'plasma');
+              this._emitReferenceXenoKill(horde, nearestTarget, 'plasma', false);
               this.removeReferenceObject(nearestTarget.mesh);
               horde.defeatAlien?.(nearestTarget, { cause: 'environment-updateReprogrammedAndroids', killerFaction: 'neutral' });
             }
@@ -6658,7 +6672,7 @@ export class ReferenceEnvironmentMechanisms {
           if (ms.targetEntity.hp <= 0 && horde && horde.aliens) {
             const idx = horde.aliens.indexOf(ms.targetEntity);
             if (idx !== -1) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(ms.targetMesh.position, 'heavy');
+              this._emitReferenceXenoKill(horde, ms.targetEntity, 'heavy', false);
               this.removeReferenceObject(ms.targetMesh);
               horde.defeatAlien?.(ms.targetEntity, { cause: 'environment-updateUSCMMissileBattery', killerFaction: 'neutral' });
             }
@@ -6779,7 +6793,7 @@ export class ReferenceEnvironmentMechanisms {
               particles.emitSparks(a.mesh.position, 4);
             }
             if (a.hp <= 0) {
-              if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'plasma');
+              this._emitReferenceXenoKill(horde, a, 'plasma', false);
               this.removeReferenceObject(a.mesh);
               horde.defeatAlien?.(a, { cause: 'environment-updateAurigaFloodedBasin', killerFaction: 'neutral' });
             }
@@ -7130,8 +7144,7 @@ export class ReferenceEnvironmentMechanisms {
               a.hp -= s.damage;
               a.isFrontalShielded = false; // Shatters Crusher/Raven shields!
               if (a.hp <= 0) {
-                if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'heavy');
-                horde.spawnAcidPool(a.mesh.position);
+                this._emitReferenceXenoKill(horde, a, 'heavy', true);
                 this.removeReferenceObject(a.mesh);
                 horde.defeatAlien?.(a, { cause: 'environment-updateCoastalRailCannon', killerFaction: 'neutral' });
               }
@@ -7371,19 +7384,21 @@ export class ReferenceEnvironmentMechanisms {
         const radius = 3.6;
 
         if (player && player.position.distanceTo(g.pos) <= radius) {
-          if (!player.isCloaked && !player.isShadowDashing) {
+          // Optical light-bending cloak cannot block physical boiling acid steam (only dash i-frames evade it)
+          if (!player.isShadowDashing) {
             player.takeDamage(22 * delta, true);
           }
         }
 
+        // Alien Canon: Xenomorph bio-silicon carapaces are immune to molecular acid geysers;
+        // only non-Xenomorph actors (fauna, humans, Yautja, synthetics) suffer acid burns.
         if (horde && horde.aliens) {
           for (let i = horde.aliens.length - 1; i >= 0; i--) {
             const a = horde.aliens[i];
-            if (!a || a.hp <= 0 || !a.mesh) continue;
+            if (!a || a.hp <= 0 || !a.mesh || this._isReferenceXenomorph(horde, a)) continue;
             if (a.mesh.position.distanceTo(g.pos) <= radius) {
               a.hp -= 340 * delta;
               if (a.hp <= 0) {
-                if (horde.goreEngine) horde.goreEngine.spawnDismemberment(a.mesh.position, 'acid');
                 this.removeReferenceObject(a.mesh);
                 horde.defeatAlien?.(a, { cause: 'environment-updatePressurizedAcidGeysers', killerFaction: 'neutral' });
               }
@@ -7392,7 +7407,8 @@ export class ReferenceEnvironmentMechanisms {
         }
 
         if (bosses && bosses.activeBoss && bosses.activeBoss.mesh) {
-          if (bosses.activeBoss.mesh.position.distanceTo(g.pos) <= radius + 1.5) {
+          const bossSpecies = String(bosses.activeBoss.definition?.species ?? '').toLowerCase();
+          if (bossSpecies !== 'xenomorph' && bossSpecies !== 'hybrid' && bosses.activeBoss.mesh.position.distanceTo(g.pos) <= radius + 1.5) {
             bosses.takeDamage(240 * delta, horde);
           }
         }

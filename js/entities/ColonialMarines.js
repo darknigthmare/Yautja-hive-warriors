@@ -304,11 +304,23 @@ export class ColonialMarinesManager {
         this._calloutCooldown = 15;
         this.ui.showAnnouncement(lines[this._calloutIdx]);
       }
+      // M240 Incinerator fire is thermal fire (isAcid = false), never Xenomorph molecular acid
       if (targetsPlayer) targetPlayer.takeDamage(specialist?.playerDamage ?? (m.type === 'flametrooper' ? 12 : 9),
-        m.type === 'flametrooper', m, { attackKind: m.type === 'flametrooper' ? 'fire' : 'ballistic', blockable: false, parryable: false });
+        false, m, { attackKind: m.type === 'flametrooper' ? 'fire' : 'ballistic', blockable: false, parryable: false });
       else if (target.isBattleNPC) target.takeDamage(specialist?.damage ?? m.damage);
       else {
-        target.hp -= specialist?.damage ?? m.damage;
+        let dmg = specialist?.damage ?? m.damage;
+        if (m.type === 'flametrooper') {
+          // Aliens (1986) Canon: M240 napalm fire cauterizes Xenomorph regeneration & melts frontal carapace shields
+          target.regenActive = false;
+          target.isFrontalShielded = false;
+        } else if (target.isFrontalShielded && target.mesh?.quaternion) {
+          // Crusher frontal chitin deflects 75% of frontal 10mm ballistic rifle rounds
+          const toward = m.mesh.position.clone().sub(target.mesh.position).setY(0).normalize();
+          const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(target.mesh.quaternion);
+          if (toward.dot(forward) > 0.4) dmg *= 0.25;
+        }
+        target.hp -= dmg;
         target.lastDamageFaction = m.factionId ?? 'uscm';
         if (target.hp <= 0) horde.defeatAlien?.(target, { cause: m.type, killerFaction: target.lastDamageFaction });
       }

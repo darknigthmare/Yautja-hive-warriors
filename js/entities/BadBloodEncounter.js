@@ -48,13 +48,26 @@ export class BadBloodManager {
     const armorMat = new THREE.MeshStandardMaterial({ color: 0x221111, metalness: 0.8, roughness: 0.3 }); // Dark crimson armor
     const skinMat = new THREE.MeshStandardMaterial({ color: 0x5a4835, roughness: 0.6 });
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.65, 2.3, 8), skinMat);
-    torso.position.y = 2.2;
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.66, 1.9, 10), skinMat);
+    torso.scale.set(1.0, 1.0, 0.74);
+    torso.position.y = 2.35;
     group.add(torso);
 
-    const chest = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.3, 1.3), armorMat);
-    chest.position.y = 2.4;
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.76, 10, 8), armorMat);
+    chest.scale.set(1.08, 0.86, 0.76);
+    chest.position.set(0, 2.55, 0.14);
     group.add(chest);
+
+    // Armored Renegade Legs planted cleanly at ground level y = 0
+    [-0.46, 0.46].forEach(lx => {
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.68, 6, 8), skinMat);
+      thigh.position.set(lx, 1.32, 0);
+      group.add(thigh);
+
+      const greave = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.94, 8), armorMat);
+      greave.position.set(lx, 0.47, 0);
+      group.add(greave);
+    });
 
     // Defiled Bone Mask
     const mask = new THREE.Mesh(new THREE.SphereGeometry(0.68, 10, 10), new THREE.MeshStandardMaterial({ color: 0xddccaa, roughness: 0.5 }));
@@ -64,16 +77,16 @@ export class BadBloodManager {
     // Dual Serrated Blood-Stained Wristblades (Barbaric Jagged Edges)
     const bladeMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, metalness: 0.95, roughness: 0.2 });
     [-1.25, 1.25].forEach(side => {
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.2, 1.6, 6), skinMat);
-      arm.position.set(side, 2.2, 0);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.18, 6, 8), skinMat);
+      arm.position.set(side, 2.25, 0);
       group.add(arm);
 
-      const gauntlet = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.6, 0.4), armorMat);
-      gauntlet.position.set(side, 1.6, 0.1);
+      const gauntlet = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.62, 8), armorMat);
+      gauntlet.position.set(side, 1.62, 0.1);
       group.add(gauntlet);
 
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.6, 0.04), bladeMat);
-      blade.position.set(side, 1.6, 0.9);
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.08, 1.65, 4), bladeMat);
+      blade.position.set(side, 1.6, 0.96);
       blade.rotation.x = Math.PI / 2;
       group.add(blade);
     });
