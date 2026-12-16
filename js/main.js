@@ -654,7 +654,7 @@ class GameApp {
     const players=[this.player,this.player2].filter(Boolean).map((player,index)=>({id:index?'player2':'player1',position:[player.position.x,player.position.z],hp:player.hp}));
     this.battleBridge.sync();this.battleSimulation.update(delta,{players,paused:false});
     this.apcMarineService?.update(delta);
-    this.battleCrowd?.update(delta,[this.player,this.player2].filter(Boolean));
+    this.battleCrowd?.update(delta,[this.player,this.player2].filter(Boolean),{cameras:[this.renderer.camera,...(this.player2?[this.renderer.cameraP2]:[])]});
     this.hiveNodeWorld?.update();
     this.allyRescue?.update(delta);
     this.bossPhasePressure?.update(delta);
