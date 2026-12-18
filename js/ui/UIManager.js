@@ -352,10 +352,54 @@ export class UIManager {
   }
 
   _hunterFilterBucket(char) {
+    if (char?.media === 'film' || char?.media === 'game' || char?.media === 'comic' || char?.media === 'novel' || char?.media === 'toy') {
+      return char.media;
+    }
     const src = `${char?.reference?.continuity ?? char?.reference?.sourceWork ?? ''} ${char?.name ?? ''} ${char?.classTag ?? ''}`.toLowerCase();
-    if (/hunting grounds|concrete jungle|avp\s*\(?2010\)?|aliens vs\. predator \(2010\)|bg-386|avp2|2001|extinction|primal hunt|capcom|arcade|game boy|atari|jaguar|mortal kombat|mkx/.test(src)) return 'game';
+    if (/hunting grounds|concrete jungle|avp\s*\(?2010\)?|aliens vs\. predator \(2010\)|bg-386|avp2|2001|extinction|primal hunt|capcom|arcade|game boy|atari|jaguar|mortal kombat|mkx|evolution|wildlands|nes|retro/.test(src)) return 'game';
     if (/dark horse|comic|omnibus|kenner|neca|bad blood|fire and stone|life and death|deadliest of the species|rage war|forever midnight|marvel|archie|widow clan|machiko|1989|1718/.test(src)) return 'comic';
     return 'film';
+  }
+
+  _hunterMediaDrawerBucket(char) {
+    if (char?.media === 'film' || char?.media === 'game' || char?.media === 'comic' || char?.media === 'novel' || char?.media === 'toy') {
+      return char.media;
+    }
+    const src = `${char?.reference?.continuity ?? char?.reference?.sourceWork ?? ''} ${char?.name ?? ''} ${char?.classTag ?? ''}`.toLowerCase();
+    if (/kenner|neca|series 16|tribute/.test(src) && !/fire and stone|bad blood|concrete jungle|predator 2|1987|prey/.test(src)) return 'toy';
+    if (/rage war|rift war|forever midnight|flesh and blood|incursion|if it bleeds|eyes of the demon|ultimate prey|hunter’s planet|big game|south china sea|roman|anthologie/.test(src)) return 'novel';
+    return this._hunterFilterBucket(char);
+  }
+
+  _levelMediaDrawerBucket(lvl) {
+    const m = String(lvl?.sourceMedia ?? '').toLowerCase();
+    if (m === 'film') return 'film';
+    if (m === 'game') return 'game';
+    return 'comic';
+  }
+
+  _createHunterCardButton(char, isSelected) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (btn.dataset) btn.dataset.hunterId = char.id;
+    btn.setAttribute?.('aria-pressed', String(isSelected));
+    btn.className = `char-btn-card tactical-square-slot ${isSelected ? 'active' : ''}`;
+    btn.innerHTML = `
+      <span class="slot-bracket-corner top-left"></span>
+      <span class="slot-bracket-corner bottom-right"></span>
+      <div class="char-avatar miniature-illustration-frame">${renderAaaHunterVisual(char.id)}</div>
+      <div class="char-btn-info">
+        <h4>${char.name}</h4>
+        <p>${char.classTag}</p>
+      </div>
+    `;
+    btn.addEventListener?.('click', () => {
+      document.querySelectorAll?.('.char-btn-card')?.forEach(c => { c.classList?.remove?.('active'); c.setAttribute?.('aria-pressed', 'false'); });
+      btn.classList?.add?.('active');
+      btn.setAttribute?.('aria-pressed', 'true');
+      this.selectCharacter(char);
+    });
+    return btn;
   }
 
   initCharacterSelect(filter = this._charFilter ?? 'all', query = this._charSearchQuery ?? '') {
@@ -365,6 +409,10 @@ export class UIManager {
     if (!listContainer) return;
 
     const filterBar = document.getElementById('char-filter-bar');
+    if (filterBar) {
+      const allPill = filterBar.querySelector?.('.filter-pill-btn[data-filter="all"]');
+      if (allPill) allPill.textContent = `TOUS (${PLAYABLE_HUNTERS_DATA.length})`;
+    }
     if (filterBar && !filterBar.dataset?.bound) {
       if (filterBar.dataset) filterBar.dataset.bound = '1';
       filterBar.querySelectorAll?.('.filter-pill-btn')?.forEach(pill => {
@@ -390,39 +438,64 @@ export class UIManager {
 
     const q = this._charSearchQuery.trim().toLowerCase();
     const visibleHunters = PLAYABLE_HUNTERS_DATA.filter(c => {
-      if (filter !== 'all' && this._hunterFilterBucket(c) !== filter) return false;
+      if (filter !== 'all') {
+        const bucket = (filter === 'novel' || filter === 'toy') ? this._hunterMediaDrawerBucket(c) : this._hunterFilterBucket(c);
+        if (bucket !== filter) return false;
+      }
       if (!q) return true;
-      return `${c.name} ${c.id} ${c.classTag} ${c.lore} ${c.reference?.continuity ?? ''}`.toLowerCase().includes(q);
+      return `${c.name} ${c.id} ${c.classTag} ${c.lore} ${c.reference?.continuity ?? ''} ${c.media ?? ''}`.toLowerCase().includes(q);
     });
     const currentId = this.selectedChar?.id ?? visibleHunters[0]?.id ?? PLAYABLE_HUNTERS_DATA[0].id;
+    const hasCurrent = visibleHunters.some(h => h.id === currentId);
 
     listContainer.innerHTML = '';
-    visibleHunters.forEach((char, index) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      if (btn.dataset) btn.dataset.hunterId = char.id;
-      const isSelected = char.id === currentId || (!visibleHunters.some(h => h.id === currentId) && index === 0);
-      btn.setAttribute?.('aria-pressed', String(isSelected));
-      btn.className = `char-btn-card tactical-square-slot ${isSelected ? 'active' : ''}`;
-      btn.innerHTML = `
-        <span class="slot-bracket-corner top-left"></span>
-        <span class="slot-bracket-corner bottom-right"></span>
-        <div class="char-avatar miniature-illustration-frame">${renderAaaHunterVisual(char.id)}</div>
-        <div class="char-btn-info">
-          <h4>${char.name}</h4>
-          <p>${char.classTag}</p>
-        </div>
-      `;
+    listContainer.classList?.toggle?.('has-media-drawers', filter === 'all');
 
-      btn.addEventListener?.('click', () => {
-        document.querySelectorAll?.('.char-btn-card')?.forEach(c => { c.classList?.remove?.('active'); c.setAttribute?.('aria-pressed', 'false'); });
-        btn.classList?.add?.('active');
-        btn.setAttribute?.('aria-pressed', 'true');
-        this.selectCharacter(char);
+    if (filter === 'all' && visibleHunters.length > 0) {
+      const MEDIA_DRAWERS = [
+        { id: 'film', label: 'FILMS & ANIMATION' },
+        { id: 'game', label: 'JEUX VIDÉO' },
+        { id: 'comic', label: 'COMICS & CROSSOVERS' },
+        { id: 'novel', label: 'ROMANS & ANTHOLOGIES' },
+        { id: 'toy', label: 'FIGURINES & TRIBUTS (NECA / KENNER)' }
+      ];
+      const grouped = new Map(MEDIA_DRAWERS.map(d => [d.id, []]));
+      for (const char of visibleHunters) {
+        const b = this._hunterMediaDrawerBucket(char);
+        (grouped.get(b) ?? grouped.get('comic')).push(char);
+      }
+      let firstAssigned = false;
+      for (const drawer of MEDIA_DRAWERS) {
+        const items = grouped.get(drawer.id) ?? [];
+        if (!items.length) continue;
+        const details = document.createElement('details');
+        details.className = 'media-drawer-group';
+        if (details.dataset) details.dataset.mediaBucket = drawer.id;
+        const containsSelected = items.some(h => h.id === currentId);
+        details.open = Boolean(q || containsSelected || drawer.id === 'film');
+
+        const summary = document.createElement('summary');
+        summary.className = 'media-drawer-summary';
+        summary.innerHTML = `<span class="media-drawer-title">${drawer.label}</span><span class="media-drawer-count">${items.length} CHASSEURS</span><span class="media-drawer-chevron" aria-hidden="true">▾</span>`;
+
+        const grid = document.createElement('div');
+        grid.className = 'media-drawer-grid';
+        for (const char of items) {
+          const isSelected = char.id === currentId || (!hasCurrent && !firstAssigned);
+          if (isSelected) firstAssigned = true;
+          grid.appendChild?.(this._createHunterCardButton(char, isSelected));
+        }
+
+        details.appendChild?.(summary);
+        details.appendChild?.(grid);
+        listContainer.appendChild?.(details);
+      }
+    } else {
+      visibleHunters.forEach((char, index) => {
+        const isSelected = char.id === currentId || (!hasCurrent && index === 0);
+        listContainer.appendChild?.(this._createHunterCardButton(char, isSelected));
       });
-
-      listContainer.appendChild?.(btn);
-    });
+    }
 
     const chosenChar = visibleHunters.find(h => h.id === currentId) ?? visibleHunters[0] ?? PLAYABLE_HUNTERS_DATA[0];
     this.selectCharacter(chosenChar);
@@ -654,6 +727,10 @@ export class UIManager {
     if (!gridContainer) return;
 
     const filterBar = document.getElementById('level-filter-bar');
+    if (filterBar) {
+      const allPill = filterBar.querySelector?.('.filter-pill-btn[data-filter="all"]');
+      if (allPill) allPill.textContent = `TOUS (${LEVELS_DATA.length})`;
+    }
     if (filterBar && !filterBar.dataset?.bound) {
       if (filterBar.dataset) filterBar.dataset.bound = '1';
       filterBar.querySelectorAll?.('.filter-pill-btn')?.forEach(pill => {
@@ -684,8 +761,7 @@ export class UIManager {
       return `${l.name} ${l.id} ${l.sourceWork ?? ''} ${l.continuity ?? ''} ${l.bossType ?? ''} ${l.desc ?? ''}`.toLowerCase().includes(q);
     });
 
-    gridContainer.innerHTML = '';
-    visibleLevels.forEach(lvl => {
+    const createLevelCard = lvl => {
       const card = document.createElement('button');
       card.type = 'button';
       if (card.dataset) card.dataset.levelId = lvl.id;
@@ -701,17 +777,53 @@ export class UIManager {
         <span class="level-badge ${lvl.difficultyBadge || 'badge-hard'}">${lvl.difficulty || 'ÉLITE'}</span>
         <h3>${lvl.name}</h3>
         <p>${lvl.desc ?? lvl.description}</p>
-        ${lvl.battlefield ? '<span class="level-layout-summary">6 zones reliées · Passages à débloquer</span>' : ''}
+        ${lvl.battlefield ? '<span class="level-layout-summary">Zones reliées · Passages à débloquer</span>' : ''}
         ${this.legendaryChronicles && lvl.sourceWork ? '<span class="level-layout-summary">Chronique légendaire — vous êtes Blooded</span>' : ''}
       `;
-
       card.addEventListener?.('click', () => {
         if (card.disabled) return;
         this.selectedLevel = lvl;
       });
+      return card;
+    };
 
-      gridContainer.appendChild?.(card);
-    });
+    gridContainer.innerHTML = '';
+    gridContainer.classList?.toggle?.('has-media-drawers', filter === 'all');
+
+    if (filter === 'all' && visibleLevels.length > 0) {
+      const LEVEL_DRAWERS = [
+        { id: 'film', label: 'FILMS & ANIMATION' },
+        { id: 'game', label: 'JEUX VIDÉO' },
+        { id: 'comic', label: 'COMICS, ROMANS & ÉTENDU' }
+      ];
+      const grouped = new Map(LEVEL_DRAWERS.map(d => [d.id, []]));
+      for (const lvl of visibleLevels) {
+        const b = this._levelMediaDrawerBucket(lvl);
+        (grouped.get(b) ?? grouped.get('comic')).push(lvl);
+      }
+      for (const drawer of LEVEL_DRAWERS) {
+        const items = grouped.get(drawer.id) ?? [];
+        if (!items.length) continue;
+        const details = document.createElement('details');
+        details.className = 'media-drawer-group';
+        if (details.dataset) details.dataset.mediaBucket = drawer.id;
+        details.open = Boolean(q || items.some(l => l.id === this.selectedLevel?.id) || drawer.id === 'film');
+
+        const summary = document.createElement('summary');
+        summary.className = 'media-drawer-summary';
+        summary.innerHTML = `<span class="media-drawer-title">${drawer.label}</span><span class="media-drawer-count">${items.length} TERRAINS</span><span class="media-drawer-chevron" aria-hidden="true">▾</span>`;
+
+        const grid = document.createElement('div');
+        grid.className = 'media-drawer-grid level-drawer-grid';
+        for (const lvl of items) grid.appendChild?.(createLevelCard(lvl));
+
+        details.appendChild?.(summary);
+        details.appendChild?.(grid);
+        gridContainer.appendChild?.(details);
+      }
+    } else {
+      visibleLevels.forEach(lvl => gridContainer.appendChild?.(createLevelCard(lvl)));
+    }
   }
 
   updateHUD(player, horde, bossManager, waveIndex, totalWaves, score, factions = {}) {

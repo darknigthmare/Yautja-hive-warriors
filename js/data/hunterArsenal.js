@@ -1,5 +1,6 @@
 /* Reference-scoped kits. They restrict equipment; game statistics and moves
  * remain adaptations, and a licensed photograph is not a film-prop scan. */
+import { EXPANDED_YAUTJA_ARSENAL_PROFILES_V93 } from './YautjaBaseExpandedHunters.js';
 const freeze = value => { for (const item of Object.values(value)) if (item && typeof item === 'object') freeze(item); return Object.freeze(value); };
 
 export const HUNTER_WEAPON_PROFILES = freeze({
@@ -14,8 +15,34 @@ export const HUNTER_WEAPON_PROFILES = freeze({
   plasma_whip: { damage: 1.1, reach: 5.8, timing: 1.2 },
   crossbow: { damage: .85, reach: 3.5, timing: 1.1, cooldown: .8 },
   broadsword: { damage: 1.32, reach: 4.9, timing: 1.28 },
-  nanovibronic_disc: { damage: 1.18, reach: 4.8, timing: .95, projectileDamage: 410, projectileRange: 36, cooldown: 3.0 }
+  nanovibronic_disc: { damage: 1.18, reach: 4.8, timing: .95, projectileDamage: 410, projectileRange: 36, cooldown: 3.0 },
+  // v93.0 — Complete Yautja_Base @ 32018b8 Arsenal (+18 playable weapons -> 30 total)
+  elder_sword: { damage: 1.24, reach: 4.6, timing: .95 },
+  dual_swords: { damage: 1.16, reach: 4.1, timing: .78 },
+  yautja_sword: { damage: 1.28, reach: 4.7, timing: 1.02 },
+  single_scythe: { damage: 1.26, reach: 4.8, timing: 1.08 },
+  maul: { damage: 1.34, reach: 5.0, timing: 1.25 },
+  glaive: { damage: 1.22, reach: 6.0, timing: 1.22 },
+  trident: { damage: 1.26, reach: 5.7, timing: 1.2 },
+  norse_hammer: { damage: 1.52, reach: 4.8, timing: 1.58 },
+  war_club: { damage: 1.44, reach: 4.6, timing: 1.42 },
+  shock_gauntlet: { damage: 1.18, reach: 4.3, timing: .94 },
+  speargun: { damage: .92, reach: 3.6, timing: 1.05, projectileDamage: 480, projectileRange: 64, cooldown: 2.2 },
+  plasma_pistol: { damage: .88, reach: 3.4, timing: .9, projectileDamage: 320, projectileRange: 44, cooldown: 1.4 },
+  netgun: { damage: .78, reach: 3.5, timing: 1.1, projectileDamage: 190, projectileRange: 34, cooldown: 4.5, snareDuration: 3.5 },
+  energy_flechette: { damage: .94, reach: 3.6, timing: .88, projectileDamage: 360, projectileRange: 48, cooldown: 2.0 },
+  eye_of_ra: { damage: .96, reach: 3.8, timing: 1.15, projectileDamage: 540, projectileRange: 58, cooldown: 3.4 },
+  engineer_gun: { damage: 1.05, reach: 4.0, timing: 1.35, projectileDamage: 680, projectileRange: 72, cooldown: 4.2 },
+  dual_blazer: { damage: .98, reach: 3.8, timing: 1.12, projectileDamage: 460, projectileRange: 52, cooldown: 2.8 },
+  burner_rifle: { damage: .95, reach: 4.0, timing: 1.1, projectileDamage: 420, projectileRange: 30, cooldown: 2.6, burnDps: 85 }
 });
+
+export const HUNTER_WEAPON_CATEGORIES = Object.freeze([
+  Object.freeze({ id: 'blades', label: 'LAMES & MÊLÉE RAPIDE', items: Object.freeze(['wristblades', 'katana', 'elder_sword', 'dual_swords', 'yautja_sword', 'single_scythe', 'alpha_sickle', 'shock_gauntlet']) }),
+  Object.freeze({ id: 'heavy', label: 'ARMES D’HAST & LOURDES', items: Object.freeze(['combistick', 'glaive', 'trident', 'broadsword', 'maul', 'viking_axe', 'norse_hammer', 'war_club', 'plasma_whip']) }),
+  Object.freeze({ id: 'thrown', label: 'DISQUES, SHURIKENS & ARCS', items: Object.freeze(['smart_disc', 'nanovibronic_disc', 'shuriken', 'compound_bow', 'crossbow']) }),
+  Object.freeze({ id: 'ranged', label: 'ARMES À DISTANCE & PLASMA', items: Object.freeze(['speargun', 'plasma_pistol', 'netgun', 'energy_flechette', 'eye_of_ra', 'engineer_gun', 'dual_blazer', 'burner_rifle']) })
+]);
 const PHG = 'https://predator.illfonic.com/the-predator/';
 const profile = (continuity, weapons, gadgets, ranged, sourceUrls, defaults) => ({ continuity, weapons, gadgets, ranged, sourceUrls, defaults,
   evidence: 'licensed visual reference or documented game equipment; not an exhaustive scene inventory', fidelity1to1Verified: false });
@@ -216,9 +243,13 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   overkill_predator: profile('Yautja_Base Expanded Comics — Overkill Predator', ['wristblades', 'broadsword', 'dual_caster', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'dual_caster',
     ['https://github.com/darknigthmare/Yautja_Base'], { primary: 'broadsword', secondary: 'wristblades', gadgets: ['medicomp', 'mines'] }),
   sister_midnight_predator: profile('Yautja_Base Expanded Comics — Sister Midnight', ['wristblades', 'katana', 'shuriken', 'nanovibronic_disc', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
-    ['https://github.com/darknigthmare/Yautja_Base'], { primary: 'katana', secondary: 'nanovibronic_disc', gadgets: ['medicomp', 'bear_trap'] })
+    ['https://github.com/darknigthmare/Yautja_Base'], { primary: 'katana', secondary: 'nanovibronic_disc', gadgets: ['medicomp', 'bear_trap'] }),
+  ...EXPANDED_YAUTJA_ARSENAL_PROFILES_V93
 });
-export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
+export const ADAPTED_GADGETS = Object.freeze([
+  'medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield',
+  'laser_mines', 'remote_bomb', 'sonic_mine', 'plasma_turret', 'phoenix_armor'
+]);
 export function resolveHunterLoadout(characterId, configuration = {}) {
   const config = configuration && typeof configuration === 'object' && !Array.isArray(configuration) ? configuration : {};
   const fidelityMode = config.fidelityMode === 'faithful' ? 'faithful' : 'adapted';
@@ -246,7 +277,18 @@ export const HUNTER_EQUIPMENT_LABELS = freeze({
   medicomp: 'Médicomp', bear_trap: 'Piège de chasse (Hunting Grounds)',
   acid_solvent: 'Liquide dissolvant de Wolf', nuke: 'Dispositif d’autodestruction',
   mines: 'Mines — adaptation du jeu', feral_shield: 'Bouclier rétractable du Feral',
-  broadsword: 'Épée large cérémonielle Yautja', nanovibronic_disc: 'Disque nanovibronique (AVP Evolution)'
+  broadsword: 'Épée large cérémonielle Yautja', nanovibronic_disc: 'Disque nanovibronique (AVP Evolution)',
+  elder_sword: 'Épée d’Ancien (Elder Sword)', dual_swords: 'Doubles épées Exalted (PHG)',
+  yautja_sword: 'Épée plasma Yautja / Folding Sword', single_scythe: 'Faux de poignet étendue',
+  maul: 'Maul double-lame (Concrete Jungle)', glaive: 'Glaive plasma cérémoniel',
+  trident: 'Trident du Gladiateur (PHG)', norse_hammer: 'Marteau de guerre Norse (PHG)',
+  war_club: 'Massue de guerre Yautja (PHG)', shock_gauntlet: 'Gantelet ultrasonique (PHG)',
+  speargun: 'Harponneur Speargun / Bleeder Spears', energy_flechette: 'Fléchettes énergétiques (Primal Hunt)',
+  eye_of_ra: 'Œil de Râ (Sceptre plasma PHG)', engineer_gun: 'Fusil d’Ingénieur d’Ahab',
+  dual_blazer: 'Double Blazer plasma (Extinction)', burner_rifle: 'Fusil incendiaire Burner Plasma',
+  laser_mines: 'Mines laser de Wolf (Trip Mines)', remote_bomb: 'Bombe télécommandée (AvP2)',
+  sonic_mine: 'Mine sonique (Concrete Jungle)', plasma_turret: 'Tourelle plasma déployable',
+  phoenix_armor: 'Armure Phénix (AvP Extinction)'
 });
 
 export function getHunterArsenalReference(characterId) {

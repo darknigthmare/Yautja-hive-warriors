@@ -7,6 +7,7 @@ import {
   YAUTJA_BASE_UNRESOLVED_HIVE_WARRIORS_V1,
   YAUTJA_BASE_SHARED_ARSENAL_LINKS_V1
 } from './yautja-base-snapshot-v1.js';
+import { EXPANDED_YAUTJA_BINDINGS_V93, EXTENDED_YAUTJA_ARMORY_V93 } from './YautjaBaseExpandedHunters.js';
 
 export const YAUTJA_BASE_SCHEMA = 'yautja-base/snapshot-v1';
 export const YAUTJA_BASE_CONSUMER = 'yautja-hive-warriors';
@@ -221,8 +222,14 @@ const EXTENDED_HIVE_CHARACTER_BINDINGS = Object.freeze({
   njohrr_badlands_predator: ['yautja-film-badlands25-dek-father', 'yautja-game-phg-class-father'],
   claw_avp2010_predator: ['yautja-game-2010-skin-claw'],
   overkill_predator: ['yautja-print-candidate-overkill'],
-  sister_midnight_predator: ['yautja-print-candidate-sister-midnight']
+  sister_midnight_predator: ['yautja-print-candidate-sister-midnight'],
+  // v93.0 — Complete Yautja_Base @ 32018b8 expanded roster (+100 Yautja -> 200 total)
+  ...Object.fromEntries(Object.entries(EXPANDED_YAUTJA_BINDINGS_V93).map(([k, ybId]) => [k, [ybId]]))
 });
+
+const EXTENDED_HIVE_WEAPON_BINDINGS = Object.freeze(
+  Object.fromEntries(EXTENDED_YAUTJA_ARMORY_V93.map(item => [item.id, item.ybId]))
+);
 
 const EXTENDED_HIVE_BIOMASK_BINDINGS = Object.freeze({
   jungle_hunter: 'yautja-film-biomask-1987',
@@ -320,6 +327,15 @@ export function resolveYautjaBaseLocation(levelId) {
 export function resolveYautjaBaseBoss(bossId) {
   if (!isSafeString(bossId) || !Object.hasOwn(EXTENDED_HIVE_BOSS_BINDINGS, bossId)) return null;
   return YAUTJA_BASE_REGISTRY.get(EXTENDED_HIVE_BOSS_BINDINGS[bossId]);
+}
+
+export function resolveYautjaBaseWeapon(weaponId) {
+  if (!isSafeString(weaponId)) return null;
+  if (Object.hasOwn(EXTENDED_HIVE_WEAPON_BINDINGS, weaponId)) {
+    return YAUTJA_BASE_REGISTRY.get(EXTENDED_HIVE_WEAPON_BINDINGS[weaponId]);
+  }
+  const direct = resolveYautjaBaseLocal(weaponId, 'hive-armory');
+  return direct.length ? direct[0] : null;
 }
 
 export function getYautjaBaseSharedArsenalLinks() {

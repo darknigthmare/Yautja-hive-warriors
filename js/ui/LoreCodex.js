@@ -11,7 +11,7 @@ import {
   getYautjaBaseSharedArsenalCandidate
 } from '../data/YautjaBaseRegistry.js';
 import { BOSS_REGISTRY } from '../data/BossRegistry.js';
-import { PLAYABLE_HUNTERS_DATA, ULTIMATE_YAUTJA_ARMORY } from '../data/charactersData.js';
+import { PLAYABLE_HUNTERS_DATA, ULTIMATE_YAUTJA_ARMORY, COMPLETE_YAUTJA_ARMORY } from '../data/charactersData.js';
 import { hunterMusouProfile } from '../data/hunterMusouProfiles.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
 import {
@@ -886,8 +886,8 @@ export class LoreCodexManager {
   }
 
   renderArmoryTab() {
-    for (const item of ULTIMATE_YAUTJA_ARMORY) {
-      if (!this.matchesSearch(item.name, item.id, item.origin, item.yautjaBaseStatus)) continue;
+    for (const item of COMPLETE_YAUTJA_ARMORY) {
+      if (!this.matchesSearch(item.name, item.id, item.origin, item.category, item.yautjaBaseStatus)) continue;
       const card = document.createElement('div');
       card.className = 'codex-entry-card tactical-square-slot codex-armory-card';
       const cTL = document.createElement('span'); cTL.className = 'slot-bracket-corner top-left';

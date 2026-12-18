@@ -1,5 +1,6 @@
 /* Original musou balancing for the seven playable kits, not film choreography.
  * All times are simulation seconds; distances remain game units. */
+import { EXPANDED_YAUTJA_COMBAT_STYLES_V93 } from './YautjaBaseExpandedHunters.js';
 const styles = {
   jungle_hunter: ['balanced', 5, .065, .060, 1, .16, .10, 1, 1, 1, 3, 16, 18, 2.4, 1, false, 'Recovery exposes the hunter after a crowd finisher.'],
   city_hunter: ['mobile', 4, .045, .055, .85, .12, .09, .85, .96, .95, 2.6, 15, 21, 2, 1.08, false, 'Shorter reach and lighter individual impacts.'],
@@ -114,7 +115,10 @@ const extendedStyles = {
   sister_midnight_predator: ['midnight_assassin', 5, .038, .048, .79, .10, .08, .84, 1.05, 1.12, 2.8, 16, 21, 2.0, 1.11, false, 'Shadow-cloak assassination strings trade heavy stagger for unmatched speed.']
 };
 
-export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);
+export const EXTENDED_HUNTER_COMBAT_STYLES = Object.freeze({
+  ...makeStyleMap(extendedStyles),
+  ...EXPANDED_YAUTJA_COMBAT_STYLES_V93
+});
 
 export const hunterCombatStyle = characterId =>
   (typeof characterId === 'string' && Object.hasOwn(EXTENDED_HUNTER_COMBAT_STYLES, characterId)

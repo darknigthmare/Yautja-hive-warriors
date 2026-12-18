@@ -130,6 +130,81 @@ export function createHunterWeaponGeometry(id) {
     emitter.rotateX(Math.PI / 2);
     return join([ring, emitter]);
   }
+  if (id === 'elder_sword' || id === 'yautja_sword') {
+    const blade = plateGeometry([[-0.08, -0.22], [0.08, -0.22], [0.11, 1.55], [0.02, 2.26], [-0.11, 1.48]], 0.04, 0.014);
+    const pommel = new THREE.SphereGeometry(0.08, 8, 8); pommel.translate(0, -0.36, 0);
+    const geometry = join([blade, pommel]); geometry.rotateX(Math.PI / 2); return geometry;
+  }
+  if (id === 'dual_swords') {
+    const left = plateGeometry([[-0.06, -0.18], [0.06, -0.18], [0.08, 1.35], [0, 1.82], [-0.08, 1.32]], 0.032, 0.01);
+    left.translate(-0.18, 0, 0);
+    const right = plateGeometry([[-0.06, -0.18], [0.06, -0.18], [0.08, 1.35], [0, 1.82], [-0.08, 1.32]], 0.032, 0.01);
+    right.translate(0.18, 0, 0);
+    const geometry = join([left, right]); geometry.rotateX(Math.PI / 2); return geometry;
+  }
+  if (id === 'single_scythe') {
+    const blade = plateGeometry([[-0.07, -0.32], [0.07, -0.32], [0.12, 1.1], [0.34, 1.65], [0.16, 2.15], [-0.05, 1.45]], 0.048, 0.014);
+    blade.rotateX(Math.PI / 2); return blade;
+  }
+  if (id === 'maul') {
+    const grip = new THREE.CylinderGeometry(0.055, 0.055, 0.56, 10);
+    const upper = plateGeometry([[-0.09, 0.25], [0.09, 0.25], [0.18, 1.32], [0, 1.68], [-0.18, 1.32]], 0.05, 0.015);
+    const lower = plateGeometry([[-0.09, -0.25], [0.09, -0.25], [0.18, -1.18], [0, -1.52], [-0.18, -1.18]], 0.05, 0.015);
+    const geometry = join([grip, upper, lower]); geometry.rotateX(Math.PI / 2); return geometry;
+  }
+  if (id === 'glaive') {
+    const shaft = new THREE.CylinderGeometry(0.06, 0.06, 3.3, 12);
+    const head = plateGeometry([[-0.12, 1.55], [0.12, 1.55], [0.24, 2.28], [0, 2.75], [-0.24, 2.28]], 0.05, 0.015);
+    const counterweight = new THREE.ConeGeometry(0.11, 0.36, 8); counterweight.rotateX(Math.PI); counterweight.translate(0, -1.78, 0);
+    const geometry = join([shaft, head, counterweight]); geometry.rotateX(Math.PI / 2); return geometry;
+  }
+  if (id === 'trident') {
+    const shaft = new THREE.CylinderGeometry(0.058, 0.058, 3.1, 12);
+    const crossbar = new THREE.CylinderGeometry(0.048, 0.048, 0.78, 10); crossbar.rotateZ(Math.PI / 2); crossbar.translate(0, 1.52, 0);
+    const center = new THREE.ConeGeometry(0.085, 0.92, 8); center.translate(0, 1.98, 0);
+    const prongL = new THREE.ConeGeometry(0.065, 0.74, 8); prongL.translate(-0.32, 1.88, 0);
+    const prongR = new THREE.ConeGeometry(0.065, 0.74, 8); prongR.translate(0.32, 1.88, 0);
+    const geometry = join([shaft, crossbar, center, prongL, prongR]); geometry.rotateX(Math.PI / 2); return geometry;
+  }
+  if (id === 'norse_hammer') {
+    const shaft = new THREE.CylinderGeometry(0.065, 0.065, 2.35, 10);
+    const head = new THREE.CylinderGeometry(0.3, 0.3, 0.96, 8); head.rotateZ(Math.PI / 2); head.translate(0, 1.15, 0);
+    const capL = new THREE.ConeGeometry(0.28, 0.24, 8); capL.rotateZ(Math.PI / 2); capL.translate(-0.6, 1.15, 0);
+    const capR = new THREE.ConeGeometry(0.28, 0.24, 8); capR.rotateZ(-Math.PI / 2); capR.translate(0.6, 1.15, 0);
+    const geometry = join([shaft, head, capL, capR]); geometry.rotateX(Math.PI / 2); return geometry;
+  }
+  if (id === 'war_club') {
+    const shaft = new THREE.CylinderGeometry(0.07, 0.055, 1.9, 10);
+    const bulb = new THREE.SphereGeometry(0.3, 10, 8); bulb.scale(1.0, 1.45, 0.85); bulb.translate(0, 1.02, 0);
+    const spike1 = new THREE.ConeGeometry(0.07, 0.34, 6); spike1.rotateZ(Math.PI / 2); spike1.translate(-0.34, 1.06, 0);
+    const spike2 = new THREE.ConeGeometry(0.07, 0.34, 6); spike2.rotateZ(-Math.PI / 2); spike2.translate(0.34, 1.06, 0);
+    const geometry = join([shaft, bulb, spike1, spike2]); geometry.rotateX(Math.PI / 2); return geometry;
+  }
+  if (id === 'shock_gauntlet') {
+    const cuff = new THREE.CylinderGeometry(0.22, 0.2, 0.72, 12);
+    const ring1 = new THREE.TorusGeometry(0.25, 0.036, 8, 16); ring1.rotateX(Math.PI / 2); ring1.translate(0, 0.14, 0);
+    const ring2 = new THREE.TorusGeometry(0.25, 0.036, 8, 16); ring2.rotateX(Math.PI / 2); ring2.translate(0, -0.14, 0);
+    const knuckles = new THREE.SphereGeometry(0.24, 10, 8); knuckles.translate(0, 0.38, 0);
+    const geometry = join([cuff, ring1, ring2, knuckles]); geometry.rotateX(Math.PI / 2); return geometry;
+  }
+  if (id === 'speargun' || id === 'energy_flechette' || id === 'engineer_gun' || id === 'burner_rifle') {
+    const length = id === 'engineer_gun' ? 2.15 : (id === 'burner_rifle' ? 1.85 : 1.55);
+    const barrel = new THREE.CylinderGeometry(0.075, 0.11, length, 10); barrel.translate(0, length * 0.32, 0);
+    const housing = new THREE.CapsuleGeometry(0.14, 0.52, 6, 10); housing.translate(0, -0.05, -0.04);
+    const muzzle = new THREE.TorusGeometry(0.11, 0.026, 6, 14); muzzle.rotateX(Math.PI / 2); muzzle.translate(0, length * 0.82, 0);
+    const geometry = join([barrel, housing, muzzle]); geometry.rotateX(Math.PI / 2); return geometry;
+  }
+  if (id === 'plasma_pistol' || id === 'eye_of_ra' || id === 'netgun' || id === 'dual_blazer') {
+    const body = new THREE.CapsuleGeometry(0.12, 0.62, 6, 10); body.translate(0, 0.2, 0);
+    const emitter = new THREE.ConeGeometry(0.16, 0.38, 10); emitter.translate(0, 0.68, 0);
+    const coil = new THREE.TorusGeometry(0.16, 0.025, 6, 16); coil.rotateX(Math.PI / 2); coil.translate(0, 0.48, 0);
+    const parts = [body, emitter, coil];
+    if (id === 'dual_blazer') {
+      const twin = new THREE.CylinderGeometry(0.055, 0.07, 0.85, 8); twin.translate(0.16, 0.42, 0);
+      parts.push(twin);
+    }
+    const geometry = join(parts); geometry.rotateX(Math.PI / 2); return geometry;
+  }
   if (id === 'viking_axe') {
     const blade = plateGeometry([[-0.65, 0.75], [-0.48, 1.55], [0, 1.7], [0.48, 1.55], [0.65, 0.75], [0.12, 0.92], [0.08, -0.4], [-0.08, -0.4], [-0.12, 0.92]], 0.09, 0.025);
     blade.rotateX(Math.PI / 2);

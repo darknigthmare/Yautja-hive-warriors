@@ -101,8 +101,8 @@ test('v92.0 Snapshot & Resolvers: 1,071 entities pinned to 32018b8 with biomask,
   assert.equal(resolveYautjaBaseVehicle('constructor'), null);
 });
 
-test('v92.0 Playable Hunters (84 -> 100): Lost Tribe + Rage/Rift/Badlands/AVP hunters have distinct kits, portraits, meshes & clean disposal', () => {
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 100);
+test('v92.0 Playable Hunters (v92 additions verified inside complete 200-hunter roster): Lost Tribe + Rage/Rift/Badlands/AVP hunters have distinct kits, portraits, meshes & clean disposal', () => {
+  assert.equal(PLAYABLE_HUNTERS_DATA.length, 200);
   for (const id of V92_HUNTER_IDS) {
     const hunter = PLAYABLE_HUNTERS_DATA.find(h => h.id === id);
     assert.ok(hunter, `Missing v92 hunter ${id}`);

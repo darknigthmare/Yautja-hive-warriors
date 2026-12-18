@@ -4,6 +4,7 @@
  * All damage still goes through XenomorphHorde.checkMeleeHits and the boss and
  * Bad Blood damage paths; no unit is created and every death keeps its usual
  * BattleSimulation.recordDeath route. */
+import { EXPANDED_YAUTJA_MUSOU_PROFILES_V93 } from './YautjaBaseExpandedHunters.js';
 const profile = (name, shape, range, damage, bossDamage, extra = {}) => Object.freeze({
   name, shape, range, damage, bossDamage,
   halfAngleDegrees: extra.halfAngleDegrees ?? 180, width: extra.width ?? 0,
@@ -114,7 +115,8 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   njohrr_badlands_predator: profile('Sentence du Patriarche de Genna', 'cone', 38, 1860, 2060, { halfAngleDegrees: 50, color: 0xea580c, launchVelY: 28 }),
   claw_avp2010_predator: profile('Lacération Élite de BG-386', 'cone', 36, 1740, 1940, { halfAngleDegrees: 54, color: 0x10b981, launchVelY: 22 }),
   overkill_predator: profile('Saturation Plasma Overkill', 'cone', 48, 1820, 2040, { halfAngleDegrees: 46, color: 0xef4444, launchVelY: 24 }),
-  sister_midnight_predator: profile('Éclipse de Minuit', 'line', 44, 1720, 1940, { width: 6.4, knockback: 26, color: 0x818cf8 })
+  sister_midnight_predator: profile('Éclipse de Minuit', 'line', 44, 1720, 1940, { width: 6.4, knockback: 26, color: 0x818cf8 }),
+  ...EXPANDED_YAUTJA_MUSOU_PROFILES_V93
 });
 
 export const hunterMusouProfile = characterId =>

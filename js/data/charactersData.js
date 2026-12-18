@@ -4,7 +4,8 @@
 import { getHunterReferenceCard } from './hunterArsenal.js';
 import { resolveAlienBaseIdentityV1 } from './alien-base-v1.js';
 import { getAlienBaseCrossReferencesV2 } from './alien-base-v2-crossrefs.js';
-import { resolveYautjaBaseLocal, getYautjaBaseUnresolvedEntry } from './YautjaBaseRegistry.js';
+import { resolveYautjaBaseLocal, getYautjaBaseUnresolvedEntry, resolveYautjaBaseWeapon } from './YautjaBaseRegistry.js';
+import { EXPANDED_YAUTJA_HUNTERS_V93, EXTENDED_YAUTJA_ARMORY_V93 } from './YautjaBaseExpandedHunters.js';
 
 export const ULTIMATE_YAUTJA_ARMORY = [
   // 1-12: MELEE WEAPONS
@@ -1088,11 +1089,41 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1160, maxHp: 1160, moveSpeed: 19.7, meleeDamage: 174, plasmaDamage: 285, plasmaEnergyCost: 14 },
     weapons: { uniqueAbility: 'Musou: Éclipse de Minuit' },
     colors: { skin: 0x454761, armor: 0x161830, mask: 0x818cf8, plasma: 0x6366f1, dreads: 0x080917 }
-  }
+  },
+  ...EXPANDED_YAUTJA_HUNTERS_V93.map(h => ({
+    id: h.id,
+    name: h.name,
+    classTag: h.classTag,
+    icon: h.icon,
+    media: h.media,
+    lore: h.lore,
+    stats: { ...h.stats },
+    weapons: { uniqueAbility: h.weapons.uniqueAbility },
+    colors: { ...h.colors }
+  }))
 ];
 
 export const EXTENDED_HUNTERS_DATA = Object.freeze(EXTENDED_CHARACTER_PRESENTATIONS.map(buildCharacterRecord));
 export const PLAYABLE_HUNTERS_DATA = Object.freeze([...CHARACTERS_DATA, ...EXTENDED_HUNTERS_DATA]);
+
+const existingArmoryIds = new Set(ULTIMATE_YAUTJA_ARMORY.map(i => i.id));
+export const COMPLETE_YAUTJA_ARMORY = Object.freeze([
+  ...ULTIMATE_YAUTJA_ARMORY,
+  ...EXTENDED_YAUTJA_ARMORY_V93.filter(item => !existingArmoryIds.has(item.id)).map(item => {
+    const rec = {
+      id: item.id,
+      name: item.name,
+      origin: item.source,
+      category: item.category,
+      desc: item.desc,
+      fidelity1to1Verified: false
+    };
+    const resolved = resolveYautjaBaseWeapon(item.id);
+    Object.defineProperty(rec, 'yautjaBaseRefs', { value: resolved ? Object.freeze([resolved]) : Object.freeze([]) });
+    Object.defineProperty(rec, 'yautjaBaseStatus', { value: resolved?.verification ?? 'unmapped' });
+    return Object.freeze(rec);
+  })
+]);
 
 export function findPlayableHunter(characterId) {
   if (typeof characterId !== 'string') return PLAYABLE_HUNTERS_DATA[0];
@@ -1131,6 +1162,7 @@ export {
   resolveYautjaBaseVehicle,
   resolveYautjaBaseLocation,
   resolveYautjaBaseBoss,
+  resolveYautjaBaseWeapon,
   getYautjaBaseSharedArsenalLinks,
   getYautjaBaseSharedArsenalCandidate,
   getYautjaBaseReviewIssues,

@@ -1,6 +1,6 @@
 /* 360° Radial Holo-Weapon Wheel Manager */
 import { getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
-import { HUNTER_ARSENAL_PROFILES } from '../data/hunterArsenal.js';
+import { HUNTER_ARSENAL_PROFILES, HUNTER_WEAPON_PROFILES, hunterEquipmentLabel } from '../data/hunterArsenal.js';
 
 export const PREY_1719_ALLOWED_ARSENAL = Object.freeze(new Set([
   ...(HUNTER_ARSENAL_PROFILES.feral_predator?.weapons ?? ['wristblades', 'combistick', 'crossbow', 'feral_shield']),
@@ -345,6 +345,20 @@ export class WeaponWheel {
         label: `Hache de Naru · ${equipment.naruAxeCharges} coups`,
         periodLocked: false
       });
+    }
+
+    if (!is1719 && player) {
+      const equippedExtras = [player.loadout?.primary, player.loadout?.secondary, player.activeWeapon]
+        .filter(id => typeof id === 'string' && Object.hasOwn(HUNTER_WEAPON_PROFILES, id) && !this.weapons.some(w => w.id === id));
+      for (const id of [...new Set(equippedExtras)]) {
+        const fullLabel = hunterEquipmentLabel(id);
+        this.weapons.push({
+          id,
+          shortLabel: fullLabel.split('(')[0].trim().slice(0, 18),
+          label: fullLabel,
+          periodLocked: false
+        });
+      }
     }
 
     if (options.strictFilter && is1719) {

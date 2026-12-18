@@ -1,6 +1,6 @@
 /* Preparation uses the runtime's equipment permissions, not a second roster.
  * Existing GameApp callers remain valid; tests/embedders may inject getContext. */
-import { HUNTER_WEAPON_PROFILES, ADAPTED_GADGETS, getHunterLoadoutOptions,
+import { HUNTER_WEAPON_PROFILES, HUNTER_WEAPON_CATEGORIES, ADAPTED_GADGETS, getHunterLoadoutOptions,
   resolveHunterLoadout, hunterEquipmentLabel } from '../data/hunterArsenal.js';
 import { getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
 
@@ -69,13 +69,12 @@ export class LoadoutScreen {
       if (!parent) continue;
       const byId = new Map(existing.map(button => [button.dataset.item, button]));
       const ids = slot.key === 'gadgets' ? ADAPTED_GADGETS : Object.keys(HUNTER_WEAPON_PROFILES);
-      for (const id of ids) {
+      const createOrHydrateButton = id => {
         let button = byId.get(id);
         if (!button) {
           button = document.createElement('button');
           button.className = `loadout-btn ${slot.selector.slice(1)}`;
           button.dataset.item = id;
-          parent.append(button);
         }
         button.type = 'button';
         button.classList?.add?.('tactical-square-slot');
@@ -83,6 +82,43 @@ export class LoadoutScreen {
           button.innerHTML = `<span class="slot-icon-container loadout-slot-icon" aria-hidden="true">${getDedicatedTacticalIcon(id)}</span><span class="loadout-slot-label">${hunterEquipmentLabel(id)}</span>`;
         } else {
           button.textContent = hunterEquipmentLabel(id);
+        }
+        return button;
+      };
+
+      if (slot.key !== 'gadgets' && typeof document.createElement === 'function' && typeof parent.append === 'function') {
+        // Group all 30 playable weapons into clean collapsible category drawers
+        const used = new Set();
+        const drawers = [];
+        for (const [catIdx, category] of HUNTER_WEAPON_CATEGORIES.entries()) {
+          const catIds = category.items.filter(id => Object.hasOwn(HUNTER_WEAPON_PROFILES, id));
+          if (!catIds.length) continue;
+          const details = document.createElement('details');
+          details.className = 'media-drawer-group loadout-weapon-drawer';
+          if (details.dataset) details.dataset.weaponCategory = category.id;
+          if (catIdx === 0 || (slot.key === 'secondary' && catIdx === 2)) details.open = true;
+          const summary = document.createElement('summary');
+          summary.className = 'media-drawer-summary';
+          summary.innerHTML = `<span class="media-drawer-title">${category.label}</span><span class="media-drawer-count">${catIds.length} ARMES</span><span class="media-drawer-chevron" aria-hidden="true">▾</span>`;
+          const grid = document.createElement('div');
+          grid.className = 'media-drawer-grid loadout-drawer-grid';
+          for (const id of catIds) {
+            used.add(id);
+            grid.append(createOrHydrateButton(id));
+          }
+          details.append(summary, grid);
+          drawers.push(details);
+        }
+        for (const id of ids) {
+          if (!used.has(id)) parent.append(createOrHydrateButton(id));
+        }
+        parent.innerHTML = '';
+        parent.classList?.add?.('media-drawer-host');
+        for (const drawer of drawers) parent.append(drawer);
+      } else {
+        for (const id of ids) {
+          const button = createOrHydrateButton(id);
+          if (!byId.has(id)) parent.append(button);
         }
       }
     }

@@ -160,6 +160,7 @@ export class Player {
     this.combiStickCooldown = 0;
     this.shurikenCooldown = 0;
     this.smartDiscCooldown = 0;
+    this.specialtyWeaponCooldown = 0;
     this.powerGloveCooldown = 0;
     this.spineWhipCooldown = 0;
     this.flechetteCooldown = 0;
@@ -1012,8 +1013,7 @@ export class Player {
       if (this.audioEngine && this.audioEngine.playBoughJumpWhoosh) {
         this.audioEngine.playBoughJumpWhoosh();
       } else {
-        if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
-    else this.audioEngine.playSlash();
+        this._playActiveMeleeSfx();
       }
     } else {
       // Dive assassination plunge!
@@ -1125,6 +1125,71 @@ export class Player {
       speed: useNano ? 52 : 42,
       variant: useNano ? 'nanovibronic' : 'smart_disc'
     };
+  }
+
+  /* v93.0 — Complete Yautja_Base @ 32018b8 Specialty Ranged Weapons */
+  fireSpecialtyWeapon(horde) {
+    const weaponId = this.activeWeapon;
+    const specialtySet = new Set(['speargun', 'plasma_pistol', 'netgun', 'energy_flechette', 'eye_of_ra', 'engineer_gun', 'dual_blazer', 'burner_rifle']);
+    if (!specialtySet.has(weaponId)) return false;
+    if (!this.canUseArsenalEquipment(weaponId)) return false;
+    if (this._disposed || this.hp <= 0 || this.specialtyWeaponCooldown > 0 || this.isFacehuggerLatched) return null;
+    const profile = HUNTER_WEAPON_PROFILES[weaponId];
+    if (!profile) return null;
+    this.specialtyWeaponCooldown = profile.cooldown ?? 2.2;
+    this.stealthRevealTimer = Math.max(this.stealthRevealTimer, 2.5);
+    const sfxMap = {
+      speargun: 'playSpeargunFire',
+      plasma_pistol: 'playPlasmaPistolShot',
+      netgun: 'playNetgunLaunch',
+      energy_flechette: 'playEnergyFlechetteBurst',
+      eye_of_ra: 'playPlasmaPistolShot',
+      engineer_gun: 'playEngineerRifleShot',
+      dual_blazer: 'playDualBlazerBeam',
+      burner_rifle: 'playBurnerRifleBlast'
+    };
+    const cue = sfxMap[weaponId];
+    if (cue && typeof this.audioEngine?.[cue] === 'function') this.audioEngine[cue]();
+    else this.audioEngine?.playPlasmaShot?.();
+
+    const origin = this.position.clone().add(new THREE.Vector3(0, 1.85, 0));
+    const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
+    let targetPos = origin.clone().addScaledVector(forward, profile.projectileRange ?? 48);
+    if (horde?.aliens?.length) {
+      let best = null, bestD = profile.projectileRange ?? 48;
+      for (const a of horde.aliens) {
+        if (!this._canDamageLegacyAlien(horde, a) || !a?.mesh) continue;
+        const d = a.mesh.position.distanceTo(origin);
+        const dir = a.mesh.position.clone().sub(origin).normalize();
+        if (d < bestD && forward.dot(dir) > 0.35) { bestD = d; best = a; }
+      }
+      if (best) targetPos = best.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0));
+    }
+    const speedMap = { speargun: 82, plasma_pistol: 64, netgun: 44, energy_flechette: 76, eye_of_ra: 92, engineer_gun: 88, dual_blazer: 96, burner_rifle: 38 };
+    return {
+      weaponId,
+      startPos: origin,
+      targetPos,
+      direction: targetPos.clone().sub(origin).normalize(),
+      damage: profile.projectileDamage ?? 340,
+      range: profile.projectileRange ?? 48,
+      speed: speedMap[weaponId] ?? 64,
+      snareDuration: profile.snareDuration ?? 0,
+      burnDps: profile.burnDps ?? 0,
+      armorPierce: weaponId === 'engineer_gun' || weaponId === 'speargun' || weaponId === 'dual_blazer'
+    };
+  }
+
+  _playActiveMeleeSfx() {
+    if ((this.activeWeapon === 'norse_hammer' || this.activeWeapon === 'war_club') && this.audioEngine?.playHeavyImpactHammer) {
+      this.audioEngine.playHeavyImpactHammer();
+    } else if (this.activeWeapon === 'shock_gauntlet' && this.audioEngine?.playShockGauntletPulse) {
+      this.audioEngine.playShockGauntletPulse();
+    } else if ((this.activeWeapon === 'broadsword' || this.activeWeapon === 'single_scythe' || this.activeWeapon === 'maul') && this.audioEngine?.playBroadswordCleave) {
+      this.audioEngine.playBroadswordCleave();
+    } else {
+      this.audioEngine?.playSlash?.();
+    }
   }
 
   /* Chantier 3: Trax-Net Micro-Beacon Dart Gun (AVP 2 / Concrete Jungle Lore) */
@@ -1414,8 +1479,7 @@ export class Player {
     if (this.isLeaping) return false;
     this.isLeaping = true;
     this.leapVelocityY = 18;
-    if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
-    else this.audioEngine.playSlash();
+    this._playActiveMeleeSfx();
     return true;
   }
 
@@ -2045,11 +2109,24 @@ export class Player {
         plasmaEnergy:this.plasmaEnergy, plasmaCost:0, stamina:this.stamina, lightCost:this.combatStyle.lightCost,
         heavyCost:this.combatStyle.heavyCost*(1+Math.min(5,this.attackComboStep)*.12) };
     }
-    const actions = { smart_disc: 'throwSmartDisc', nanovibronic_disc: 'throwSmartDisc', shuriken: 'throwShuriken', compound_bow: 'fireCompoundBow', crossbow: 'fireRangedShot' };
+    const actions = {
+      smart_disc: 'throwSmartDisc', nanovibronic_disc: 'throwSmartDisc', shuriken: 'throwShuriken',
+      compound_bow: 'fireCompoundBow', crossbow: 'fireRangedShot',
+      speargun: 'fireSpecialtyWeapon', plasma_pistol: 'fireSpecialtyWeapon', netgun: 'fireSpecialtyWeapon',
+      energy_flechette: 'fireSpecialtyWeapon', eye_of_ra: 'fireSpecialtyWeapon', engineer_gun: 'fireSpecialtyWeapon',
+      dual_blazer: 'fireSpecialtyWeapon', burner_rifle: 'fireSpecialtyWeapon'
+    };
     const actionMethod = actions[this.activeWeapon] ?? 'lightAttack';
     const bolt = this.activeWeapon === 'crossbow' || (this.fidelityMode === 'faithful' && this.loadout?.ranged === 'crossbow');
     const projectile = actionMethod !== 'lightAttack';
-    const cooldowns = { smart_disc: this.smartDiscCooldown, nanovibronic_disc: this.smartDiscCooldown, shuriken: this.shurikenCooldown, compound_bow: this.compoundBowCooldown, crossbow: this.feralBoltCooldown };
+    const cooldowns = {
+      smart_disc: this.smartDiscCooldown, nanovibronic_disc: this.smartDiscCooldown,
+      shuriken: this.shurikenCooldown, compound_bow: this.compoundBowCooldown, crossbow: this.feralBoltCooldown,
+      speargun: this.specialtyWeaponCooldown, plasma_pistol: this.specialtyWeaponCooldown,
+      netgun: this.specialtyWeaponCooldown, energy_flechette: this.specialtyWeaponCooldown,
+      eye_of_ra: this.specialtyWeaponCooldown, engineer_gun: this.specialtyWeaponCooldown,
+      dual_blazer: this.specialtyWeaponCooldown, burner_rifle: this.specialtyWeaponCooldown
+    };
     return { id: this.activeWeapon, fidelityMode: this.fidelityMode, action: actionMethod === 'lightAttack' ? 'melee' : 'projectile', actionMethod,
       damage: this.meleeDamage * this.weaponProfile.damage * this.combatStyle.damage, radius: this.weaponProfile.reach * this.combatStyle.reach * (this.meleeReachMultiplier || 1),
       timing: this.weaponProfile.timing * (this.attackCooldownFactor || 1),
@@ -2378,8 +2455,7 @@ export class Player {
     this.attackTimer = 0.28 * this.weaponProfile.timing * (this.attackCooldownFactor || 1) * jerryCadence;
     this.comboResetTimer = 1.4;
 
-    if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
-    else this.audioEngine.playSlash();
+    this._playActiveMeleeSfx();
 
     // Distinct arm postures for 5-tier light string
     const s = this.attackComboStep;
@@ -2465,8 +2541,7 @@ export class Player {
     if (step === 0) {
       // C1: Concussive Guard Break / Launcher thrust (Ki'cte Gauntlet strike)
       this.attackTimer = 0.42;
-      if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
-    else this.audioEngine.playSlash();
+      this._playActiveMeleeSfx();
       this.rightArm.rotation.x = -Math.PI * 0.7;
       chargeType = 'c1';
       chargeName = "C1 - KI'CTE CINÉTIQUE (BRISE-GARDE)";
@@ -2487,8 +2562,7 @@ export class Player {
     } else if (step === 2) {
       // C3: Hundred-Claw Flurry Stun Barrage (Dahdt-ne Hundred Claws)
       this.attackTimer = 0.55;
-      if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
-    else this.audioEngine.playSlash();
+      this._playActiveMeleeSfx();
       this.audioEngine.playYautjaClick();
       chargeType = 'c3';
       chargeName = "C3 - RAFALE CENT-GRIFFES DAHDT-NE (STUN)";
@@ -2500,8 +2574,7 @@ export class Player {
     } else if (step === 3) {
       // C4: Tornado Crowd-Clearing Cleave (Guan-thwei Whirlwind)
       this.attackTimer = 0.52;
-      if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
-    else this.audioEngine.playSlash();
+      this._playActiveMeleeSfx();
       this.audioEngine.playYautjaRoar();
       this.mesh.rotation.y += Math.PI * 2;
       chargeType = 'c4';
@@ -2862,8 +2935,7 @@ export class Player {
     } else if (this.audioEngine && this.audioEngine.playIaijutsuSlice) {
       this.audioEngine.playIaijutsuSlice();
     } else {
-      if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
-    else this.audioEngine.playSlash();
+      this._playActiveMeleeSfx();
     }
     this.gameContext?.gamepadBridge?.triggerHapticPulse?.({ duration: 185, strongMagnitude: 0.88, weakMagnitude: 0.58 });
 
@@ -3006,6 +3078,7 @@ export class Player {
     }
 
     if (this.smartDiscCooldown > 0) this.smartDiscCooldown = Math.max(0, this.smartDiscCooldown - delta);
+    if (this.specialtyWeaponCooldown > 0) this.specialtyWeaponCooldown = Math.max(0, this.specialtyWeaponCooldown - delta);
     if (this.shurikenCooldown > 0) {
       this.shurikenCooldown = Math.max(0, this.shurikenCooldown - delta);
     }
