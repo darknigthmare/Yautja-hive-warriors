@@ -127,7 +127,19 @@ const PROFILE_DEFINITIONS = {
   // AvP Extinction LV-742 Vy'drach Wastes — Basalt canyon ridge spires, clan beacon & tactical cover.
   lv742_vydrach_wastes: ['buildLv742WastesProps', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
   // Rage War Widow Clan Dreadnought — Crimson flagship plasma core, armory bulkhead & blast doors.
-  widow_clan_dreadnought: ['buildWidowDreadnoughtProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildTacticalCoverObstacles']
+  widow_clan_dreadnought: ['buildWidowDreadnoughtProps', 'buildIndustrialCatwalks', 'buildHydraulicBlastDoors', 'buildTacticalCoverObstacles'],
+  // AvP2 Primal Hunt LV-1201 — Ancient Pilot ruins, resin hive nurseries & jungle cover.
+  lv1201_primal_ruins: ['buildEngineerCityRuins', 'buildBiomechanicalWallResin', 'buildEggNurseries', 'buildTacticalCoverObstacles'],
+  // Concrete Jungle South Point Docks — Waterfront cranes, transformers, barrels & rooftop/dock cover.
+  new_way_south_point_docks: ['buildCargoCrane', 'buildElectricalTransformers', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles'],
+  // AvP SNES 1993 Waterfall Hive — Resin cavern walls, nurseries, acid trenches & industrial catwalks.
+  avp_snes_waterfall_hive: ['buildBiomechanicalWallResin', 'buildEggNurseries', 'buildAcidTrenches', 'buildIndustrialCatwalks'],
+  // AvP Evolution Berserker Arena — Ritual clan shrine, modular monolith walls & arena cover.
+  evolution_berserker_arena: ['buildShrineOfTheAncients', 'buildModularPyramidWalls', 'buildTacticalCoverObstacles'],
+  // AVP:R PSP Gunnison Hospital & Cemetery — Electrical relays, explosive barrels, vents & tactical cover.
+  gunnison_hospital_cemetery: ['buildElectricalTransformers', 'buildExplosiveBarrels', 'buildSubterraneanVents', 'buildTacticalCoverObstacles'],
+  // Predator: Badlands 2025 Kalisk Gorge — Arid shrine monoliths, explosive caches & canyon cover.
+  badlands_kalisk_gorge: ['buildShrineOfTheAncients', 'buildExplosiveBarrels', 'buildTacticalCoverObstacles']
 };
 
 export const REFERENCE_LEVEL_MECHANISMS = Object.freeze(Object.fromEntries(

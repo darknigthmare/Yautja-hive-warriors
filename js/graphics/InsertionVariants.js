@@ -863,6 +863,234 @@ export function createBeamModel() {
 }
 
 /**
+ * 5. Badlands Hunter Skiff — Predator: Badlands (2025)
+ * Sleek desert-patina outrigger skiff with twin lateral repulsor nacelles,
+ * forward prow scythe blades, and low aerodynamic deck profile.
+ */
+export function createBadlandsSkiffModel() {
+  const hoverY = 9.0;
+  const armor = createSurfaceMaterial('armor', { color: 0x4b3b2c, finish: 'matte', repeat: [2, 2] });
+  const alloy = createSurfaceMaterial('metal', { color: 0x8c7050, finish: 'bare', repeat: [2, 2] });
+  const dark = createSurfaceMaterial('metal', { color: 0x191614, finish: 'matte', repeat: [2, 2] });
+  const thrust = new THREE.MeshStandardMaterial({ color: 0xffd79e, emissive: 0xf97316, emissiveIntensity: 2.4, roughness: 0.35 });
+  const indicator = new THREE.MeshStandardMaterial({ color: 0xea580c, emissive: 0xfb923c, emissiveIntensity: 1.4, roughness: 0.38 });
+  for (const [name, material] of Object.entries({ armor, alloy, dark, thrust, indicator })) material.name = `badlands-skiff-${name}`;
+
+  const parts = new Assembly('badlands-skiff');
+  parts.add(loftGeometry([
+    [-4.8, 1.05, 0.42], [-2.8, 2.05, 0.85], [0.2, 2.25, 0.96], [2.9, 1.55, 0.68], [5.4, 0.55, 0.28], [6.2, 0.14, 0.1]
+  ], { axis: 'z', radial: 28, rows: 24, superellipse: 2.6 }), armor);
+
+  // Dorsal spine & open-frame forward outrigger blades
+  parts.box(alloy, [0, 0.92, -0.4], [1.25, 0.28, 6.4], true);
+  parts.box(indicator, [0, 1.08, 1.8], [0.46, 0.08, 2.2]);
+  for (const side of [-1, 1]) {
+    parts.add(sweptLimb([
+      [side * 1.9, 0.05, 1.4, 0.32, 0.14], [side * 3.3, -0.1, 0.4, 0.38, 0.22],
+      [side * 3.5, -0.15, -2.8, 0.44, 0.26], [side * 2.9, -0.1, -4.6, 0.28, 0.2]
+    ], 8, 14), alloy);
+    parts.add(sweptLimb([
+      [side * 0.85, 0.02, 4.1, 0.24, 0.1], [side * 1.45, -0.08, 6.0, 0.14, 0.06], [side * 0.95, -0.12, 7.1, 0.03, 0.02]
+    ], 6, 12), dark);
+    parts.cylinder(dark, [side * 3.15, -0.12, -4.4], [0.58, 0.48], 1.25, [Math.PI / 2, 0, 0], 16);
+    parts.cylinder(thrust, [side * 3.15, -0.12, -4.96], [0.42, 0.42], 0.07, [Math.PI / 2, 0, 0], 14);
+  }
+  parts.box(alloy, [0, -0.96, 0.1], [1.95, 0.12, 2.4], true);
+  parts.box(indicator, [0, -0.9, 0.1], [1.5, 0.05, 1.9]);
+
+  const group = new THREE.Group();
+  group.name = 'badlands-skiff';
+  const visual = parts.finish();
+  visual.name = 'badlands-skiff-visual';
+  visual.position.y = hoverY;
+  group.add(visual);
+
+  const plumeMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  plumeMat.name = 'badlands-skiff-plume';
+  const plumes = [-1, 1].map(side => {
+    const geo = new THREE.ConeGeometry(0.42, 3.6, 12, 1, true);
+    geo.rotateX(-Math.PI / 2); geo.translate(0, 0, -1.8);
+    const mesh = new THREE.Mesh(geo, plumeMat);
+    mesh.position.set(side * 3.15, -0.12, -5.05);
+    visual.add(mesh);
+    return mesh;
+  });
+
+  const doorMat = dark.clone(); doorMat.name = 'badlands-skiff-bay-door';
+  const plates = [-1, 1].map(side => {
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.09, 2.25), doorMat);
+    const pivot = new THREE.Group(); pivot.position.set(side * 0.92, -1.04, 0.1);
+    plate.position.x = -side * 0.46; pivot.add(plate); visual.add(pivot);
+    return { pivot, side };
+  });
+  const updateOpening = value => { const o = clamp01(value); for (const { pivot, side } of plates) pivot.rotation.z = side * o * Math.PI * 0.56; };
+  updateOpening(0);
+
+  group.userData.insertionVariant = {
+    entry: 'badlands_skiff', category: 'ship', sourceWork: 'Predator: Badlands (2025)',
+    reference: 'Yautja_Base yautja-film-badlands25-skiff — desert-patina outrigger skiff with twin repulsor nacelles',
+    fidelity1to1Verified: false
+  };
+  return {
+    group, visual, thrust, updateOpening, setOpening: updateOpening,
+    entry: 'badlands_skiff', category: 'ship', flightApproach: true, hoverHeight: hoverY, noCollision: true, cameraHeight: 6.4,
+    thrusterLocalOffset: [0, hoverY - 0.12, -5.05], bayLocalOffset: [0, 0, 0.1],
+    seatPosition: new THREE.Vector3(0, hoverY - 1.12 - 4.45, 0.1), exitPosition: new THREE.Vector3(0, 0, 3.6),
+    setHoverState(time, boost = 0) { const p = 0.9 + Math.sin(time * 15) * 0.15 + boost * 0.75; for (const pl of plumes) pl.scale.set(1, 1, p); plumeMat.opacity = clamp01(0.32 + boost * 0.45); },
+    updateDeparture(seconds) { const t = Math.max(0, seconds); visual.position.set(0, hoverY + t * t * 2.4, t * t * 4.4); visual.rotation.x = -Math.min(0.42, t * 0.24); plumeMat.opacity = Math.max(0, 0.62 - t * 0.1); }
+  };
+}
+
+/**
+ * 6. Aerial Hunter Spacecraft — Predator: Killer of Killers (2025)
+ * Razor-swept delta-wing atmospheric interceptor with tall dorsal fin & cyan-violet burners.
+ */
+export function createKokAerialCraftModel() {
+  const hoverY = 9.2;
+  const armor = createSurfaceMaterial('armor', { color: 0x262c38, finish: 'matte', repeat: [2, 2] });
+  const trim = createSurfaceMaterial('metal', { color: 0x64748b, finish: 'bare', repeat: [2, 2] });
+  const dark = createSurfaceMaterial('metal', { color: 0x0f131b, finish: 'matte', repeat: [2, 2] });
+  const thrust = new THREE.MeshStandardMaterial({ color: 0xa5f3fc, emissive: 0x06b6d4, emissiveIntensity: 2.6, roughness: 0.3 });
+  const indicator = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.5, roughness: 0.35 });
+  for (const [name, material] of Object.entries({ armor, trim, dark, thrust, indicator })) material.name = `kok-craft-${name}`;
+
+  const parts = new Assembly('kok-aerial-craft');
+  parts.add(loftGeometry([
+    [-5.8, 1.15, 0.45], [-3.2, 1.9, 0.92], [0.4, 1.65, 0.85], [3.6, 0.98, 0.52], [6.4, 0.22, 0.14]
+  ], { axis: 'z', radial: 26, rows: 26, superellipse: 2.2 }), armor);
+
+  // Tall razor dorsal fin & twin swept delta interceptor wings
+  parts.box(trim, [0, 1.45, -2.4], [0.24, 1.85, 4.4], true, [-0.28, 0, 0]);
+  parts.box(indicator, [0, 0.96, 1.9], [0.42, 0.12, 2.4]);
+  for (const side of [-1, 1]) {
+    parts.add(sweptLimb([
+      [side * 1.4, 0.15, 1.8, 0.42, 0.12], [side * 3.6, 0.0, -1.2, 0.55, 0.11],
+      [side * 5.6, -0.18, -4.1, 0.32, 0.08], [side * 5.2, -0.22, -5.6, 0.08, 0.04]
+    ], 8, 16), armor);
+    parts.box(indicator, [side * 3.4, 0.05, -1.4], [2.4, 0.06, 0.18], false, [0, side * 0.58, 0]);
+    parts.cylinder(dark, [side * 1.35, 0.02, -5.5], [0.64, 0.52], 1.4, [Math.PI / 2, 0, 0], 18);
+    parts.cylinder(thrust, [side * 1.35, 0.02, -6.12], [0.45, 0.45], 0.07, [Math.PI / 2, 0, 0], 14);
+  }
+  parts.box(trim, [0, -0.94, 0.1], [1.9, 0.12, 2.4], true);
+  parts.box(indicator, [0, -0.88, 0.1], [1.44, 0.05, 1.9]);
+
+  const group = new THREE.Group();
+  group.name = 'kok-aerial-craft';
+  const visual = parts.finish();
+  visual.name = 'kok-aerial-craft-visual';
+  visual.position.y = hoverY;
+  group.add(visual);
+
+  const plumeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  plumeMat.name = 'kok-craft-plume';
+  const plumes = [-1, 1].map(side => {
+    const geo = new THREE.ConeGeometry(0.46, 4.4, 14, 1, true);
+    geo.rotateX(-Math.PI / 2); geo.translate(0, 0, -2.2);
+    const mesh = new THREE.Mesh(geo, plumeMat);
+    mesh.position.set(side * 1.35, 0.02, -6.2);
+    visual.add(mesh);
+    return mesh;
+  });
+
+  const doorMat = dark.clone(); doorMat.name = 'kok-craft-bay-door';
+  const plates = [-1, 1].map(side => {
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.09, 2.28), doorMat);
+    const pivot = new THREE.Group(); pivot.position.set(side * 0.92, -1.02, 0.1);
+    plate.position.x = -side * 0.46; pivot.add(plate); visual.add(pivot);
+    return { pivot, side };
+  });
+  const updateOpening = value => { const o = clamp01(value); for (const { pivot, side } of plates) pivot.rotation.z = side * o * Math.PI * 0.58; };
+  updateOpening(0);
+
+  group.userData.insertionVariant = {
+    entry: 'kok_aerial_craft', category: 'ship', sourceWork: 'Predator: Killer of Killers (2025)',
+    reference: 'Yautja_Base yautja-film-kok25-aerial-hunter-spacecraft — delta-wing atmospheric interceptor',
+    fidelity1to1Verified: false
+  };
+  return {
+    group, visual, thrust, updateOpening, setOpening: updateOpening,
+    entry: 'kok_aerial_craft', category: 'ship', flightApproach: true, hoverHeight: hoverY, noCollision: true, cameraHeight: 6.5,
+    thrusterLocalOffset: [0, hoverY + 0.02, -6.2], bayLocalOffset: [0, 0, 0.1],
+    seatPosition: new THREE.Vector3(0, hoverY - 1.12 - 4.45, 0.1), exitPosition: new THREE.Vector3(0, 0, 3.6),
+    setHoverState(time, boost = 0) { const p = 0.92 + Math.sin(time * 18) * 0.14 + boost * 0.85; for (const pl of plumes) pl.scale.set(1, 1, p); plumeMat.opacity = clamp01(0.35 + boost * 0.48); },
+    updateDeparture(seconds) { const t = Math.max(0, seconds); visual.position.set(0, hoverY + t * t * 2.8, t * t * 5.1); visual.rotation.x = -Math.min(0.46, t * 0.26); plumeMat.opacity = Math.max(0, 0.7 - t * 0.12); }
+  };
+}
+
+/**
+ * 7. Antarctic Rite Clan Ship — Alien vs. Predator (2004)
+ * Ceremonial obsidian tri-fin clan transport with etched golden Yautja glyphs.
+ */
+export function createAvpClanShipModel() {
+  const hoverY = 9.1;
+  const armor = createSurfaceMaterial('armor', { color: 0x1c2026, finish: 'matte', repeat: [2, 2] });
+  const gold = createSurfaceMaterial('metal', { color: 0x9c7b42, finish: 'bare', repeat: [2, 2] });
+  const dark = createSurfaceMaterial('metal', { color: 0x0e1116, finish: 'matte', repeat: [2, 2] });
+  const thrust = new THREE.MeshStandardMaterial({ color: 0xffe4b5, emissive: 0xd97706, emissiveIntensity: 2.3, roughness: 0.32 });
+  const indicator = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 1.35, roughness: 0.36 });
+  for (const [name, material] of Object.entries({ armor, gold, dark, thrust, indicator })) material.name = `avp-clan-ship-${name}`;
+
+  const parts = new Assembly('avp-clan-ship');
+  parts.add(loftGeometry([
+    [-5.2, 1.45, 0.75], [-2.5, 2.75, 1.25], [0.6, 2.55, 1.18], [3.2, 1.68, 0.85], [5.4, 0.45, 0.28]
+  ], { axis: 'z', radial: 30, rows: 26, superellipse: 2.8 }), armor);
+
+  // Ceremonial tri-fin clan crest (dorsal + twin angled ventral-lateral fins)
+  parts.add(sweptLimb([[0, 1.1, 1.6, 0.25, 0.55], [0, 2.15, -1.5, 0.22, 0.72], [0, 1.75, -5.0, 0.1, 0.35]], 6, 14), gold);
+  for (const side of [-1, 1]) {
+    parts.add(sweptLimb([
+      [side * 2.2, 0.1, 0.8, 0.46, 0.18], [side * 4.1, 0.45, -1.8, 0.38, 0.14], [side * 4.6, 0.75, -4.6, 0.14, 0.06]
+    ], 8, 14), armor);
+    parts.box(indicator, [side * 2.1, 0.85, 0.5], [0.16, 0.16, 3.2]);
+  }
+  const halo = new THREE.TorusGeometry(1.55, 0.09, 8, 24);
+  halo.rotateX(Math.PI / 2);
+  parts.add(halo, gold, [0, -1.26, 0.1]);
+  parts.cylinder(dark, [0, 0.05, -5.35], [0.95, 0.78], 1.2, [Math.PI / 2, 0, 0], 20);
+  parts.cylinder(thrust, [0, 0.05, -5.88], [0.68, 0.68], 0.08, [Math.PI / 2, 0, 0], 18);
+  parts.box(indicator, [0, -1.18, 0.1], [1.45, 0.05, 1.95]);
+
+  const group = new THREE.Group();
+  group.name = 'avp-clan-ship';
+  const visual = parts.finish();
+  visual.name = 'avp-clan-ship-visual';
+  visual.position.y = hoverY;
+  group.add(visual);
+
+  const plumeMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.46, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  plumeMat.name = 'avp-clan-ship-plume';
+  const plumeGeo = new THREE.ConeGeometry(0.68, 4.2, 16, 1, true);
+  plumeGeo.rotateX(-Math.PI / 2); plumeGeo.translate(0, 0, -2.1);
+  const plume = new THREE.Mesh(plumeGeo, plumeMat);
+  plume.position.set(0, 0.05, -5.95);
+  visual.add(plume);
+
+  const doorMat = dark.clone(); doorMat.name = 'avp-clan-ship-bay-door';
+  const plates = [-1, 1].map(side => {
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.09, 2.34), doorMat);
+    const pivot = new THREE.Group(); pivot.position.set(side * 0.95, -1.32, 0.1);
+    plate.position.x = -side * 0.475; pivot.add(plate); visual.add(pivot);
+    return { pivot, side };
+  });
+  const updateOpening = value => { const o = clamp01(value); for (const { pivot, side } of plates) pivot.rotation.z = side * o * Math.PI * 0.56; };
+  updateOpening(0);
+
+  group.userData.insertionVariant = {
+    entry: 'avp_clan_ship', category: 'ship', sourceWork: 'Alien vs. Predator (2004)',
+    reference: 'Yautja_Base yautja-film-reference-vehicle-avp-clan-ship — ceremonial obsidian tri-fin clan transport',
+    fidelity1to1Verified: false
+  };
+  return {
+    group, visual, thrust, updateOpening, setOpening: updateOpening,
+    entry: 'avp_clan_ship', category: 'ship', flightApproach: true, hoverHeight: hoverY, noCollision: true, cameraHeight: 6.5,
+    thrusterLocalOffset: [0, hoverY + 0.05, -5.95], bayLocalOffset: [0, 0, 0.1],
+    seatPosition: new THREE.Vector3(0, hoverY - 1.42 - 4.45, 0.1), exitPosition: new THREE.Vector3(0, 0, 3.6),
+    setHoverState(time, boost = 0) { const p = 0.9 + Math.sin(time * 12) * 0.12 + boost * 0.78; plume.scale.set(1, 1, p); plumeMat.opacity = clamp01(0.3 + boost * 0.46); },
+    updateDeparture(seconds) { const t = Math.max(0, seconds); visual.position.set(0, hoverY + t * t * 2.2, t * t * 4.0); visual.rotation.x = -Math.min(0.4, t * 0.22); plumeMat.opacity = Math.max(0, 0.65 - t * 0.1); }
+  };
+}
+
+/**
  * Unified craft factory dispatching all canonical Yautja drop pods & franchise ships.
  */
 export function createInsertionCraftModel(entry, defaultPodFactory = createDropPodModel) {
@@ -871,6 +1099,9 @@ export function createInsertionCraftModel(entry, defaultPodFactory = createDropP
     case 'prey_ship': return createPreyShipModel();
     case 'lost_tribe_ship': return createLostTribeShipModel();
     case 'super_predator_ship': return createSuperPredatorShipModel();
+    case 'badlands_skiff': return createBadlandsSkiffModel();
+    case 'kok_aerial_craft': return createKokAerialCraftModel();
+    case 'avp_clan_ship': return createAvpClanShipModel();
     case 'jungle_pod': return createJungleDropPodModel();
     case 'fugitive_pod': return createFugitiveDropPodModel();
     case 'beam': return createBeamModel();

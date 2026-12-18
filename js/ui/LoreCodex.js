@@ -1,12 +1,14 @@
 /* Codex scoped to the works recorded in the preserved 27 October audit and
- * aligned with darknigthmare/Yautja_Base @ d12b87a (PR #7, 7 Dec 2026).
+ * aligned with darknigthmare/Yautja_Base @ 32018b8 (18 Dec 2026, 1 071 entities).
  * Licensed products, creator accounts and project adaptations are explicit.
  * A reference here does not certify a rendered asset or a universal taxonomy. */
 import {
   YAUTJA_BASE_AUTHORITY,
   YAUTJA_BASE_REGISTRY,
   getYautjaBaseDossierSummary,
-  getYautjaBaseReviewIssues
+  getYautjaBaseReviewIssues,
+  resolveYautjaBaseBiomask,
+  getYautjaBaseSharedArsenalCandidate
 } from '../data/YautjaBaseRegistry.js';
 import { BOSS_REGISTRY } from '../data/BossRegistry.js';
 import { PLAYABLE_HUNTERS_DATA, ULTIMATE_YAUTJA_ARMORY } from '../data/charactersData.js';
@@ -696,6 +698,17 @@ export class LoreCodexManager {
       'yautja-film-initiation-avp',
       'yautja-film-lex-recognition',
       'yautja-film-earned-equipment',
+      'yautja-print-kalakta',
+      'yautja-print-yaquita',
+      'yautja-print-ny-ytap',
+      'yautja-print-candidate-wakanda-prince',
+      'yautja-reference-lost-tribe-guardian',
+      'yautja-reference-lost-tribe-shaman',
+      'yautja-film-badlands25-skiff',
+      'yautja-film-avp04-grid',
+      'yautja-game-2010-character-specimen-6',
+      'yautja-film-predators10-river-ghost',
+      'yautja-game-location-avp2-primal-hunt-lv-1201',
       'yautja-culture-honor-code',
       'yautja-culture-ranks'
     ];
@@ -715,7 +728,7 @@ export class LoreCodexManager {
     banner.appendChild(bTitle);
     const bCtx = document.createElement('p');
     bCtx.className = 'codex-entry-context';
-    bCtx.textContent = `Commit épinglé ${YAUTJA_BASE_AUTHORITY.commit.slice(0, 7)} · ${YAUTJA_BASE_REGISTRY.bindingsCount} liaisons locales · Fidélité visuelle 1:1 : non certifiée`;
+    bCtx.textContent = `Commit épinglé ${YAUTJA_BASE_AUTHORITY.commit.slice(0, 7)} · ${YAUTJA_BASE_REGISTRY.worksCount} œuvres · ${YAUTJA_BASE_REGISTRY.sourcesCount} sources · ${YAUTJA_BASE_REGISTRY.bindingsCount} liaisons locales · Fidélité visuelle 1:1 : non certifiée`;
     banner.appendChild(bCtx);
     const bDesc = document.createElement('p');
     bDesc.innerText = 'Ce référentiel hors ligne relie les identifiants du jeu aux notices documentées par œuvre sans écraser les statistiques, sauvegardes ou adaptations de gameplay.';
@@ -822,7 +835,9 @@ export class LoreCodexManager {
       const context = document.createElement('p');
       context.className = 'codex-entry-context';
       const ybInfo = ybRef ? `Yautja_Base : ${ybRef.id} (${ybRef.verification})` : 'Adaptation de jeu';
-      context.textContent = `${sourceLabel} · Musou : ${musou?.name ?? 'Surcharge'} · ${ybInfo} · Non certifié 1:1`;
+      const maskRef = resolveYautjaBaseBiomask(hunter.id);
+      const maskInfo = maskRef ? ` · Bio-Mask : ${maskRef.name}` : '';
+      context.textContent = `${sourceLabel} · Musou : ${musou?.name ?? 'Surcharge'} · ${ybInfo}${maskInfo} · Non certifié 1:1`;
       body.appendChild(context);
 
       const desc = document.createElement('p');
@@ -889,16 +904,19 @@ export class LoreCodexManager {
       card.appendChild(title);
 
       const ybRefs = item.yautjaBaseRefs ?? [];
+      const sharedCand = !ybRefs.length ? getYautjaBaseSharedArsenalCandidate(item.id) : null;
       const ybLabel = ybRefs.length
         ? `Yautja_Base : ${ybRefs[0].name ?? ybRefs[0].canonicalName} (${ybRefs[0].verification})`
-        : `Statut Yautja_Base : ${item.yautjaBaseStatus ?? 'suivi'}`;
+        : sharedCand?.entity
+          ? `Candidat Yautja_Base : ${sharedCand.entity.name} (${sharedCand.entity.verification})`
+          : `Statut Yautja_Base : ${item.yautjaBaseStatus ?? 'suivi'}`;
       const context = document.createElement('p');
       context.className = 'codex-entry-context';
       context.textContent = `Origine documentée : ${item.origin} · ${ybLabel}`;
       card.appendChild(context);
 
       const desc = document.createElement('p');
-      desc.innerText = ybRefs[0]?.summary ?? 'Équipement répertorié dans l’index cross-média du jeu ; ses dégâts et temps de recharge constituent une adaptation de gameplay.';
+      desc.innerText = ybRefs[0]?.summary ?? sharedCand?.entity?.summary ?? 'Équipement répertorié dans l’index cross-média du jeu ; ses dégâts et temps de recharge constituent une adaptation de gameplay.';
       card.appendChild(desc);
 
       this.contentBox.appendChild(card);

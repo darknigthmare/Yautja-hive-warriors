@@ -95,7 +95,23 @@ const extendedStyles = {
   shorty_predator: ['rival_brawler', 5, .044, .054, .85, .13, .09, .89, 1.06, 1.11, 3.1, 18, 20, 2.1, 1.07, false, 'Compact fierce slashes overwhelm flanks quickly while leaving narrow parry windows.'],
   skinner_predator: ['clanless_flayer', 5, .046, .056, .87, .14, .09, .91, 1.09, 1.14, 3.4, 19, 19, 2.3, 1.06, false, 'Relentless Bad Blood flaying strikes trade defensive discipline for brutal bleed pressure.'],
   tichinde_predator: ['rebel_young_blood', 4, .052, .058, .89, .14, .09, .93, 1.06, 1.11, 3.4, 19, 19, 2.3, 1.04, false, 'Reckless spear thrusts open wide gaps in swarms at the cost of recovery frames.'],
-  predator_archie_crossover: ['riverdale_wild_hunt', 5, .046, .054, .86, .13, .09, .90, 1.05, 1.10, 3.2, 18, 19, 2.2, 1.06, false, 'Unpredictable crossover disc combos balance agile retreats with flashy finishers.']
+  predator_archie_crossover: ['riverdale_wild_hunt', 5, .046, .054, .86, .13, .09, .90, 1.05, 1.10, 3.2, 18, 19, 2.2, 1.06, false, 'Unpredictable crossover disc combos balance agile retreats with flashy finishers.'],
+  lost_tribe_guardian: ['lost_guardian_bulwark', 4, .062, .062, .94, .16, .10, .98, 1.08, 1.14, 3.7, 21, 18, 2.5, 1.01, true, 'Heavy Lost Tribe guardian stances sacrifice sprint agility for staunch poise.'],
+  lost_tribe_warrior: ['ram_cleaver', 4, .066, .064, .96, .17, .10, 1.01, 1.09, 1.16, 3.9, 22, 17, 2.7, 1.00, true, 'Horned-mask war axe cleaves leave brief rear flanks open on heavy finishers.'],
+  lost_tribe_boar: ['boar_juggernaut', 3, .086, .076, 1.08, .19, .11, 1.12, 1.10, 1.20, 4.4, 24, 15, 3.1, .95, true, 'Crushing broadsword rams demand deliberate recovery spacing.'],
+  lost_tribe_shaman: ['shaman_ritualist', 5, .048, .056, .88, .14, .09, .91, 1.06, 1.10, 3.2, 18, 20, 2.2, 1.05, false, 'Curved ceremonial sickle arcs favor nimble spacing over direct brawling.'],
+  lost_tribe_snake: ['shadow_serpent', 5, .040, .050, .82, .12, .08, .86, 1.04, 1.10, 2.9, 16, 21, 2.0, 1.09, false, 'Rapid nocturnal alley strikes trade armor poise for hit-and-fade speed.'],
+  lost_tribe_stalker: ['lost_stalker_tracker', 5, .046, .055, .86, .13, .09, .90, 1.05, 1.09, 3.1, 17, 20, 2.2, 1.06, false, 'Methodical thermal ambush loops rely on stamina discipline in crowds.'],
+  lost_tribe_armored: ['borg_ironclad', 3, .090, .078, 1.12, .20, .12, 1.16, 1.11, 1.21, 4.6, 26, 15, 3.2, .94, true, 'Reinforced Lost Tribe plating slows dodge cadence during heavy combos.'],
+  lost_tribe_scout: ['lost_scout_marksman', 5, .040, .050, .80, .11, .08, .84, 1.02, 1.06, 2.8, 15, 22, 1.9, 1.11, false, 'Long-range recon agility carries lighter close-quarters hyperarmor.'],
+  kalakta_elder_predator: ['elder_677_strategist', 4, .064, .064, .95, .17, .10, 1.00, 1.12, 1.18, 4.0, 22, 17, 2.7, .99, true, 'Commanding 677th Clan Elder swings expend high stamina on crowd sweeps.'],
+  yaquita_wounded_predator: ['repulsor_harrier', 5, .042, .052, .82, .12, .08, .86, 1.06, 1.11, 2.9, 16, 21, 2.0, 1.10, false, 'Hover-rig mobility dominates ranged angles but avoids prolonged heavy tanking.'],
+  ny_ytap_battlemaster_predator: ['rift_battlemaster', 4, .066, .064, .96, .17, .10, 1.02, 1.13, 1.17, 4.0, 22, 17, 2.7, .98, true, 'LV-363 Battlemaster halberd drills commit firmly into heavy arcs.'],
+  wakanda_prince_predator: ['vibranium_duelist', 5, .044, .054, .85, .13, .09, .89, 1.07, 1.14, 3.2, 18, 20, 2.2, 1.07, false, 'Agile vibranium-prosthetic counters demand clean parry timing.'],
+  njohrr_badlands_predator: ['badlands_patriarch', 3, .092, .080, 1.12, .20, .12, 1.16, 1.13, 1.24, 4.6, 26, 15, 3.3, .94, true, 'Relentless Genna patriarch greatsword swings leave wide recovery frames.'],
+  claw_avp2010_predator: ['bg386_claw_striker', 5, .042, .054, .84, .12, .09, .88, 1.06, 1.13, 3.1, 18, 20, 2.1, 1.08, false, 'Relentless BG-386 dual wristblade flurries trade guard poise for bleed tempo.'],
+  overkill_predator: ['overkill_ordnance', 3, .094, .082, 1.14, .21, .12, 1.18, 1.12, 1.23, 4.8, 27, 14, 3.4, .93, true, 'Heavy dual-caster ordnance kit carries slower recovery on melee finishers.'],
+  sister_midnight_predator: ['midnight_assassin', 5, .038, .048, .79, .10, .08, .84, 1.05, 1.12, 2.8, 16, 21, 2.0, 1.11, false, 'Shadow-cloak assassination strings trade heavy stagger for unmatched speed.']
 };
 
 export const EXTENDED_HUNTER_COMBAT_STYLES = makeStyleMap(extendedStyles);

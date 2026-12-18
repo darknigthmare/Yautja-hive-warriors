@@ -11087,4 +11087,60 @@ export class AudioEngine {
     osc.connect(gain); gain.connect(this.getOut());
     osc.start(now); osc.stop(now + 0.64);
   }
+
+  /* v92.0 — Yautja_Base @ 32018b8 SFX cues (non-PHG projectile/weapon matrix) */
+  playBroadswordCleave() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(78, now + 0.28);
+    gain.gain.setValueAtTime(0.34, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+    osc.connect(gain); gain.connect(this.getOut());
+    osc.start(now); osc.stop(now + 0.32);
+    this._emitWhiteNoiseBurst?.(0.22, 'bandpass', 1800, 480, 0.28, 1.4);
+  }
+
+  playNanovibronicDiscThrow() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(1940, now + 0.14);
+    osc.frequency.exponentialRampToValueAtTime(840, now + 0.42);
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+    osc.connect(gain); gain.connect(this.getOut());
+    osc.start(now); osc.stop(now + 0.48);
+
+    const mod = this.ctx.createOscillator();
+    const modGain = this.ctx.createGain();
+    mod.type = 'triangle';
+    mod.frequency.setValueAtTime(48, now);
+    modGain.gain.setValueAtTime(0.14, now);
+    modGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+    mod.connect(modGain); modGain.connect(this.getOut());
+    mod.start(now); mod.stop(now + 0.44);
+  }
+
+  playTargetingLaserLock() {
+    if (!this.ctx || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    [1380, 1740, 2260].forEach((freq, idx) => {
+      const t = now + idx * 0.045;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+      osc.connect(gain); gain.connect(this.getOut());
+      osc.start(t); osc.stop(t + 0.07);
+    });
+  }
 }

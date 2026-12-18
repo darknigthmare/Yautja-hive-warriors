@@ -201,6 +201,24 @@ export const LOADING_LORE = Object.freeze({
   widow_clan_dreadnought: { tag: 'WIDOW CLAN · CUIRASSÉ AMIRAL · RAGE WAR · ADAPTATION', lines: [
     'Les coursives cramoisies du cuirassé du Widow Clan résonnent sous l’abordage de la Rage.',
     'Adaptation jouable inspirée de la trilogie The Rage War documentée dans Yautja_Base.'] },
+  lv1201_primal_ruins: { tag: 'LV-1201 · RUINES DES PILOTES & ZETA HIVE · AVP2 PRIMAL HUNT · ADAPTATION', lines: [
+    'Au cœur de la jungle de LV-1201, les ruines des Pilotes abritent la chambre de stase et les couvées de la Zeta Hive.',
+    'Adaptation jouable inspirée d’Aliens versus Predator 2: Primal Hunt (2002) documenté dans Yautja_Base.'] },
+  new_way_south_point_docks: { tag: 'SOUTH POINT DOCKS & CHURCH OF THE DEAD · CONCRETE JUNGLE · ADAPTATION', lines: [
+    'Sous la pluie acide de New Way City, les entrepôts portuaires Borgia et la cathédrale en ruines servent de zone de purge.',
+    'Adaptation jouable inspirée de Predator: Concrete Jungle (2005) documenté dans Yautja_Base.'] },
+  avp_snes_waterfall_hive: { tag: 'WATERFALL HIVE & ORION SPACEPORT · AVP SNES 1993 · ADAPTATION', lines: [
+    'Les chutes souterraines d’Orion Spaceport abritent une ruche résineuse gardée par le Crocodile Xenomorph.',
+    'Hommage jouable inspiré d’Alien vs. Predator (SNES, 1993) documenté dans Yautja_Base.'] },
+  evolution_berserker_arena: { tag: 'ARÈNE BERSERKER · SUPER PREDATOR CLAN · AVP EVOLUTION · ADAPTATION', lines: [
+    'Dans l’enceinte rituelle des Super Predators, le River Ghost rôde entre les monolithes d’obsidienne.',
+    'Adaptation jouable inspirée d’AVP: Evolution (2013) et Predators (2010) documentés dans Yautja_Base.'] },
+  gunnison_hospital_cemetery: { tag: 'CIMETIÈRE & HÔPITAL DE GUNNISON · AVP:R PSP · ADAPTATION', lines: [
+    'Entre les pins noyés d’orage et le cimetière de Gunnison, Specimen 6 conduit l’assaut vers l’hôpital.',
+    'Adaptation jouable inspirée d’AVP: Requiem (PSP 2007) et AVP (2010) documentés dans Yautja_Base.'] },
+  badlands_kalisk_gorge: { tag: 'GORGE DE KALISK · GENNA · PREDATOR: BADLANDS 2025 · ADAPTATION', lines: [
+    'Dans les ravins brûlants de Genna, la piste du skiff de Dek mène jusqu’au repaire du prédateur apex Kalisk.',
+    'Adaptation jouable inspirée de Predator: Badlands (2025) documenté dans Yautja_Base.'] },
   ascension_ship: { tag: 'LA LAME PATIENTE · CRÉATION', lines: [
     'Le vaisseau de l’Elite Kaedh dérive entre deux mondes. Saar attend vos ordres en silence.',
     'Le pont est interdit aux Unblooded. Le rite, lui, vous attend au bout des huit chasses.'] }

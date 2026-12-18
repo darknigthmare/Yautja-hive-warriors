@@ -114,6 +114,22 @@ export function createHunterWeaponGeometry(id) {
     blade.rotateX(Math.PI / 2);
     return blade;
   }
+  if (id === 'broadsword') {
+    const blade = plateGeometry([[-0.12, -0.26], [0.12, -0.26], [0.14, 1.62], [0, 2.34], [-0.14, 1.62]], 0.052, 0.016);
+    const guard = new THREE.CylinderGeometry(0.055, 0.055, 0.72, 10);
+    guard.rotateZ(Math.PI / 2); guard.translate(0, -0.18, 0);
+    const hilt = new THREE.CylinderGeometry(0.042, 0.052, 0.48, 10);
+    hilt.translate(0, -0.44, 0);
+    const geometry = join([blade, guard, hilt]);
+    geometry.rotateX(Math.PI / 2);
+    return geometry;
+  }
+  if (id === 'nanovibronic_disc') {
+    const ring = new THREE.LatheGeometry([new THREE.Vector2(0, -0.048), new THREE.Vector2(0.36, -0.052), new THREE.Vector2(0.68, -0.014), new THREE.Vector2(0.74, 0), new THREE.Vector2(0.66, 0.028), new THREE.Vector2(0.34, 0.058), new THREE.Vector2(0, 0.052)], 48);
+    const emitter = new THREE.TorusGeometry(0.46, 0.022, 8, 32);
+    emitter.rotateX(Math.PI / 2);
+    return join([ring, emitter]);
+  }
   if (id === 'viking_axe') {
     const blade = plateGeometry([[-0.65, 0.75], [-0.48, 1.55], [0, 1.7], [0.48, 1.55], [0.65, 0.75], [0.12, 0.92], [0.08, -0.4], [-0.08, -0.4], [-0.12, 0.92]], 0.09, 0.025);
     blade.rotateX(Math.PI / 2);

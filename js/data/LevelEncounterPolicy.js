@@ -9,7 +9,8 @@ const INDUSTRIAL_SITES = new Set([
   'new_shanghai_snes', 'phg_excavation_mines', 'phg_headquarters_compound',
   'phg_derailed_trainyard', 'alpha_centauri_3_colony', 'human_sphere_rage_war',
   'felicity_mining_outpost', 'avp_jaguar_colony_decks', 'capcom_san_drad_city',
-  'capcom_air_base_hangar', 'borgia_tower_penthouse', 'capcom_power_plant'
+  'capcom_air_base_hangar', 'borgia_tower_penthouse', 'capcom_power_plant',
+  'new_way_south_point_docks'
 ]);
 const NAMED_HUNTERS = Object.freeze({
   jungle_hunter_boss: 'jungle_hunter', city_hunter_boss: 'city_hunter',
@@ -29,7 +30,8 @@ const SYNTHETIC_SECURITY = Object.freeze({
   caparis_vii_outpost: Object.freeze({ count: 2, profile: 'weyland_combat' }),
   camp_golgotha_jaguar: Object.freeze({ count: 2, profile: 'weyland_combat' }),
   new_shanghai_snes: Object.freeze({ count: 2, profile: 'weyland_combat' }),
-  human_sphere_rage_war: Object.freeze({ count: 2, profile: 'weyland_combat' })
+  human_sphere_rage_war: Object.freeze({ count: 2, profile: 'weyland_combat' }),
+  new_way_south_point_docks: Object.freeze({ count: 2, profile: 'weyland_combat' })
 });
 
 export function sectorSupportPlan(levelId, sectorIndex) {
@@ -44,7 +46,7 @@ export function sectorSupportPlan(levelId, sectorIndex) {
     apc: active && future && sectorIndex === 3,
     // AVP: Requiem: the Colorado National Guard enters Gunnison. A separate US Army National Guard
     // section, not USCM; it fights the hive beside the hunter (HW-DEC-87, provisional count).
-    nationalGuard: active && (levelId === 'gunnison_forest' || levelId === 'gunnison_town') ? 4 : 0
+    nationalGuard: active && (levelId === 'gunnison_forest' || levelId === 'gunnison_town' || levelId === 'gunnison_hospital_cemetery') ? 4 : 0
   });
 }
 

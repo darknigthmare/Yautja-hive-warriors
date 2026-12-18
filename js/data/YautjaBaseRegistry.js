@@ -1,10 +1,11 @@
 /* Offline documentary adapter for darknigthmare/Yautja_Base (snapshot-v1).
- * Pinned to commit d12b87a12d94f50c77d2e2fc3d74c2521d346e18 (PR #7, 2026-12-07).
+ * Pinned to commit 32018b8d4240b2ec550cffc3c40d43a3d111c01f (2026-12-18).
  * Never modifies local IDs, combat stats, reference kits, saves, or 1:1 status. */
 import {
   YAUTJA_BASE_SNAPSHOT_V1,
   YAUTJA_BASE_REVIEW_ISSUES_V1,
-  YAUTJA_BASE_UNRESOLVED_HIVE_WARRIORS_V1
+  YAUTJA_BASE_UNRESOLVED_HIVE_WARRIORS_V1,
+  YAUTJA_BASE_SHARED_ARSENAL_LINKS_V1
 } from './yautja-base-snapshot-v1.js';
 
 export const YAUTJA_BASE_SCHEMA = 'yautja-base/snapshot-v1';
@@ -24,7 +25,7 @@ const normalize = value => String(value).normalize('NFD').replace(/\p{Diacritic}
 
 export const YAUTJA_BASE_AUTHORITY = deepFreeze({
   repository: 'darknigthmare/Yautja_Base',
-  commit: 'd12b87a12d94f50c77d2e2fc3d74c2521d346e18',
+  commit: '32018b8d4240b2ec550cffc3c40d43a3d111c01f',
   schema: YAUTJA_BASE_SCHEMA,
   version: YAUTJA_BASE_SNAPSHOT_V1.version,
   asOf: YAUTJA_BASE_SNAPSHOT_V1.as_of,
@@ -122,7 +123,9 @@ export function createYautjaBaseRegistry(input) {
 export const YAUTJA_BASE_REGISTRY = createYautjaBaseRegistry(YAUTJA_BASE_SNAPSHOT_V1);
 const FROZEN_REVIEW_ISSUES = deepFreeze(structuredClone(YAUTJA_BASE_REVIEW_ISSUES_V1));
 const FROZEN_UNRESOLVED_HW = deepFreeze(structuredClone(YAUTJA_BASE_UNRESOLVED_HIVE_WARRIORS_V1));
+const FROZEN_SHARED_ARSENAL = deepFreeze(structuredClone(YAUTJA_BASE_SHARED_ARSENAL_LINKS_V1 ?? EMPTY_LIST));
 const UNRESOLVED_BY_KEY = new Map(FROZEN_UNRESOLVED_HW.map(entry => [`${entry.collection}:${entry.local_id}`, entry]));
+const SHARED_ARSENAL_BY_ID = new Map(FROZEN_SHARED_ARSENAL.map(entry => [entry.hive_local_id, entry]));
 
 const EXTENDED_HIVE_CHARACTER_BINDINGS = Object.freeze({
   scar_predator: ['yautja-film-scar', 'yautja-game-phg-class-scar'],
@@ -201,7 +204,86 @@ const EXTENDED_HIVE_CHARACTER_BINDINGS = Object.freeze({
   shorty_predator: ['yautja-print-shorty-war', 'yautja-print-shorty-hunters-planet'],
   skinner_predator: ['yautja-print-skinner'],
   tichinde_predator: ['yautja-print-tichinde'],
-  predator_archie_crossover: ['yautja-print-predator-archie']
+  predator_archie_crossover: ['yautja-print-predator-archie'],
+  // v92.0 — Yautja_Base @ 32018b8 additions (Lost Tribe individuals, Rage War, Rift War, Badlands, AVP 2010 & Comics)
+  lost_tribe_guardian: ['yautja-reference-lost-tribe-guardian', 'yautja-film-lost-tribe'],
+  lost_tribe_warrior: ['yautja-reference-lost-tribe-warrior', 'yautja-film-lost-tribe'],
+  lost_tribe_boar: ['yautja-reference-lost-tribe-boar', 'yautja-film-lost-tribe'],
+  lost_tribe_shaman: ['yautja-reference-lost-tribe-shaman', 'yautja-film-lost-tribe'],
+  lost_tribe_snake: ['yautja-reference-lost-tribe-snake', 'yautja-film-lost-tribe'],
+  lost_tribe_stalker: ['yautja-reference-lost-tribe-stalker', 'yautja-film-lost-tribe'],
+  lost_tribe_armored: ['yautja-reference-lost-tribe-armored', 'yautja-film-lost-tribe'],
+  lost_tribe_scout: ['yautja-reference-lost-tribe-scout', 'yautja-film-lost-tribe'],
+  kalakta_elder_predator: ['yautja-print-kalakta'],
+  yaquita_wounded_predator: ['yautja-print-yaquita'],
+  ny_ytap_battlemaster_predator: ['yautja-print-ny-ytap'],
+  wakanda_prince_predator: ['yautja-print-candidate-wakanda-prince'],
+  njohrr_badlands_predator: ['yautja-film-badlands25-dek-father', 'yautja-game-phg-class-father'],
+  claw_avp2010_predator: ['yautja-game-2010-skin-claw'],
+  overkill_predator: ['yautja-print-candidate-overkill'],
+  sister_midnight_predator: ['yautja-print-candidate-sister-midnight']
+});
+
+const EXTENDED_HIVE_BIOMASK_BINDINGS = Object.freeze({
+  jungle_hunter: 'yautja-film-biomask-1987',
+  city_hunter: 'yautja-film-biomask-city-hunter',
+  wolf_predator: 'yautja-film-biomask-wolf',
+  feral_predator: 'yautja-film-biomask-feral',
+  scar_predator: 'yautja-film-biomask-scar',
+  celtic_predator: 'yautja-film-biomask-celtic',
+  chopper_predator: 'yautja-film-biomask-chopper',
+  berserker_predator: 'yautja-film-biomask-berserker',
+  tracker_predator: 'yautja-film-biomask-tracker',
+  falconer_predator: 'yautja-film-biomask-falconer',
+  fugitive_predator: 'yautja-film-biomask-fugitive',
+  greyback_elder_predator: 'yautja-film-biomask-elder',
+  dek_predator: 'yautja-film-biomask-dek',
+  kwei_predator: 'yautja-film-biomask-kwei',
+  kok_viking_hunter: 'yautja-film-biomask-killer-viking',
+  kok_samurai_hunter: 'yautja-film-biomask-killer-samurai',
+  kok_pilot_predator: 'yautja-film-biomask-killer-pilot',
+  anubis_predator: 'yautja-game-phg-cosmetic-mask-anubis',
+  father_phg_predator: 'yautja-game-phg-cosmetic-mask-father',
+  njohrr_badlands_predator: 'yautja-game-phg-cosmetic-mask-father',
+  jotun_predator: 'yautja-game-phg-cosmetic-mask-jotun',
+  oni_predator: 'yautja-game-phg-cosmetic-mask-oni',
+  lord_predator: 'yautja-game-2010-lord-mask',
+  lost_tribe_guardian: 'yautja-reference-lost-tribe-mask-guardian',
+  lost_tribe_warrior: 'yautja-reference-lost-tribe-mask-warrior',
+  lost_tribe_boar: 'yautja-reference-lost-tribe-mask-boar',
+  lost_tribe_shaman: 'yautja-reference-lost-tribe-mask-shaman',
+  lost_tribe_snake: 'yautja-reference-lost-tribe-mask-snake',
+  lost_tribe_stalker: 'yautja-reference-lost-tribe-mask-stalker',
+  lost_tribe_armored: 'yautja-reference-lost-tribe-mask-armored',
+  lost_tribe_scout: 'yautja-reference-lost-tribe-mask-scout'
+});
+
+const EXTENDED_HIVE_VEHICLE_BINDINGS = Object.freeze({
+  pod: 'yautja-film-reference-vehicle-avp-clan-ship',
+  avp_clan_ship: 'yautja-film-reference-vehicle-avp-clan-ship',
+  scout: 'yautja-film-reference-vehicle-wolf-cleaner-ship',
+  prey_ship: 'yautja-film-reference-vehicle-feral-scout',
+  super_predator_ship: 'yautja-film-reference-vehicle-game-preserve-ship',
+  fugitive_pod: 'yautja-film-reference-vehicle-fugitive-escape-craft',
+  badlands_skiff: 'yautja-film-badlands25-skiff',
+  kok_aerial_craft: 'yautja-film-kok25-aerial-hunter-spacecraft'
+});
+
+const EXTENDED_HIVE_LOCATION_BINDINGS = Object.freeze({
+  lv1201_primal_ruins: 'yautja-game-location-avp2-primal-hunt-lv-1201',
+  new_way_south_point_docks: 'yautja-game-location-concrete-jungle-south-point-docks',
+  avp_snes_waterfall_hive: 'yautja-game-location-avp-snes-waterfall-hive',
+  evolution_berserker_arena: 'yautja-game-location-avp-evolution-berserker-arena',
+  gunnison_hospital_cemetery: 'yautja-game-location-avp-requiem-psp-cemetery',
+  badlands_kalisk_gorge: 'yautja-film-reference-vehicle-badlands-clan-craft'
+});
+
+const EXTENDED_HIVE_BOSS_BINDINGS = Object.freeze({
+  grid_alpha_xenomorph: 'yautja-film-avp04-grid',
+  specimen_six_alpha: 'yautja-game-2010-character-specimen-6',
+  river_ghost_stalker: 'yautja-film-predators10-river-ghost',
+  snes_crocodile_xenomorph: 'yautja-game-bestiarum-avp-snes-crocodile-alien',
+  xenomorph_queen: 'yautja-film-avp04-alien-queen'
 });
 
 export function resolveYautjaBaseLocal(localId, collection) {
@@ -218,6 +300,37 @@ export function resolveYautjaBaseLocal(localId, collection) {
 
 export function resolveYautjaBaseExternal(externalId, namespace = 'alien_base') {
   return YAUTJA_BASE_REGISTRY.resolveExternal(namespace, externalId);
+}
+
+export function resolveYautjaBaseBiomask(hunterId) {
+  if (!isSafeString(hunterId) || !Object.hasOwn(EXTENDED_HIVE_BIOMASK_BINDINGS, hunterId)) return null;
+  return YAUTJA_BASE_REGISTRY.get(EXTENDED_HIVE_BIOMASK_BINDINGS[hunterId]);
+}
+
+export function resolveYautjaBaseVehicle(entryId) {
+  if (!isSafeString(entryId) || !Object.hasOwn(EXTENDED_HIVE_VEHICLE_BINDINGS, entryId)) return null;
+  return YAUTJA_BASE_REGISTRY.get(EXTENDED_HIVE_VEHICLE_BINDINGS[entryId]);
+}
+
+export function resolveYautjaBaseLocation(levelId) {
+  if (!isSafeString(levelId) || !Object.hasOwn(EXTENDED_HIVE_LOCATION_BINDINGS, levelId)) return null;
+  return YAUTJA_BASE_REGISTRY.get(EXTENDED_HIVE_LOCATION_BINDINGS[levelId]);
+}
+
+export function resolveYautjaBaseBoss(bossId) {
+  if (!isSafeString(bossId) || !Object.hasOwn(EXTENDED_HIVE_BOSS_BINDINGS, bossId)) return null;
+  return YAUTJA_BASE_REGISTRY.get(EXTENDED_HIVE_BOSS_BINDINGS[bossId]);
+}
+
+export function getYautjaBaseSharedArsenalLinks() {
+  return FROZEN_SHARED_ARSENAL;
+}
+
+export function getYautjaBaseSharedArsenalCandidate(localId) {
+  if (!isSafeString(localId)) return null;
+  const record = SHARED_ARSENAL_BY_ID.get(localId);
+  if (!record) return null;
+  return Object.freeze({ ...record, entity: YAUTJA_BASE_REGISTRY.get(record.entity_id) });
 }
 
 export function getYautjaBaseUnresolvedEntry(localId, collection = 'hive-armory') {

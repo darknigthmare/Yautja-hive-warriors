@@ -118,6 +118,54 @@ export const CANONICAL_INSERTION_CRAFTS = Object.freeze({
       exiting: ['LÂCHER DE CHASSE', 'Atterrissage brutal et remontée du vaisseau']
     })
   }),
+  badlands_skiff: Object.freeze({
+    id: 'badlands_skiff',
+    category: 'ship',
+    name: 'Skiff du Clan de Dek (Predator: Badlands 2025)',
+    shortName: 'SKIFF BADLANDS · PREDATOR (2025)',
+    sourceWork: 'Predator: Badlands (2025)',
+    reference: 'Yautja_Base yautja-film-badlands25-skiff — châssis léger des terres arides, nacelles répulsives jumelles et lames de proue',
+    adaptationNote: 'Approche rase-mottes en suspension aride, déploiement des trappes ventrales et décollage rapide.',
+    fidelity1to1Verified: false,
+    phases: Object.freeze({
+      descending: ['APPROCHE DES BADLANDS · PREDATOR (2025)', 'Skiff du clan de Dek en approche rase'],
+      settling: ['STABILISATION RÉPULSIVE', 'Nacelles latérales verrouillées au-dessus du canyon'],
+      opening: ['SAS DU SKIFF OUVERT', 'Trappes ventrales arides déverrouillées'],
+      exiting: ['CHASSE SUR GENNA', 'Le chasseur bondit hors du skiff Badlands']
+    })
+  }),
+  kok_aerial_craft: Object.freeze({
+    id: 'kok_aerial_craft',
+    category: 'ship',
+    name: 'Chasseur Spatial Aérien (Killer of Killers 2025)',
+    shortName: 'INTERCEPTEUR AÉRIEN · KILLER OF KILLERS (2025)',
+    sourceWork: 'Predator: Killer of Killers (2025)',
+    reference: 'Yautja_Base yautja-film-kok25-aerial-hunter-spacecraft — intercepteur atmosphérique à ailes delta balayées et tuyères jumelles',
+    adaptationNote: 'Piqué atmosphérique en vol stationnaire haut, ouverture de soute d’interception et reprise d’altitude supersonique.',
+    fidelity1to1Verified: false,
+    phases: Object.freeze({
+      descending: ['PIQUÉ ATMOSPHÉRIQUE · KILLER OF KILLERS', 'Intercepteur aérien Yautja en approche'],
+      settling: ['FREINAGE VECTORIEL', 'Ailes delta stabilisées au-dessus de la zone'],
+      opening: ['BAIE D’INTERCEPTION OUVERTE', 'Panneaux ventraux déployés'],
+      exiting: ['DÉPLOIEMENT DU PILOTE', 'Saut de combat et départ supersonique']
+    })
+  }),
+  avp_clan_ship: Object.freeze({
+    id: 'avp_clan_ship',
+    category: 'ship',
+    name: 'Navette du Rite Antarctique (AVP 2004)',
+    shortName: 'NAVETTE DU CLAN · AVP (2004)',
+    sourceWork: 'Alien vs. Predator (2004)',
+    reference: 'Yautja_Base yautja-film-reference-vehicle-avp-clan-ship — transport cérémoniel en obsidienne à trois ailerons et glyphes dorés',
+    adaptationNote: 'Descente solennelle de la navette rituelle du clan, ouverture de la chambre ventrale et retrait orbital.',
+    fidelity1to1Verified: false,
+    phases: Object.freeze({
+      descending: ['APPROCHE RITUELLE · AVP (2004)', 'Navette du clan antarctique en descente'],
+      settling: ['ALIGNEMENT DU RITE', 'Halo ventral stabilisé au-dessus du terrain'],
+      opening: ['OUVERTURE DE LA SOUTE RITUELLE', 'Sceaux dorés déverrouillés'],
+      exiting: ['ENTRÉE DANS L’ÉPREUVE', 'Le chasseur rejoint le champ de bataille']
+    })
+  }),
   beam: Object.freeze({
     id: 'beam',
     category: 'beam',
@@ -137,7 +185,7 @@ export const CANONICAL_INSERTION_CRAFTS = Object.freeze({
 });
 
 export const CANONICAL_POD_IDS = Object.freeze(['pod', 'jungle_pod', 'fugitive_pod']);
-export const CANONICAL_SHIP_IDS = Object.freeze(['scout', 'prey_ship', 'lost_tribe_ship', 'super_predator_ship']);
+export const CANONICAL_SHIP_IDS = Object.freeze(['scout', 'prey_ship', 'lost_tribe_ship', 'super_predator_ship', 'badlands_skiff', 'kok_aerial_craft', 'avp_clan_ship']);
 export const ALL_INSERTION_ENTRY_IDS = Object.freeze([...CANONICAL_POD_IDS, ...CANONICAL_SHIP_IDS, 'beam']);
 export const INSERTION_PREFERENCE_MODES = Object.freeze(['auto', 'ship', 'auto_pod', ...CANONICAL_SHIP_IDS, ...CANONICAL_POD_IDS]);
 
@@ -165,7 +213,7 @@ const LEVEL_CANONICAL_ENTRIES = Object.freeze({
 
   // Predators (2010) & Badlands (2025) & Rage War / Clan Warships — Super Predator Ship
   game_preserve_planet: { defaultEntry: 'super_predator_ship', ship: 'super_predator_ship', pod: 'fugitive_pod' },
-  genna_badlands: { defaultEntry: 'super_predator_ship', ship: 'super_predator_ship', pod: 'fugitive_pod' },
+  genna_badlands: { defaultEntry: 'badlands_skiff', ship: 'badlands_skiff', pod: 'fugitive_pod' },
   widow_clan_dreadnought: { defaultEntry: 'super_predator_ship', ship: 'super_predator_ship', pod: 'pod' },
   human_sphere_rage_war: { defaultEntry: 'super_predator_ship', ship: 'super_predator_ship', pod: 'pod' },
   hish_prime_hunting_rift: { defaultEntry: 'super_predator_ship', ship: 'super_predator_ship', pod: 'fugitive_pod' },
@@ -186,7 +234,7 @@ const LEVEL_CANONICAL_ENTRIES = Object.freeze({
   prey_comanche_territory: { defaultEntry: 'prey_ship', ship: 'prey_ship', pod: 'jungle_pod' },
   kok_viking_fjord: { defaultEntry: 'prey_ship', ship: 'prey_ship', pod: 'jungle_pod' },
   kok_feudal_japan: { defaultEntry: 'prey_ship', ship: 'prey_ship', pod: 'jungle_pod' },
-  kok_pacific_airfield: { defaultEntry: 'prey_ship', ship: 'prey_ship', pod: 'jungle_pod' },
+  kok_pacific_airfield: { defaultEntry: 'kok_aerial_craft', ship: 'kok_aerial_craft', pod: 'jungle_pod' },
   killer_of_killers_arena: { defaultEntry: 'prey_ship', ship: 'prey_ship', pod: 'pod' },
 
   // Alien & AVP colonies, hives, stations & expanded universe
@@ -224,19 +272,29 @@ const LEVEL_CANONICAL_ENTRIES = Object.freeze({
   capcom_san_drad_city: { defaultEntry: 'lost_tribe_ship', ship: 'lost_tribe_ship', pod: 'pod' },
   capcom_air_base_hangar: { defaultEntry: 'scout', ship: 'scout', pod: 'pod' },
   capcom_power_plant: { defaultEntry: 'lost_tribe_ship', ship: 'lost_tribe_ship', pod: 'pod' },
-  lv742_vydrach_wastes: { defaultEntry: 'pod', ship: 'super_predator_ship', pod: 'pod' }
+  lv742_vydrach_wastes: { defaultEntry: 'pod', ship: 'super_predator_ship', pod: 'pod' },
+  // v92.0 — Yautja_Base @ 32018b8 locations & ships
+  lv1201_primal_ruins: { defaultEntry: 'avp_clan_ship', ship: 'avp_clan_ship', pod: 'pod' },
+  new_way_south_point_docks: { defaultEntry: 'lost_tribe_ship', ship: 'lost_tribe_ship', pod: 'jungle_pod' },
+  avp_snes_waterfall_hive: { defaultEntry: 'scout', ship: 'scout', pod: 'pod' },
+  evolution_berserker_arena: { defaultEntry: 'super_predator_ship', ship: 'super_predator_ship', pod: 'pod' },
+  gunnison_hospital_cemetery: { defaultEntry: 'scout', ship: 'scout', pod: 'pod' },
+  badlands_kalisk_gorge: { defaultEntry: 'badlands_skiff', ship: 'badlands_skiff', pod: 'fugitive_pod' }
 });
 
 // Iconic hunters override generic fallback maps when player preference is 'auto'
 function hunterSignatureEntry(characterId = '') {
   const id = String(characterId || '').toLowerCase();
   if (/wolf/.test(id)) return 'scout';
-  if (/feral|viking|samurai|ronin|oni|pilot|alpha/.test(id)) return 'prey_ship';
+  if (/dek|kwei|njohrr/.test(id)) return 'badlands_skiff';
+  if (/kok_pilot/.test(id)) return 'kok_aerial_craft';
+  if (/elder_avp|kalakta|ny_ytap/.test(id)) return 'avp_clan_ship';
+  if (/feral|viking|samurai|ronin|oni|alpha/.test(id)) return 'prey_ship';
   if (/city_hunter|elder_greyback|lost_tribe|scarface|shaman|boar|snake|guardian|borg|stalker|scout_predator/.test(id)) return 'lost_tribe_ship';
-  if (/berserker|falconer|tracker|super_predator|upgrade|assassin|bad_blood|stone_heart|king|warlord/.test(id)) return 'super_predator_ship';
+  if (/berserker|falconer|tracker|super_predator|upgrade|assassin|bad_blood|stone_heart|king|warlord|overkill/.test(id)) return 'super_predator_ship';
   if (/fugitive|emissary/.test(id)) return 'fugitive_pod';
   if (/jungle_hunter|crucified|dutch/.test(id)) return 'jungle_pod';
-  if (/scar|celtic|chopper|ancient|temple_guard|dark_avp/.test(id)) return 'pod';
+  if (/scar|celtic|chopper|ancient|temple_guard|dark_avp|claw/.test(id)) return 'pod';
   return null;
 }
 

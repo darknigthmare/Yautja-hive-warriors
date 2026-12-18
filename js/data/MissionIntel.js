@@ -13,6 +13,7 @@ export const BOSS_LABELS = Object.freeze({
   grendel_king_boss: 'le Roi Grendel', kalisk_apex_boss: 'le Kalisk de Genna', mad_predator_boss: 'le Mad Predator', hybrid_king_boss: 'le Roi Hybride',
   stone_heart_boss: 'Stone Heart', predator_king_boss: 'le Predator King', super_last_hunt_boss: 'le Super Predator de la Dernière Chasse',
   razor_claws_boss: 'Razor Claws', chrysalis_boss: 'Chrysalis', hunter_borgia_boss: 'Hunter Borgia', arachnoid_boss: 'Arachnoid', vydrach_boss: 'le Vy’drach Alpha',
+  grid_alpha_xenomorph: 'Grid, l’Alpha balafré du filet', specimen_six_alpha: 'Specimen 6, la matriarche alpha', river_ghost_stalker: 'le River Ghost de la réserve', snes_crocodile_xenomorph: 'le Crocodile Xénomorphe',
   vara_kesh_reaper: 'le Faucheur de Vara-Kesh', eshra_hydra: 'l’Hydre d’Eshra', kharuun_sand_maw: 'la Gueule des sables', terek_va_hive_mind: 'l’Esprit de ruche',
   nereth_jaw: 'la Mâchoire de Nereth', oshara_swimmer: 'le Nageur d’Oshara', rukh_tal_spur: 'l’Éperon de Rukh Tal', dharos_watcher: 'le Guetteur de Dharos'
 });

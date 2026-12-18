@@ -13,13 +13,13 @@ import {
 } from '../js/data/charactersData.js';
 import { LORE_ENTRIES, LoreCodexManager } from '../js/ui/LoreCodex.js';
 
-test('Yautja_Base offline snapshot is pinned to d12b87a (PR #7) and enforces non-1:1 documentary policy', () => {
+test('Yautja_Base offline snapshot is pinned to 32018b8 and enforces non-1:1 documentary policy', () => {
   assert.equal(YAUTJA_BASE_AUTHORITY.repository, 'darknigthmare/Yautja_Base');
-  assert.equal(YAUTJA_BASE_AUTHORITY.commit, 'd12b87a12d94f50c77d2e2fc3d74c2521d346e18');
-  assert.equal(YAUTJA_BASE_AUTHORITY.datasetSha256, '56c92bc4e1195e029b0d66a4a6b252dac441de5bcb053ef91edeac54f9efabc2');
+  assert.equal(YAUTJA_BASE_AUTHORITY.commit, '32018b8d4240b2ec550cffc3c40d43a3d111c01f');
+  assert.equal(YAUTJA_BASE_AUTHORITY.datasetSha256, '5b7f2d65cea9503b6704b4a1a970629bdf2114500ad09d6e7d8008b42a531123');
   assert.equal(YAUTJA_BASE_AUTHORITY.visualFidelityVerified, false);
   assert.equal(YAUTJA_BASE_AUTHORITY.canonUniversalityAsserted, false);
-  assert.equal(YAUTJA_BASE_REGISTRY.size, 477);
+  assert.equal(YAUTJA_BASE_REGISTRY.size, 1071);
   assert.equal(YAUTJA_BASE_REGISTRY.bindingsCount, 26);
   assert.throws(() => { YAUTJA_BASE_AUTHORITY.visualFidelityVerified = true; }, TypeError);
 });

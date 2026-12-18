@@ -12,7 +12,9 @@ export const HUNTER_WEAPON_PROFILES = freeze({
   shuriken: { damage: 1.05, reach: 4.2, timing: .85, projectileDamage: 550, projectileRange: 32, cooldown: 4 },
   compound_bow: { damage: .9, reach: 4.6, timing: 1, projectileDamage: 520, projectileRange: 136.4, cooldown: 4.2 },
   plasma_whip: { damage: 1.1, reach: 5.8, timing: 1.2 },
-  crossbow: { damage: .85, reach: 3.5, timing: 1.1, cooldown: .8 }
+  crossbow: { damage: .85, reach: 3.5, timing: 1.1, cooldown: .8 },
+  broadsword: { damage: 1.32, reach: 4.9, timing: 1.28 },
+  nanovibronic_disc: { damage: 1.18, reach: 4.8, timing: .95, projectileDamage: 410, projectileRange: 36, cooldown: 3.0 }
 });
 const PHG = 'https://predator.illfonic.com/the-predator/';
 const profile = (continuity, weapons, gadgets, ranged, sourceUrls, defaults) => ({ continuity, weapons, gadgets, ranged, sourceUrls, defaults,
@@ -182,7 +184,39 @@ export const HUNTER_ARSENAL_PROFILES = freeze({
   tichinde_predator: profile('AVP: Prey (Cycle Machiko) — Tichinde', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
     ['https://avp.fandom.com/wiki/Tichinde'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
   predator_archie_crossover: profile('Archie vs. Predator (Dark Horse Crossover) — Riverdale Hunter', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
-    ['https://www.darkhorse.com/'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] })
+    ['https://www.darkhorse.com/'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  lost_tribe_guardian: profile('Predator 2 (1990) — Lost Tribe · Guardian / Gort', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://www.stanwinstonschool.com/blog/predator-2-making-the-predator-suits'], { primary: 'combistick', secondary: 'smart_disc', gadgets: ['medicomp', 'nuke'] }),
+  lost_tribe_warrior: profile('Predator 2 (1990) — Lost Tribe · Warrior / Ram', ['wristblades', 'viking_axe', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://www.stanwinstonschool.com/blog/predator-2-making-the-predator-suits'], { primary: 'viking_axe', secondary: 'combistick', gadgets: ['medicomp', 'bear_trap'] }),
+  lost_tribe_boar: profile('Predator 2 (1990) — Lost Tribe · Boar', ['wristblades', 'broadsword', 'combistick', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://www.stanwinstonschool.com/blog/predator-2-making-the-predator-suits'], { primary: 'broadsword', secondary: 'combistick', gadgets: ['medicomp', 'mines'] }),
+  lost_tribe_shaman: profile('Predator 2 (1990) — Lost Tribe · Shaman / Hippie', ['wristblades', 'alpha_sickle', 'combistick', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://www.stanwinstonschool.com/blog/predator-2-making-the-predator-suits'], { primary: 'alpha_sickle', secondary: 'combistick', gadgets: ['medicomp', 'bear_trap'] }),
+  lost_tribe_snake: profile('Predator 2 (1990) — Lost Tribe · Snake / Shadow', ['wristblades', 'combistick', 'smart_disc', 'shuriken', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://www.stanwinstonschool.com/blog/predator-2-making-the-predator-suits'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  lost_tribe_stalker: profile('Predator 2 (1990) — Lost Tribe · Stalker', ['wristblades', 'combistick', 'compound_bow', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://www.stanwinstonschool.com/blog/predator-2-making-the-predator-suits'], { primary: 'combistick', secondary: 'compound_bow', gadgets: ['medicomp', 'bear_trap'] }),
+  lost_tribe_armored: profile('Predator 2 (1990) — Lost Tribe · Armored Lost / Borg', ['wristblades', 'broadsword', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'plasma_caster',
+    ['https://www.stanwinstonschool.com/blog/predator-2-making-the-predator-suits'], { primary: 'broadsword', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  lost_tribe_scout: profile('Predator 2 (1990) — Lost Tribe · Scout', ['wristblades', 'smart_disc', 'compound_bow', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://www.stanwinstonschool.com/blog/predator-2-making-the-predator-suits'], { primary: 'wristblades', secondary: 'compound_bow', gadgets: ['medicomp', 'mines'] }),
+  kalakta_elder_predator: profile('The Rage War Trilogy — Kalakta (677e Clan Elder)', ['wristblades', 'broadsword', 'combistick', 'nanovibronic_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Kalakta'], { primary: 'broadsword', secondary: 'nanovibronic_disc', gadgets: ['medicomp', 'nuke'] }),
+  yaquita_wounded_predator: profile('The Rage War Trilogy (Armageddon) — Yaquita (Wounded Clan)', ['wristblades', 'combistick', 'nanovibronic_disc', 'dual_caster', 'plasma_caster'], ['medicomp', 'mines'], 'dual_caster',
+    ['https://avp.fandom.com/wiki/Yaquita'], { primary: 'combistick', secondary: 'nanovibronic_disc', gadgets: ['medicomp', 'mines'] }),
+  ny_ytap_battlemaster_predator: profile('AVP: Rift War — Ny’ytap (Ancien Battlemaster)', ['wristblades', 'combistick', 'broadsword', 'smart_disc', 'plasma_caster'], ['medicomp', 'nuke'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Rift_War'], { primary: 'combistick', secondary: 'broadsword', gadgets: ['medicomp', 'nuke'] }),
+  wakanda_prince_predator: profile('Predator vs. Black Panther — Prince Yautja de Wakanda', ['wristblades', 'combistick', 'shuriken', 'feral_shield', 'plasma_caster'], ['medicomp', 'feral_shield'], 'plasma_caster',
+    ['https://www.marvel.com/comics'], { primary: 'combistick', secondary: 'shuriken', gadgets: ['medicomp', 'feral_shield'] }),
+  njohrr_badlands_predator: profile('Predator: Badlands (2025) — Njohrr (Père de Dek)', ['wristblades', 'broadsword', 'combistick', 'feral_shield', 'plasma_caster'], ['medicomp', 'feral_shield', 'nuke'], 'plasma_caster',
+    ['https://thewaltdisneycompany.com/news/predator-badlands/'], { primary: 'broadsword', secondary: 'combistick', gadgets: ['medicomp', 'feral_shield'] }),
+  claw_avp2010_predator: profile('Aliens vs. Predator (2010) — Claw (BG-386)', ['wristblades', 'combistick', 'smart_disc', 'plasma_caster'], ['medicomp', 'mines'], 'plasma_caster',
+    ['https://avp.fandom.com/wiki/Claw'], { primary: 'wristblades', secondary: 'smart_disc', gadgets: ['medicomp', 'mines'] }),
+  overkill_predator: profile('Yautja_Base Expanded Comics — Overkill Predator', ['wristblades', 'broadsword', 'dual_caster', 'plasma_caster'], ['medicomp', 'mines', 'nuke'], 'dual_caster',
+    ['https://github.com/darknigthmare/Yautja_Base'], { primary: 'broadsword', secondary: 'wristblades', gadgets: ['medicomp', 'mines'] }),
+  sister_midnight_predator: profile('Yautja_Base Expanded Comics — Sister Midnight', ['wristblades', 'katana', 'shuriken', 'nanovibronic_disc', 'plasma_caster'], ['medicomp', 'bear_trap'], 'plasma_caster',
+    ['https://github.com/darknigthmare/Yautja_Base'], { primary: 'katana', secondary: 'nanovibronic_disc', gadgets: ['medicomp', 'bear_trap'] })
 });
 export const ADAPTED_GADGETS = Object.freeze(['medicomp', 'bear_trap', 'acid_solvent', 'nuke', 'mines', 'feral_shield']);
 export function resolveHunterLoadout(characterId, configuration = {}) {
@@ -211,7 +245,8 @@ export const HUNTER_EQUIPMENT_LABELS = freeze({
   plasma_pistol: 'Pistolet plasma de Wolf', netgun: 'Lance-filet', audio_lure: 'Leurre vocal',
   medicomp: 'Médicomp', bear_trap: 'Piège de chasse (Hunting Grounds)',
   acid_solvent: 'Liquide dissolvant de Wolf', nuke: 'Dispositif d’autodestruction',
-  mines: 'Mines — adaptation du jeu', feral_shield: 'Bouclier rétractable du Feral'
+  mines: 'Mines — adaptation du jeu', feral_shield: 'Bouclier rétractable du Feral',
+  broadsword: 'Épée large cérémonielle Yautja', nanovibronic_disc: 'Disque nanovibronique (AVP Evolution)'
 });
 
 export function getHunterArsenalReference(characterId) {

@@ -1012,7 +1012,8 @@ export class Player {
       if (this.audioEngine && this.audioEngine.playBoughJumpWhoosh) {
         this.audioEngine.playBoughJumpWhoosh();
       } else {
-        this.audioEngine.playSlash();
+        if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
+    else this.audioEngine.playSlash();
       }
     } else {
       // Dive assassination plunge!
@@ -1087,24 +1088,30 @@ export class Player {
   }
 
   throwSmartDisc(horde) {
-    if (!this.canUseArsenalEquipment('smart_disc')) return false;
+    const useNano = this.activeWeapon === 'nanovibronic_disc' || (!this.canUseArsenalEquipment('smart_disc') && this.canUseArsenalEquipment('nanovibronic_disc'));
+    const discKey = useNano ? 'nanovibronic_disc' : 'smart_disc';
+    if (!this.canUseArsenalEquipment(discKey)) return false;
     if (this._disposed || this.hp <= 0 || this.smartDiscCooldown > 0 || this.isFacehuggerLatched) return null;
-    this.smartDiscCooldown = HUNTER_WEAPON_PROFILES.smart_disc.cooldown;
+    const profile = HUNTER_WEAPON_PROFILES[discKey] || HUNTER_WEAPON_PROFILES.smart_disc;
+    this.smartDiscCooldown = profile.cooldown;
     this.stealthRevealTimer = Math.max(this.stealthRevealTimer, 3);
-    this.audioEngine.playSmartDiscHum();
+    if (useNano && this.audioEngine.playNanovibronicDiscThrow) this.audioEngine.playNanovibronicDiscThrow();
+    else this.audioEngine.playSmartDiscHum();
     const origin = this.position.clone().add(new THREE.Vector3(0.8, 1.8, 0.4));
     const forward = new THREE.Vector3(Math.sin(this.rotationY), 0, Math.cos(this.rotationY)).normalize();
     const right = new THREE.Vector3(-forward.z, 0, forward.x);
 
-    // Multi-target forward scan for automated chain homing waypoints (Predator 2 Canon)
+    // Multi-target forward scan for automated chain homing waypoints (Predator 2 Canon / Nanovibronic Edge)
     const targets = [];
+    const scanRange = useNano ? 36.0 : 32.0;
+    const maxWaypoints = useNano ? 5 : 4;
     if (horde && horde.aliens) {
       const candidates = horde.aliens
-        .filter(a => this._canDamageLegacyAlien(horde, a) && a.mesh.position.distanceTo(origin) <= 32.0)
+        .filter(a => this._canDamageLegacyAlien(horde, a) && a.mesh.position.distanceTo(origin) <= scanRange)
         .sort((a, b) => a.mesh.position.distanceTo(origin) - b.mesh.position.distanceTo(origin));
       for (let c of candidates) {
         const toAlien = c.mesh.position.clone().sub(origin).normalize();
-        if (forward.dot(toAlien) > 0.15 && targets.length < 4) {
+        if (forward.dot(toAlien) > 0.15 && targets.length < maxWaypoints) {
           targets.push(c.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)));
         }
       }
@@ -1112,10 +1119,11 @@ export class Player {
 
     return {
       startPos: origin.clone(),
-      apexPos: origin.clone().addScaledVector(forward, 28).addScaledVector(right, 7),
+      apexPos: origin.clone().addScaledVector(forward, useNano ? 32 : 28).addScaledVector(right, 7),
       waypoints: targets,
-      damage: HUNTER_WEAPON_PROFILES.smart_disc.projectileDamage,
-      speed: 42
+      damage: profile.projectileDamage,
+      speed: useNano ? 52 : 42,
+      variant: useNano ? 'nanovibronic' : 'smart_disc'
     };
   }
 
@@ -1406,7 +1414,8 @@ export class Player {
     if (this.isLeaping) return false;
     this.isLeaping = true;
     this.leapVelocityY = 18;
-    this.audioEngine.playSlash();
+    if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
+    else this.audioEngine.playSlash();
     return true;
   }
 
@@ -2036,11 +2045,11 @@ export class Player {
         plasmaEnergy:this.plasmaEnergy, plasmaCost:0, stamina:this.stamina, lightCost:this.combatStyle.lightCost,
         heavyCost:this.combatStyle.heavyCost*(1+Math.min(5,this.attackComboStep)*.12) };
     }
-    const actions = { smart_disc: 'throwSmartDisc', shuriken: 'throwShuriken', compound_bow: 'fireCompoundBow', crossbow: 'fireRangedShot' };
+    const actions = { smart_disc: 'throwSmartDisc', nanovibronic_disc: 'throwSmartDisc', shuriken: 'throwShuriken', compound_bow: 'fireCompoundBow', crossbow: 'fireRangedShot' };
     const actionMethod = actions[this.activeWeapon] ?? 'lightAttack';
     const bolt = this.activeWeapon === 'crossbow' || (this.fidelityMode === 'faithful' && this.loadout?.ranged === 'crossbow');
     const projectile = actionMethod !== 'lightAttack';
-    const cooldowns = { smart_disc: this.smartDiscCooldown, shuriken: this.shurikenCooldown, compound_bow: this.compoundBowCooldown, crossbow: this.feralBoltCooldown };
+    const cooldowns = { smart_disc: this.smartDiscCooldown, nanovibronic_disc: this.smartDiscCooldown, shuriken: this.shurikenCooldown, compound_bow: this.compoundBowCooldown, crossbow: this.feralBoltCooldown };
     return { id: this.activeWeapon, fidelityMode: this.fidelityMode, action: actionMethod === 'lightAttack' ? 'melee' : 'projectile', actionMethod,
       damage: this.meleeDamage * this.weaponProfile.damage * this.combatStyle.damage, radius: this.weaponProfile.reach * this.combatStyle.reach * (this.meleeReachMultiplier || 1),
       timing: this.weaponProfile.timing * (this.attackCooldownFactor || 1),
@@ -2369,7 +2378,8 @@ export class Player {
     this.attackTimer = 0.28 * this.weaponProfile.timing * (this.attackCooldownFactor || 1) * jerryCadence;
     this.comboResetTimer = 1.4;
 
-    this.audioEngine.playSlash();
+    if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
+    else this.audioEngine.playSlash();
 
     // Distinct arm postures for 5-tier light string
     const s = this.attackComboStep;
@@ -2455,7 +2465,8 @@ export class Player {
     if (step === 0) {
       // C1: Concussive Guard Break / Launcher thrust (Ki'cte Gauntlet strike)
       this.attackTimer = 0.42;
-      this.audioEngine.playSlash();
+      if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
+    else this.audioEngine.playSlash();
       this.rightArm.rotation.x = -Math.PI * 0.7;
       chargeType = 'c1';
       chargeName = "C1 - KI'CTE CINÉTIQUE (BRISE-GARDE)";
@@ -2476,7 +2487,8 @@ export class Player {
     } else if (step === 2) {
       // C3: Hundred-Claw Flurry Stun Barrage (Dahdt-ne Hundred Claws)
       this.attackTimer = 0.55;
-      this.audioEngine.playSlash();
+      if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
+    else this.audioEngine.playSlash();
       this.audioEngine.playYautjaClick();
       chargeType = 'c3';
       chargeName = "C3 - RAFALE CENT-GRIFFES DAHDT-NE (STUN)";
@@ -2488,7 +2500,8 @@ export class Player {
     } else if (step === 3) {
       // C4: Tornado Crowd-Clearing Cleave (Guan-thwei Whirlwind)
       this.attackTimer = 0.52;
-      this.audioEngine.playSlash();
+      if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
+    else this.audioEngine.playSlash();
       this.audioEngine.playYautjaRoar();
       this.mesh.rotation.y += Math.PI * 2;
       chargeType = 'c4';
@@ -2849,7 +2862,8 @@ export class Player {
     } else if (this.audioEngine && this.audioEngine.playIaijutsuSlice) {
       this.audioEngine.playIaijutsuSlice();
     } else {
-      this.audioEngine.playSlash();
+      if (this.activeWeapon === 'broadsword' && this.audioEngine.playBroadswordCleave) this.audioEngine.playBroadswordCleave();
+    else this.audioEngine.playSlash();
     }
     this.gameContext?.gamepadBridge?.triggerHapticPulse?.({ duration: 185, strongMagnitude: 0.88, weakMagnitude: 0.58 });
 

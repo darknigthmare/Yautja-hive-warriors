@@ -927,6 +927,167 @@ const EXTENDED_CHARACTER_PRESENTATIONS = [
     stats: { hp: 1160, maxHp: 1160, moveSpeed: 18.6, meleeDamage: 166, plasmaDamage: 280, plasmaEnergyCost: 15 },
     weapons: { uniqueAbility: 'Musou: Chasse Pop de Riverdale' },
     colors: { skin: 0x626c75, armor: 0x1e2e42, mask: 0x38bdf8, plasma: 0x0ea5e9, dreads: 0x0c141f }
+  },
+  // === v92.0 — Yautja_Base @ 32018b8 Roster Expansion (Lost Tribe, Rage War, Rift War, Badlands, AVP 2010 & Comics) ===
+  {
+    id: 'lost_tribe_guardian',
+    name: 'GUARDIAN / GORT (LOST TRIBE · P2)',
+    classTag: 'GARDE DU VAISSEAU PERDU',
+    icon: 'hunter_lost_tribe_guardian',
+    lore: 'Membre cuirassé du Clan Perdu de Predator 2 (1990), reconnaissable à son bio-masque nervuré Gort hérité du prototype initial et son armure bronze patinée.',
+    stats: { hp: 1310, maxHp: 1310, moveSpeed: 17.5, meleeDamage: 174, plasmaDamage: 290, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Rempart du Clan Perdu' },
+    colors: { skin: 0x73624a, armor: 0x3e2d1c, mask: 0xc29356, plasma: 0xf59e0b, dreads: 0x1a120a }
+  },
+  {
+    id: 'lost_tribe_warrior',
+    name: 'WARRIOR / RAM (LOST TRIBE · P2)',
+    classTag: 'GUERRIER DE LA TRIBU PERDUE',
+    icon: 'hunter_lost_tribe_warrior',
+    lore: 'Guerrier d’assaut du vaisseau de Predator 2 (1990) à la peau sombre bleutée, doté d’un bio-masque cornu et d’une hache cérémonielle de combat rapproché.',
+    stats: { hp: 1290, maxHp: 1290, moveSpeed: 17.9, meleeDamage: 178, plasmaDamage: 280, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Charge Cornue de Ram' },
+    colors: { skin: 0x4b5c6e, armor: 0x26313d, mask: 0x94a3b8, plasma: 0x38bdf8, dreads: 0x0f172a }
+  },
+  {
+    id: 'lost_tribe_boar',
+    name: 'BOAR (LOST TRIBE · P2)',
+    classTag: 'BRISEUR DE LIGNE · P2',
+    icon: 'hunter_lost_tribe_boar',
+    lore: 'Chasseur massif du Clan Perdu de Los Angeles, frère d’armes de Guardian portant un bio-masque allongé et des défenses d’os sur l’épaulette.',
+    stats: { hp: 1340, maxHp: 1340, moveSpeed: 17.1, meleeDamage: 180, plasmaDamage: 275, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Boutoir d’Os du Clan' },
+    colors: { skin: 0x755948, armor: 0x38251a, mask: 0xd97706, plasma: 0xfb923c, dreads: 0x1c100a }
+  },
+  {
+    id: 'lost_tribe_shaman',
+    name: 'SHAMAN / HIPPIE (LOST TRIBE · P2)',
+    classTag: 'MYSTIQUE DU CLAN PERDU',
+    icon: 'hunter_lost_tribe_shaman',
+    lore: 'Sage rituel du Clan Perdu (Predator 2), paré d’ornements osseux, d’une cape tissée et d’une lame courbe d’offrande pour les chasses cérémonielles.',
+    stats: { hp: 1210, maxHp: 1210, moveSpeed: 18.4, meleeDamage: 170, plasmaDamage: 295, plasmaEnergyCost: 14 },
+    weapons: { uniqueAbility: 'Musou: Rite des Ossements de LA' },
+    colors: { skin: 0x6f6853, armor: 0x363222, mask: 0xeab308, plasma: 0xfde047, dreads: 0x1c1911 }
+  },
+  {
+    id: 'lost_tribe_snake',
+    name: 'SNAKE / SHADOW (LOST TRIBE · P2)',
+    classTag: 'OMBRE FURTIVE · P2',
+    icon: 'hunter_lost_tribe_snake',
+    lore: 'Infiltrateur furtif du Clan Perdu à la peau écaillée sombre, privilégiant les attaques par surprise au Combistick et au Smart-Disc dans les ruelles nocturnes.',
+    stats: { hp: 1170, maxHp: 1170, moveSpeed: 19.3, meleeDamage: 172, plasmaDamage: 280, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Morsure de l’Ombre 1997' },
+    colors: { skin: 0x454f44, armor: 0x1b241d, mask: 0x4ade80, plasma: 0x22c55e, dreads: 0x0a110c }
+  },
+  {
+    id: 'lost_tribe_stalker',
+    name: 'STALKER (LOST TRIBE · P2)',
+    classTag: 'TRAQUEUR NOCTURNE · P2',
+    icon: 'hunter_lost_tribe_stalker',
+    lore: 'Vétéran agile du vaisseau de Predator 2, reconnaissable à son plastron léger cuivré et ses traques méthodiques sous vision thermique.',
+    stats: { hp: 1200, maxHp: 1200, moveSpeed: 18.8, meleeDamage: 170, plasmaDamage: 285, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Piste Thermique de Los Angeles' },
+    colors: { skin: 0x6e5f4b, armor: 0x3b2c1d, mask: 0xb45309, plasma: 0xf59e0b, dreads: 0x1a120a }
+  },
+  {
+    id: 'lost_tribe_armored',
+    name: 'ARMORED LOST / BORG (LOST TRIBE · P2)',
+    classTag: 'CUIRASSIER CYBERNÉTIQUE · P2',
+    icon: 'hunter_lost_tribe_armored',
+    lore: 'Chasseur lourdement blindé du Clan Perdu surnommé Borg, doté d’un bio-masque angulaire renforcé et d’un canon plasma calibré pour les cibles blindées.',
+    stats: { hp: 1360, maxHp: 1360, moveSpeed: 16.9, meleeDamage: 176, plasmaDamage: 300, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Salve Blindée de Borg' },
+    colors: { skin: 0x57616b, armor: 0x222c36, mask: 0x60a5fa, plasma: 0x3b82f6, dreads: 0x0c131a }
+  },
+  {
+    id: 'lost_tribe_scout',
+    name: 'SCOUT (LOST TRIBE · P2)',
+    classTag: 'ÉCLAIREUR TIREUR · P2',
+    icon: 'hunter_lost_tribe_scout',
+    lore: 'Éclaireur rapide du Clan Perdu spécialisé dans la reconnaissance à longue portée et les tirs plasma chirurgicaux depuis les toits.',
+    stats: { hp: 1140, maxHp: 1140, moveSpeed: 19.6, meleeDamage: 162, plasmaDamage: 305, plasmaEnergyCost: 13 },
+    weapons: { uniqueAbility: 'Musou: Tir de Guet du Clan Perdu' },
+    colors: { skin: 0x646e5d, armor: 0x263329, mask: 0x2dd4bf, plasma: 0x14b8a6, dreads: 0x0d1712 }
+  },
+  {
+    id: 'kalakta_elder_predator',
+    name: 'KALAKTA (677e CLAN · RAGE WAR)',
+    classTag: 'ANCIEN STRATÈGE · RAGE WAR',
+    icon: 'hunter_kalakta_rage_war',
+    lore: 'Ancien respecté du 677e clan dans la trilogie The Rage War (Incursion / Invasion), orchestrant la coalition Yautja face à la menace de la Rage.',
+    stats: { hp: 1380, maxHp: 1380, moveSpeed: 17.4, meleeDamage: 184, plasmaDamage: 305, plasmaEnergyCost: 14 },
+    weapons: { uniqueAbility: 'Musou: Décret du 677e Clan' },
+    colors: { skin: 0x6b5c4a, armor: 0x3b2a17, mask: 0xfbbf24, plasma: 0xf59e0b, dreads: 0x1c140a }
+  },
+  {
+    id: 'yaquita_wounded_predator',
+    name: 'YAQUITA (WOUNDED CLAN · RAGE WAR)',
+    classTag: 'CHASSEUSE À RÉPULSEUR',
+    icon: 'hunter_yaquita_wounded',
+    lore: 'Chasseuse vétérane du Wounded Clan (Armageddon), amputée des deux jambes et montée sur harnais répulseur anti-gravité, redoutable en précision tactique.',
+    stats: { hp: 1190, maxHp: 1190, moveSpeed: 19.4, meleeDamage: 168, plasmaDamage: 310, plasmaEnergyCost: 13 },
+    weapons: { uniqueAbility: 'Musou: Orbite Répulsive du Wounded Clan' },
+    colors: { skin: 0x5c6870, armor: 0x1f2d3d, mask: 0x38bdf8, plasma: 0x0ea5e9, dreads: 0x0c1520 }
+  },
+  {
+    id: 'ny_ytap_battlemaster_predator',
+    name: 'NY’YTAP (BATTLEMASTER · RIFT WAR)',
+    classTag: 'ANCIEN BATTLEMASTER LV-363',
+    icon: 'hunter_ny_ytap_rift',
+    lore: 'Ancien Battlemaster d’Aliens vs. Predators: Rift War, commandant les forces Yautja sur LV-363 avec une maîtrise absolue de la lance et du plasma.',
+    stats: { hp: 1350, maxHp: 1350, moveSpeed: 17.3, meleeDamage: 182, plasmaDamage: 295, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Foudre du Battlemaster LV-363' },
+    colors: { skin: 0x63554b, armor: 0x2d221c, mask: 0xf97316, plasma: 0xea580c, dreads: 0x140e0b }
+  },
+  {
+    id: 'wakanda_prince_predator',
+    name: 'PRINCE YAUTJA (WAKANDA)',
+    classTag: 'HÉRITIER ROYAL · WAKANDA',
+    icon: 'hunter_wakanda_prince',
+    lore: 'Fils cadet du Predator King et frère de Graveyard (Predator vs. Black Panther), stratège intrépide équipé d’une prothèse de combat renforcée au vibranium.',
+    stats: { hp: 1260, maxHp: 1260, moveSpeed: 18.7, meleeDamage: 178, plasmaDamage: 295, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Griffe Vibranium du Prince' },
+    colors: { skin: 0x554c66, armor: 0x261a3d, mask: 0xc084fc, plasma: 0xa855f7, dreads: 0x120a1f }
+  },
+  {
+    id: 'njohrr_badlands_predator',
+    name: 'NJOHRR (PÈRE DE DEK · BADLANDS)',
+    classTag: 'PATRIARCHE DE GENNA',
+    icon: 'hunter_njohrr_badlands',
+    lore: 'Père impitoyable de Dek et Kwei dans Predator: Badlands (2025), chef de clan au bio-masque ancestral imposant les lois brutales des terres arides.',
+    stats: { hp: 1390, maxHp: 1390, moveSpeed: 17.0, meleeDamage: 186, plasmaDamage: 290, plasmaEnergyCost: 16 },
+    weapons: { uniqueAbility: 'Musou: Sentence du Patriarche de Genna' },
+    colors: { skin: 0x6e5043, armor: 0x361e16, mask: 0xea580c, plasma: 0xf97316, dreads: 0x170c08 }
+  },
+  {
+    id: 'claw_avp2010_predator',
+    name: 'CLAW (AVP 2010 · BG-386)',
+    classTag: 'GRIFFE ÉLITE BG-386',
+    icon: 'hunter_claw_avp2010',
+    lore: 'Chasseur d’élite d’Aliens vs. Predator (2010) opérant sur BG-386, reconnaissable à ses lames renforcées et sa traque impitoyable dans les ruines de la pyramide.',
+    stats: { hp: 1230, maxHp: 1230, moveSpeed: 18.9, meleeDamage: 176, plasmaDamage: 285, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Lacération Élite de BG-386' },
+    colors: { skin: 0x526158, armor: 0x1e2c24, mask: 0x10b981, plasma: 0x34d399, dreads: 0x0b140f }
+  },
+  {
+    id: 'overkill_predator',
+    name: 'OVERKILL (COMICS EXPANDED)',
+    classTag: 'ARSENAL LOURD',
+    icon: 'hunter_overkill_comics',
+    lore: 'Chasseur lourdement surarmé recensé dans le catalogue étendu Yautja_Base, privilégiant la puissance de feu saturante et les lames massives.',
+    stats: { hp: 1370, maxHp: 1370, moveSpeed: 16.7, meleeDamage: 184, plasmaDamage: 310, plasmaEnergyCost: 15 },
+    weapons: { uniqueAbility: 'Musou: Saturation Plasma Overkill' },
+    colors: { skin: 0x614c4c, armor: 0x361616, mask: 0xef4444, plasma: 0xf87171, dreads: 0x170808 }
+  },
+  {
+    id: 'sister_midnight_predator',
+    name: 'SISTER MIDNIGHT (COMICS EXPANDED)',
+    classTag: 'LAME NOCTURNE',
+    icon: 'hunter_sister_midnight',
+    lore: 'Chasseuse nocturne de l’univers étendu comics (Yautja_Base), experte des embuscades silencieuses, du camouflage prolongé et des frappes chirurgicales.',
+    stats: { hp: 1160, maxHp: 1160, moveSpeed: 19.7, meleeDamage: 174, plasmaDamage: 285, plasmaEnergyCost: 14 },
+    weapons: { uniqueAbility: 'Musou: Éclipse de Minuit' },
+    colors: { skin: 0x454761, armor: 0x161830, mask: 0x818cf8, plasma: 0x6366f1, dreads: 0x080917 }
   }
 ];
 
@@ -966,6 +1127,12 @@ export {
   YAUTJA_BASE_REGISTRY,
   resolveYautjaBaseLocal,
   resolveYautjaBaseExternal,
+  resolveYautjaBaseBiomask,
+  resolveYautjaBaseVehicle,
+  resolveYautjaBaseLocation,
+  resolveYautjaBaseBoss,
+  getYautjaBaseSharedArsenalLinks,
+  getYautjaBaseSharedArsenalCandidate,
   getYautjaBaseReviewIssues,
   getYautjaBaseUnresolvedArmory,
   getYautjaBaseDossierSummary

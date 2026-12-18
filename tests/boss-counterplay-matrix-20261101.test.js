@@ -392,6 +392,62 @@ const cases = [
       stopAI(boss); tick(manager, target, .55);
       assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
     });
+  }],
+  ['grid_alpha_xenomorph', 'grid-netscar-pounce', () => {
+    for (const [jump, expected] of [[false, 61], [true, 0]]) fixture('grid_alpha_xenomorph', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0);
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
+  }],
+  ['specimen_six_alpha', 'specimen-six-ambush', () => {
+    for (const [jump, expected] of [[false, 64], [true, 0]]) fixture('specimen_six_alpha', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0);
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
+  }],
+  ['river_ghost_stalker', 'river-ghost-shimmer-lunge', () => {
+    for (const [jump, expected] of [[false, 60], [true, 0]]) fixture('river_ghost_stalker', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0);
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
+  }],
+  ['snes_crocodile_xenomorph', 'crocodile-jaw-surge', () => {
+    for (const [jump, expected] of [[false, 65], [true, 0]]) fixture('snes_crocodile_xenomorph', (manager, boss) => {
+      const target = player(0, 0, 14);
+      prepare(manager, target, 'charge'); target.position.x = 14;
+      releasePrepared(manager, target);
+      assert.equal(boss.charge?.kind, 'charge');
+      for (let frame = 0; frame < 60 && boss.charge; frame++) manager.update(1 / 60, target);
+      assert.equal(target.hits.length, 0);
+      assert.equal(boss.charge, null); assert.equal(manager.pendingActions.length, 1);
+      target.position.copy(boss.mesh.position).add(new THREE.Vector3(0, jump ? 1.3 : 0, 4));
+      stopAI(boss); tick(manager, target, .55);
+      assert.equal(target.hits.reduce((sum, hit) => sum + hit.amount, 0), expected);
+    });
   }]
 ];
 

@@ -156,6 +156,55 @@ const MAP_STAGE_NARRATIVES = Object.freeze({
     { name: 'Terrasse d’obsidienne', terrainKind: 'volcanic_caldera', landmarkTheme: 'temple_ruins' },
     { name: 'Rempart du volcan', terrainKind: 'volcanic_caldera', landmarkTheme: 'predator_totems' },
     { name: 'Cratère du duel ardent', terrainKind: 'volcanic_caldera', landmarkTheme: 'predator_sanctum' }
+  ]),
+  lv1201_primal_ruins: Object.freeze([
+    { name: 'Clairière du Pod 5 (LV-1201)', terrainKind: 'jungle_trail', landmarkTheme: 'crashed_scout_ship' },
+    { name: 'Ruines des Pilotes envahies', terrainKind: 'overgrown_ruins', landmarkTheme: 'jungle_ruins' },
+    { name: 'Relais de la chambre d’artefacts', terrainKind: 'overgrown_ruins', landmarkTheme: 'guerrilla_outpost' },
+    { name: 'Passe de Korari & Gué acide', terrainKind: 'river_crossing', landmarkTheme: 'river_cascade' },
+    { name: 'Chambre de stase profanée', terrainKind: 'canopy_wreck', landmarkTheme: 'dutch_traps' },
+    { name: 'Puits des œufs de la Zeta Hive', terrainKind: 'hive_chamber', landmarkTheme: 'hive_breach' },
+    { name: 'Cœur de la Zeta Hive (Duel Grid)', terrainKind: 'hive_chamber', landmarkTheme: 'hive_breach' }
+  ]),
+  new_way_south_point_docks: Object.freeze([
+    { name: 'Quais de South Point', terrainKind: 'urban_avenue', landmarkTheme: 'urban_street' },
+    { name: 'Dépôt Borgia & Conteneurs', terrainKind: 'urban_avenue', landmarkTheme: 'urban_street' },
+    { name: 'Relais d’Uptown South', terrainKind: 'urban_avenue', landmarkTheme: 'urban_street' },
+    { name: 'Ruines de New Way', terrainKind: 'urban_avenue', landmarkTheme: 'urban_street' },
+    { name: 'Parvis de la Church of the Dead', terrainKind: 'urban_avenue', landmarkTheme: 'urban_street' },
+    { name: 'Nef effondrée — Duel Stone Heart', terrainKind: 'duel_crater', landmarkTheme: 'urban_street' }
+  ]),
+  avp_snes_waterfall_hive: Object.freeze([
+    { name: 'Égouts d’accès SNES 93', terrainKind: 'hive_chamber', landmarkTheme: 'hive_breach' },
+    { name: 'Caverne des cascades de résine', terrainKind: 'river_crossing', landmarkTheme: 'hive_breach' },
+    { name: 'Relais du spatioport d’Orion', terrainKind: 'hive_chamber', landmarkTheme: 'hive_breach' },
+    { name: 'Crête montagneuse infestée', terrainKind: 'hive_chamber', landmarkTheme: 'hive_breach' },
+    { name: 'Couvoir du bestiaire hybride', terrainKind: 'hive_chamber', landmarkTheme: 'hive_breach' },
+    { name: 'Bassin du Crocodile Alien', terrainKind: 'hive_chamber', landmarkTheme: 'hive_breach' }
+  ]),
+  evolution_berserker_arena: Object.freeze([
+    { name: 'Parvis du Temple Berserker', terrainKind: 'volcanic_caldera', landmarkTheme: 'temple_ruins' },
+    { name: 'Hangars du vaisseau Super Predator', terrainKind: 'obsidian_sanctum', landmarkTheme: 'crashed_scout_ship' },
+    { name: 'Autel des trophées & Relais', terrainKind: 'obsidian_sanctum', landmarkTheme: 'predator_totems' },
+    { name: 'Infirmerie de capture', terrainKind: 'obsidian_sanctum', landmarkTheme: 'temple_ruins' },
+    { name: 'Galerie des épreuves du clan', terrainKind: 'volcanic_caldera', landmarkTheme: 'predator_totems' },
+    { name: 'Arène Berserker (Embuscade River Ghost)', terrainKind: 'duel_crater', landmarkTheme: 'predator_sanctum' }
+  ]),
+  gunnison_hospital_cemetery: Object.freeze([
+    { name: 'Lisière du crash de Gunnison', terrainKind: 'crash_site', landmarkTheme: 'crashed_scout_ship' },
+    { name: 'Sentier des sapins sous l’orage', terrainKind: 'pine_clearing', landmarkTheme: 'timber_camp' },
+    { name: 'Cimetière brumeux & Relais', terrainKind: 'pine_clearing', landmarkTheme: 'field_relay' },
+    { name: 'Rivière haute vers la ville', terrainKind: 'river_crossing', landmarkTheme: 'river_cascade' },
+    { name: 'Parvis de l’hôpital (Specimen 6)', terrainKind: 'hive_chamber', landmarkTheme: 'hive_breach' }
+  ]),
+  badlands_kalisk_gorge: Object.freeze([
+    { name: 'Piste d’atterrissage du Skiff', terrainKind: 'desert_dune', landmarkTheme: 'crashed_scout_ship' },
+    { name: 'Canyon rouge de Genna', terrainKind: 'canyon_pass', landmarkTheme: 'natural_cairn' },
+    { name: 'Avant-poste du clan de Dek & Relais', terrainKind: 'desert_dune', landmarkTheme: 'desert_outpost' },
+    { name: 'Crête des totems de Njohrr', terrainKind: 'canyon_pass', landmarkTheme: 'predator_totems' },
+    { name: 'Ravin calciné des épreuves', terrainKind: 'volcanic_caldera', landmarkTheme: 'natural_cairn' },
+    { name: 'Passe des ossements arides', terrainKind: 'canyon_pass', landmarkTheme: 'predator_totems' },
+    { name: 'Gorge du Kalisk Apex', terrainKind: 'duel_crater', landmarkTheme: 'predator_sanctum' }
   ])
 });
 

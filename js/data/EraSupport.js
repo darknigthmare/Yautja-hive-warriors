@@ -82,7 +82,13 @@ const ERA_SUPPORT = Object.freeze({
   borgia_tower_penthouse: NONE('Borgia Tower Penthouse (Concrete Jungle 2005): corporate rooftop fortress; no USCM support'),
   capcom_power_plant: NONE('San Drad Power Plant (AvP Capcom Arcade 1994): enclosed turbine facility; no air support'),
   lv742_vydrach_wastes: NONE('LV-742 Vy’drach Wastes (AvP Extinction 2003): disputed clan hunting canyons; no USCM wing'),
-  widow_clan_dreadnought: NONE('Widow Clan Dreadnought (The Rage War): deep-space Yautja flagship interior; no atmospheric air wing')
+  widow_clan_dreadnought: NONE('Widow Clan Dreadnought (The Rage War): deep-space Yautja flagship interior; no atmospheric air wing'),
+  lv1201_primal_ruins: NONE('LV-1201 Primal Ruins (AvP 2 2001): hostile exoplanet jungle temple; no USCM air wing'),
+  new_way_south_point_docks: NONE('New Way City South Point Docks (Concrete Jungle 2005): corporate waterfront under Borgia control; no USCM'),
+  avp_snes_waterfall_hive: NONE('Waterfall Hive (AvP SNES 1993): subterranean waterfall cavern infested by Xenomorphs; no air support'),
+  evolution_berserker_arena: NONE('Super Predator Arena (AvP Evolution): off-world clan proving ground; no human command'),
+  gunnison_hospital_cemetery: Object.freeze({ ground: null, air: 'blackhawk', reason: '2007 Gunnison Hospital and Cemetery (AVP: Requiem): Colorado National Guard and US Army' }),
+  badlands_kalisk_gorge: NONE('Kalisk Gorge on Genna (Predator: Badlands 2025): apex deathworld canyon; no human command')
 });
 
 /** { ground, air } for a location: 'apc' or null, and an air profile or null. Unknown places get none. */

@@ -101,10 +101,10 @@ test('v73.0 completes 14/14 PBR surfaces, 19 RGBA sprites (7 rank medallions), 1
   assert.ok(html.includes('id="menu-rank-medallion"'));
 });
 
-test('v73.0 completes 100% of distinct Yautja_Base hunters (84 playable) with accurate filter buckets and zero mesh leaks', () => {
+test('v73.0 completes 100% of distinct Yautja_Base hunters (100 playable) with accurate filter buckets and zero mesh leaks', () => {
   assert.equal(CHARACTERS_DATA.length, 7);
-  assert.equal(EXTENDED_HUNTERS_DATA.length, 77);
-  assert.equal(PLAYABLE_HUNTERS_DATA.length, 84);
+  assert.equal(EXTENDED_HUNTERS_DATA.length, 93);
+  assert.equal(PLAYABLE_HUNTERS_DATA.length, 100);
 
   const ui = Object.create(UIManager.prototype);
   const newHunters = [
@@ -149,9 +149,9 @@ test('v73.0 completes 100% of distinct Yautja_Base hunters (84 playable) with ac
   }
 });
 
-test('v73.0 integrates Bosses #40-42 (Hunter Borgia, Arachnoid, Vy’drach), 66 maps, SFX, and VFX', () => {
-  assert.equal(Object.keys(BOSS_REGISTRY).length, 42);
-  assert.equal(LEVELS_DATA.length, 66);
+test('v73.0 integrates Bosses #40-42 (Hunter Borgia, Arachnoid, Vy’drach), 72 maps, SFX, and VFX', () => {
+  assert.equal(Object.keys(BOSS_REGISTRY).length, 46);
+  assert.equal(LEVELS_DATA.length, 72);
 
   const expectedBosses = [
     ['hunter_borgia_boss', 'borgia-hybrid-overload', 'HUNTER BORGIA — HYBRIDE CYBERNÉTIQUE'],
@@ -291,9 +291,9 @@ test('v73.0 completes 18 Runes, 21 Relics (Contract #3 safe), 50 Challenges, liv
     ui.trophyStats = { totalKos: 2600, skullsCollected: 42, highestCombo: 120 };
     ui.updateMainMenuTelemetry();
     assert.equal(rankMedal.src, '/assets/aaa/sprites/rank-ancient.png');
-    assert.match(telemetryText.textContent, /84 CHASSEURS/);
-    assert.match(telemetryText.textContent, /66 TERRAINS/);
-    assert.match(telemetryText.textContent, /42 BOSS/);
+    assert.match(telemetryText.textContent, /100 CHASSEURS/);
+    assert.match(telemetryText.textContent, /72 TERRAINS/);
+    assert.match(telemetryText.textContent, /46 BOSS/);
     assert.match(telemetryText.textContent, /50 ÉPREUVES/);
 
     const codex = Object.create(LoreCodexManager.prototype);

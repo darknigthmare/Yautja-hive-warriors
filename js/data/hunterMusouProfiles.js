@@ -98,7 +98,23 @@ export const EXTENDED_HUNTER_MUSOU_PROFILES = Object.freeze({
   shorty_predator: profile('Tourbillon Impétueux de Shorty', 'cone', 34, 1680, 1880, { halfAngleDegrees: 54, color: 0xfacc15, launchVelY: 20 }),
   skinner_predator: profile('Écorchage Sanglant de Skinner', 'cone', 36, 1780, 1980, { halfAngleDegrees: 48, color: 0xdc2626, launchVelY: 24 }),
   tichinde_predator: profile('Charge Rebelle de Tichinde', 'line', 44, 1700, 1900, { width: 6.8, knockback: 30, color: 0xa855f7 }),
-  predator_archie_crossover: profile('Chasse Pop de Riverdale', 'nova', 36, 1660, 1880, { knockback: 28, color: 0x38bdf8, launchVelY: 22 })
+  predator_archie_crossover: profile('Chasse Pop de Riverdale', 'nova', 36, 1660, 1880, { knockback: 28, color: 0x38bdf8, launchVelY: 22 }),
+  lost_tribe_guardian: profile('Rempart du Clan Perdu', 'nova', 36, 1740, 1940, { knockback: 32, color: 0xc29356, launchVelY: 26 }),
+  lost_tribe_warrior: profile('Charge Cornue de Ram', 'line', 42, 1780, 1980, { width: 7.5, knockback: 34, color: 0x94a3b8 }),
+  lost_tribe_boar: profile('Boutoir d’Os du Clan', 'nova', 34, 1820, 2000, { knockback: 36, color: 0xd97706, launchVelY: 30 }),
+  lost_tribe_shaman: profile('Rite des Ossements de LA', 'cone', 40, 1680, 1900, { halfAngleDegrees: 52, color: 0xeab308, launchVelY: 20 }),
+  lost_tribe_snake: profile('Morsure de l’Ombre 1997', 'line', 44, 1660, 1880, { width: 6.2, knockback: 26, color: 0x4ade80 }),
+  lost_tribe_stalker: profile('Piste Thermique de Los Angeles', 'cone', 42, 1700, 1920, { halfAngleDegrees: 44, color: 0xf59e0b, launchVelY: 20 }),
+  lost_tribe_armored: profile('Salve Blindée de Borg', 'cone', 46, 1760, 1980, { halfAngleDegrees: 38, color: 0x60a5fa, launchVelY: 22 }),
+  lost_tribe_scout: profile('Tir de Guet du Clan Perdu', 'line', 48, 1640, 1880, { width: 5.8, knockback: 26, color: 0x2dd4bf }),
+  kalakta_elder_predator: profile('Décret du 677e Clan', 'nova', 40, 1840, 2040, { knockback: 34, color: 0xfbbf24, launchVelY: 28 }),
+  yaquita_wounded_predator: profile('Orbite Répulsive du Wounded Clan', 'cone', 46, 1720, 1940, { halfAngleDegrees: 48, color: 0x38bdf8, launchVelY: 20 }),
+  ny_ytap_battlemaster_predator: profile('Foudre du Battlemaster LV-363', 'line', 46, 1800, 2000, { width: 7.4, knockback: 32, color: 0xf97316 }),
+  wakanda_prince_predator: profile('Griffe Vibranium du Prince', 'nova', 38, 1780, 1980, { knockback: 32, color: 0xc084fc, launchVelY: 26 }),
+  njohrr_badlands_predator: profile('Sentence du Patriarche de Genna', 'cone', 38, 1860, 2060, { halfAngleDegrees: 50, color: 0xea580c, launchVelY: 28 }),
+  claw_avp2010_predator: profile('Lacération Élite de BG-386', 'cone', 36, 1740, 1940, { halfAngleDegrees: 54, color: 0x10b981, launchVelY: 22 }),
+  overkill_predator: profile('Saturation Plasma Overkill', 'cone', 48, 1820, 2040, { halfAngleDegrees: 46, color: 0xef4444, launchVelY: 24 }),
+  sister_midnight_predator: profile('Éclipse de Minuit', 'line', 44, 1720, 1940, { width: 6.4, knockback: 26, color: 0x818cf8 })
 });
 
 export const hunterMusouProfile = characterId =>

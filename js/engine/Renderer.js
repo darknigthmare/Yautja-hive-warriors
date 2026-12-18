@@ -134,7 +134,19 @@ const PALETTES = {
   // LV-742 Vy'drach Wastes (AvP Extinction 2003): amber ochre dust over canyon basalt shelves (adaptation).
   lv742_wastes: { horizon: 0x804724, zenith: 0x331c0d, key: 0xffe4c2, ground: 0x3d2718, accent: 0xf97316, clouds: .54, stars: .2, exposure: 1.11 },
   // Widow Clan Dreadnought (Rage War): deep crimson-plum hull glow over clan armory decks (adaptation).
-  widow_dreadnought: { horizon: 0x521d38, zenith: 0x1e0b1a, key: 0xffd4e4, ground: 0x261321, accent: 0xf43f5e, clouds: 0, stars: .86, exposure: 1.08 }
+  widow_dreadnought: { horizon: 0x521d38, zenith: 0x1e0b1a, key: 0xffd4e4, ground: 0x261321, accent: 0xf43f5e, clouds: 0, stars: .86, exposure: 1.08 },
+  // LV-1201 Primal Ruins (AvP 2: Primal Hunt): emerald jungle mist over ancient Pilot monoliths (adaptation).
+  lv1201_primal: { horizon: 0x1e4d34, zenith: 0x0d261a, key: 0xcdf7d6, ground: 0x182e24, accent: 0x84cc16, clouds: .66, stars: .22, exposure: 1.08 },
+  // New Way City South Point Docks (Concrete Jungle): wet indigo waterfront fog under sodium gantry lamps (adaptation).
+  south_point_docks: { horizon: 0x2c355c, zenith: 0x13162b, key: 0xd4e2ff, ground: 0x1a1f36, accent: 0x38bdf8, clouds: .72, stars: .25, exposure: 1.09 },
+  // AvP SNES Waterfall Hive (1993): subterranean teal mist over bioluminescent resin waterfalls (adaptation).
+  snes_waterfall_hive: { horizon: 0x17523f, zenith: 0x0b241c, key: 0xbaf5dc, ground: 0x0f2920, accent: 0x22c55e, clouds: .44, stars: .12, exposure: 1.06 },
+  // AvP Evolution Berserker Arena (2013): crimson ash haze over Super Predator basalt proving pit (adaptation).
+  evolution_berserker: { horizon: 0x6b1d1b, zenith: 0x2b0f0e, key: 0xffd4c8, ground: 0x2e1414, accent: 0xef4444, clouds: .58, stars: .48, exposure: 1.1 },
+  // Gunnison Hospital & Cemetery (AVP:R PSP 2007): stormy blue-slate rain over pine graveyard and hospital yard (adaptation).
+  gunnison_cemetery: { horizon: 0x1c3547, zenith: 0x0b1721, key: 0xcfe2f5, ground: 0x152430, accent: 0x60a5fa, clouds: .82, stars: .1, exposure: 1.07 },
+  // Genna Kalisk Gorge (Predator: Badlands 2025): burnt ochre ember sky over deathworld basalt ravines (adaptation).
+  badlands_kalisk: { horizon: 0x8a3319, zenith: 0x36130b, key: 0xffe0be, ground: 0x3a1910, accent: 0xfb923c, clouds: .48, stars: .28, exposure: 1.11 }
 };
 
 export class EngineRenderer {

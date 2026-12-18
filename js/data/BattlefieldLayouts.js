@@ -93,7 +93,14 @@ const LEVEL_SECTOR_COUNTS = Object.freeze({
   marvel_invasion_citadel: 8,
   hish_prime_hunting_rift: 8,
   widow_clan_dreadnought: 8,
-  human_sphere_rage_war: 9
+  human_sphere_rage_war: 9,
+  // v92.0 — Yautja_Base @ 32018b8 locations
+  gunnison_hospital_cemetery: 5,
+  new_way_south_point_docks: 6,
+  avp_snes_waterfall_hive: 6,
+  evolution_berserker_arena: 6,
+  lv1201_primal_ruins: 7,
+  badlands_kalisk_gorge: 7
 });
 
 // Non-square half-dimensions [halfWidth, halfDepth] cycled deterministically per zone.

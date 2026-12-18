@@ -36,6 +36,10 @@ export const BOSS_COMBAT_PATTERNS = Object.freeze({
   hunter_borgia_boss: pattern('borgia-hybrid-overload', 'Hunter Borgia surcharge son armure hybride, charge puis libère une déflagration cyan-violet.', 'Esquivez latéralement la charge cybernétique puis sautez l’onde de choc hybride.'),
   arachnoid_boss: pattern('arachnoid-web-pounce', 'L’Arachnoid s’élance en ruée rapide puis libère un anneau de venin acide au point d’impact.', 'Dérobez-vous sur le flanc de sa ruée puis sautez l’anneau corrosif final.'),
   vydrach_boss: pattern('vydrach-rift-charge', 'Le Vy’drach piétine en ligne droite puis écrase ses griffes pour déclencher une secousse tellurique.', 'Sortez de la trajectoire du piétinement puis sautez la secousse radiale finale.'),
+  grid_alpha_xenomorph: pattern('grid-netscar-pounce', 'Grid s’élance en charge fulgurante puis déclenche un fouet acide circulaire à la réception.', 'Esquivez l’axe de sa charge puis sautez par-dessus la balayage acide final.'),
+  specimen_six_alpha: pattern('specimen-six-ambush', 'Specimen 6 fonce depuis l’ombre puis projette une onde acide émeraude à l’impact.', 'Dégagez la ligne de sa ruée puis sautez l’onde acide au moment de l’arrêt.'),
+  river_ghost_stalker: pattern('river-ghost-shimmer-lunge', 'Le River Ghost vacille en camouflage optique, bondit en ligne droite puis libère une onde cinétique.', 'Suivez son miroitement, sortez de sa trajectoire puis sautez l’onde d’impact.'),
+  snes_crocodile_xenomorph: pattern('crocodile-jaw-surge', 'Le Crocodile Alien charge au ras du sol puis claque ses mâchoires en onde sismique acide.', 'Quittez l’axe de sa charge rampante puis sautez l’onde de choc à l’arrêt.'),
   // Great prey of the Ascension mode: reads taken from the campaign bible (Bible V6 lines where they exist).
   vara_kesh_reaper: pattern('branch-pounce', 'Le Faucheur se ramasse sur une branche forte avant de bondir.', 'Attirez-le sur un passage dégagé, esquivez le bond et frappez à la réception.'),
   eshra_hydra: pattern('many-heads', 'Les têtes frappent tour à tour depuis la brume.', 'Restez hors de portée de la tête qui se dresse ; chaque tête abattue l’affaiblit.'),

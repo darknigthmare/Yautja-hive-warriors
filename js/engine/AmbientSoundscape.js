@@ -34,7 +34,9 @@ const LEVEL_BIOME = {
   avp_jaguar_colony_decks: 'station', last_hunt_frozen_citadel: 'snow',
   capcom_san_drad_city: 'city', lava_planet_caldera: 'volcanic',
   capcom_air_base_hangar: 'station', hish_prime_hunting_rift: 'volcanic',
-  borgia_tower_penthouse: 'city', capcom_power_plant: 'station', lv742_vydrach_wastes: 'desert', widow_clan_dreadnought: 'ship'
+  borgia_tower_penthouse: 'city', capcom_power_plant: 'station', lv742_vydrach_wastes: 'desert', widow_clan_dreadnought: 'ship',
+  lv1201_primal_ruins: 'jungle', new_way_south_point_docks: 'city', avp_snes_waterfall_hive: 'hive',
+  evolution_berserker_arena: 'arena', gunnison_hospital_cemetery: 'rain', badlands_kalisk_gorge: 'desert'
 };
 
 export const ambientBiomeFor = levelId => LEVEL_BIOME[levelId] ?? 'plains';

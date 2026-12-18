@@ -40,8 +40,8 @@ function ray(model, origin, direction, far = 10) {
   return new THREE.Raycaster(new THREE.Vector3(...origin), new THREE.Vector3(...direction), 0, far).intersectObject(model.group, true);
 }
 
-test('v76 Canonical Registry: all 66 maps resolve to franchise ships/pods with provenance (no non-canonical beam in auto/ship/pod)', () => {
-  assert.equal(LEVELS_DATA.length, 66);
+test('v76 Canonical Registry: all 72 maps resolve to franchise ships/pods with provenance (no non-canonical beam in auto/ship/pod)', () => {
+  assert.equal(LEVELS_DATA.length, 72);
   const autoEntries = new Set();
   for (const level of LEVELS_DATA) {
     const autoId = resolveCanonicalInsertion({ level, preference: 'auto' });
@@ -52,7 +52,7 @@ test('v76 Canonical Registry: all 66 maps resolve to franchise ships/pods with p
     assert.ok(isPodEntry(podId), `${level.id} pod mode must return canonical pod, got ${podId}`);
     autoEntries.add(autoId);
   }
-  assert.equal(autoEntries.size, 7, 'all 7 canonical craft (4 ships + 3 pods) are actively assigned across the 66 maps');
+  assert.equal(autoEntries.size, 10, 'all 10 canonical craft (7 ships + 3 pods) are actively assigned across the 72 maps');
 
   // Verify signature film locations map to their exact franchise arrival craft
   assert.equal(resolveCanonicalInsertion({ level: { id: 'gunnison_forest' } }), 'scout');

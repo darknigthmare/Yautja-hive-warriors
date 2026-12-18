@@ -515,6 +515,22 @@ export class BossManager {
           this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .45, radius: 8.0, innerRadius: 0, damage: 63, color: 0xf97316 });
           this.onVydrachCharge?.(boss.mesh.position);
         }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'grid-netscar-pounce') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .44, radius: 7.8, innerRadius: 0, damage: 61, color: 0x84cc16 });
+          this.onGridNetscarPounce?.(boss.mesh.position);
+        }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'specimen-six-ambush') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .44, radius: 8.0, innerRadius: 0, damage: 64, color: 0xc084fc });
+          this.onSpecimenSixAmbush?.(boss.mesh.position);
+        }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'river-ghost-shimmer-lunge') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .42, radius: 7.6, innerRadius: 0, damage: 60, color: 0x94a3b8 });
+          this.onRiverGhostLunge?.(boss.mesh.position);
+        }
+        if (charge.kind === 'charge' && boss.pattern?.mechanic === 'crocodile-jaw-surge') {
+          this.pendingActions.push({ kind: 'shockwave', owner: boss, life: .46, radius: 8.3, innerRadius: 0, damage: 65, color: 0x22c55e });
+          this.onCrocodileJawSurge?.(boss.mesh.position);
+        }
         if (isGreatPrey(boss)) {
           for (const extra of endGreatPreyCharge(boss, charge, player, point => this.findBossArenaPosition(point, boss.footprintRadius ?? 1.8, boss.definition.height))) this.pendingActions.push({ ...extra, owner: boss });
           if (boss.signatureExposure) { boss.exposedUntil = Math.max(boss.exposedUntil, this.time + boss.signatureExposure); boss.signatureExposure = 0; }
@@ -1986,6 +2002,255 @@ export class BossManager {
     return group;
   }
 
+  /* === AVP (2004): Grid Alpha Xenomorph (Net-Scarred Drone Leader) === */
+  buildGridAlphaMesh(scale = 2.75) {
+    const group = new THREE.Group();
+    const chitinMat = new THREE.MeshStandardMaterial({ color: 0x11151a, metalness: 0.84, roughness: 0.22 });
+    const domeMat = new THREE.MeshStandardMaterial({ color: 0x1e2630, metalness: 0.72, roughness: 0.14 });
+    const netScarMat = new THREE.MeshStandardMaterial({ color: 0x9ef01a, emissive: 0x4d7c0f, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.35 });
+    const ribMat = new THREE.MeshStandardMaterial({ color: 0x1f242c, metalness: 0.7, roughness: 0.32 });
+
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.46 * scale, 1.38 * scale, 8, 12), chitinMat);
+    torso.position.set(0, 2.05 * scale, 0);
+    torso.rotation.x = 0.26;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.44 * scale, 14, 12), domeMat);
+    dome.scale.set(0.84, 0.92, 2.25);
+    dome.position.set(0, 3.08 * scale, 0.62 * scale);
+    dome.rotation.x = 0.16;
+    dome.castShadow = true;
+    group.add(dome);
+
+    // Signature Yautja netgun cross-hatched acid scars across cranium dome
+    [-0.22, 0, 0.22].forEach(zOff => {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.36 * scale, 0.028 * scale, 6, 16, Math.PI), netScarMat);
+      band.position.set(0, 3.16 * scale, (0.64 + zOff) * scale);
+      band.rotation.y = Math.PI / 2;
+      group.add(band);
+    });
+    [-0.14, 0.14].forEach(xOff => {
+      const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.025 * scale, 0.025 * scale, 0.92 * scale, 8), netScarMat);
+      ridge.position.set(xOff * scale, 3.36 * scale, 0.66 * scale);
+      ridge.rotation.x = Math.PI / 2 + 0.16;
+      group.add(ridge);
+    });
+
+    // Four dorsal biomechanical exhaust tubes
+    [-0.28, -0.1, 0.1, 0.28].forEach((tx, idx) => {
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * scale, 0.11 * scale, (0.95 + (idx % 2) * 0.25) * scale, 8), ribMat);
+      tube.position.set(tx * scale, 2.48 * scale, -0.48 * scale);
+      tube.rotation.x = -0.52;
+      group.add(tube);
+    });
+
+    [-0.84, 0.84].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.18 * scale, 1.15 * scale, 6, 8), chitinMat);
+      arm.position.set(ax * scale, 1.98 * scale, 0.34 * scale);
+      arm.rotation.z = ax > 0 ? -0.18 : 0.18;
+      group.add(arm);
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 0.68 * scale, 6), ribMat);
+      claw.position.set(ax * scale, 1.18 * scale, 0.64 * scale);
+      claw.rotation.x = Math.PI / 2;
+      group.add(claw);
+    });
+
+    [-0.44, 0.44].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.21 * scale, 1.28 * scale, 6, 8), chitinMat);
+      leg.position.set(lx * scale, 0.9 * scale, -0.06 * scale);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.11 * scale, 2.35 * scale, 6, 8), chitinMat);
+    tail.position.set(0, 1.45 * scale, -1.42 * scale);
+    tail.rotation.x = -1.18;
+    group.add(tail);
+    const tailBlade = new THREE.Mesh(new THREE.ConeGeometry(0.18 * scale, 0.85 * scale, 6), netScarMat);
+    tailBlade.position.set(0, 1.92 * scale, -2.55 * scale);
+    tailBlade.rotation.x = -Math.PI / 2;
+    group.add(tailBlade);
+
+    group.castShadow = true;
+    return group;
+  }
+
+  /* === AVP (2010): Specimen 6 / Number Six Alpha Matriarch === */
+  buildSpecimenSixMesh(scale = 2.85) {
+    const group = new THREE.Group();
+    const obsidianMat = new THREE.MeshStandardMaterial({ color: 0x161224, metalness: 0.86, roughness: 0.18 });
+    const crestMat = new THREE.MeshStandardMaterial({ color: 0x2a1842, metalness: 0.78, roughness: 0.24 });
+    const brandMat = new THREE.MeshStandardMaterial({ color: 0xd8b4fe, emissive: 0x9333ea, emissiveIntensity: 1.15, roughness: 0.2 });
+
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.48 * scale, 1.46 * scale, 8, 12), obsidianMat);
+    torso.position.set(0, 2.1 * scale, 0);
+    torso.rotation.x = 0.22;
+    torso.castShadow = true;
+    group.add(torso);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.46 * scale, 14, 12), obsidianMat);
+    head.scale.set(0.86, 0.94, 2.4);
+    head.position.set(0, 3.16 * scale, 0.64 * scale);
+    head.rotation.x = 0.12;
+    head.castShadow = true;
+    group.add(head);
+
+    // Swept Praetorian-matriarch crest flare
+    const crest = new THREE.Mesh(new THREE.ConeGeometry(0.76 * scale, 1.65 * scale, 10), crestMat);
+    crest.scale.set(1.15, 1.0, 0.45);
+    crest.position.set(0, 3.55 * scale, -0.18 * scale);
+    crest.rotation.x = -1.18;
+    group.add(crest);
+
+    // Forehead "6" Weyland-Yutani laboratory laser brand ring
+    const brandRing = new THREE.Mesh(new THREE.TorusGeometry(0.14 * scale, 0.03 * scale, 8, 16), brandMat);
+    brandRing.position.set(0, 3.38 * scale, 1.38 * scale);
+    brandRing.rotation.x = 0.35;
+    group.add(brandRing);
+
+    [-0.9, 0.9].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.19 * scale, 1.24 * scale, 6, 8), obsidianMat);
+      arm.position.set(ax * scale, 2.02 * scale, 0.36 * scale);
+      group.add(arm);
+      const talon = new THREE.Mesh(new THREE.ConeGeometry(0.12 * scale, 0.76 * scale, 6), brandMat);
+      talon.position.set(ax * scale, 1.15 * scale, 0.72 * scale);
+      talon.rotation.x = Math.PI / 2;
+      group.add(talon);
+    });
+
+    [-0.46, 0.46].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.22 * scale, 1.34 * scale, 6, 8), obsidianMat);
+      leg.position.set(lx * scale, 0.92 * scale, -0.05 * scale);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.12 * scale, 2.55 * scale, 6, 8), obsidianMat);
+    tail.position.set(0, 1.54 * scale, -1.52 * scale);
+    tail.rotation.x = -1.2;
+    group.add(tail);
+    const spear = new THREE.Mesh(new THREE.ConeGeometry(0.2 * scale, 0.96 * scale, 6), brandMat);
+    spear.position.set(0, 2.02 * scale, -2.74 * scale);
+    spear.rotation.x = -Math.PI / 2;
+    group.add(spear);
+
+    group.castShadow = true;
+    return group;
+  }
+
+  /* === Predators (2010): River Ghost Stalker === */
+  buildRiverGhostMesh(scale = 2.65) {
+    const group = new THREE.Group();
+    const boneShimmerMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      metalness: 0.42,
+      roughness: 0.34,
+      transparent: true,
+      opacity: 0.78
+    });
+    const sinewMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.3 });
+    const opticMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0x38bdf8, emissiveIntensity: 0.9 });
+
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.36 * scale, 1.48 * scale, 8, 12), boneShimmerMat);
+    torso.position.set(0, 2.15 * scale, 0);
+    torso.rotation.x = 0.28;
+    torso.castShadow = true;
+    group.add(torso);
+
+    // Gaunt skull with twin bone jaw-crests
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.42 * scale, 12, 10), boneShimmerMat);
+    skull.scale.set(0.82, 1.05, 1.32);
+    skull.position.set(0, 3.22 * scale, 0.48 * scale);
+    group.add(skull);
+
+    [-0.24, 0.24].forEach(cx => {
+      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 0.72 * scale, 6), sinewMat);
+      crest.position.set(cx * scale, 3.65 * scale, 0.16 * scale);
+      crest.rotation.x = -0.45;
+      group.add(crest);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.065 * scale, 8, 8), opticMat);
+      eye.position.set(cx * 0.65 * scale, 3.28 * scale, 0.92 * scale);
+      group.add(eye);
+    });
+
+    // Elongated stalker limbs
+    [-0.78, 0.78].forEach(ax => {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.14 * scale, 1.42 * scale, 6, 8), boneShimmerMat);
+      arm.position.set(ax * scale, 1.98 * scale, 0.28 * scale);
+      group.add(arm);
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.1 * scale, 0.78 * scale, 6), opticMat);
+      blade.position.set(ax * scale, 1.04 * scale, 0.56 * scale);
+      blade.rotation.x = Math.PI / 2;
+      group.add(blade);
+    });
+
+    [-0.4, 0.4].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.16 * scale, 1.44 * scale, 6, 8), sinewMat);
+      leg.position.set(lx * scale, 0.92 * scale, -0.04 * scale);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    group.castShadow = true;
+    return group;
+  }
+
+  /* === Alien vs. Predator (SNES 1993): Crocodile Xenomorph === */
+  buildCrocodileXenoMesh(scale = 2.85) {
+    const group = new THREE.Group();
+    const scaleHideMat = new THREE.MeshStandardMaterial({ color: 0x143826, metalness: 0.45, roughness: 0.36 });
+    const plateMat = new THREE.MeshStandardMaterial({ color: 0x1f5c3a, metalness: 0.55, roughness: 0.28 });
+    const toothMat = new THREE.MeshStandardMaterial({ color: 0xd9f99d, emissive: 0x22c55e, emissiveIntensity: 0.45, roughness: 0.25 });
+
+    // Low-slung muscular crocodilian torso
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.58 * scale, 2.05 * scale, 8, 12), scaleHideMat);
+    body.position.set(0, 1.38 * scale, 0);
+    body.rotation.x = Math.PI / 2 - 0.14;
+    body.castShadow = true;
+    group.add(body);
+
+    // Armored dorsal osteoderm scutes along spine
+    for (let i = 0; i < 6; i++) {
+      const scute = new THREE.Mesh(new THREE.ConeGeometry(0.2 * scale, 0.54 * scale, 6), plateMat);
+      scute.position.set(0, (1.96 - i * 0.04) * scale, (0.95 - i * 0.42) * scale);
+      scute.rotation.x = -0.3;
+      group.add(scute);
+    }
+
+    // Elongated xenomorph-crocodilian jaw snout
+    const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * scale, 0.46 * scale, 1.65 * scale, 10), scaleHideMat);
+    snout.position.set(0, 1.56 * scale, 1.82 * scale);
+    snout.rotation.x = Math.PI / 2;
+    snout.castShadow = true;
+    group.add(snout);
+
+    [-0.22, 0.22].forEach(fx => {
+      const fang = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, 0.34 * scale, 6), toothMat);
+      fang.position.set(fx * scale, 1.32 * scale, 2.38 * scale);
+      fang.rotation.x = Math.PI;
+      group.add(fang);
+    });
+
+    // Four heavy splayed reptilian legs
+    [[-0.86, 0.84], [0.86, 0.84], [-0.88, -0.78], [0.88, -0.78]].forEach(([lx, lz]) => {
+      const limb = new THREE.Mesh(new THREE.CapsuleGeometry(0.24 * scale, 0.96 * scale, 6, 8), plateMat);
+      limb.position.set(lx * scale, 0.72 * scale, lz * scale);
+      limb.rotation.z = lx > 0 ? -0.32 : 0.32;
+      limb.castShadow = true;
+      group.add(limb);
+    });
+
+    // Whip-armored aquatic tail
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.38 * scale, 2.85 * scale, 8), scaleHideMat);
+    tail.position.set(0, 1.15 * scale, -2.35 * scale);
+    tail.rotation.x = -Math.PI / 2 + 0.08;
+    group.add(tail);
+
+    group.castShadow = true;
+    return group;
+  }
+
   /* === THE PREDATOR (2018): 3.3m Ultimate Upgrade Genetically Hybridized Predator Boss Mesh === */
 
   buildUltimatePredatorMesh(scale = 3.3) {
@@ -2340,6 +2605,18 @@ export class BossManager {
     }
     if (type === 'vydrach_boss') {
       return this.buildVydrachMesh(2.95);
+    }
+    if (type === 'grid_alpha_xenomorph') {
+      return this.buildGridAlphaMesh(2.75);
+    }
+    if (type === 'specimen_six_alpha') {
+      return this.buildSpecimenSixMesh(2.85);
+    }
+    if (type === 'river_ghost_stalker') {
+      return this.buildRiverGhostMesh(2.65);
+    }
+    if (type === 'snes_crocodile_xenomorph') {
+      return this.buildCrocodileXenoMesh(2.85);
     }
 
     const group = new THREE.Group();
