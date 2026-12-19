@@ -10,8 +10,9 @@ import { MUSOU_CROWD_FRONT_POLICY, selectMusouFrontCandidates } from './MusouFro
 export const CROWD_VISUAL_POLICY = Object.freeze({
   version: 'musou-distant-instancing-v1',
   minDistance: 34, maxDistance: 205,
+  proximityRetentionDistance: 48,
   maxPerSpecies: 80, speciesCount: 4,
-  refreshSeconds: .4, visualFidelity1to1Verified: false
+  refreshSeconds: .4, cameraRefreshSeconds: .1, cameraTurnDegrees: 15, visualFidelity1to1Verified: false
 });
 
 const TYPES = Object.freeze({
@@ -38,7 +39,9 @@ export class BattleCrowdProjection {
     this.elapsed=0;this.disposed=false;this.refreshes=0;
     this.geometry=new THREE.CapsuleGeometry(.25,.82,2,5);
     this.meshes=new Map();this.materials=new Map();this.dummy=new THREE.Object3D();
-    this.colors=new Map();this.byRole={};this.byFront={};this.floorProbes=0;
+    this.cameraSnapshots=[];this.culledByCamera=0;this.cameraDirection=new THREE.Vector3();
+    this.frusta=[];this.frustumMatrix=new THREE.Matrix4();this.visibilitySphere=new THREE.Sphere(new THREE.Vector3(),3);
+    this.motion=new Map();this.colors=new Map();this.byRole={};this.byFront={};this.floorProbes=0;
     this.visibleCounts=Object.fromEntries(Object.keys(TYPES).map(id=>[id,0]));
     this.sourceCount=0;
     for(const [type,look] of Object.entries(TYPES)) {
@@ -54,15 +57,30 @@ export class BattleCrowdProjection {
     }
   }
 
-  update(delta, players, {force=false}={}) {
+  update(delta, players, {force=false,cameras=[]}={}) {
     if (this.disposed || !Number.isFinite(delta) || delta<0) return false;
     this.elapsed+=delta;
-    if(!force && this.elapsed<CROWD_VISUAL_POLICY.refreshSeconds) return false;
+    this.advanceMotion(delta);
+    const activeCameras=(cameras??[]).filter(camera=>camera?.isCamera);
+    const cameraChanged=activeCameras.length!==this.cameraSnapshots.length || activeCameras.some((camera,i)=>{
+      const previous=this.cameraSnapshots[i];
+      camera.getWorldDirection(this.cameraDirection);
+      return !previous || previous.camera!==camera || previous.direction.dot(this.cameraDirection)<Math.cos(CROWD_VISUAL_POLICY.cameraTurnDegrees*Math.PI/180);
+    });
+    if(!force && this.elapsed<CROWD_VISUAL_POLICY.refreshSeconds && !(cameraChanged&&this.elapsed>=CROWD_VISUAL_POLICY.cameraRefreshSeconds)) return false;
+    this.cameraSnapshots=activeCameras.map(camera=>({camera,direction:camera.getWorldDirection(new THREE.Vector3())}));
     this.elapsed=0;this.refreshes++;
+    this.frusta=[];
+    for(const camera of activeCameras){
+      if(!camera?.isCamera)continue;
+      camera.updateMatrixWorld();
+      this.frustumMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      this.frusta.push(new THREE.Frustum().setFromProjectionMatrix(this.frustumMatrix));
+    }
     const observers=(players??[]).map(point).filter(Boolean), near2=CROWD_VISUAL_POLICY.minDistance**2,
       far2=CROWD_VISUAL_POLICY.maxDistance**2;
     const buckets=new Map(Object.keys(TYPES).map(type=>[type,[]]));
-    this.sourceCount=0;
+    this.sourceCount=0;this.culledByCamera=0;
     for(const unit of this.simulation.units.values()) {
       if(unit.state!=='distant'||!(unit.hp>0)||!validPoint(unit.position))continue;
       const type=speciesOf(unit),list=buckets.get(type);if(!list)continue;
@@ -78,6 +96,7 @@ export class BattleCrowdProjection {
         appearance:distantCrowdAppearance(unit)});
     }
     this.byRole={};this.byFront={};this.floorProbes=0;
+    const nextMotion=new Map();
     for(const [type,look] of Object.entries(TYPES)){
       const list=selectMusouFrontCandidates(buckets.get(type),
         CROWD_VISUAL_POLICY.maxPerSpecies);
@@ -91,12 +110,20 @@ export class BattleCrowdProjection {
         const y=this.environment?.getPlacementElevationAt?.(x,z) ??
           this.environment?.getElevationAt?.(x,z) ?? 0;
         if(!Number.isFinite(y))continue;
+        this.visibilitySphere.center.set(x,y+1,z);
+        // Keep a conservative near ring independent of camera direction.
+        // These are visual proxies only; detailed simulation is owned elsewhere.
+        if(entry.distSq>CROWD_VISUAL_POLICY.proximityRetentionDistance**2 && this.frusta.length&&!this.frusta.some(frustum=>frustum.intersectsSphere(this.visibilitySphere))){this.culledByCamera++;continue;}
         const ground=new THREE.Vector3(x,y,z);
         if(this.environment?.navigation?.canStand &&
           !this.environment.navigation.canStand(ground,.35))continue;
         const index=current.length,visual=entry.appearance;
         const width=look.width*(visual?.width??1),height=look.height*(visual?.height??1);
-        this.dummy.position.set(x,y+.73*height,z);
+        const target=new THREE.Vector3(x,y+.73*height,z);
+        const previous=this.motion.get(entry.id);
+        const position=previous&&previous.position.distanceTo(target)<=12?previous.position.clone():target.clone();
+        nextMotion.set(entry.id,{mesh,index,position,target,width,height});
+        this.dummy.position.copy(position);
         this.dummy.rotation.set(0,0,0);
         this.dummy.scale.set(width,height,width);
         this.dummy.updateMatrix();mesh.setMatrixAt(index,this.dummy.matrix);
@@ -116,7 +143,24 @@ export class BattleCrowdProjection {
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
       this.visibleCounts[type]=current.length;
     }
+    this.motion=nextMotion;
     return true;
+  }
+
+  advanceMotion(delta){
+    const alpha=1-Math.exp(-delta*12);
+    for(const [id,item] of this.motion){
+      const unit=this.simulation.units.get(id);
+      if(!unit||unit.state!=='distant'||unit.hp<=0){
+        this.dummy.position.copy(item.position);this.dummy.rotation.set(0,0,0);this.dummy.scale.set(0,0,0);
+        this.dummy.updateMatrix();item.mesh.setMatrixAt(item.index,this.dummy.matrix);item.mesh.instanceMatrix.needsUpdate=true;
+        this.motion.delete(id);continue;
+      }
+      if(item.position.distanceToSquared(item.target)<.0001)continue;
+      item.position.lerp(item.target,alpha);
+      this.dummy.position.copy(item.position);this.dummy.rotation.set(0,0,0);this.dummy.scale.set(item.width,item.height,item.width);
+      this.dummy.updateMatrix();item.mesh.setMatrixAt(item.index,this.dummy.matrix);item.mesh.instanceMatrix.needsUpdate=true;
+    }
   }
 
   getStats(){
@@ -125,7 +169,8 @@ export class BattleCrowdProjection {
       visible:Object.values(this.visibleCounts).reduce((a,b)=>a+b,0),
       bySpecies:{...this.visibleCounts},byRole:{...this.byRole},
       byFront:{...this.byFront},floorProbes:this.floorProbes,
-      sourceDistantUnits:this.sourceCount,
+      sourceDistantUnits:this.sourceCount,cameraRejectedCandidates:this.culledByCamera,
+      trackedMotionInstances:this.motion.size,
       refreshes:this.refreshes,visualFidelity1to1Verified:false};
   }
 
@@ -134,7 +179,7 @@ export class BattleCrowdProjection {
     this.disposed=true;
     for(const mesh of this.meshes.values())this.scene.remove(mesh);
     for(const material of this.materials.values())material.dispose();
-    this.geometry.dispose();this.meshes.clear();this.materials.clear();this.colors.clear();
+    this.geometry.dispose();this.motion.clear();this.meshes.clear();this.materials.clear();this.colors.clear();
     this.simulation=null;this.environment=null;this.scene=null;
   }
 }

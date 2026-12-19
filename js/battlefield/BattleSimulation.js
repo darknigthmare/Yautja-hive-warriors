@@ -2,6 +2,8 @@
  * systems; distant combat never damages the player or a materialized actor.
  * This is a game simulation, not a claim about canonical army organization. */
 
+import { remoteLossCeiling } from './MegaHordeLossPolicy.js';
+import { RemoteTargetQueue } from './RemoteTargetQueue.js';
 import { BattleIntel } from './BattleIntel.js';
 import { applyMusouOfficerBreak } from './MusouBattleFlow.js';
 import { APC_SECTION_RULES, M577_ROUTE_RULES, m577RouteWaypoints, m577PositionOnRoute, planM577Embark, validateM577Manifest } from './APCSectionManifest.js';
@@ -57,18 +59,7 @@ const speciesOf = value => value === 'xeno' ? 'xenomorph' : value;
  * despawnGroup(group, units) may return [{id,hp,position}] to preserve live poses.
  */
 const RESERVE_WAVE_SECONDS = 45;
-const REMOTE_DEATHS_PER_FRONT_TICK = 1;
 const BROOD_CHAMBER_RADIUS = 15;
-
-function focusedRemoteTarget(targets, pending) {
-  let best = null, bestRemaining = Infinity;
-  for (const target of targets) {
-    const remaining = target.hp - (pending.get(target.id)?.damage ?? 0);
-    if (remaining <= 0) continue;
-    if (remaining < bestRemaining || remaining === bestRemaining && target.id < best.id) { best = target; bestRemaining = remaining; }
-  }
-  return best;
-}
 
 export class BattleSimulation {
   constructor(configuration, callbacks = {}) {
@@ -215,7 +206,8 @@ export class BattleSimulation {
       initializeFormation(group); group.revealedUntil = 0;
       this.groups.set(group.id, group);
     }
-    if (!this.units.size || this.units.size > 4096) fail('allocate one to 4096 finite units');
+    const allocationLimit = this.config.context?.benchmark === true && this.config.context?.experimentalLargeAllocation === true ? 20000 : 4096;
+    if (!this.units.size || this.units.size > allocationLimit) fail(`allocate one to ${allocationLimit} finite units`);
     this.initialAllocated = this.units.size;
     for (const [factionId, faction] of this.factions) {
       const units = [...this.units.values()].filter(unit => unit.factionId === factionId), budget = this.budgets.byFaction?.[factionId];
@@ -922,6 +914,7 @@ export class BattleSimulation {
 
   _remoteCombat() {
     const pending = new Map(), pendingNodes = new Map(), frontGroups = this._groupsByFront();
+    const engagedCounts = new Map();
     const coordination = new Map([...this.factions.values()].map(faction => [faction.id, faction.moraleModel === 'hive' && !this._sourcesFor(faction.id).length ? .65 : 1]));
     this.targetingCounters = { groupVisits: this.groups.size, attackerVisits: 0, targetCandidateEntries: 0, attacksResolved: 0 };
     for (const front of this.fronts.values()) {
@@ -939,8 +932,33 @@ export class BattleSimulation {
           }
         }
       }
+      for (const [factionId, units] of byFaction) engagedCounts.set(`${front.id}:${factionId}`, units.filter(combatReady).length);
+      const targetQueues = new Map();
+      const queuesByTarget = new Map();
+      for (const factionId of byFaction.keys()) {
+        const targets = [...byFaction].filter(([other]) => this.areHostile(factionId, other)).flatMap(([, units]) => units);
+        const queue = new RemoteTargetQueue(targets, pending);
+        const partitions = [];
+        if (this.config.context?.benchmark === true && this.config.context?.distributedFactionTargeting === true && [...byFaction.keys()].filter(other => this.areHostile(factionId, other)).length > 1) {
+          for (const [other, units] of byFaction) {
+            if (!this.areHostile(factionId, other) || !units.length) continue;
+            const partition = new RemoteTargetQueue(units, pending);
+            partitions.push(partition);
+            for (const target of units) {
+              if (!queuesByTarget.has(target.id)) queuesByTarget.set(target.id, []);
+              queuesByTarget.get(target.id).push(partition);
+            }
+          }
+        }
+        targetQueues.set(factionId, { targets, queue, partitions });
+        for (const target of targets) {
+          if (!queuesByTarget.has(target.id)) queuesByTarget.set(target.id, []);
+          queuesByTarget.get(target.id).push(queue);
+        }
+      }
       for (const [factionId, attackers] of byFaction) {
-        const targets = [...byFaction].filter(([targetFaction]) => this.areHostile(factionId, targetFaction)).flatMap(([, units]) => units);
+        const { targets, queue: targetQueue, partitions } = targetQueues.get(factionId);
+        let engagementCursor = this.tick;
         // Nodes are valid strategic targets only after the local hostile
         // soldiers have been cleared. This keeps each existing shooter on
         // ONE attack budget per tick (soldier OR structure, never both).
@@ -973,7 +991,14 @@ export class BattleSimulation {
           attacker.nextAttack = this.time + Math.max(profile.attackInterval, rule?.cooldown ?? 0);
           // Focused fire (HW-DEC-92): shoot the hostile closest to falling once this tick's queued damage
           // is counted, so remote fronts take real losses; the seeded rotation only breaks exhausted cases.
-          const target = nodeTarget ?? focusedRemoteTarget(targets, pending) ?? targets[(this.attackSeeds.get(attacker.id) + this.tick) % targets.length];
+          let distributedTarget = null;
+          if (!nodeTarget && partitions.length > 1) {
+            for (let attempt=0;attempt<partitions.length;attempt++) {
+              distributedTarget=partitions[engagementCursor++ % partitions.length].peek();
+              if (distributedTarget) break;
+            }
+          }
+          const target = nodeTarget ?? distributedTarget ?? targetQueue.peek() ?? targets[(this.attackSeeds.get(attacker.id) + this.tick) % targets.length];
           const tacticMultiplier = group.tactic && group.tactic.expires > this.time ? { pincer: 1.2, hold_line: 1.05, ambush: 1.15, fallback: .5 }[group.tactic.type] ?? 1 : 1;
           const orderMultiplier = ({ attack: 1, defend: .85, escort: .6 }[group.order.type] ?? .85) * tacticMultiplier;
           const moraleMultiplier = faction.moraleModel === 'hive' ? coordination.get(factionId) * group.coordinationStrength : .5 + group.morale / 200;
@@ -981,6 +1006,7 @@ export class BattleSimulation {
           if (!queue.has(target.id)) queue.set(target.id, { damage: 0, killerFaction: factionId,
             attackers: 0 });
           queue.get(target.id).damage += (rule?.damage ?? profile.damage) * orderMultiplier * moraleMultiplier * formationAttackMultiplier(group, this.time);
+          if (!nodeTarget) for (const targetIndex of queuesByTarget.get(target.id) ?? []) targetIndex.notify(target.id);
           if(attacker.actorType==='flametrooper')
             queue.get(target.id).damageType='fire';
           if (nodeTarget) queue.get(target.id).attackers++;
@@ -988,12 +1014,12 @@ export class BattleSimulation {
         }
       }
     }
-    // Readable losses (HW-DEC-113): at most REMOTE_DEATHS_PER_FRONT_TICK deaths per front and faction in
+    // Readable losses (HW-DEC-113): legacy ceiling is one; opt-in benchmark scales by engaged strength in
     // one strategic tick; a further lethal hit leaves its target at 1 HP. Nobody is created or healed.
     const remoteDeaths = new Map();
     for (const [unitId, hit] of [...pending].sort((a, b) => a[0].localeCompare(b[0]))) {
       const unit = this.units.get(unitId), deathKey = `${this.groups.get(unit.groupId)?.frontId}:${unit.factionId}`;
-      if (unit.hp - hit.damage <= 0 && (remoteDeaths.get(deathKey) ?? 0) >= REMOTE_DEATHS_PER_FRONT_TICK) hit.damage = Math.max(0, unit.hp - 1);
+      if (unit.hp - hit.damage <= 0 && (remoteDeaths.get(deathKey) ?? 0) >= remoteLossCeiling(engagedCounts.get(deathKey) ?? 0, this.config.context?.benchmark === true && this.config.context?.megaHordeLossPolicy === true)) hit.damage = Math.max(0, unit.hp - 1);
       else if (unit.hp - hit.damage <= 0) remoteDeaths.set(deathKey, (remoteDeaths.get(deathKey) ?? 0) + 1);
       if (hit.damage <= 0) continue;
       const actual = this.absorbExosuitDamage(unitId, hit.damage);
@@ -1529,7 +1555,8 @@ export class BattleSimulation {
 
   static fromState(configuration, saved, callbacks = {}) {
     const simulation = new BattleSimulation(configuration, callbacks);
-    try { if (JSON.stringify(saved).length > 8 * 1024 * 1024) fail('saved operation exceeds its bounded data budget'); }
+    const checkpointBudget = simulation.config.context?.benchmark === true && simulation.config.context?.experimentalLargeAllocation === true ? 24 * 1024 * 1024 : 8 * 1024 * 1024;
+    try { if (JSON.stringify(saved).length > checkpointBudget) fail('saved operation exceeds its bounded data budget'); }
     catch (error) { if (String(error.message).startsWith('BattleSimulation:')) throw error; fail('saved operation is not serializable'); }
     if (!saved || saved.version !== 1 || saved.id !== simulation.config.id || saved.configDigest !== simulation.digest || !number(saved.time, 0, 1e8) || !Number.isInteger(saved.tick) || saved.tick < 0 || !number(saved.accumulator, 0, simulation.step)) fail('save does not match this operation or has an invalid clock');
     for (const [name, source, expected] of [['units', saved.units, simulation.units], ['groups', saved.groups, simulation.groups], ['fronts', saved.fronts, simulation.fronts], ['routes', saved.routes, simulation.routes]]) {

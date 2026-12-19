@@ -9,7 +9,8 @@ export const MAX_HUNT_RECORDS = 15;
 const DIFFICULTY_SCORE_MULT = Object.freeze({
   initiate: 0.85,
   standard: 1.0,
-  blooded: 1.25,
+  veteran: 1.25,
+  blooded: 1.25, // Legacy saved difficulty alias.
   apex: 1.5
 });
 
@@ -80,7 +81,7 @@ function normalizeRecord(raw) {
   const maxCombo = clampInt(raw.maxCombo, 0, 9999);
   const durationSec = clampInt(raw.durationSec, 1, 86400);
   const difficultyId = typeof raw.difficultyId === 'string' && Object.hasOwn(DIFFICULTY_SCORE_MULT, raw.difficultyId)
-    ? raw.difficultyId
+    ? (raw.difficultyId === 'blooded' ? 'veteran' : raw.difficultyId)
     : 'standard';
   const computed = computeHuntGrade({ isVictory, kos, skulls, maxCombo, durationSec, difficultyId });
   return Object.freeze({

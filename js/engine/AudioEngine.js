@@ -1797,29 +1797,6 @@ export class AudioEngine {
     osc.stop(now + 1.8);
   }
 
-  playSmartDiscRicochet() {
-    if (!this.ctx || this.isMuted) return;
-    const now = this.ctx.currentTime;
-
-    // High-pitched metallic gyroscope zing & sonic redirection (Predator 2 1990)
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(1400, now);
-    osc.frequency.linearRampToValueAtTime(3200, now + 0.08);
-    osc.frequency.exponentialRampToValueAtTime(800, now + 0.3);
-
-    gain.gain.setValueAtTime(0.7, now);
-    gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
-
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-
-    osc.start(now);
-    osc.stop(now + 0.3);
-  }
-
   playCloakFlicker() {
     if (!this.ctx || this.isMuted) return;
     const now = this.ctx.currentTime;

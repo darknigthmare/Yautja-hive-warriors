@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { applyBattleFormationHit } from '../engine/BattleActorSupport.js';
 import { recordCombatDeath } from '../engine/CombatEvents.js';
+import { extinctionYautjaRole } from '../data/ExtinctionYautjaRoles.js';
 import { sourceUnitVisualKind } from '../data/SourceActorPresentation.js';
 import { allowsDetailedXenomorphProfile } from './ExtinctionCastePolicy.js';
 import { originalMusouSquadRole } from '../data/OriginalMusouSquadRoles.js';
@@ -123,17 +124,22 @@ export class BattleActorBridge {
         if (!manager?.spawnBattleUnit) throw new Error(`No detailed combat manager for ${unit.species ?? group.species}`);
         const actor = manager.spawnBattleUnit(unit, group);
         if (!actor?.mesh || actor.battleUnitId !== unit.id) throw new Error('The combat manager did not preserve its allocated identity');
+        const entry = { actor, manager, groupId: group.id, unitId: unit.id };
+        this.actors.set(unit.id, entry); added.push(entry);
+        const extinctionRole=extinctionYautjaRole(unit);
+        if(extinctionRole) {
+          actor.extinctionYautjaRole=extinctionRole;
+          if(actor.mesh.userData) actor.mesh.userData.extinctionYautjaRole=extinctionRole;
+        }
         const sourceSlot=originalMusouSquadRole(this.simulation.config,group,unit);
         actor.profileName = sourceUnitVisualKind(unit) === 'drone'
           ? 'Drone — constructeur de nodules (modèle procédural)'
-          : sourceSlot?.label ?? unit.profileName ?? actor.profileName;
+          : extinctionRole?.label ?? sourceSlot?.label ?? unit.profileName ?? actor.profileName;
         if (sourceSlot) {
           actor.originalMusouRole = sourceSlot; // No change to actorType or combat stats.
           if(actor.mesh.userData)actor.mesh.userData.originalMusouRole = sourceSlot.role;
           if(sourceSlot.species==='human')attachOriginalMusouFieldGear(actor.mesh,sourceSlot);
         }
-        const entry = { actor, manager, groupId: group.id, unitId: unit.id };
-        this.actors.set(unit.id, entry); added.push(entry);
         if (this.simulation.config.context?.frontAllocationProvenance === 'original-audit-front-v1; not canon' &&
             this.game.env.navigation?.safeSpawnNear) {
           // Real props/gates are only known after Environment.buildLevelEnvironment.

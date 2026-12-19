@@ -1,0 +1,37 @@
+/* Benchmark inputs only: not registered playable operations. */
+const preset=(id,forces,terrain='benchmark',mode='spectator')=>Object.freeze({id,terrain,mode,forces:Object.freeze(forces.map(([id,species,count])=>Object.freeze({id,species,count}))),total:forces.reduce((n,f)=>n+f[2],0)});
+export const MEGA_HORDE_PRESETS=Object.freeze([
+ preset('clan_vs_hive',[['clan','yautja',1000],['hive','xenomorph',1000]]),
+ preset('uscm_vs_hive',[['uscm','human',1000],['hive','xenomorph',2000]]),
+ preset('clan_vs_uscm',[['clan','yautja',1000],['uscm','human',1000]]),
+ preset('hive_war',[['hive_a','xenomorph',2500],['hive_b','xenomorph',2500]]),
+ preset('clan_war',[['clan_a','yautja',2000],['clan_b','yautja',2000]]),
+ preset('synthetic_siege',[['synthetics','synthetic',1000],['hive','xenomorph',2000]]),
+ preset('three_way',[['clan','yautja',1000],['uscm','human',1000],['hive','xenomorph',3000]]),
+ preset('prime_spectator_5800',[['clan','yautja',2300],['hive','xenomorph',2000],['uscm','human',1000],['synthetics','synthetic',500]],'prime'),
+ // Cinematic adaptations: counts are gameplay targets, not film casualty claims.
+ preset('avp_ancient_pyramid_last_stand',[['ancient_hunters','yautja',3],['hive','xenomorph',1000]],'ancient_pyramid','hunter'),
+ preset('avp_ancient_pyramid_siege',[['ancient_hunters','yautja',3],['hive','xenomorph',3000]],'ancient_pyramid','hunter'),
+ preset('hadley_colony_last_stand',[['uscm','human',24],['hive','xenomorph',1000]],'hadleys_hope','hunter'),
+ preset('isolated_clan_defense',[['clan','yautja',12],['hive','xenomorph',2000]],'prime','hunter'),
+ preset("ancient_temple_evacuation",[["guard","yautja",3],["hive","xenomorph",1500]],"ancient_pyramid",'spectator'),
+ preset("antarctic_containment",[["hunters","yautja",3],["hive","xenomorph",800],["expedition","human",24]],"antarctic_pyramid",'spectator'),
+ preset("gunnison_quarantine",[["wolf","yautja",1],["hive","xenomorph",1500],["guard","human",300]],"gunnison",'spectator'),
+ preset("val_verde_encirclement",[["hunter","yautja",1],["military","human",600]],"val_verde",'spectator'),
+ preset("lost_clan_city_war",[["lost_clan","yautja",20],["rival_clan","yautja",200],["security","human",400]],"los_angeles",'spectator'),
+ preset("game_preserve_rebellion",[["classic","yautja",30],["super","yautja",100],["captives","human",80]],"game_preserve",'spectator'),
+ preset("fiorina_containment",[["defenders","human",40],["hive","xenomorph",800]],"fiorina",'spectator'),
+ preset("sevastopol_lockdown",[["survivors","human",100],["working_joes","synthetic",300],["hive","xenomorph",1000]],"sevastopol",'spectator'),
+ preset("auriga_breakout",[["security","human",300],["hive","xenomorph",1500]],"auriga",'spectator'),
+ preset("extinction_three_fronts",[["clan","yautja",2000],["uscm","human",2000],["hive","xenomorph",4000]],"lv742",'spectator'),
+ preset("dark_descent_extraction",[["uscm","human",40],["hive","xenomorph",2000]],"lethe",'spectator'),
+ preset("fireteam_outpost",[["uscm","human",120],["hive","xenomorph",3000],["synthetics","synthetic",500]],"frontier",'spectator'),
+ preset("genocide_royal_siege",[["red_hive","xenomorph",4000],["black_hive","xenomorph",4000]],"hive_world",'spectator'),
+ preset("bad_blood_pursuit",[["enforcers","yautja",80],["bad_bloods","yautja",300]],"prime",'spectator'),
+ preset("prime_capital_siege",[["royal_clan","yautja",2000],["rebel_clan","yautja",3000],["hive","xenomorph",5000]],"prime",'spectator'),
+ preset("orbital_station_siege",[["uscm","human",800],["synthetics","synthetic",1000],["hive","xenomorph",3000]],"orbital_station",'spectator'),
+ preset('clan_hive_stress_10000',[['clan','yautja',5000],['hive','xenomorph',5000]]),
+ preset('avp_2004_trio_benchmark',[['scar','yautja',1],['celtic','yautja',1],['chopper','yautja',1],['hive','xenomorph',1000]],'antarctic_pyramid','hunter'),
+ preset('stress_10000',[['clan','yautja',2500],['hive','xenomorph',2500],['uscm','human',2500],['synthetics','synthetic',2500]]),
+ preset('stress_20000',[['clan','yautja',5000],['hive','xenomorph',5000],['uscm','human',5000],['synthetics','synthetic',5000]])
+]);
