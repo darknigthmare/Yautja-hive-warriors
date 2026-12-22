@@ -104,11 +104,14 @@ test('v74 Landscape & Hors-Zone: outer horizon landscape covers all biome types 
     assert.ok(silhouettes?.isInstancedMesh && silhouettes.count >= 40, `${id} must place instanced perimeter silhouettes`);
 
     const bounds = env.battlefieldOuterBounds;
+    const playable = [...env.battlefieldLayout.sectors, ...env.battlefieldLayout.corridors].map(area => area.bounds);
     assert.ok(bounds && Number.isFinite(bounds.minX) && bounds.maxX > bounds.minX);
     for (let i = 0; i < silhouettes.count; i++) {
       silhouettes.getMatrixAt(i, matrix);
       pos.setFromMatrixPosition(matrix);
-      const strictlyOutside = pos.x < bounds.minX || pos.x > bounds.maxX || pos.z < bounds.minZ || pos.z > bounds.maxZ;
+      // v91 also fills the wild pockets between rooms: every room and corridor stays clear by 28 units.
+      const strictlyOutside = playable.every(r => pos.x < r.minX - 28 || pos.x > r.maxX + 28 || pos.z < r.minZ - 28 || pos.z > r.maxZ + 28)
+        || pos.x < bounds.minX || pos.x > bounds.maxX || pos.z < bounds.minZ || pos.z > bounds.maxZ;
       assert.equal(strictlyOutside, true, `${id} horizon silhouette #${i} (${pos.x.toFixed(1)}, ${pos.z.toFixed(1)}) must remain outside playable outer bounds`);
     }
 

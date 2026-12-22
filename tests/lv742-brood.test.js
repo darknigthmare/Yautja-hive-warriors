@@ -1,3 +1,4 @@
+import { withLegacyAreaNames } from '../js/battlefield/LegacyAreaNames.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createOperationScene } from '../js/battlefield/OperationScene.js';
@@ -43,7 +44,13 @@ test('a configuration rebuilt for an older checkpoint has no brood and no burn t
   const config = scene({ legacyRouteGates: true, legacySourceLinks: true, legacyBrood: true });
   const sim = new BattleSimulation(config), objectives = new OperationObjectives(config, sim);
   try {
-    assert.equal(sim.digest, '854faa22');
+    // The v92 room names changed gate ids only: the older signature must still resume.
+    const older = { ...withLegacyAreaNames(sim.saveState()), configDigest: '854faa22' };
+    const resumed = BattleSimulation.fromState(config, older);
+    assert.equal(resumed.digest, sim.digest);
+    assert.deepEqual(resumed.saveState(), sim.saveState());
+    resumed.dispose();
+    assert.throws(() => BattleSimulation.fromState(config, { ...older, configDigest: '854faa23' }), /does not match/);
     assert.equal(objectives.spec.tasks.some(task => task.id === 'brood'), false);
   } finally { objectives.dispose(); sim.dispose(); }
 });

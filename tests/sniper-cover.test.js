@@ -17,7 +17,7 @@ function method(source, name) {
 // UI and lifecycle callbacks are observed at their boundaries; no WebGL or
 // character assets are loaded, and no substitute vector implementation is used.
 const PlayerActions = vm.runInNewContext(`(class { ${[
-  'fireSniperPlasmaLance', '_canDamageLegacyAlien', '_canHitLegacyAlien', '_hasLegacyLineOfSight',
+  'fireSniperPlasmaLance', '_canDamageLegacyAlien', '_canHitLegacyAlien', '_hasLegacyLineOfSight', '_cauterizeThermal', '_isXenomorphActor',
 ].map(name => method(playerSource, name)).join('\n')} })`, { THREE });
 const BossDamage = vm.runInNewContext(`(class { ${[
   'takeDamage', '_syncPhaseFromHealth',

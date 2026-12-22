@@ -44,60 +44,63 @@ function canvasContext() {
   return ctx;
 }
 
+// Cards sit in collapsible media drawers; the real menu queries them at any depth.
+const cardsIn = root => root.children.flatMap(child => child.dataset?.levelId ? [child] : cardsIn(child));
+
 test('programmatic terrain selection updates the same cards as a real level click', () => {
   const grid = node('div'), ui = Object.create(UIManager.prototype);
-  ui.levelSelectMenu = { querySelectorAll: () => grid.children };
+  ui.levelSelectMenu = { querySelectorAll: () => cardsIn(grid) };
   ui.selectedLevel = LEVELS_DATA[0];
   withDocument({ getElementById: () => grid, createElement: node }, () => {
     ui.initLevelSelect();
     const prime = LEVELS_DATA.find(level => level.id === 'xenomorph_prime');
     ui.selectedLevel = prime;
     assert.equal(ui.selectedLevel, prime);
-    for (const card of grid.children) {
+    for (const card of cardsIn(grid)) {
       const expected = card.dataset.levelId === prime.id;
       assert.equal(card.classList.contains('selected'), expected);
       assert.equal(card.attrs['aria-pressed'], String(expected));
     }
-    const previousCard = grid.children.find(card => card.dataset.levelId === LEVELS_DATA[0].id);
+    const previousCard = cardsIn(grid).find(card => card.dataset.levelId === LEVELS_DATA[0].id);
     previousCard.events.click();
     assert.equal(ui.selectedLevel, LEVELS_DATA[0]);
-    assert.deepEqual(grid.children.filter(card => card.classList.contains('selected')).map(card => card.dataset.levelId), [LEVELS_DATA[0].id]);
+    assert.deepEqual(cardsIn(grid).filter(card => card.classList.contains('selected')).map(card => card.dataset.levelId), [LEVELS_DATA[0].id]);
   });
 });
 
 test('cards rebuilt after checkpoint selection preserve the selected terrain rather than the first row', () => {
   const grid = node('div'), ui = Object.create(UIManager.prototype);
   ui.selectedLevel = LEVELS_DATA.find(level => level.id === 'xenomorph_prime');
-  ui.levelSelectMenu = { querySelectorAll: () => grid.children };
+  ui.levelSelectMenu = { querySelectorAll: () => cardsIn(grid) };
   withDocument({ getElementById: () => grid, createElement: node }, () => {
     ui.initLevelSelect();
-    assert.deepEqual(grid.children.filter(card => card.attrs['aria-pressed'] === 'true').map(card => card.dataset.levelId), ['xenomorph_prime']);
+    assert.deepEqual(cardsIn(grid).filter(card => card.attrs['aria-pressed'] === 'true').map(card => card.dataset.levelId), ['xenomorph_prime']);
   });
 });
 
 test('an authored operation prevents a contradictory terrain click and immediately releases cards for a free terrain mode', () => {
   const grid = node('div'), ui = Object.create(UIManager.prototype), prime = LEVELS_DATA.find(level => level.id === 'xenomorph_prime');
-  ui.levelSelectMenu = { querySelectorAll: () => grid.children, querySelector: () => grid };
+  ui.levelSelectMenu = { querySelectorAll: () => cardsIn(grid), querySelector: () => grid };
   ui.selectedLevel = LEVELS_DATA[0];
   withDocument({ getElementById: () => grid, createElement: node }, () => {
     ui.initLevelSelect(); ui.setOperationLevel(prime);
     assert.equal(ui.selectedLevel, prime);
-    assert.ok(grid.children.every(card => card.disabled));
+    assert.ok(cardsIn(grid).every(card => card.disabled));
     assert.match(ui.operationLevelNotice.textContent, /Terrain de cette opération.*Trois fronts.*Chasse/);
     assert.ok(ui.operationLevelNotice.textContent.includes(prime.name));
-    const other = grid.children.find(card => card.dataset.levelId === LEVELS_DATA[0].id);
+    const other = cardsIn(grid).find(card => card.dataset.levelId === LEVELS_DATA[0].id);
     other.events.click();
     assert.equal(ui.selectedLevel, prime, 'even an explicit handler call cannot override the authored terrain');
     ui.initLevelSelect();
-    assert.ok(grid.children.every(card => card.disabled), 'rebuilding the cards keeps an authored operation locked');
-    assert.deepEqual(grid.children.filter(card => card.attrs['aria-pressed'] === 'true').map(card => card.dataset.levelId), [prime.id]);
+    assert.ok(cardsIn(grid).every(card => card.disabled), 'rebuilding the cards keeps an authored operation locked');
+    assert.deepEqual(cardsIn(grid).filter(card => card.attrs['aria-pressed'] === 'true').map(card => card.dataset.levelId), [prime.id]);
     // Restoration is programmatic and remains independent of the card lock.
     ui.selectedLevel = LEVELS_DATA[1]; assert.equal(ui.selectedLevel, LEVELS_DATA[1]);
     ui.setOperationLevel(prime);
     ui.setOperationLevel(null);
-    assert.ok(grid.children.every(card => !card.disabled));
+    assert.ok(cardsIn(grid).every(card => !card.disabled));
     assert.equal(ui.operationLevelNotice.classList.contains('hidden'), true);
-    grid.children.find(card => card.dataset.levelId === LEVELS_DATA[0].id).events.click();
+    cardsIn(grid).find(card => card.dataset.levelId === LEVELS_DATA[0].id).events.click();
     assert.equal(ui.selectedLevel, LEVELS_DATA[0]);
   });
 });

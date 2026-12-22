@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createEggBatchParts } from './CreatureModels.js';
 import { sculptedTreeWoodGeometry, sculptedTreeCrownGeometry, sculptedFernGeometry, leafLitterGeometry, sculptedRockGeometry } from './EnvironmentSculpt.js';
 
 export function beveledBlockGeometry() {
@@ -147,7 +148,6 @@ function addTempleDetails(environment) {
 
 function addHiveDetails(environment) {
   const resin = environment.material('wet-resin-detail', { color: 0x666475, roughness: 0.24, metalness: 0.3, surface: 'chitin', repeat: [2, 3] });
-  const membrane = environment.material('resin-membrane', { color: 0x736b52, roughness: 0.7, metalness: 0, surface: 'skin' });
   const tubes = [];
   for (let strand = 0; strand < 32; strand++) {
     const side = strand % 4, angle = side * Math.PI / 2;
@@ -158,21 +158,19 @@ function addHiveDetails(environment) {
   }
   const veinMesh = environment.mesh(mergeOwned(environment, 'hive-tube-detail', tubes), resin);
   veinMesh.name = 'detail-resin-conduits';
-  const sacs = [], collars = [];
+  const eggs = [];
   for (let quadrant = 0; quadrant < 4; quadrant++) {
     const x = (quadrant % 2 ? 1 : -1) * 38, z = (quadrant < 2 ? -1 : 1) * 38;
     for (let i = 0; i < 5; i++) {
       const angle = i / 5 * Math.PI * 2;
-      const eggX = x + Math.cos(angle) * 3.2, eggZ = z + Math.sin(angle) * 3.2;
-      collars.push({ position: [eggX, 1.9, eggZ], scale: [0.82, 0.82, 0.82], rotation: [Math.PI / 2, 0, 0] });
-      for (let petal = 0; petal < 4; petal++) {
-        const pAngle = petal * Math.PI / 2;
-        sacs.push({ position: [eggX + Math.cos(pAngle) * 0.28, 2.35, eggZ + Math.sin(pAngle) * 0.28], scale: [0.16, 0.38, 0.16], rotation: [Math.sin(pAngle) * 0.25, 0, -Math.cos(pAngle) * 0.25] });
-      }
+      eggs.push({ position: [x + Math.cos(angle) * 3.2, 0, z + Math.sin(angle) * 3.2], scale: [1.2, 1.2, 1.2], rotation: [0, eggs.length * 2.4, 0] });
     }
   }
-  batch(environment, 'egg-petals', environment.geometry('resin-petal', () => new THREE.SphereGeometry(1, 8, 6)), membrane, sacs);
-  batch(environment, 'egg-ribbing', environment.geometry('resin-collar', () => new THREE.TorusGeometry(1, 0.11, 6, 20)), resin, collars);
+  for (const part of createEggBatchParts()) {
+    const key = `nest-egg-${part.name}`;
+    environment.materials.set(key, part.material);
+    batch(environment, key, environment.geometry(key, () => part.geometry), part.material, eggs);
+  }
   const veins = [];
   for (let i = 0; i < 20; i++) {
     const angle = i / 20 * Math.PI * 2;

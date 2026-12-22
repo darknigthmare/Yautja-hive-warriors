@@ -7,6 +7,8 @@
 /* Procedural 3D Level Environment Generator */
 
 import * as THREE from 'three';
+import { createSceneryEgg } from '../graphics/CreatureModels.js';
+import { createSurfaceMaterial } from '../graphics/SurfaceLibrary.js';
 import { createWaterMaterial, waterPlaneGeometry } from '../graphics/WaterSurface.js';
 import { prepareSarii, orderSarii, damageSarii, updateSarii } from './SariiCompanion.js';
 import { walkRampGeometry } from './ReferenceWalkSurfaces.js';
@@ -1638,7 +1640,6 @@ export class ReferenceEnvironmentMechanisms {
   buildHiveProps() {
     const resinMat = new THREE.MeshStandardMaterial({ color: 0x1f060c, roughness: 0.35, metalness: 0.75 });
     const cocoonMat = new THREE.MeshStandardMaterial({ color: 0x3d141e, roughness: 0.6, metalness: 0.2 });
-    const eggMat = new THREE.MeshStandardMaterial({ color: 0x5a1825, roughness: 0.5 });
 
     // 1. Biomechanical Ribbed Resin Pillars (Aliens 1986 Hive Nest)
     for (let p = 0; p < 12; p++) {
@@ -1687,11 +1688,9 @@ export class ReferenceEnvironmentMechanisms {
       const z = (this.random() - 0.5) * 100;
       if (Math.abs(x) < 8 && Math.abs(z) < 8) continue;
 
-      const eggGeo = new THREE.SphereGeometry(0.8, 8, 8);
-      eggGeo.scale(1, 1.4, 1);
-      const egg = new THREE.Mesh(eggGeo, eggMat);
-      egg.position.set(x, 1.1, z);
-      egg.castShadow = true;
+      const egg = createSceneryEgg();
+      egg.position.set(x, 0, z);
+      egg.rotation.y = i * 2.4;
       this.addReferenceObject(egg);
       this.envObjects.push(egg);
     }
@@ -2028,17 +2027,11 @@ export class ReferenceEnvironmentMechanisms {
         if (dist <= 7.5 && (!player.isCloaked || dist <= 3.2)) {
           nursery.eggs.forEach(egg => {
             if (!egg.isHatched && !egg.isDestroyed) {
+              if (!horde?.spawnAlien?.('facehugger', egg.pos)) return; // Stays sealed until a birth is allowed.
               egg.isHatched = true;
-              if (egg.petals) {
-                egg.petals.forEach(pt => { pt.rotation.z += 0.6; });
-              }
+              egg.petals.forEach(pt => { pt.rotation.x *= 5; pt.rotation.z *= 5; });
               if (audioEngine && audioEngine.playFacehuggerLatch) {
                 audioEngine.playFacehuggerLatch();
-              }
-              // Spawn aggressive facehugger from hatched egg
-              if (horde && horde.spawnAlien) {
-                const spawnPos = egg.mesh.position.clone().add(new THREE.Vector3(0, 0.6, 0));
-                horde.spawnAlien('facehugger', spawnPos);
               }
             }
           });
@@ -2173,15 +2166,16 @@ export class ReferenceEnvironmentMechanisms {
         }
 
         // Lay a live Ovomorph Egg behind the ovipositor chute
-        if (horde && horde.spawnAlien) {
+        // Only for a hunter close enough to see it: a distant Queen must not keep a cleared sector alive.
+        if (horde?.spawnAlien && player?.position && Math.hypot(player.position.x - ovi.pos.x, player.position.z - ovi.pos.z) < 45) {
           const eggSpawnPos = new THREE.Vector3(
             ovi.pos.x + (this.random() - 0.5) * 4.0,
             0,
             ovi.pos.z - 4.5 + (this.random() - 0.5) * 3.0
           );
           // Spawn egg cluster or facehugger
-          horde.spawnAlien('facehugger', eggSpawnPos);
-          if (this.game && this.game.ui) {
+          const born = horde.spawnAlien('facehugger', eggSpawnPos);
+          if (born && this.game && this.game.ui) {
             this.game.ui.showAnnouncement('🥚 LA REINE POND EN DIRECT : ÉRUPTION D\'OVOMORPHE VIVANT !');
           }
         }
@@ -3505,21 +3499,27 @@ export class ReferenceEnvironmentMechanisms {
     const group = new THREE.Group();
     group.position.copy(nurseryPos);
 
-    const resinMat = new THREE.MeshStandardMaterial({ color: 0x1f060c, roughness: 0.35, metalness: 0.8 });
-    const eggMat = new THREE.MeshStandardMaterial({
-      color: 0x4d3826,
-      roughness: 0.55,
-      metalness: 0.2
-    });
-    const yolkMat = new THREE.MeshBasicMaterial({ color: 0x84cc16 });
+    const resinMat = createSurfaceMaterial('chitin', { color: 0x3a2b2e, roughness: 0.42, metalness: 0.08 });
+    // A drooping, ribbed resin mound: one shared geometry, turned and stretched per piece.
+    const moundGeo = new THREE.CylinderGeometry(0.34, 0.95, 1.8, 28, 10);
+    const points = moundGeo.attributes.position;
+    for (let v = 0; v < points.count; v++) {
+      const x = points.getX(v), y = points.getY(v), z = points.getZ(v), turn = Math.atan2(z, x), lift = y / 1.8 + 0.5;
+      const ribs = 1 + 0.13 * Math.sin(turn * 7 + lift * 3) + 0.07 * Math.sin(turn * 3 - lift * 5) - 0.28 * Math.sin(lift * Math.PI);
+      points.setXYZ(v, x * ribs + 0.16 * lift * lift, y + 0.12 * Math.sin(turn * 2) * lift, z * ribs);
+    }
+    moundGeo.computeVertexNormals();
 
     // Enclosing circular resin rampart
     for (let r = 0; r < 12; r++) {
       const angle = (r / 12) * Math.PI * 2;
       const rx = Math.cos(angle) * 4.2;
       const rz = Math.sin(angle) * 4.2;
-      const barricade = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 1.8, 6), resinMat);
-      barricade.position.set(rx, 0.9, rz);
+      const barricade = new THREE.Mesh(moundGeo, resinMat), height = 0.75 + (r * 5 % 7) * 0.09;
+      barricade.position.set(rx, 0.9 * height, rz);
+      barricade.rotation.y = r * 2.1;
+      barricade.scale.set(1.15, height, 1.15);
+      barricade.castShadow = barricade.receiveShadow = true;
       group.add(barricade);
     }
 
@@ -3531,28 +3531,10 @@ export class ReferenceEnvironmentMechanisms {
       const ex = Math.cos(angle) * rad;
       const ez = Math.sin(angle) * rad;
 
-      const eggGroup = new THREE.Group();
+      const eggGroup = createSceneryEgg();
       eggGroup.position.set(ex, 0, ez);
-
-      const baseEgg = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 8), eggMat);
-      baseEgg.scale.set(0.9, 1.3, 0.9);
-      baseEgg.position.y = 0.75;
-      eggGroup.add(baseEgg);
-
-      // 4 Petal lips
-      const petals = [];
-      for (let p = 0; p < 4; p++) {
-        const pAngle = (p / 4) * Math.PI * 2;
-        const petal = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.35, 0.15), eggMat);
-        petal.position.set(Math.cos(pAngle) * 0.25, 1.5, Math.sin(pAngle) * 0.25);
-        eggGroup.add(petal);
-        petals.push(petal);
-      }
-
-      // Internal glowing yolk
-      const yolk = new THREE.Mesh(new THREE.SphereGeometry(0.25, 6, 6), yolkMat);
-      yolk.position.y = 1.2;
-      eggGroup.add(yolk);
+      eggGroup.rotation.y = e * 1.7;
+      const petals = eggGroup.children.filter(part => part.name.startsWith('petal-'));
 
       group.add(eggGroup);
 
@@ -3842,15 +3824,12 @@ export class ReferenceEnvironmentMechanisms {
   checkCocoonInteraction(playerPos, horde, audioEngine, ui, particles) {
     for (const c of this.chrysalisCocoons) {
       if (c.isHarvested || c.isTriggered) continue;
-      if (playerPos.distanceTo(c.pos) <= 3.2) {
-        if (c.isAmbush) {
+      if (Math.hypot(playerPos.x - c.pos.x, playerPos.z - c.pos.z) <= 3.2) { // The cocoon hangs 3.6 up.
+        if (c.isAmbush && horde?.spawnAlien?.('lurker', c.pos.clone().setY(0))) {
           c.isTriggered = true;
           c.mesh.visible = false;
           if (audioEngine && audioEngine.playXenoHiss) {
             audioEngine.playXenoHiss();
-          }
-          if (horde && horde.spawnAlien) {
-            horde.spawnAlien('lurker', c.pos.clone().setY(0));
           }
           if (ui && ui.showAnnouncement) {
             ui.showAnnouncement('⚠️ EMBUSCADE : UN LURKER JAILLIT D\'UN COCON DE MUE SUSPENDU !');
@@ -6815,7 +6794,7 @@ export class ReferenceEnvironmentMechanisms {
     // Next-gen water (22 Dec 2026): dielectric surface reflecting the live sky, wind waves, rain rings.
     const waterMat = createWaterMaterial('pool', { deep: 0x05222f, shallow: 0x1f5f70, opacity: [.82, .97] });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    waterMesh.position.y = 0.06;
+    waterMesh.position.y = 0.16; // Clear of the floor rings and wayfinding lines (up to 0.065), below the 0.45 curbs.
     group.add(waterMesh);
 
     // Containment Rim Curbs
@@ -6824,6 +6803,11 @@ export class ReferenceEnvironmentMechanisms {
       const curb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 14.4), rimMat);
       curb.position.set(rx, 0.22, 0);
       group.add(curb);
+    });
+    [-7.1, 7.1].forEach(rz => { // Low sills close the two entry sides; walkers step over them.
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.2, 0.3), rimMat);
+      sill.position.set(0, 0.1, rz);
+      group.add(sill);
     });
 
     // 50,000V Hydro-Electric Breaker Console at (0, 0, 18.5)
@@ -16896,22 +16880,12 @@ export class ReferenceEnvironmentMechanisms {
     group.name = 'ascension-trace-dharos';
     group.position.set(22, 0, 22);
     const slabMat = new THREE.MeshStandardMaterial({ color: 0x3b3d45, roughness: 0.85 });
-    const eggMat = new THREE.MeshStandardMaterial({ color: 0x4b4634, roughness: 0.58 });
-    const innerMat = new THREE.MeshStandardMaterial({ color: 0x6b3a3a, roughness: 0.4 });
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 0.24, 12), slabMat);
     plinth.position.y = 0.12;
-    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), eggMat);
-    shell.scale.set(1, 1.32, 1);
-    shell.position.y = 0.56;
+    const shell = createSceneryEgg();
+    shell.scale.setScalar(0.62); shell.position.y = 0.24;
+    shell.children.filter(part => part.name.startsWith('petal-')).forEach(petal => { petal.rotation.x *= 7; petal.rotation.z *= 7; });
     group.add(plinth, shell);
-    for (let p = 0; p < 4; p++) {
-      const angle = (p / 4) * Math.PI * 2 + Math.PI / 4;
-      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 5), innerMat);
-      petal.position.set(Math.cos(angle) * 0.28, 1.05, Math.sin(angle) * 0.28);
-      petal.rotation.z = -Math.cos(angle) * 0.85;
-      petal.rotation.x = Math.sin(angle) * 0.85;
-      group.add(petal);
-    }
     this.addReferenceObject(group);
   }
 

@@ -636,6 +636,38 @@ export class XenomorphHorde {
   }
 
 
+  _hatchFacehugger(position) {
+    const mesh = this.createAlienMesh(true);
+    mesh.position.copy(position).setY(0.5);
+    this.scene.add(mesh);
+    const actor = { combatManager: this, mesh, type: 'facehugger', pressureId: this.spawnSequence++, hp: 40, maxHp: 40,
+      speed: 17, damage: 15, radius: 0.6, isLatched: false };
+    this.aliens.push(actor);
+    return actor;
+  }
+
+  /** A birth from the scenery (nursery egg, laying Queen, moulting cocoon). Returns null, and the
+   * scenery stays unspent, when no more may be born: finite operations, or four facehuggers alive. */
+  spawnAlien(type, position) {
+    if (this.battleSimulation || this.remainingCount >= 200) return null;
+    const navigation = this.environment?.navigation;
+    if (navigation?.safeSpawnNear) position = navigation.safeSpawnNear(position, type === 'facehugger' ? 0.6 : 1.1); // Nests stand on colliders.
+    if (!position) return null;
+    if (type === 'facehugger') {
+      if (this.aliens.filter(alien => alien.type === 'facehugger' && alien.hp > 0).length >= 4) return null;
+      return this._hatchFacehugger(position);
+    }
+    const mesh = this.createAlienMesh(false);
+    mesh.position.copy(position);
+    this.scene.add(mesh);
+    const actor = { combatManager: this, mesh, type: 'warrior', pressureId: this.spawnSequence++, hp: 120, maxHp: 120,
+      speed: 11, damage: 25, radius: 1.1, isLatched: false, wallClimbPhase: 'grounded', leapCooldown: 0, spitCooldown: 0,
+      isLeaping: false, leapVelY: 0, isAirborne: false, airborneVelY: 0, airborneVelHoriz: new THREE.Vector3() };
+    this.aliens.push(actor);
+    return actor;
+  }
+
+
   createAlienMesh(isFacehugger, isBoiler = false, isNeomorph = false, isPraetomorph = false, isRedSwarm = false, isSpitter = false, isRunner = false, isCryoXeno = false, isCyberXeno = false, isRoyalFacehugger = false) {
     if (isCryoXeno || isCyberXeno || isRoyalFacehugger) return this.createLegacyAlienMesh(isFacehugger, isBoiler, isNeomorph, isPraetomorph, isRedSwarm, isSpitter, isRunner, isCryoXeno, isCyberXeno, isRoyalFacehugger);
     const kind = isFacehugger ? 'facehugger' : isBoiler ? 'boiler' : isNeomorph ? 'neomorph'
@@ -978,11 +1010,7 @@ export class XenomorphHorde {
       if (egg.hatched || !egg.isOpen) return;
       egg.hatchTimer -= delta;
       if (egg.hatchTimer > 0) return;
-      const facehugger = this.createAlienMesh(true);
-      facehugger.position.copy(egg.mesh.position).setY(0.5);
-      this.scene.add(facehugger);
-      this.aliens.push({ combatManager: this, mesh: facehugger, type: 'facehugger', pressureId: this.spawnSequence++, hp: 40, maxHp: 40,
-        speed: 17, damage: 15, radius: 0.6, isLatched: false });
+      this._hatchFacehugger(egg.mesh.position);
       this.audioEngine?.playFacehuggerEggHatchChirp?.();
       egg.hatched = true;
     });
@@ -1785,25 +1813,7 @@ export class XenomorphHorde {
 
   spawnBiomechanicalEgg(pos) {
     if (this.battleSimulation) return null;
-    const eggGroup = new THREE.Group();
-    const eggMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.6, metalness: 0.2 });
-    const petalMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.4 });
-
-    const eggBase = new THREE.Mesh(new THREE.SphereGeometry(0.75, 8, 8), eggMat);
-    eggBase.scale.set(1.0, 1.4, 1.0);
-    eggBase.position.y = 0.9;
-    eggGroup.add(eggBase);
-
-    // 4 opening petals
-    for (let p = 0; p < 4; p++) {
-      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.8, 4), petalMat);
-      const pAngle = (p / 4) * Math.PI * 2;
-      petal.position.set(Math.sin(pAngle) * 0.45, 1.7, Math.cos(pAngle) * 0.45);
-      petal.rotation.x = Math.sin(pAngle) * 0.4;
-      petal.rotation.z = -Math.cos(pAngle) * 0.4;
-      eggGroup.add(petal);
-    }
-
+    const eggGroup = createEggModel(this.sharedResources);
     eggGroup.position.copy(pos);
     eggGroup.position.y = 0;
     this.scene.add(eggGroup);

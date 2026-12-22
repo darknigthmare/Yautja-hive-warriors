@@ -13,7 +13,7 @@ function method(source, name) {
   return source.slice(start, end + 4);
 }
 const math = Object.create(Math); math.random = () => 0.99;
-const playerMethods = ['firePlasmaPistol', 'fireSeegsonBoltGun', '_canDamageLegacyAlien', '_canHitLegacyAlien'];
+const playerMethods = ['firePlasmaPistol', 'fireSeegsonBoltGun', '_canDamageLegacyAlien', '_canHitLegacyAlien', '_cauterizeThermal'];
 if (playerSource.includes('  _hasLegacyLineOfSight(')) playerMethods.push('_hasLegacyLineOfSight');
 // Execute the production weapon and boss damage methods with the real geometry
 // queries, without loading character assets or creating a WebGL renderer.

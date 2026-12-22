@@ -1914,9 +1914,9 @@ class GameApp {
     } else if (this.sentryGun?.reloadSentry(player.position, 250)?.success === true) {
       if (this.audio && this.audio.playSentrySpinUp) this.audio.playSentrySpinUp();
       this.ui.showAnnouncement('🔋 SENTINELLE UA 571-C : CHARGEUR RECHARGÉ (+250 RDS) !');
-    } else if (this.env && this.env.checkAirlockConsoleInteraction(player.position, this.ui, this.audio, this.particles)) {
+    } else if (this.env && this.env.checkAirlockConsoleInteraction(player.position, this.audio, this.ui)) {
       // Handled Emergency Atmospheric Decompression Airlock!
-    } else if (this.env && this.env.checkCocoonInteraction(player.position, player, this.horde, this.ui, this.audio, this.particles)) {
+    } else if (this.env && this.env.checkCocoonInteraction(player.position, this.horde, this.audio, this.ui, this.particles)) {
       // Handled Chrysalis Cocoon harvesting or Lurker ambush!
     } else if (this.env && this.env.checkMarineScavengeInteraction(player.position, player, this.sentryGun, this.ui, this.audio)) {
       // Handled USCM Marine salvage!
@@ -6710,7 +6710,7 @@ class GameApp {
 
     if (this.env && this.env.spawnOrbitalDropPodResupply) {
       const dropPos = this.player ? this.player.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 8, 0, (Math.random() - 0.5) * 8)) : new THREE.Vector3(0, 0, 0);
-      this.env.spawnOrbitalDropPodResupply(dropPos, this.audio, this.particles, this.ui);
+      this.env.spawnOrbitalDropPodResupply(dropPos, this.player, this.horde, this.audio, this.particles, this.ui);
     }
   }
 

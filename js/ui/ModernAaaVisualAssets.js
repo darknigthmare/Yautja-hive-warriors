@@ -4183,16 +4183,22 @@ export function getYautjaRankBadgeUrl(rankId) {
   return AAA_RASTER_ASSETS.ranks.youngling;
 }
 
+// The page policy forbids inline handlers. Image errors do not bubble, so one capturing
+// listener drops a missing raster and lets the vector artwork under it show.
+globalThis.document?.addEventListener?.('error', event => {
+  if (event.target?.classList?.contains?.('aaa-raster-artwork')) event.target.remove();
+}, true);
+
 export function renderAaaHunterVisual(charId) {
   const svg = getHunterIllustration(charId);
   const src = Object.hasOwn(AAA_RASTER_ASSETS.portraits, charId) ? AAA_RASTER_ASSETS.portraits[charId] : null;
   if (!src) return svg;
-  return `${svg}<img class="aaa-raster-artwork" src="${src}" alt="${charId}" loading="lazy" decoding="async" onerror="this.remove()">`;
+  return `${svg}<img class="aaa-raster-artwork" src="${src}" alt="${charId}" loading="lazy" decoding="async">`;
 }
 
 export function renderAaaBiomeVisual(biomeId) {
   const svg = getBiomeIllustration(biomeId);
   const src = Object.hasOwn(AAA_RASTER_ASSETS.biomes, biomeId) ? AAA_RASTER_ASSETS.biomes[biomeId] : null;
   if (!src) return svg;
-  return `${svg}<img class="aaa-raster-artwork" src="${src}" alt="${biomeId}" loading="lazy" decoding="async" onerror="this.remove()">`;
+  return `${svg}<img class="aaa-raster-artwork" src="${src}" alt="${biomeId}" loading="lazy" decoding="async">`;
 }

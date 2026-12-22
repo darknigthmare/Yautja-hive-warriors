@@ -1264,7 +1264,6 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
   buildHive() {
     const resin = this.material('resin', { color: 0x4b3c57, roughness: 0.4, metalness: 0.42 });
     const bone = this.material('hive-bone', { color: 0x6f597a, roughness: 0.66, metalness: 0.2 });
-    const egg = this.material('egg', { color: 0x716c4e, emissive: 0x42385c, emissiveIntensity: 0.25, roughness: 0.58 });
     const ribGeo = this.geometry('rib', () => new THREE.TorusGeometry(7.4, 0.45, 12, 48, Math.PI));
     for (let quadrant = 0; quadrant < 4; quadrant++) {
       const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
@@ -1278,8 +1277,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       for (let i = 0; i < 5; i++) {
         const angle = i / 5 * Math.PI * 2;
         const eggX = x + Math.cos(angle) * 3.2, eggZ = z + Math.sin(angle) * 3.2;
-        this.mesh(this.geometry('egg', () => new THREE.SphereGeometry(1, 18, 12)), egg, [eggX, 1.2, eggZ], [0.9, 1.35, 0.9]);
-        this.addCollider(eggX, eggZ, 0.9, 2.55);
+        this.addCollider(eggX, eggZ, 0.9, 2.55); // The sculpted eggs are batched by EnvironmentDetails.
       }
       for (let root = 0; root < 3; root++) {
         const strand = this.box(resin, [sx * (38 + root * 3), 0.25, sz * 51], [0.7, 0.5, 18]);

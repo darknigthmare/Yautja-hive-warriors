@@ -88,7 +88,8 @@ test('operation doors really block movement and rays, reopen, and avoid fake sec
 
 test('civilian navigation crosses two corridor turns and reroutes around a closed flank', () => {
   const e = new EnvironmentManager(new THREE.Scene());
-  e.buildLevelEnvironment({ ...LEVELS_DATA[0], strategicMode: true });
+  // Charon's first route turns at the approach room (182 + 182 units).
+  e.buildLevelEnvironment({ ...LEVELS_DATA.find(level => level.id === 'charon_rogue_base'), strategicMode: true });
   for (const gate of e.battlefieldLayout.gates) e.openGate(gate.id);
   const targetSector = e.battlefieldLayout.sectors[2], target = new THREE.Vector3(targetSector.center[0], 0, targetSector.center[1]);
   const p = new THREE.Vector3(0, 0, 0);
@@ -101,6 +102,6 @@ test('civilian navigation crosses two corridor turns and reroutes around a close
     distance += p.distanceTo(previous);
   }
   assert.ok(p.distanceTo(target) < 1, `follower stopped at ${p.toArray()}`);
-  assert.ok(distance > 320 && distance < 400, 'movement follows actual corridors around the room corner');
+  assert.ok(distance > 345 && distance < 425, 'movement follows actual corridors around the room corner');
   e.clearEnvironment();
 });

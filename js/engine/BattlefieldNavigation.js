@@ -382,6 +382,39 @@ export class BattlefieldNavigation {
     return ahead && this.environment.getSectorAt(ahead)?.id !== room.id ? ahead : null;
   }
 
+  /** A walker resolved against a ramp's side can rest inside its navigation margin, where every
+   * path is refused. Step straight away from that side, never toward the ramp. */
+  _leaveMargin(from, radius) {
+    for (const c of this.environment.colliders) {
+      if (!c.navigationTest || !active(c, from) || !c.navigationTest(from, radius)) continue;
+      const x = THREE.MathUtils.clamp(from.x, c.x - c.halfWidth, c.x + c.halfWidth), z = THREE.MathUtils.clamp(from.z, c.z - c.halfDepth, c.z + c.halfDepth);
+      const dx = from.x - x, dz = from.z - z, gap = Math.hypot(dx, dz);
+      if (gap < 1e-4) continue;
+      const point = new THREE.Vector3(x + dx / gap * (radius + .3), from.y, z + dz / gap * (radius + .3));
+      if (this.canStand(point, radius)) return point;
+    }
+    // The same trap exists on the lip of an acid trench: step back from its nearest long side.
+    if (from.y <= .65) for (const trench of this.environment.acidTrenches ?? []) {
+      if (!trenchAt(from, trench, radius + .12)) continue;
+      const near = from.z < (trench.minZ + trench.maxZ) / 2;
+      const point = new THREE.Vector3(from.x, from.y, near ? trench.minZ - radius - .3 : trench.maxZ + radius + .3);
+      if (this.canStand(point, radius)) return point;
+    }
+    return null;
+  }
+
+  /** Last standable point inside the room on the straight route from its center to the next node. */
+  _roomExit(room, center, next, radius) {
+    const { minX, maxX, minZ, maxZ } = room.bounds, dx = next.x - center.x, dz = next.z - center.z, inset = radius + 2;
+    const reach = Math.min(1, dx ? ((dx > 0 ? maxX - inset : minX + inset) - center.x) / dx : 1, dz ? ((dz > 0 ? maxZ - inset : minZ + inset) - center.z) / dz : 1);
+    const length = Math.hypot(dx, dz) * reach;
+    for (let along = length; along > 0; along -= 2) {
+      const point = new THREE.Vector3(center.x + dx * reach * along / length, center.y, center.z + dz * reach * along / length);
+      if (floorSegment(this.environment, point, point, radius) && clearSegment(this.environment, point, point, radius)) return point;
+    }
+    return null;
+  }
+
   waypoint(from, target, radius = .65) {
     if (!from || !target || ![from.x, from.z, target.x, target.z].every(Number.isFinite)) return null;
     this._refreshObstacleCache();
@@ -406,10 +439,28 @@ export class BattlefieldNavigation {
       if (room && path.length > 1 && path[0].x === room.center[0] && path[0].z === room.center[1] &&
           (floorSegment(environment, from, path[1], radius) && clearSegment(environment, from, path[1], radius) ||
            this._leavesRoom(from, path[1], radius, navigable, room))) path.shift();
+      // The center is only a routing node. When it sits under scenery (a raised
+      // helipad), or the walker is already past it (landed capsules stand there),
+      // aim for the point where the route leaves the room instead.
+      else if (room && path.length > 1 && path[0].x === room.center[0] && path[0].z === room.center[1] &&
+          ((from.x - path[0].x) * (path[1].x - path[0].x) + (from.z - path[0].z) * (path[1].z - path[0].z) > 0 ||
+           !(floorSegment(environment, path[0], path[0], radius) && clearSegment(environment, path[0], path[0], radius)))) {
+        const exit = this._roomExit(room, path[0], path[1], radius);
+        if (exit) path[0] = exit;
+      }
       // Outside a room the cached route starts at the walker's projection on the
       // corridor line, taken where it was planned. Never walk back to a point
       // already passed on the way to the next one.
       while (!room && path.length > 1 && distance(from, path[1]) < distance(path[0], path[1])) path.shift();
+      // Past a bend, the walker already stands on a later leg: resume from the
+      // farthest leg it is on, as long as the way just ahead on it is clear.
+      if (!room) for (let leg = path.length - 2; leg > 0; leg--) {
+        const p = path[leg], dx = path[leg + 1].x - p.x, dz = path[leg + 1].z - p.z;
+        const t = THREE.MathUtils.clamp(((from.x - p.x) * dx + (from.z - p.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+        if (t <= 0 || Math.hypot(from.x - p.x - dx * t, from.z - p.z - dz * t) >= 4.5) continue;
+        const ahead = Math.min(1, t + 8 / (Math.hypot(dx, dz) || 1));
+        if (navigable(new THREE.Vector3(p.x + dx * ahead, from.y, p.z + dz * ahead))) { path.splice(0, leg + 1); break; }
+      }
       goal = path.find(point => distance(point, from) > 1.5) ?? target;
       // A follower already inside the room need not return to its exact center
       // each frame. Advance past centers only while the real floor connects
@@ -446,6 +497,6 @@ export class BattlefieldNavigation {
     // A wall spanning the entire room or a void between decks has no safe
     // detour. Hold the actor in place rather than force it through geometry.
     const next = cached.points[0];
-    return next && navigable(next) ? next.clone() : from.clone();
+    return next && navigable(next) ? next.clone() : this._leaveMargin(from, radius) ?? from.clone();
   }
 }

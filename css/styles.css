@@ -5925,6 +5925,7 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
 
 .media-drawer-group {
   width: 100%;
+  flex-shrink: 0; /* inside a short scrolling list, overflow: hidden would let it collapse to a line */
   border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 8px;
   background: linear-gradient(160deg, rgba(11, 20, 28, 0.92), rgba(6, 12, 18, 0.96));
@@ -6014,3 +6015,26 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
   padding: 8px 12px;
 }
 
+
+/* Phones: a pinned header, setup bar and footer left the map and hunter lists about 140 px high.
+ * The whole screen scrolls instead, cards are compact rows and the main action stays pinned. */
+@media (max-width: 600px) {
+  #level-select-menu { display: block; overflow-y: auto; height: 100%; padding-bottom: 0; }
+  #level-select-menu.hidden { display: none; }
+  #level-select-menu > * + * { margin-top: 10px; }
+  #level-select-menu .operation-setup { max-height: none; overflow: visible; }
+  #level-select-menu .levels-grid { overflow: visible; padding: 0; }
+  #level-select-menu .media-drawer-grid.level-drawer-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
+  #level-select-menu .level-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; padding: 10px; align-items: start; }
+  #level-select-menu .level-card-illustration.miniature-illustration-frame { grid-row: 1 / span 4; width: 104px; height: 78px; min-height: 0; margin: 0; }
+  #level-select-menu .level-card > :not(.level-card-illustration):not(.slot-bracket-corner) { grid-column: 2; }
+  #level-select-menu .level-card p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0; }
+  #level-select-menu .level-card h3 { margin: 0; }
+  #level-select-menu .level-select-footer { position: sticky; bottom: 0; z-index: 3; background: #081014; padding: 8px 0; gap: 8px; }
+  #char-select-menu { display: block; overflow-y: auto; height: 100%; padding-bottom: 16px; }
+  #char-select-menu.hidden { display: none; }
+  #char-select-menu .char-select-container { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  #char-select-menu .char-info-card, #char-select-menu .char-carousel-selector { height: auto; overflow: visible; }
+  #char-select-menu .carousel-list { overflow: visible; }
+  #char-select-menu .char-info-card #btn-confirm-char { position: sticky; bottom: 12px; z-index: 3; }
+}

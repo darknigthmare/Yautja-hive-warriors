@@ -288,6 +288,8 @@ test('mobile: 390px menus have no horizontal overflow and remain navigable', { t
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await page.locator('#btn-confirm-char').click();
     await screen(page, 'level-select-menu');
+    // Maps sit in collapsible drawers: open the last one as a player would.
+    await page.locator('#level-select-menu .media-drawer-summary').last().click();
     await page.locator('.level-card').last().click();
     await page.locator('#btn-launch-mission').click();
     await screen(page, 'loadout-prep-screen');

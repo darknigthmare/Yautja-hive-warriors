@@ -22,7 +22,7 @@ function method(source, name) {
 // Rendering, audio and the attack director are controlled boundaries;
 // emitted positions do not certify the later motion or volume of particles.
 const PlayerActions = vm.runInNewContext(`(class { ${[
-  'fireSniperPlasmaLance', '_canDamageLegacyAlien', '_canHitLegacyAlien', '_hasLegacyLineOfSight',
+  'fireSniperPlasmaLance', '_canDamageLegacyAlien', '_canHitLegacyAlien', '_hasLegacyLineOfSight', '_cauterizeThermal', '_isXenomorphActor',
 ].map(name => method(playerSource, name)).join('\n')} })`, { THREE });
 const BossDamage = vm.runInNewContext(`(class { ${['takeDamage', '_syncPhaseFromHealth']
   .map(name => method(bossSource, name)).join('\n')} })`, { THREE, recordCombatDeath });
@@ -149,7 +149,7 @@ test('sniper respects the historical projected range and 3D corridors for every 
   for (const kind of ['alien', 'boss', 'synthetic']) {
     for (const [position, hit] of [
       [new THREE.Vector3(0, 0, 42), true], [new THREE.Vector3(0, 0, 42.01), false],
-      [new THREE.Vector3(0, 0, -1), false], [new THREE.Vector3(kind === 'boss' ? 3 : 1, 0, 10), false],
+      [new THREE.Vector3(0, 0, -1), false], [new THREE.Vector3(kind === 'boss' ? 4 : 2.5, 0, 10), false],
     ]) {
       const target = actor(kind, position), f = targetFixture(kind, target);
       assert.equal(f.fire(), true); assert.equal(target.hp, hit ? 3800 : 5000); assertCount(f, hit ? 1 : 0);

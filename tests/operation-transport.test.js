@@ -7,7 +7,7 @@ import { OperationTransport } from '../js/entities/OperationTransport.js';
 import { LEVELS_DATA } from '../js/data/levelsData.js';
 
 function fixture() {
-  const e = new EnvironmentManager(new THREE.Scene()); e.buildLevelEnvironment({ ...LEVELS_DATA[0], strategicMode: true });
+  const e = new EnvironmentManager(new THREE.Scene()); e.buildLevelEnvironment({ ...LEVELS_DATA.find(level => level.id === 'charon_rogue_base'), strategicMode: true });
   e.battlefieldLayout.gates.forEach(gate => e.openGate(gate.id));
   const simulation = { config: { playerFaction: 'clan' }, relationship: (a, b) => a === b ? 'allied' : 'hostile', areHostile: (a, b) => a !== b,
     fronts: new Map(e.battlefieldLayout.frontAnchorIds.map(id => { const s = e.battlefieldLayout.sectors.find(s => s.id === id); return [id, { id, label: id, position: s.center, radius: 58, owner: 'clan', contested: false }]; })),
@@ -33,7 +33,7 @@ test('controlled transport mounts the real skimmer and physically follows both c
     const expected = skimmer.position.clone(); e.resolveMovement(expected, 1.2); assert.ok(expected.distanceTo(skimmer.position) < .001);
   }
   const target = e.battlefieldLayout.sectors[2]; assert.ok(Math.hypot(player.position.x - target.center[0], player.position.z - target.center[1]) < .05);
-  assert.ok(travelled > 330 && travelled < 350); assert.ok(Math.abs(elapsed - trip.duration) < .1);
+  assert.ok(travelled > 354 && travelled < 374); assert.ok(Math.abs(elapsed - trip.duration) < .1);
   assert.equal(transport.lastResult.reason, 'arrived');
   skimmer.mountCooldown = 0; assert.equal(transport.interact(player), true); assert.equal(player.mesh.visible, true); assert.equal(skimmer.isMounted, false);
   clear();

@@ -106,7 +106,8 @@ test('REC-007 — reconstruction presets refuse every combination outside their 
     const allowed = (boss, mode) => bossMatrix.filter(row => row.bossId === boss && row.mode === mode && row.autorise).map(row => row.levelId);
     assert.deepEqual(allowed('rogue_king_prime', 'reconstruction'), ['charon_rogue_base']);
     assert.deepEqual(allowed('the_offspring', 'reconstruction'), ['romulus_station']);
-    assert.deepEqual(allowed('jungle_hunter_boss', 'reconstruction'), ['val_verde_jungle']);
+    // Since v71.9 the author also announces this boss on other hunts: it stays confined to levels that announce it.
+    assert.deepEqual(allowed('jungle_hunter_boss', 'reconstruction'), LEVELS_DATA.filter(level => level.bossType === 'jungle_hunter_boss').map(level => level.id));
     const val = LEVELS_DATA.find(level => level.id === 'val_verde_jungle');
     assert.throws(() => prepareBossEncounter({ level: val, bossType: 'rogue_king_prime', mode: 'level' }), /differs from the announced level boss/);
     return { rogue: allowed('rogue_king_prime', 'reconstruction'), offspring: allowed('the_offspring', 'reconstruction') };

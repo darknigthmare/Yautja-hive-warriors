@@ -1,5 +1,6 @@
 /* Stateful original operation objectives. Simulation time, physical proximity,
  * finite cargo/civilian identities and real battle ownership drive outcomes. */
+import { withCurrentAreaNames, withLegacyAreaNames } from './LegacyAreaNames.js';
 import { bindOperationObjectivesToFronts } from './OperationObjectiveSpecs.js';
 export { bindOperationObjectivesToFronts } from './OperationObjectiveSpecs.js';
 import { CivilianPopulation } from './CivilianPopulation.js';
@@ -349,6 +350,9 @@ export class OperationObjectives {
       entities: [...this.entities.values()].map(copy), reactions: [...this.reactions.values()].map(copy), channels: [...this.channels].map(copy), deadUnique: [...this.deadUnique], events: this.events.map(copy), result: this.getResult(), population: this.population.serialize() };
   }
   restore(saved) {
+    if (saved?.specDigest && saved.specDigest !== this.digest && saved.specDigest === signature(withLegacyAreaNames(this.spec))) {
+      saved = { ...withCurrentAreaNames(saved), specDigest: this.digest };
+    }
     if (this.disposed || saved?.version !== 1 || saved.specId !== this.spec.id || saved.specDigest !== this.digest || !Number.isFinite(saved.time) || saved.time < 0
         || !Array.isArray(saved.tasks) || saved.tasks.length !== this.tasks.size || new Set(saved.tasks.map(task => task.id)).size !== this.tasks.size
         || !Array.isArray(saved.entities) || saved.entities.length !== this.entities.size || new Set(saved.entities.map(entity => entity.id)).size !== this.entities.size) fail('save does not match the operation');

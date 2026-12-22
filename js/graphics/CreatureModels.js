@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const profiles = new Map();
 const PALE = new Set(['neomorph', 'offspring', 'facehugger', 'chestburster']);
-const SINGLE_DETAIL = new Set(['egg', 'facehugger', 'chestburster']);
+const SINGLE_DETAIL = new Set(['facehugger', 'chestburster']);
 const actorPosition = new THREE.Vector3();
 const cameraPositions = [new THREE.Vector3(), new THREE.Vector3()];
 let cameraCount = 0;
@@ -186,6 +186,25 @@ export function createEggModel(retained = null) {
     petal.rotation.z = -Math.cos(angle) * 0.14;
   });
   return group;
+}
+
+/** A fixed egg for the scenery: medium detail, no per-frame detail swap, so its shell can be batched. */
+export function createSceneryEgg() {
+  const group = createEggModel();
+  for (const mesh of group._creatureMeshes) mesh.geometry = mesh.userData.detailGeometries[1];
+  delete group._creatureRig; delete group._creatureMeshes;
+  return group;
+}
+
+/** The same egg as three owned geometry/material pairs, for instanced nests. */
+export function createEggBatchParts() {
+  createCreatureModel('egg');
+  const place = part => part.detailGeometries[1].clone().translate(...part.pivot);
+  const { parts } = profiles.get('egg'), petals = parts.filter(part => part.name.startsWith('petal-'));
+  const pieces = petals.map(place), mouth = mergeGeometries(pieces, false);
+  pieces.forEach(piece => piece.dispose());
+  return [...parts.filter(part => !petals.includes(part)).map(part => ({ name: part.name, geometry: place(part), material: part.material.clone() })),
+    { name: 'petals', geometry: mouth, material: petals[0].material.clone() }];
 }
 
 /** The cached full-detail geometry of one anatomical part, whether it is a mesh or a bone of the merged body. */

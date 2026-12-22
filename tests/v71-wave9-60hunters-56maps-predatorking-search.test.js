@@ -154,6 +154,7 @@ test('Wave 9 expands Relics (12), Challenges (26), Predator King SFX/VFX, and li
         return null;
       },
       createElement: () => ({
+        children: [], appendChild(el) { this.children.push(el); },
         dataset: {},
         style: {},
         className: '',
@@ -163,23 +164,25 @@ test('Wave 9 expands Relics (12), Challenges (26), Predator King SFX/VFX, and li
       })
     };
 
+    // Cards sit in collapsible media drawers.
+    const cards = root => root.children.flatMap(el => el.className.includes('media-drawer') ? cards(el) : [el]).filter(el => !el.className.includes('summary'));
     const ui = Object.create(UIManager.prototype);
     ui.selectedChar = PLAYABLE_HUNTERS_DATA[0];
     ui.selectedLevel = LEVELS_DATA[0];
 
     ui.initCharacterSelect('all', 'Nightstorm');
-    assert.equal(charList.children.length, 1, 'Live hunter search narrows 60 hunters to Nightstorm');
+    assert.equal(cards(charList).length, 1, 'Live hunter search narrows 60 hunters to Nightstorm');
 
     charList.children.length = 0;
     ui.initCharacterSelect('all', '');
-    assert.equal(charList.children.length, PLAYABLE_HUNTERS_DATA.length, 'Clearing hunter search restores all playable hunters');
+    assert.equal(cards(charList).length, PLAYABLE_HUNTERS_DATA.length, 'Clearing hunter search restores all playable hunters');
 
     ui.initLevelSelect('all', 'Citadelle d’Invasion');
-    assert.equal(levelGrid.children.length, 1, 'Live level search narrows 56 maps to Invasion Citadel');
+    assert.equal(cards(levelGrid).length, 1, 'Live level search narrows 56 maps to Invasion Citadel');
 
     levelGrid.children.length = 0;
     ui.initLevelSelect('all', '');
-    assert.equal(levelGrid.children.length, LEVELS_DATA.length, 'Clearing level search restores all canonical maps');
+    assert.equal(cards(levelGrid).length, LEVELS_DATA.length, 'Clearing level search restores all canonical maps');
   } finally {
     globalThis.document = prevDoc;
   }

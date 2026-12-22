@@ -2,6 +2,7 @@
  * systems; distant combat never damages the player or a materialized actor.
  * This is a game simulation, not a claim about canonical army organization. */
 
+import { withCurrentAreaNames, withLegacyAreaNames } from './LegacyAreaNames.js';
 import { BattleIntel } from './BattleIntel.js';
 import { applyMusouOfficerBreak } from './MusouBattleFlow.js';
 import { APC_SECTION_RULES, M577_ROUTE_RULES, m577RouteWaypoints, m577PositionOnRoute, planM577Embark, validateM577Manifest } from './APCSectionManifest.js';
@@ -1531,6 +1532,9 @@ export class BattleSimulation {
     const simulation = new BattleSimulation(configuration, callbacks);
     try { if (JSON.stringify(saved).length > 8 * 1024 * 1024) fail('saved operation exceeds its bounded data budget'); }
     catch (error) { if (String(error.message).startsWith('BattleSimulation:')) throw error; fail('saved operation is not serializable'); }
+    if (saved?.configDigest && saved.configDigest !== simulation.digest && saved.configDigest === fingerprint(withLegacyAreaNames(simulation.config))) {
+      saved = { ...withCurrentAreaNames(saved), configDigest: simulation.digest };
+    }
     if (!saved || saved.version !== 1 || saved.id !== simulation.config.id || saved.configDigest !== simulation.digest || !number(saved.time, 0, 1e8) || !Number.isInteger(saved.tick) || saved.tick < 0 || !number(saved.accumulator, 0, simulation.step)) fail('save does not match this operation or has an invalid clock');
     for (const [name, source, expected] of [['units', saved.units, simulation.units], ['groups', saved.groups, simulation.groups], ['fronts', saved.fronts, simulation.fronts], ['routes', saved.routes, simulation.routes]]) {
       if (!Array.isArray(source) || source.length !== expected.size || new Set(source.map(item => item.id)).size !== expected.size || source.some(item => !expected.has(item.id))) fail(`save ${name} identities do not match`);

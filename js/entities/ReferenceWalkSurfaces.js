@@ -83,7 +83,13 @@ export function referenceAccessWaypoint(environment, from, target) {
   const targetHeight = destination.length ? Math.max(...destination.map(surface => surface.heightAt(target.x, target.z))) : target.y;
   if (source.length && (!destination.length || targetHeight < from.y - .8)) {
     const access = source.flatMap(surface => surface.accesses).sort((a, b) => a.bottom.distanceToSquared(target) - b.bottom.distanceToSquared(target))[0];
-    if (source.every(surface => surface.kind === 'ramp') && from.y <= access.bottom.y + .15 && Math.hypot(from.x - access.bottom.x, from.z - access.bottom.z) <= 1) return null;
+    // Near the foot, walk straight off the end of the ramp. Recentring on the foot, or turning
+    // aside while still on the slope, pulled walkers back onto the ramp every frame.
+    if (source.every(surface => surface.kind === 'ramp') && from.y <= access.bottom.y + .4) {
+      const outward = access.bottom.clone().sub(access.top).setY(0).normalize();
+      const left = access.bottom.clone().sub(from).dot(outward);
+      return left < .05 ? null : from.clone().addScaledVector(outward, left + 1.2).setY(access.bottom.y);
+    }
     if (source.some(surface => surface.kind === 'ramp')) return access.bottom;
     return Math.hypot(from.x - access.top.x, from.z - access.top.z) > 1 && from.y >= access.top.y - .65 ? access.top : access.bottom;
   }

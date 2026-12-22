@@ -105,7 +105,8 @@ export async function reachBattlefieldSector(page, stopAtSectorIndex = 5) {
 }
 
 export async function reachFinalBattlefieldBoss(page) {
-  return reachBattlefieldSector(page, 5);
+  // Maps hold 4 to 9 sectors since v92; the boss always holds the last one.
+  return reachBattlefieldSector(page, await page.evaluate(() => game.env.battlefieldLayout.sectors.length - 1));
 }
 
 export async function defeatFinalBattlefieldEncounter(page) {

@@ -313,10 +313,11 @@ test('campaign advances through five real maps and finishes after the final boss
       assert.equal(await page.evaluate(() => game.ui.selectedLevel.id), levels[chapter]);
       await page.locator('#btn-confirm-loadout').click();
       await page.waitForFunction(() => game.isPlaying);
+      const sectors = await page.evaluate(() => game.env.battlefieldLayout.sectors.length);
       const route = await defeatFinalBattlefieldEncounter(page);
-      assert.equal(route.visited.length, 6);
-      assert.equal(route.completed.length, 5);
-      assert.equal(route.openGates.length, 5);
+      assert.equal(route.visited.length, sectors);
+      assert.equal(route.completed.length, sectors - 1);
+      assert.equal(route.openGates.length, sectors - 1);
       assert.equal(await page.evaluate(() => game.player), null);
       if (chapter < levels.length - 1) {
         assert.match(await page.locator('#btn-replay').innerText(), /CHAPITRE SUIVANT/);
