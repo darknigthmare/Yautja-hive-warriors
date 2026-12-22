@@ -19,7 +19,7 @@ function method(source, name) {
   assert.notEqual(end, -1, `end of ${name}`); return source.slice(start, end + 4);
 }
 const math = Object.create(Math); math.random = () => 0.99;
-const PlayerActions = vm.runInNewContext(`(class { ${['firePlasmaPistol', '_canDamageLegacyAlien', '_canHitLegacyAlien', '_hasLegacyLineOfSight']
+const PlayerActions = vm.runInNewContext(`(class { ${['firePlasmaPistol', '_canDamageLegacyAlien', '_canHitLegacyAlien', '_hasLegacyLineOfSight', '_cauterizeThermal']
   .map(name => method(playerSource, name)).join('\n')} })`, { THREE, Math: math });
 // These are the real grid owner, visibility and boss damage methods. Fixtures
 // supply actors/colliders; they do not reproduce the admission or damage logic.

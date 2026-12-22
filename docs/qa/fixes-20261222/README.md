@@ -35,3 +35,6 @@ Largeur du couloir de lance, volets des menus, nombre de secteurs, routes, boss 
 
 ## Résultats
 
+- Suite Node complète (2 332 tests) : 2 330 réussis, 1 ignoré, 1 échec. L'échec venait du faux jeu de `plasma-pistol-electric-grid.test.js`, où manquait `_cauterizeThermal` ; ce fichier, corrigé puis relancé seul, passe entièrement.
+- Suites navigateur (`browser`, `render-browser`, `gameplay`) : 16 sur 16.
+- Trajets de foule sur toutes les cartes : 527 cas, aucun blocage. Ce balayage a porté sur le code de navigation final, avant les changements d'œufs et de bassin.
