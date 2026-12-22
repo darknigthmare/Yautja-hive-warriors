@@ -3,6 +3,7 @@
  * dense multi-depth living treelines, coastal ocean vistas, and boulder groves
  * while preserving watertight physical union colliders and single disposal. */
 import * as THREE from 'three';
+import { createWaterMaterial, waterPlaneGeometry } from './WaterSurface.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { battlefieldUnionBoundary } from '../data/BattlefieldTopology.js';
 import { beveledBlockGeometry, projectGroundUV } from './EnvironmentDetails.js';
@@ -179,14 +180,8 @@ function buildCoastalBeachShoreline(env, coastalEdge, outX, outZ, levelConfig) {
   const oceanDepth = 170;
   const surfDepth = 16;
 
-  const waterMat = env.material('coastal-ocean-water', {
-    color: isArctic ? 0x264b63 : 0x1a6875,
-    emissive: isArctic ? 0x0a1e2c : 0x092b33,
-    emissiveIntensity: 0.22,
-    roughness: 0.18,
-    metalness: 0.25,
-    surface: 'stone'
-  });
+  // Next-gen ocean (22 Dec 2026): dielectric water with swell, wind waves and sky reflections.
+  const waterMat = createWaterMaterial('ocean', isArctic ? { deep: 0x0d2a3a, shallow: 0x3c6f86 } : {});
   const surfMat = env.material('coastal-surf-foam', {
     color: isArctic ? 0xbdd7e6 : 0xb8dfd8,
     emissive: isArctic ? 0x2c485a : 0x2b6e6c,
@@ -198,11 +193,7 @@ function buildCoastalBeachShoreline(env, coastalEdge, outX, outZ, levelConfig) {
 
   const waterW = alongX ? length : oceanDepth;
   const waterD = alongX ? oceanDepth : length;
-  const waterGeo = env.geometry('coastal-ocean-plane', () => {
-    const g = new THREE.PlaneGeometry(waterW, waterD, 4, 4);
-    g.rotateX(-Math.PI / 2);
-    return g;
-  });
+  const waterGeo = env.geometry(`coastal-ocean-plane-${Math.round(waterW)}x${Math.round(waterD)}`, () => waterPlaneGeometry(waterW, waterD, 'ocean'));
   const wx = (alongX ? middle : coastalEdge.at) + outX * (oceanDepth * 0.5 + 3.5);
   const wz = (alongX ? coastalEdge.at : middle) + outZ * (oceanDepth * 0.5 + 3.5);
   const ocean = env.mesh(waterGeo, waterMat, [wx, -0.02, wz]);

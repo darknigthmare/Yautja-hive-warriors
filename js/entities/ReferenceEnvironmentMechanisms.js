@@ -7,6 +7,7 @@
 /* Procedural 3D Level Environment Generator */
 
 import * as THREE from 'three';
+import { createWaterMaterial, waterPlaneGeometry } from '../graphics/WaterSurface.js';
 import { prepareSarii, orderSarii, damageSarii, updateSarii } from './SariiCompanion.js';
 import { walkRampGeometry } from './ReferenceWalkSurfaces.js';
 import { buildMeasuredCanopyBough } from './ReferenceCanopyWalkways.js';
@@ -6811,14 +6812,8 @@ export class ReferenceEnvironmentMechanisms {
 
     const waterGeo = new THREE.PlaneGeometry(18.0, 14.0);
     waterGeo.rotateX(-Math.PI / 2);
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x0284c7,
-      emissive: 0x0369a1,
-      roughness: 0.1,
-      metalness: 0.85,
-      transparent: true,
-      opacity: 0.72
-    });
+    // Next-gen water (22 Dec 2026): dielectric surface reflecting the live sky, wind waves, rain rings.
+    const waterMat = createWaterMaterial('pool', { deep: 0x05222f, shallow: 0x1f5f70, opacity: [.82, .97] });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
     waterMesh.position.y = 0.06;
     group.add(waterMesh);
@@ -6925,7 +6920,7 @@ export class ReferenceEnvironmentMechanisms {
       b.shockTimer -= delta;
       if (b.shockTimer <= 0) {
         b.isElectrified = false;
-        b.waterMesh.material.emissive.setHex(0x0369a1);
+        b.waterMesh.material.emissive.setHex(0x000000); // at rest the water only reflects; the cyan glow reads the live shock
       }
     }
   }
@@ -8330,13 +8325,7 @@ export class ReferenceEnvironmentMechanisms {
 
     puddleConfigs.forEach((cfg, idx) => {
       const geo = new THREE.CylinderGeometry(cfg.radius, cfg.radius, 0.06, 24);
-      const mat = new THREE.MeshStandardMaterial({
-        color: 0x0369a1, // Murky reflective water
-        roughness: 0.1,
-        metalness: 0.85,
-        transparent: true,
-        opacity: 0.72
-      });
+      const mat = (this._puddleWaterMat ??= createWaterMaterial('puddle')); // murky, sky-reflecting rainwater
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.copy(cfg.pos);
       this.addReferenceObject(mesh);
@@ -9310,7 +9299,7 @@ export class ReferenceEnvironmentMechanisms {
     const mossMat = new THREE.MeshStandardMaterial({ color: 0x223d14, roughness: 0.95 });
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0x38342f, roughness: 0.9 });
     const fleshMat = new THREE.MeshStandardMaterial({ color: 0x882218, roughness: 0.6 });
-    const waterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1, metalness: 0.8, transparent: true, opacity: 0.75 });
+    const waterMat = createWaterMaterial('pool'), fallMat = createWaterMaterial('fall'), riverMat = createWaterMaterial('river', { flow: [-.22, .1] });
     const fireMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
     const barrelRedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.85, roughness: 0.3 });
     const goldBrassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.2 });
@@ -9562,7 +9551,7 @@ export class ReferenceEnvironmentMechanisms {
     waterfallGroup.add(cliff);
 
     // Waterfall cascading water sheet
-    const waterSheet = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 6.0), waterMat);
+    const waterSheet = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 6.0), fallMat);
     waterSheet.position.set(-4.3, 3.0, 0);
     waterSheet.rotation.y = -Math.PI / 2;
     waterfallGroup.add(waterSheet);
@@ -9781,7 +9770,7 @@ export class ReferenceEnvironmentMechanisms {
 
     // 19. Mountain River Rapids Dynamic Water Current Mesh
     const riverGeo = new THREE.PlaneGeometry(8.0, 65.0);
-    const riverMesh = new THREE.Mesh(riverGeo, waterMat);
+    const riverMesh = new THREE.Mesh(riverGeo, riverMat);
     riverMesh.rotation.x = -Math.PI / 2;
     riverMesh.rotation.z = Math.atan2(20, -45);
     riverMesh.position.set(8.0, 0.06, -20.0);
@@ -11241,7 +11230,7 @@ export class ReferenceEnvironmentMechanisms {
         // Expansive flood mesh
         const waterGeo = new THREE.CircleGeometry(14.0, 24);
         waterGeo.rotateX(-Math.PI / 2);
-        const waterMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
+        const waterMat = createWaterMaterial('puddle', { shallow: 0x5a7a80 });
         const waterMesh = new THREE.Mesh(waterGeo, waterMat);
         waterMesh.position.set(t.towerPos.x, 0.12, t.towerPos.z);
         this.addReferenceObject(waterMesh);
@@ -12685,13 +12674,7 @@ export class ReferenceEnvironmentMechanisms {
 
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0x3d3024, roughness: 0.95 });
     const mossMat = new THREE.MeshStandardMaterial({ color: 0x1f3d1e, roughness: 0.9 });
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x06b6d4,
-      metalness: 0.1,
-      roughness: 0.08,
-      transparent: true,
-      opacity: 0.78
-    });
+    const waterMat = createWaterMaterial('pool'), fallMat = createWaterMaterial('fall');
 
     // Tiered sandstone cliff massif rising to +9.0m
     const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.2, 3.0, 8), stoneMat);
@@ -12713,7 +12696,7 @@ export class ReferenceEnvironmentMechanisms {
     group.add(ledge);
 
     // Cascading waterfall stream plane
-    const waterfall = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 8.8), waterMat);
+    const waterfall = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 8.8), fallMat);
     waterfall.position.set(0, 4.6, 4.4);
     group.add(waterfall);
 

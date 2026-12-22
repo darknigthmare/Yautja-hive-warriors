@@ -13,6 +13,7 @@ import { setTextureAnisotropy } from '../graphics/SurfaceLibrary.js';
 import { updateCreatureDetail } from '../graphics/CreatureModels.js';
 import { FrameTelemetry } from './FrameTelemetry.js';
 import { createPhysicalSkyMaterial } from '../graphics/PhysicalSky.js';
+import { updateWaterSurfaces } from '../graphics/WaterSurface.js';
 
 export const PALETTES = {
   rain_forest: { horizon: 0x68776f, zenith: 0x253c43, key: 0xf1e8d6, ground: 0x313e2e, accent: 0xa8bec5, clouds: 0.74, stars: 0, exposure: 1.16 },
@@ -521,6 +522,7 @@ export class EngineRenderer {
     if (!document.body?.classList.contains('reduced-motion')) this._skyTime += step;
     this.skyMaterial.uniforms.time.value = this._skyTime;
     this._updateAtmosphere(step);
+    updateWaterSurfaces(this._skyTime, this.atmosphere?.profile.kind === 'planet' ? this.atmosphere : null, this.qualityProfile?.effectiveQuality);
     this.camera.getWorldDirection(this._direction);
     const distance = this._direction.y < -0.05 ? Math.min(50, -this.camera.position.y / this._direction.y) : 12;
     this._focus.copy(this.camera.position).addScaledVector(this._direction, distance);
