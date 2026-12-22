@@ -12,6 +12,7 @@ import { applyBattleFormationHit, targetView } from '../engine/BattleActorSuppor
 import { recordCombatDeath } from '../engine/CombatEvents.js';
 import { canDetectConcealedTarget } from '../engine/HunterStealth.js';
 import { CrowdFlowField } from './CrowdFlowField.js';
+import { breakDestination, squadBreak } from './SquadBreak.js';
 import { releaseHostileAttack, requestHostileAttack, syncHostileWarning } from '../engine/HostilePressure.js';
 
 export const SKIRMISH_POLICY = Object.freeze({
@@ -75,11 +76,11 @@ class LightFighter {
 }
 
 export class SkirmishCrowd {
-  constructor(scene, environment, simulation, { combatDirector = null, combatEvents = null, detailedActors = () => [], audio = null } = {}) {
+  constructor(scene, environment, simulation, { combatDirector = null, combatEvents = null, detailedActors = () => [], audio = null, arrivals = null } = {}) {
     if (!scene?.add || !simulation?.units?.values) throw new TypeError('A skirmish crowd requires a live scene and battle');
     this.scene = scene; this.environment = environment; this.battleSimulation = simulation;
     this.combatDirector = combatDirector; this.combatEvents = combatEvents; this.detailedActors = detailedActors;
-    this.audio = audio;
+    this.audio = audio; this.arrivals = arrivals;
     this.root = new THREE.Group(); this.root.name = 'light-fighters'; scene.add(this.root);
     this.fighters = new Map(); this.fallen = []; this.tracers = []; this.cells = new Map(); this.squads = [];
     this.flows = new Map(); this.chasers = new Map(); this.refused = new Map(); this.elapsed = SKIRMISH_POLICY.membershipSeconds; this.time = 0; this.shotAt = 0;
@@ -290,6 +291,8 @@ export class SkirmishCrowd {
       fighter.push = Math.hypot(fighter.push[0], fighter.push[1]) < 1 ? null : [fighter.push[0] * .55, fighter.push[1] * .55];
     }
     fighter.moving = 0;
+    // Still climbing out of its hatch, burrow or aircraft.
+    if (this.arrivals?.pose(fighter.battleUnitId)) { releaseHostileAttack(this, fighter); fighter.target = null; return; }
     const disabled = fighter.isStunned || fighter.isNetEntangled || fighter.stagger > 0 || fighter.lift > 0 || (group?.rootUntil ?? 0) > simulation.time;
     if (fighter.decoyTimer > 0) fighter.decoyTimer -= dt;
     if (disabled) releaseHostileAttack(this, fighter);
@@ -300,15 +303,21 @@ export class SkirmishCrowd {
       fighter.yaw = Math.atan2(dx, dz);
       if (Math.hypot(dx, dz) > 1.5 + fighter.seed * 3 && this._step(fighter, dx, dz, dt)) fighter.moving = 1;
     } else {
-      const breaking = ['retreat', 'regroup'].includes(group.order?.type) || group.reconstitution?.required;
+      const breaking = ['retreat', 'regroup'].includes(group.order?.type) || group.reconstitution?.required, broken = squadBreak(simulation, group);
       fighter.retarget -= dt;
       if (fighter.retarget <= 0 || fighter.target && !(fighter.target.hp > 0)) {
         fighter.retarget = SKIRMISH_POLICY.targetSeconds * (.8 + fighter.seed * .4);
-        if (breaking) { releaseHostileAttack(this, fighter); fighter.target = fighter.front = null; } else this._chooseTarget(fighter, players, detailed, group);
+        if (breaking || broken) { releaseHostileAttack(this, fighter); fighter.target = fighter.front = null; } else this._chooseTarget(fighter, players, detailed, group);
       }
       const homeX = fighter.home[0] - position.x, homeZ = fighter.home[1] - position.z, target = fighter.target, { traits } = fighter;
       let dx = 0, dz = 0;
-      if (target) {
+      if (broken) {
+        // Officer down: nobody in this squad strikes until it has pulled itself together.
+        if (target) { releaseHostileAttack(this, fighter); fighter.target = fighter.front = null; }
+        const away = breakDestination(broken, position, players, fighter.seed);
+        if (away) { dx = away[0] - position.x; dz = away[1] - position.z; }
+        else if (broken === 'confusion') { const turn = fighter.seed * 6.28 + this.time * (fighter.seed < .5 ? 1.6 : -1.6); dx = Math.sin(turn) * .5; dz = Math.cos(turn) * .5; }
+      } else if (target) {
         const at = target.mesh?.position ?? target.position, tx = at.x - position.x, tz = at.z - position.z, distance = Math.hypot(tx, tz) || .001;
         const isPlayer = players.includes(target), reach = traits.range + (isPlayer ? .4 : target.radius ?? .8);
         // The director grants a few engagement places; everyone else holds a loose, shifting ring.
@@ -344,7 +353,7 @@ export class SkirmishCrowd {
         if (gap < room) { const force = (room - gap) / room * 5 / (gap || .1); sx += (ox || fighter.seed - .5) * force; sz += (oz || .5 - fighter.seed) * force; }
       }
       const wish = Math.hypot(dx, dz), crush = Math.hypot(sx, sz), will = wish > .3 ? Math.min(1, wish) / wish / (1 + crush * 12) : 0;
-      if (will && !target) fighter.yaw = Math.atan2(dx, dz);
+      if (will && !fighter.target) fighter.yaw = Math.atan2(dx, dz);
       if (will || crush > .08) {
         const mx = dx * will + sx * 4, mz = dz * will + sz * 4, pace = Math.min(1, Math.hypot(mx, mz)) * fighter.speed * dt / (Math.hypot(mx, mz) || 1);
         if (this._step(fighter, mx * pace, mz * pace, dt)) fighter.moving = Math.min(1, Math.hypot(mx, mz));
@@ -425,7 +434,7 @@ export class SkirmishCrowd {
     if (attack.targetOnly && !attack.targetOnly.isLightFighter) return hits;
     const from = eye(attack.origin), thermal = /plasma|flame|fire|incendiary/.test(attack.type ?? '');
     for (const fighter of [...this.fighters.values()]) {
-      if (attack.targetOnly && fighter !== attack.targetOnly || fighter.unit.state !== 'distant' || !(fighter.hp > 0)) continue;
+      if (attack.targetOnly && fighter !== attack.targetOnly || fighter.unit.state !== 'distant' || !(fighter.hp > 0) || this.arrivals?.pose(fighter.battleUnitId)?.lift > 2) continue;
       const position = fighter.mesh.position, dx = position.x - attack.origin.x, dz = position.z - attack.origin.z, distance = Math.hypot(dx, dz);
       if (position.distanceTo(attack.origin) > attack.radius + fighter.radius + (fighter.lift > 0 ? .5 : 0) || !simulation.areHostile(faction, fighter.factionId)) continue;
       if (this.environment?.hasLineOfSight?.(from, eye(position)) === false) continue;
@@ -456,6 +465,6 @@ export class SkirmishCrowd {
     for (const fighter of [...this.fighters.values()]) this._drop(fighter);
     this.disposed = true; this.root.removeFromParent();
     this.fallen.length = this.tracers.length = 0; this.cells.clear(); this.chasers.clear(); this.flows.clear(); this.squads = [];
-    this.detailedActors = () => []; this.battleSimulation = this.environment = this.combatDirector = this.combatEvents = this.audio = null;
+    this.detailedActors = () => []; this.battleSimulation = this.environment = this.combatDirector = this.combatEvents = this.audio = this.arrivals = null;
   }
 }

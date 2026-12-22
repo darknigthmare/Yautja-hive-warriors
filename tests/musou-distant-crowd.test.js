@@ -141,7 +141,8 @@ test('real LV-742 sim keeps its original 952 strategic identities and digest und
     const [x,z]=front.position;
     visual.update(.4,[{position:new THREE.Vector3(x,0,z)}]);
     const stats=visual.getStats();
-    assert.ok(stats.drawCallsAtMost<=27,'nine silhouettes by three levels of detail');
+    assert.ok(stats.drawCallsAtMost<=48,`roles add near and middle levels only, got ${stats.drawCallsAtMost}`);
+    assert.ok(stats.drawCalls<=30,`only what is on screen is drawn, got ${stats.drawCalls}`);
     assert.ok(stats.visible<=CROWD_VISUAL_POLICY.maxVisible.high);
     assert.equal(simulation.units.size,before);
     assert.equal(simulation.digest,digest);

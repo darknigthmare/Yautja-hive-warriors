@@ -84,3 +84,11 @@ Une simulation de **20 minutes accélérées** de 952 PNJ vérifie la conservati
 - Mesure CPU : `node scripts/benchmark-musou-crowd.mjs AFF-14 25`.
 - `StrikeHorde.js` donne aux gadgets, pièges et soutiens du chasseur la liste « ruche détaillée + combattants légers hostiles ». Une mort est toujours réglée par le propriétaire du corps ; les coups de zone passaient déjà par le pont de bataille.
 - `CrowdFlowField.js` calcule une carte de déplacement par chasseur (rayon 51 m, cellules de 1,5 m), lue par tous ses poursuivants quand la ligne droite est barrée.
+
+## Officiers, rôles et entrées de renforts (22 décembre 2026)
+
+- **Rupture d'escouade** (`SquadBreak.js`) : lue dans le registre des morts existant, sans nouveau champ de sauvegarde ; une reprise retrouve la même réaction. Humains : fuite de 5 s, 10 s si le moral est bas. Clans : repli de 4 s. Ruche : 2,5 s de désorganisation sur place, jamais de fuite. Synthétiques, boss et individus uniques : aucun effet. Règle commune aux paliers léger et détaillé ; le combat stratégique distant est inchangé.
+- **Repère d'officier** : cône orange au-dessus des officiers hostiles proches (30 m, 10 au plus). Une mort d'officier léger donne 4 points de moral au lieu de 12, et une bannière toutes les 6 s au plus.
+- **Silhouettes par rôle** (`CrowdSilhouettes.js`) : construites depuis les modèles et équipements détaillés. Au-delà de 48 m, un rôle partage le dessin de son espèce pour borner les appels de rendu. La teinte suit l'image réelle du matériau quand elle finit de charger ; avant cette correction, des corps de foule restaient trop clairs.
+- **Entrées** (`ReinforcementEntries.js`) : présentation seule, sur les événements `reinforcements_*`. Le nombre, l'identité, la position et l'heure d'arrivée viennent toujours de la simulation. Ruche : terrier de résine. Clans : distorsion de camouflage. Marines coloniaux sous ciel libre : largage par cordes, un appareil à la fois. Autres humains, synthétiques et lieux couverts : trappe de service. Un soldat encore dans l'entrée n'attaque pas et n'est pas touchable au sol ; une vague reçoit ses acteurs détaillés 3 s après son arrivée.
+- Tests : `tests/squad-break.test.js`. Captures et mesures : `docs/qa/squads-entries-20261222/`.

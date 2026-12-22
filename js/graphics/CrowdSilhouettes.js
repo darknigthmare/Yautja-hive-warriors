@@ -5,26 +5,76 @@
  */
 import * as THREE from 'three';
 import { createCreatureModel } from './CreatureModels.js';
+import { createFieldGear, isPresentDayOperation } from './OriginalMusouFieldGear.js';
+import { decorateClanOfficer } from './PackMarks.js';
+import { originalMusouSquadRole } from '../data/OriginalMusouSquadRoles.js';
+import { sourceUnitVisualKind } from '../data/SourceActorPresentation.js';
 import { createHonorGuardModel, createSharedMarineModel, createSyntheticModel, createWorkingJoeModel } from './SupportModels.js';
 
-/** build: source model; swing: arm amplitude; hip: leg pivot height; lunge: reach of the attack pose. */
+const HUMAN = { species: 'human', hip: 1.7, swing: 0, lunge: .12, lean: .25 };
+const marine = kind => ({ ...HUMAN, base: 'marine', build: () => createSharedMarineModel(kind) });
+const clanOfficer = () => { const model = createHonorGuardModel(0); decorateClanOfficer(model); return model; };
+/** Same body and same equipment as the detailed actor of that role. Gear is already low-poly: it is baked whole. */
+function gearedMarine(role, presentDay) {
+  const model = createSharedMarineModel('marine'), gear = createFieldGear(role, presentDay);
+  if (role === 'commander') {
+    // A whip antenna over the shoulder reads as command from thirty metres; the shoulder boards do not.
+    const steel = new THREE.MeshStandardMaterial({ color: 0x8d928c, roughness: .5, metalness: .4 });
+    const whip = new THREE.Mesh(new THREE.CylinderGeometry(.025, .04, 1.5, 6), steel); whip.position.set(-.3, 3.35, -.3); gear.add(whip);
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(.46, .6, .24), steel); pack.position.set(0, 2.25, -.42); gear.add(pack);
+  }
+  gear.traverse(part => { part.userData.crowdKeep = true; });
+  model.add(gear); return model;
+}
+
+/** base: silhouette drawn beyond the middle distance, where the difference is no longer visible.
+ * build: source model; swing: arm amplitude; hip: leg pivot height; lunge: reach of the attack pose. */
 export const CROWD_SILHOUETTES = Object.freeze({
   warrior: { species: 'xenomorph', build: () => createCreatureModel('warrior'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
+  xeno_officer: { species: 'xenomorph', base: 'warrior', build: () => createCreatureModel('officer'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
+  drone: { species: 'xenomorph', base: 'warrior', build: () => createCreatureModel('drone'), hip: 1.7, swing: .5, lunge: 1, lean: .4 },
+  spitter: { species: 'xenomorph', base: 'warrior', build: () => createCreatureModel('spitter'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
   runner: { species: 'xenomorph', build: () => createCreatureModel('runner'), hip: 1.2, swing: .7, lunge: 1, lean: .3 },
   praetorian: { species: 'xenomorph', build: () => createCreatureModel('praetorian'), hip: 2, swing: .5, lunge: 1.2, lean: .5 },
   facehugger: { species: 'xenomorph', build: () => createCreatureModel('facehugger'), hip: .3, swing: .1, lunge: .4, lean: 0 },
   marine: { species: 'human', build: () => createSharedMarineModel('marine'), hip: 1.7, swing: 0, lunge: .12, lean: .25 },
   smartgunner: { species: 'human', build: () => createSharedMarineModel('smartgunner'), hip: 1.7, swing: 0, lunge: .12, lean: .25 },
+  flametrooper: marine('flametrooper'), medic: marine('medic'), commtech: marine('commtech'),
+  sniper: marine('sniper'), sadar: marine('sadar'), exosuit: marine('exosuit'),
   synthetic: { species: 'synthetic', build: createSyntheticModel, hip: 1.7, swing: 0, lunge: .12, lean: .2 },
   working_joe: { species: 'synthetic', build: createWorkingJoeModel, hip: 1.7, swing: .35, lunge: .8, lean: .1 },
-  yautja: { species: 'yautja', build: () => createHonorGuardModel(0), hip: 2, swing: .45, lunge: 1, lean: .4 }
+  yautja: { species: 'yautja', build: () => createHonorGuardModel(0), hip: 2, swing: .45, lunge: 1, lean: .4 },
+  yautja_officer: { species: 'yautja', base: 'yautja', build: clanOfficer, hip: 2, swing: .45, lunge: 1, lean: .4 }
 });
 // Cluster size in metres: near bodies keep limbs, gear and head shape, far ones the outline.
 export const CROWD_DETAIL_CELLS = Object.freeze({ near: .1, mid: .165, far: .28 });
 
-const BY_TYPE = { runner: 'runner', facehugger: 'facehugger', praetorian: 'praetorian', queen: 'praetorian', crusher: 'praetorian', smartgunner: 'smartgunner', working_joe: 'working_joe' };
+const BY_TYPE = { runner: 'runner', facehugger: 'facehugger', praetorian: 'praetorian', queen: 'praetorian', crusher: 'praetorian', smartgunner: 'smartgunner', flametrooper: 'flametrooper', spitter: 'spitter', drone: 'drone', working_joe: 'working_joe' };
 const BY_SPECIES = { xenomorph: 'warrior', xeno: 'warrior', human: 'marine', synthetic: 'synthetic', yautja: 'yautja' };
-export const crowdSilhouetteOf = unit => BY_TYPE[unit?.actorType] ?? BY_SPECIES[unit?.species] ?? null;
+/** `gear:<role>:<era>` kinds come from the original squads of AFF-06 to AFF-10, and from every human officer. */
+export function crowdProfile(kind) {
+  if (CROWD_SILHOUETTES[kind]) return CROWD_SILHOUETTES[kind];
+  const [family, role, era] = kind.split(':');
+  return family === 'gear' ? { ...HUMAN, base: 'marine', build: () => gearedMarine(role, era === 'present') } : null;
+}
+export function crowdSilhouetteOf(unit, config = null, group = null) {
+  if (!unit) return null;
+  const own = sourceUnitVisualKind(unit), present = isPresentDayOperation(config?.id), type = BY_TYPE[unit.actorType] ?? null;
+  if (own) return own;
+  if (unit.officer === true) {
+    if (unit.species === 'human') return `gear:commander:${present ? 'present' : 'colonial'}`;
+    if (unit.species === 'yautja') return 'yautja_officer';
+    if (BY_SPECIES[unit.species] === 'warrior' && !type) return 'xeno_officer';
+  }
+  if (unit.species === 'human' && unit.actorType === 'marine') {
+    const role = originalMusouSquadRole(config, group, unit)?.role;
+    if (role && (present || role !== 'rifleman')) return `gear:${role}:${present ? 'present' : 'colonial'}`;
+  }
+  return type ?? BY_SPECIES[unit.species] ?? null;
+}
+
+/** Image textures arrive after the model: until then their colour is unknown, not white. */
+const mapReady = map => !map || Boolean(map.image && (map.image.data?.length || map.image.complete !== false && (map.image.width ?? 0) > 0));
 
 function averageMapColor(map) {
   let data = map?.image?.data; const average = new THREE.Color(1, 1, 1);
@@ -42,10 +92,11 @@ function averageMapColor(map) {
 }
 
 /** Vertex clustering per material: bounded, deterministic, keeps separate colours apart. */
-function clusterModel(root, cells) {
+export function bakeCrowdModel(root, cells) {
   root.updateMatrixWorld(true);
+  const painted = new Map(); // part number -> material and the average colour baked for its texture
   let surface = { roughness: .7, metalness: .05, triangles: 0 };
-  const builders = Object.values(cells).map(cell => ({ cell, ids: new Map(), sums: [], triangles: [], seen: new Set() }));
+  const builders = Object.values(cells).map(cell => ({ cell, ids: new Map(), sums: [], parts: [], triangles: [], seen: new Set() }));
   const point = new THREE.Vector3(), tint = new THREE.Color(); let part = 0;
   root.traverse(mesh => {
     if (!mesh.isMesh || !mesh.visible || mesh.isInstancedMesh) return;
@@ -53,9 +104,9 @@ function clusterModel(root, cells) {
     if (lighter) mesh.geometry = lighter;
     const geometry = mesh.geometry, { position, color } = geometry.attributes, index = geometry.index;
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-    const base = (material.color?.clone() ?? new THREE.Color(1, 1, 1)).multiply(averageMapColor(material.map));
+    const base = (material.color?.clone() ?? new THREE.Color(1, 1, 1)).multiply(averageMapColor(material.map)), glowing = material.emissive && material.emissiveIntensity > 0 && material.emissive.getHex() !== 0;
     if (material.emissive && material.emissiveIntensity > 0) base.add(material.emissive.clone().multiplyScalar(Math.min(1, material.emissiveIntensity)));
-    part++;
+    part++; if (material.map && !glowing) painted.set(part, { material, map: mapReady(material.map) ? material.map : null, average: averageMapColor(material.map) });
     const size = (index?.count ?? position.count) / 3;
     if (size > surface.triangles) surface = { roughness: material.roughness ?? .7, metalness: material.metalness ?? .05, triangles: size };
     const mapped = builders.map(() => new Int32Array(position.count));
@@ -63,9 +114,9 @@ function clusterModel(root, cells) {
       mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld);
       tint.copy(base); if (material.vertexColors && color) { tint.r *= color.getX(i); tint.g *= color.getY(i); tint.b *= color.getZ(i); }
       builders.forEach((builder, level) => {
-        const id = `${part}:${Math.round(point.x / builder.cell)}:${Math.round(point.y / builder.cell)}:${Math.round(point.z / builder.cell)}`;
+        const id = mesh.userData.crowdKeep ? `${part}:${i}` : `${part}:${Math.round(point.x / builder.cell)}:${Math.round(point.y / builder.cell)}:${Math.round(point.z / builder.cell)}`;
         let at = builder.ids.get(id);
-        if (at === undefined) { at = builder.sums.length; builder.ids.set(id, at); builder.sums.push([0, 0, 0, 0, 0, 0, 0]); }
+        if (at === undefined) { at = builder.sums.length; builder.ids.set(id, at); builder.sums.push([0, 0, 0, 0, 0, 0, 0]); builder.parts.push(part); }
         const sum = builder.sums[at];
         sum[0] += point.x; sum[1] += point.y; sum[2] += point.z; sum[3] += tint.r; sum[4] += tint.g; sum[5] += tint.b; sum[6]++;
         mapped[level][i] = at;
@@ -89,19 +140,42 @@ function clusterModel(root, cells) {
     geometry.name = `crowd-${level}`;
     return [level, geometry];
   }));
-  return { ...levels, surface };
+  const parts = Object.fromEntries(Object.keys(cells).map((level, at) => [level, builders[at].parts]));
+  /**
+   * Materials start on a small procedural texture and swap it for the real image once downloaded:
+   * the bodies follow. Returns true when a colour changed.
+   */
+  const settle = () => {
+    let changed = false;
+    for (const [number, paint] of painted) {
+      const map = paint.material.map;
+      if (!map || map === paint.map || !mapReady(map)) continue;
+      const average = averageMapColor(map), [r, g, b] = ['r', 'g', 'b'].map(c => average[c] / Math.max(.001, paint.average[c]));
+      paint.map = map; paint.average = average; changed = true;
+      for (const level of Object.keys(levels)) {
+        const color = levels[level].attributes.color;
+        parts[level].forEach((owner, i) => { if (owner === number) color.setXYZ(i, color.getX(i) * r, color.getY(i) * g, color.getZ(i) * b); });
+        color.needsUpdate = true;
+      }
+    }
+    return changed;
+  };
+  return { ...levels, surface, settle };
 }
 
 const baked = new Map();
 /** Baked once per page and shared by every battle: callers never dispose these geometries. */
 export function crowdGeometries(kind) {
-  if (!baked.has(kind)) baked.set(kind, clusterModel(CROWD_SILHOUETTES[kind].build(), CROWD_DETAIL_CELLS));
+  if (!baked.has(kind)) {
+    const profile = crowdProfile(kind), { far, ...close } = CROWD_DETAIL_CELLS;
+    baked.set(kind, bakeCrowdModel(profile.build(), profile.base ? close : CROWD_DETAIL_CELLS));
+  }
   return baked.get(kind);
 }
 
 /** Instanced attribute aCrowd = (walk phase, stride 0-1, attack 0-1, hit flash 0-1). */
 export function createCrowdMaterial(kind) {
-  const profile = CROWD_SILHOUETTES[kind], { roughness, metalness } = crowdGeometries(kind).surface;
+  const profile = crowdProfile(kind), { roughness, metalness } = crowdGeometries(kind).surface;
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide });
   material.name = `crowd-${kind}`;
   const uniforms = { uHip: { value: profile.hip }, uPose: { value: new THREE.Vector3(profile.swing, profile.lunge, profile.lean) } };

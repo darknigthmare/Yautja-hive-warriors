@@ -1045,6 +1045,7 @@ export class BattleSimulation {
       }
       group.frontId = source.id; group.state = 'distant'; group.reinforcementDestination = arrival.frontId;
       for (const unitId of group.units) { const unit = this.units.get(unitId); if (unit.state === 'reserve' && alive(unit)) unit.state = 'distant'; }
+      group.detailRetryAt = Math.max(group.detailRetryAt, this.time + 3); // The wave is still getting out of its hatch, burrow or aircraft.
       this.issueOrder(group.id, { type: 'attack', frontId: arrival.frontId, issuer: 'scenario' });
       if (arrival.supportForGroupId) group.supportsReconstitutionOf = arrival.supportForGroupId;
       if (!group.path.length) { group.lastReinforcementArrival = this.time; group.reinforcementDestination = null; this._markReconstitutionSupport(group); }

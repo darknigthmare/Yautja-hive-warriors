@@ -11,6 +11,7 @@ export function disposeBattleOperation(game) {
     bridge?.dispose();
     game.battleCrowd?.dispose();game.battleCrowd=null;
     game.battleSkirmish?.dispose();game.battleSkirmish=game._strikeHorde=null;
+    game.reinforcementEntries?.dispose();game.reinforcementEntries=null;game._squadBreakNoticeAt=game._officerBannerAt=0;
     game.hiveNodeWorld?.dispose();game.hiveNodeWorld=null;
     game.operationObjectives?.dispose();game.operationWorld?.dispose();
     game.battleSimulation=null;game.battleBridge=null;game.operationObjectives=null;game.operationWorld=null;

@@ -36,6 +36,8 @@ import { OperationBriefing } from './ui/OperationBriefing.js';
 import { OperationWorld } from './battlefield/OperationWorld.js';
 import { HiveNodeWorld } from './battlefield/HiveNodeWorld.js';
 import { BattleCrowdProjection } from './graphics/BattleCrowdProjection.js';
+import { ReinforcementEntries } from './graphics/ReinforcementEntries.js';
+import { squadBreak } from './battlefield/SquadBreak.js';
 import { createStrikeHorde } from './battlefield/StrikeHorde.js';
 import { SkirmishCrowd } from './battlefield/SkirmishCrowd.js';
 import { mountSourceCatalogue } from './ui/SourceCatalogue.js';
@@ -615,11 +617,13 @@ class GameApp {
         }
       }
     });
+    this.reinforcementEntries = new ReinforcementEntries(this.renderer.scene,this.env,this.battleSimulation,{audio:this.audio,
+      players:()=>[this.player,this.player2].filter(Boolean)});
     // Light tier: allocated units near a hunter get a strikeable body; everyone else is drawn by the crowd.
-    this.battleSkirmish = new SkirmishCrowd(this.renderer.scene,this.env,this.battleSimulation,{combatDirector:this.combatDirector,combatEvents:this.combatEvents,audio:this.audio,
+    this.battleSkirmish = new SkirmishCrowd(this.renderer.scene,this.env,this.battleSimulation,{combatDirector:this.combatDirector,combatEvents:this.combatEvents,audio:this.audio,arrivals:this.reinforcementEntries,
       detailedActors:()=>[...bridge.actors.values()].map(entry=>entry.actor)});
     this._strikeHorde = createStrikeHorde(this.horde,this.battleSkirmish);
-    this.battleCrowd = new BattleCrowdProjection(this.renderer.scene,this.env,this.battleSimulation,{skirmish:this.battleSkirmish,quality:this.renderer.qualityProfile?.effectiveQuality});
+    this.battleCrowd = new BattleCrowdProjection(this.renderer.scene,this.env,this.battleSimulation,{skirmish:this.battleSkirmish,arrivals:this.reinforcementEntries,quality:this.renderer.qualityProfile?.effectiveQuality});
     if (config.id === 'AFF-27') {
       this.hiveNodeWorld = new HiveNodeWorld(this.renderer.scene, this.env, this.battleSimulation);
       this.hiveNodeWorld.update();
@@ -663,6 +667,7 @@ class GameApp {
     const players=[this.player,this.player2].filter(Boolean).map((player,index)=>({id:index?'player2':'player1',position:[player.position.x,player.position.z],hp:player.hp}));
     this.battleBridge.sync();this.battleSimulation.update(delta,{players,paused:false});
     this.apcMarineService?.update(delta);
+    this.reinforcementEntries?.update(delta);
     this.battleSkirmish?.update(delta,[this.player,this.player2].filter(Boolean));
     this.battleCrowd?.update(delta,[this.player,this.player2].filter(Boolean));
     this.hiveNodeWorld?.update();
@@ -707,12 +712,24 @@ class GameApp {
 
   handleBattleAnnouncement(event) {
     if(event.type==='route_changed')this.syncOperationRoute(event.routeId,event.open);
-    if(event.type==='unit_died')this.observeBattleCampaign();
+    this.reinforcementEntries?.onEvent(event);
+    if(event.type==='unit_died'){this.observeBattleCampaign();if(event.officer)this.announceSquadBreak(event);}
     if(event.type==='hive_coordination_disrupted') {
       const message=hiveCoordinationFeedback(event,[...(this.battleSimulation?.groups.values()??[])],[...(this.battleSimulation?.fronts.values()??[])]);
       this.operationPanel.feedback(message);this.ui.showAnnouncement(message);
     }
 
+  }
+
+  /** Only for an officer the hunters could actually see fall; one message at a time in a dense crowd. */
+  announceSquadBreak(event) {
+    const simulation=this.battleSimulation;
+    if(!simulation||event.killerFaction!==simulation.config.playerFaction||simulation.time<(this._squadBreakNoticeAt??0)||
+      !this.battleSkirmish?.fighters.has(event.entityId)&&!this.battleBridge?.actors.has(event.entityId))return;
+    const reaction=squadBreak(simulation,simulation.groups.get(event.groupId)),message={rout:'Officier abattu : son escouade se débande.',
+      fallback:'Chef de clan abattu : son groupe recule et se reforme.',confusion:'Meneur abattu : ce groupe de la ruche perd sa coordination.'}[reaction];
+    if(!message)return;
+    this._squadBreakNoticeAt=simulation.time+6;this.operationPanel.feedback(message);
   }
 
   openCommandMap() {
@@ -4107,17 +4124,21 @@ class GameApp {
       if (h.killed) {
         if (h.isOfficer) {
           // Defeating an officer swings battlefield morale dramatically!
-          this.shiftBattlefieldMorale(12.0);
-          if (this.audio && this.audio.playOfficerDefeatedGong) {
+          // A squad leader of the crowd falls every few seconds: a named officer stays the bigger swing.
+          const squadLeader = h.alien?.isLightFighter === true;
+          this.shiftBattlefieldMorale(squadLeader ? 4 : 12.0);
+          const quiet = squadLeader && (this.battleSimulation?.time ?? 0) < (this._officerBannerAt ?? 0);
+          if (squadLeader && !quiet) this._officerBannerAt = (this.battleSimulation?.time ?? 0) + 6;
+          if (!quiet && this.audio && this.audio.playOfficerDefeatedGong) {
             this.audio.playOfficerDefeatedGong();
           }
-          const title = h.officerTitle || 'PRAETORIAN ROYAL GUARD';
-          if (this.ui.showOfficerDefeatedBanner) {
+          const title = h.officerTitle || (squadLeader ? "CHEF D'ESCOUADE" : 'PRAETORIAN ROYAL GUARD');
+          if (quiet) { /* the previous leader is still on screen */ } else if (this.ui.showOfficerDefeatedBanner) {
             this.ui.showOfficerDefeatedBanner(title);
           } else {
             this.ui.showAnnouncement(`⚔️ OFFICIER VAINCU : ${title} PURGÉ ! ÉQUILIBRE DU CLAN +12% !`);
           }
-          this.triggerCameraShake(0.8, 0.45);
+          if (!quiet) this.triggerCameraShake(squadLeader ? 0.4 : 0.8, squadLeader ? 0.25 : 0.45);
         } else {
           this.shiftBattlefieldMorale(0.4);
         }

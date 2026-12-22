@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { distantCrowdAppearance } from './DistantCrowdRoleAppearance.js';
 import { MUSOU_CROWD_FRONT_POLICY, selectMusouFrontCandidates } from './MusouFrontVisibility.js';
-import { CROWD_DETAIL_CELLS, CROWD_SILHOUETTES, createCrowdMaterial, crowdGeometries, crowdSilhouetteOf } from './CrowdSilhouettes.js';
+import { CROWD_DETAIL_CELLS, createCrowdMaterial, crowdGeometries, crowdProfile, crowdSilhouetteOf } from './CrowdSilhouettes.js';
 
 export const CROWD_VISUAL_POLICY = Object.freeze({
   version: 'musou-sculpted-crowd-v2',
@@ -16,6 +16,8 @@ export const CROWD_VISUAL_POLICY = Object.freeze({
   // Far units drawn at once per graphics preset. Light fighters are gameplay and never depend on it.
   maxVisible: Object.freeze({ low: 240, balanced: 480, high: 800, ultra: 1000 }),
   nearLod: 18, midLod: 48,
+  // Enemy officers carry a mark only this close, and only while their body is in sight.
+  officerMarkDistance: 30, maxOfficerMarks: 10,
   refreshSeconds: .4, visualFidelity1to1Verified: false
 });
 const LEVELS = Object.keys(CROWD_DETAIL_CELLS);
@@ -39,9 +41,9 @@ function roleTint(species, appearance) {
 }
 
 export class BattleCrowdProjection {
-  constructor(scene, environment, simulation, { skirmish = null, quality = 'high' } = {}) {
+  constructor(scene, environment, simulation, { skirmish = null, quality = 'high', arrivals = null } = {}) {
     if (!scene?.add || !simulation?.units?.values) throw new TypeError('Crowd projection requires live scene and battle');
-    this.scene = scene; this.environment = environment; this.simulation = simulation; this.skirmish = skirmish;
+    this.scene = scene; this.environment = environment; this.simulation = simulation; this.skirmish = skirmish; this.arrivals = arrivals;
     this.maxVisible = CROWD_VISUAL_POLICY.maxVisible[quality] ?? CROWD_VISUAL_POLICY.maxVisible.high;
     this.elapsed = 0; this.disposed = false; this.refreshes = 0; this.time = 0;
     this.byRole = {}; this.byFront = {}; this.floorProbes = 0; this.sourceCount = 0;
@@ -49,16 +51,24 @@ export class BattleCrowdProjection {
     this.far = new Map(); this.floors = new Map(); this.pools = new Map();
     this.matrix = new THREE.Matrix4(); this.rotation = new THREE.Quaternion(); this.euler = new THREE.Euler(0, 0, 0, 'YXZ');
     this.place = new THREE.Vector3(); this.scale = new THREE.Vector3();
-    const population = new Map();
-    for (const unit of simulation.units.values()) { const kind = crowdSilhouetteOf(unit); if (kind) population.set(kind, (population.get(kind) ?? 0) + 1); }
-    for (const [kind, count] of population) this._createPool(kind, count);
-    this.tracers = skirmish ? this._createTracers() : null;
+    // Roles are allocated once and never change: resolve each identity's silhouette a single time.
+    this.kinds = new Map();
+    const population = new Map(), wide = new Map(), add = (map, kind) => map.set(kind, (map.get(kind) ?? 0) + 1);
+    for (const unit of simulation.units.values()) {
+      const kind = crowdSilhouetteOf(unit, simulation.config, simulation.groups?.get(unit.groupId));
+      if (!kind) continue;
+      this.kinds.set(unit.id, kind); add(population, kind); add(wide, crowdProfile(kind).base ?? kind);
+    }
+    for (const kind of new Set([...population.keys(), ...wide.keys()])) this._createPool(kind, population.get(kind) ?? 0, wide.get(kind) ?? 0);
+    this.tracers = skirmish ? this._createTracers() : null; this.marks = skirmish ? this._createMarks() : null;
   }
 
-  _createPool(kind, count) {
+  _createPool(kind, own, wide) {
     const material = createCrowdMaterial(kind), geometries = crowdGeometries(kind), meshes = {};
     // Fallen bodies are bounded separately and come from the same identities, so the population is enough.
     for (const level of LEVELS) {
+      const count = level === 'far' ? wide : own;
+      if (!count) continue;
       const geometry = new THREE.BufferGeometry(), source = geometries[level];
       for (const [name, attribute] of Object.entries(source.attributes)) geometry.setAttribute(name, attribute);
       geometry.setIndex(source.index); geometry.boundingBox = source.boundingBox;
@@ -73,7 +83,37 @@ export class BattleCrowdProjection {
       mesh.raycast = () => {}; // Strikes go through SkirmishCrowd, never through a picture.
       meshes[level] = mesh; this.scene.add(mesh);
     }
-    this.pools.set(kind, { material, meshes, species: CROWD_SILHOUETTES[kind].species });
+    geometries.settle(); (this.painted ??= new Set()).add(geometries);
+    this.pools.set(kind, { material, meshes, species: crowdProfile(kind).species });
+  }
+
+  _headHeight(unitId) { return this.pools.get(this.kinds.get(unitId))?.meshes.near?.geometry.boundingBox.max.y ?? 4; }
+
+  _createMarks() {
+    const geometry = new THREE.ConeGeometry(.2, .45, 4); geometry.rotateX(Math.PI);
+    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({ color: 0xff7a3c, toneMapped: false }), CROWD_VISUAL_POLICY.maxOfficerMarks);
+    mesh.name = 'musou-officer-marks'; mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.raycast = () => {};
+    mesh.userData = { purelyVisual: true, notACombatant: true };
+    this.scene.add(mesh); return mesh;
+  }
+
+  /** Whom to cut down first: the nearest hostile officers. Walls hide the mark like they hide the body. */
+  _drawMarks(observers) {
+    const mesh = this.marks, faction = this.simulation.config.playerFaction, reach = CROWD_VISUAL_POLICY.officerMarkDistance ** 2, near = [];
+    const consider = (officer, place, lift) => {
+      if (!(officer.hp > 0) || !this.simulation.areHostile(faction, officer.factionId)) return;
+      let distSq = Infinity; for (const [x, z] of observers) distSq = Math.min(distSq, (x - place.x) ** 2 + (z - place.z) ** 2);
+      if (distSq < reach) near.push({ distSq, place, y: place.y + lift + this._headHeight(officer.battleUnitId) });
+    };
+    for (const fighter of this.skirmish.fighters.values()) if (fighter.isOfficer && fighter.unit.state === 'distant' && !this.arrivals?.pose(fighter.battleUnitId)) consider(fighter, fighter.view, fighter.lift);
+    for (const actor of this.skirmish.detailedActors()) if (actor.isOfficer && actor.mesh && !actor.isBoss) consider(actor, actor.mesh.position, 0);
+    near.sort((a, b) => a.distSq - b.distSq); mesh.count = Math.min(near.length, CROWD_VISUAL_POLICY.maxOfficerMarks);
+    this.rotation.setFromEuler(this.euler.set(0, this.time * 2, 0)); this.scale.set(1, 1, 1);
+    for (let i = 0; i < mesh.count; i++) {
+      const { place, y } = near[i];
+      mesh.setMatrixAt(i, this.matrix.compose(this.place.set(place.x, y + .75 + Math.sin(this.time * 3) * .12, place.z), this.rotation, this.scale));
+    }
+    mesh.visible = mesh.count > 0; if (mesh.visible) mesh.instanceMatrix.needsUpdate = true;
   }
 
   _createTracers() {
@@ -99,9 +139,10 @@ export class BattleCrowdProjection {
 
   _refresh(observers) {
     const near2 = CROWD_VISUAL_POLICY.minDistance ** 2, far2 = CROWD_VISUAL_POLICY.maxDistance ** 2, candidates = [];
+    for (const geometries of this.painted ?? []) geometries.settle();
     this.refreshes++; this.sourceCount = 0; this.floorProbes = 0; this.byFront = {};
     for (const unit of this.simulation.units.values()) {
-      if (unit.state !== 'distant' || !(unit.hp > 0) || !validPoint(unit.position) || !this.pools.has(crowdSilhouetteOf(unit))) continue;
+      if (unit.state !== 'distant' || !(unit.hp > 0) || !validPoint(unit.position) || !this.kinds.has(unit.id)) continue;
       this.sourceCount++;
       if (!observers.length || this.skirmish?.fighters.has(unit.id)) continue;
       let distSq = Infinity;
@@ -129,15 +170,16 @@ export class BattleCrowdProjection {
   }
 
   _write(unit, x, y, z, yaw, { pitch = 0, lift = 0, phase = 0, stride = 0, action = 0, flash = 0, seed = .5, sink = 0 }, observers, counted = true) {
-    const kind = crowdSilhouetteOf(unit), pool = this.pools.get(kind);
-    if (!pool) return;
+    const own = this.kinds.get(unit.id), entry = this.arrivals?.pose(unit.id);
+    if (!own || entry?.hidden) return;
+    if (entry) lift += entry.lift;
     let distSq = Infinity;
     for (const [ox, oz] of observers) distSq = Math.min(distSq, (ox - x) ** 2 + (oz - z) ** 2);
     const level = distSq < CROWD_VISUAL_POLICY.nearLod ** 2 ? 'near' : distSq < CROWD_VISUAL_POLICY.midLod ** 2 ? 'mid' : 'far';
-    const mesh = pool.meshes[level], index = mesh.count, appearance = distantCrowdAppearance(unit), species = speciesOf(unit);
+    const kind = level === 'far' ? crowdProfile(own).base ?? own : own, mesh = this.pools.get(kind).meshes[level], index = mesh.count, appearance = distantCrowdAppearance(unit), species = speciesOf(unit);
     if (index >= mesh.instanceMatrix.count) return;
     mesh.count++;
-    const size = .95 + seed * .1, sculpted = kind === 'facehugger' || kind === 'runner' || kind === 'praetorian';
+    const size = .95 + seed * .1, sculpted = kind !== 'marine' && kind !== 'warrior' && kind !== 'yautja' && kind !== 'synthetic' && kind !== 'working_joe';
     // Silhouettes with their own sculpture already have the right proportions; other roles vary moderately.
     const width = sculpted ? 1 : THREE.MathUtils.clamp(appearance?.width ?? 1, .85, 1.3), height = sculpted ? 1 : THREE.MathUtils.clamp(appearance?.height ?? 1, .85, 1.3);
     this.rotation.setFromEuler(this.euler.set(pitch, yaw, 0));
@@ -157,7 +199,7 @@ export class BattleCrowdProjection {
     this.time += delta; this.elapsed += delta;
     const observers = (players ?? []).map(point).filter(Boolean), refreshed = force || this.elapsed + 1e-9 >= CROWD_VISUAL_POLICY.refreshSeconds;
     if (refreshed) { this.elapsed = 0; this._refresh(observers); }
-    for (const { meshes } of this.pools.values()) for (const level of LEVELS) meshes[level].count = 0;
+    for (const mesh of this._meshes()) mesh.count = 0;
     for (const species of Object.keys(this.visibleCounts)) this.visibleCounts[species] = 0;
     this.byRole = {};
     const ease = 1 - Math.exp(-delta * 5);
@@ -183,16 +225,18 @@ export class BattleCrowdProjection {
         this._write(body.unit, body.position.x, body.position.y, body.position.z, body.yaw,
           { pitch: -fall * fall * 1.5, lift: .18 * fall, seed: body.seed, sink: Math.max(0, body.age - 7.5) * .5 }, observers, false);
       }
-      this._drawTracers();
+      this._drawTracers(); this._drawMarks(observers);
     }
-    for (const { meshes } of this.pools.values()) for (const level of LEVELS) {
-      const mesh = meshes[level]; mesh.visible = mesh.count > 0;
+    for (const mesh of this._meshes()) {
+      mesh.visible = mesh.count > 0;
       if (mesh.count) for (const attribute of [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.attributes.aCrowd]) {
         attribute.clearUpdateRanges(); attribute.addUpdateRange(0, mesh.count * attribute.itemSize); attribute.needsUpdate = true;
       }
     }
     return refreshed;
   }
+
+  *_meshes() { for (const { meshes } of this.pools.values()) yield* Object.values(meshes); }
 
   _drawTracers() {
     const mesh = this.tracers, list = this.skirmish.tracers; mesh.count = Math.min(64, list.length); mesh.visible = mesh.count > 0;
@@ -208,11 +252,12 @@ export class BattleCrowdProjection {
   }
 
   /** Bio-mask spectra treat a crowd like any other body of its species. */
-  visionSources() { return [...this.pools.values()].map(({ meshes, species }) => ({ mesh: meshes.near, species })); }
+  visionSources() { return [...this.pools.values()].filter(({ meshes }) => meshes.near).map(({ meshes, species }) => ({ mesh: meshes.near, species })); }
 
   getStats() {
-    const meshes = [...this.pools.values()].flatMap(pool => LEVELS.map(level => pool.meshes[level])), used = meshes.filter(mesh => mesh.count > 0);
-    return { policy: CROWD_VISUAL_POLICY.version, drawCallsAtMost: meshes.length + (this.tracers ? 1 : 0), drawCalls: used.length + (this.tracers?.visible ? 1 : 0),
+    const meshes = [...this._meshes()], used = meshes.filter(mesh => mesh.count > 0);
+    return { policy: CROWD_VISUAL_POLICY.version, drawCallsAtMost: meshes.length + (this.tracers ? 2 : 0), drawCalls: used.length + (this.tracers?.visible ? 1 : 0) + (this.marks?.visible ? 1 : 0),
+      officerMarks: this.marks?.count ?? 0,
       triangles: used.reduce((sum, mesh) => sum + mesh.count * mesh.geometry.index.count / 3, 0),
       maxVisible: this.maxVisible, visible: Object.values(this.visibleCounts).reduce((a, b) => a + b, 0),
       bySpecies: { ...this.visibleCounts }, byRole: { ...this.byRole }, byFront: { ...this.byFront }, floorProbes: this.floorProbes,
@@ -225,10 +270,10 @@ export class BattleCrowdProjection {
     this.disposed = true;
     for (const { meshes, material } of this.pools.values()) {
       material.dispose();
-      for (const level of LEVELS) { this.scene.remove(meshes[level]); meshes[level].dispose(); meshes[level].geometry.dispose(); }
+      for (const mesh of Object.values(meshes)) { this.scene.remove(mesh); mesh.dispose(); mesh.geometry.dispose(); }
     }
-    if (this.tracers) { this.scene.remove(this.tracers); this.tracers.geometry.dispose(); this.tracers.material.dispose(); this.tracers.dispose(); }
-    this.pools.clear(); this.far.clear(); this.floors.clear();
-    this.simulation = this.environment = this.scene = this.skirmish = this.tracers = null;
+    for (const mesh of [this.tracers, this.marks]) if (mesh) { this.scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
+    this.pools.clear(); this.kinds.clear(); this.far.clear(); this.floors.clear();
+    this.simulation = this.environment = this.scene = this.skirmish = this.tracers = this.marks = this.arrivals = null;
   }
 }

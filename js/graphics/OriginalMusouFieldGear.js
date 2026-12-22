@@ -6,6 +6,7 @@ import * as THREE from 'three';
 
 const ALLOWED_OPERATIONS=new Set(['AFF-06','AFF-07','AFF-08','AFF-09','AFF-10']);
 const ROOT_NAME='original-musou-field-gear';
+export const isPresentDayOperation=id=>['AFF-06','AFF-07'].includes(id);
 
 export function attachOriginalMusouFieldGear(mesh,slot){
   if(!mesh?.add||!Array.isArray(mesh.children)||!slot||
@@ -13,11 +14,17 @@ export function attachOriginalMusouFieldGear(mesh,slot){
     slot.visualFidelity1to1Verified!==false)return null;
   const existing=mesh.children.find(child=>child.name===ROOT_NAME);
   if(existing)return existing;
-  const originalContemporary=['AFF-06','AFF-07'].includes(slot.sourceOperationId);
-  const root=new THREE.Group();root.name=ROOT_NAME;
+  const root=createFieldGear(slot.role,isPresentDayOperation(slot.sourceOperationId));
   root.userData={sourceGroupId:slot.sourceGroupId,sourceRole:slot.role,
     sourceOperationId:slot.sourceOperationId,visualFidelity1to1Verified:false,
     operationalAbilityImplemented:false,provenance:'original-low-poly-prototype'};
+  mesh.add(root);
+  return root;
+}
+
+/** Gear alone, so a distant body wears the same equipment as its detailed actor. */
+export function createFieldGear(role,originalContemporary=false){
+  const root=new THREE.Group();root.name=ROOT_NAME;
   const palette={
     shell:new THREE.MeshStandardMaterial({color:originalContemporary?0x676957:0x53695e,roughness:.85,metalness:.01}),
     textile:new THREE.MeshStandardMaterial({color:originalContemporary?0x383e35:0x3d4c47,roughness:.92,metalness:0}),
@@ -40,7 +47,6 @@ export function attachOriginalMusouFieldGear(mesh,slot){
     box('present-day-vest-top',0,2.55,.31,.56,.12,.08);
     box('present-day-helmet-band',0,3.13,.14,.53,.11,.37,'textile');
   }
-  const role=slot.role;
   switch(role){
     case 'squad_leader':
     case 'commander':
@@ -94,6 +100,5 @@ export function attachOriginalMusouFieldGear(mesh,slot){
     default: // rifleman / guard: an original belt kit with no invented tech
       pouch('field-utility-kit',-1);
   }
-  mesh.add(root);
   return root;
 }

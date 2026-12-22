@@ -1,3 +1,4 @@
+import { bakeCrowdModel, crowdGeometries } from '../js/graphics/CrowdSilhouettes.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -67,7 +68,8 @@ test('each role keeps its own silhouette, size and tint inside a bounded set of 
   const color=(kind,index)=>[...view.pools.get(kind).meshes.far.instanceColor.array.slice(index*3,index*3+3)].join();
   try{
     assert.equal(view.update(.4,[{position:new THREE.Vector3()}]),true);
-    assert.deepEqual([...view.pools.keys()].sort(),['facehugger','marine','praetorian','synthetic','warrior','working_joe','yautja']);
+    assert.deepEqual([...view.pools.keys()].sort(),['exosuit','facehugger','marine','medic','praetorian','synthetic','warrior','working_joe','yautja']);
+    assert.deepEqual(Object.keys(view.pools.get('medic').meshes),['near','mid'],'far away a role shares the draw of its species');
     assert.equal(view.getStats().visible,all.length);
     assert.equal(view.getStats().drawCalls,7);
     assert.equal(view.getStats().byRole['xenomorph:queen'],1);
@@ -98,4 +100,16 @@ test('eight hundred soldiers of four castes cost one draw per silhouette',()=>{
     assert.equal(view.getStats().sourceDistantUnits,800);
   }finally{view.dispose();}
   assert.equal(sim.units.size,800);
+});
+
+test('a texture that lands after the crowd was built tints it once, without rebuilding it',()=>{
+  const texture=value=>new THREE.DataTexture(new Uint8Array(64).fill(value),4,4),material=new THREE.MeshStandardMaterial({color:0xffffff,map:texture(204)});
+  const model=new THREE.Group();model.add(new THREE.Mesh(new THREE.BoxGeometry(1,2,1),material));
+  const levels=bakeCrowdModel(model,{near:.1}),red=()=>levels.near.attributes.color.getX(0);
+  assert.equal(levels.settle(),false);assert.ok(Math.abs(red()-.8)<.01);
+  material.map=new THREE.Texture();assert.equal(levels.settle(),false,'still downloading');
+  material.map=texture(51);
+  assert.equal(levels.settle(),true);assert.ok(Math.abs(red()-.2)<.01);
+  assert.equal(levels.settle(),false);assert.ok(Math.abs(red()-.2)<.01,'applied once');
+  assert.equal(typeof crowdGeometries('marine').settle,'function');
 });

@@ -1,3 +1,4 @@
+import { actorBreak, breakDestination } from '../battlefield/SquadBreak.js';
 import * as THREE from 'three';
 import { attachHostParasiteVisual } from '../graphics/HostParasiteAttachment.js';
 import { disposeObject } from './SceneResources.js';
@@ -87,7 +88,7 @@ function targetCandidateIndex(manager) {
 
 export function selectBattleTarget(manager, actor, fallbacks = [], others = []) {
   if (actor.isDowned || actor.isRescueRecovering) return null;
-  if (['retreat', 'regroup'].includes(actor.battleOrder?.type)) {
+  if (['retreat', 'regroup'].includes(actor.battleOrder?.type) || actorBreak(manager, actor)) {
     releaseHostileAttack(manager, actor); manager._clearAttackCue?.(actor);
     actor._npcPreparation = 0; actor._npcTarget = null; actor.pressureAction = null;
     return null;
@@ -222,7 +223,8 @@ export function applyBattleSplashDamage(manager, attacker, center, { radius, dam
 export function moveBattleOrder(manager, actor, delta, speed) {
   if (actor.isDowned || actor.isRescueRecovering) return;
   if((manager.battleSimulation?.groups?.get(actor.battleGroupId)?.rootUntil ?? 0)>(manager.battleSimulation?.time ?? 0))return;
-  const point = actor.battleOrderTarget;
+  const broken = actorBreak(manager, actor), point = broken
+    ? breakDestination(broken, actor.mesh.position, manager.combatDirector?.livingPlayers ?? []) : actor.battleOrderTarget;
   if (!Array.isArray(point)) return;
   const destination = new THREE.Vector3(point[0], actor.mesh.position.y, point[1]), direction = destination.clone().sub(actor.mesh.position).setY(0), distance = direction.length();
   if (distance <= 1.3) return;
