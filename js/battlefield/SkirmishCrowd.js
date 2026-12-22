@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { applyBattleFormationHit, targetView } from '../engine/BattleActorSupport.js';
 import { recordCombatDeath } from '../engine/CombatEvents.js';
 import { canDetectConcealedTarget } from '../engine/HunterStealth.js';
+import { CrowdFlowField } from './CrowdFlowField.js';
 import { releaseHostileAttack, requestHostileAttack, syncHostileWarning } from '../engine/HostilePressure.js';
 
 export const SKIRMISH_POLICY = Object.freeze({
@@ -57,10 +58,18 @@ class LightFighter {
     this.yaw = this.viewYaw = this.seed * Math.PI * 2; this.wait = this.seed * SKIRMISH_POLICY.thinkSeconds;
     this.retarget = this.seed * SKIRMISH_POLICY.targetSeconds; this.cadence = .4 + this.seed;
     this.target = null; this.push = null; this.lift = 0; this.liftVelocity = 0; this.stagger = 0;
+    this.speed = this.traits.speed; this.doomed = false; this.gone = false;
     this.phase = this.seed * 6.28; this.stride = 0; this.moving = 0; this.action = 0; this.flash = 0;
   }
-  get hp() { return this.unit.hp; }
-  set hp(value) { this.unit.hp = Math.max(0, Math.min(this.unit.maxHp, value)); }
+  /** A body whose unit left the light tier is inert for whoever still holds it (net, lock, delayed blow). */
+  get hp() { return this.doomed || this.gone ? 0 : this.unit.hp; }
+  /** Gadgets write HP directly: the loss is settled like any other blow, the death by whoever reports it. */
+  set hp(value) {
+    if (this.doomed || this.gone || !Number.isFinite(value)) return;
+    if (value >= this.unit.hp) this.unit.hp = Math.min(this.unit.maxHp, value);
+    else this.combatManager._wound(this, this.unit.hp - value);
+  }
+  get _npcTarget() { return this.target; }
   get maxHp() { return this.unit.maxHp; }
   get coordinationStrength() { return this.combatManager.battleSimulation?.groups.get(this.battleGroupId)?.coordinationStrength ?? 1; }
 }
@@ -73,15 +82,35 @@ export class SkirmishCrowd {
     this.audio = audio;
     this.root = new THREE.Group(); this.root.name = 'light-fighters'; scene.add(this.root);
     this.fighters = new Map(); this.fallen = []; this.tracers = []; this.cells = new Map(); this.squads = [];
-    this.chasers = new Map(); this.refused = new Map(); this.elapsed = SKIRMISH_POLICY.membershipSeconds; this.time = 0; this.shotAt = 0;
-    this.kills = 0; this.disposed = false; this.scratch = new THREE.Vector3();
+    this.flows = new Map(); this.chasers = new Map(); this.refused = new Map(); this.elapsed = SKIRMISH_POLICY.membershipSeconds; this.time = 0; this.shotAt = 0;
+    this.kills = 0; this.revision = 0; this.disposed = false; this.scratch = new THREE.Vector3();
   }
 
   /** Live bodies other combat systems may aim at. */
   targets() { return this.fighters.values(); }
 
+  /** Bodies the hunters' arsenal may strike. */
+  *hostiles() {
+    const faction = this.battleSimulation?.config.playerFaction;
+    for (const fighter of this.fighters.values()) if (this.battleSimulation.areHostile(faction, fighter.factionId)) yield fighter;
+  }
+
+  /** Never leaves a living unit at zero HP: the ledger entry follows at once, or at the next update. */
+  _wound(fighter, loss) {
+    const simulation = this.battleSimulation, unit = fighter.unit;
+    if (!simulation || unit.state !== 'distant' || !(unit.hp > 0)) return;
+    fighter.flash = 1;
+    const amount = simulation.absorbExosuitDamage?.(unit.id, loss) ?? loss;
+    if (simulation.damageDistantRavager?.(unit.id, amount, { killerFaction: simulation.config.playerFaction })) return;
+    unit.damageTaken += Math.min(amount, unit.hp);
+    if (amount < unit.hp) unit.hp -= amount;
+    else { fighter.doomed = true; unit.hp = Math.min(unit.hp, .001); }
+  }
+
   _ground(x, z, y) {
-    const height = this.environment?.getElevationAt?.(x, z, y) ?? this.environment?.getPlacementElevationAt?.(x, z) ?? 0;
+    const environment = this.environment;
+    // A first foothold uses measured floors: the nominal height may be a decorative roof nobody can reach.
+    const height = (y === undefined ? environment?.getPlacementElevationAt?.(x, z) : null) ?? environment?.getElevationAt?.(x, z, y) ?? environment?.getPlacementElevationAt?.(x, z) ?? 0;
     return Number.isFinite(height) ? height : null;
   }
 
@@ -93,11 +122,15 @@ export class SkirmishCrowd {
   }
 
   /** Same identity, same place: at most a three metre correction around a real obstacle. */
-  _entryPoint(unit) {
+  _entryPoint(unit, level) {
     const [x, z] = unit.position;
-    for (let ring = 0; ring < 9; ring++) {
+    // A strategic place has no storey: the hunter's own comes first, a gallery above it only if no floor is free nearby.
+    for (const storey of [level, undefined]) for (let ring = 0; ring < 9; ring++) {
       const reach = ring ? 1.5 + (ring > 4 ? 1.5 : 0) : 0, angle = ring * Math.PI / 2 + seedOf(unit.id) * 6.28;
-      const point = this._stand(x + Math.cos(angle) * reach, z + Math.sin(angle) * reach);
+      const px = x + Math.cos(angle) * reach, pz = z + Math.sin(angle) * reach;
+      const y = storey === undefined ? undefined : this.environment?.getElevationAt?.(px, pz, storey);
+      if (storey !== undefined && !Number.isFinite(y)) continue;
+      const point = this._stand(px, pz, y);
       if (point) return point.clone();
     }
     return null;
@@ -111,6 +144,7 @@ export class SkirmishCrowd {
 
   _drop(fighter) {
     releaseHostileAttack(this, fighter);
+    fighter.gone = true; this.revision++;
     fighter.mesh.removeFromParent(); this.fighters.delete(fighter.battleUnitId);
   }
 
@@ -144,11 +178,11 @@ export class SkirmishCrowd {
       }
       entering.sort((a, b) => a.distance - b.distance || a.unit.id.localeCompare(b.unit.id));
       for (const { unit } of entering.slice(0, maxFighters - this.fighters.size)) {
-        const point = this._entryPoint(unit);
+        const point = this._entryPoint(unit, players.reduce((a, b) => Math.hypot(a.position.x - unit.position[0], a.position.z - unit.position[1]) <= Math.hypot(b.position.x - unit.position[0], b.position.z - unit.position[1]) ? a : b).position.y);
         if (!point) { this.refused.set(unit.id, this.time + 3); continue; }
         const fighter = new LightFighter(this, unit, point);
         fighter.written = [unit.position[0], unit.position[1]];
-        this.root.add(fighter.mesh); this.fighters.set(unit.id, fighter);
+        this.root.add(fighter.mesh); this.fighters.set(unit.id, fighter); this.revision++;
       }
     }
     this.cells.clear(); this.chasers.clear();
@@ -203,7 +237,7 @@ export class SkirmishCrowd {
   _step(fighter, dx, dz, dt) {
     const length = Math.hypot(dx, dz), position = fighter.mesh.position;
     if (length < .02) return false;
-    const reach = Math.min(length, fighter.traits.speed * dt), ux = dx / length * reach, uz = dz / length * reach, side = fighter.seed < .5 ? 1 : -1;
+    const reach = Math.min(length, fighter.speed * dt), ux = dx / length * reach, uz = dz / length * reach, side = fighter.seed < .5 ? 1 : -1;
     for (const [mx, mz] of [[ux, uz], [ux * .5 - uz * side * .85, uz * .5 + ux * side * .85], [ux * .5 + uz * side * .85, uz * .5 - ux * side * .85]]) {
       const point = this._stand(position.x + mx, position.z + mz, position.y);
       if (point) { position.copy(point); return true; }
@@ -247,17 +281,25 @@ export class SkirmishCrowd {
 
   _think(fighter, dt, players, detailed) {
     const simulation = this.battleSimulation, group = simulation.groups.get(fighter.battleGroupId), position = fighter.mesh.position;
-    const before = position.x + position.z * 7919;
     if (fighter.isStunned) { fighter.stunTimer = (fighter.stunTimer ?? 1) - dt; if (fighter.stunTimer <= 0) fighter.isStunned = false; }
     fighter.stagger = Math.max(0, fighter.stagger - dt);
+    if (fighter.isNetEntangled) { fighter.netTimer = (fighter.netTimer ?? 0) - dt; if (fighter.netTimer <= 0) fighter.isNetEntangled = false; }
+    if (fighter.bleedTimer > 0) { fighter.hp -= (fighter.bleedDps ?? 0) * Math.min(dt, fighter.bleedTimer); fighter.bleedTimer -= dt; if (!(fighter.hp > 0)) return; }
     if (fighter.push) {
       this._stand(position.x + fighter.push[0] * dt, position.z + fighter.push[1] * dt, position.y) && position.copy(this.scratch);
       fighter.push = Math.hypot(fighter.push[0], fighter.push[1]) < 1 ? null : [fighter.push[0] * .55, fighter.push[1] * .55];
     }
     fighter.moving = 0;
-    const disabled = fighter.isStunned || fighter.stagger > 0 || fighter.lift > 0 || (group?.rootUntil ?? 0) > simulation.time;
+    const disabled = fighter.isStunned || fighter.isNetEntangled || fighter.stagger > 0 || fighter.lift > 0 || (group?.rootUntil ?? 0) > simulation.time;
+    if (fighter.decoyTimer > 0) fighter.decoyTimer -= dt;
     if (disabled) releaseHostileAttack(this, fighter);
-    else {
+    else if (fighter.decoyTimer > 0 && fighter.decoyTarget) {
+      // Lured by a voice: it walks to the sound and forgets its prey.
+      releaseHostileAttack(this, fighter); fighter.target = null; fighter.retarget = .3;
+      const dx = fighter.decoyTarget.x - position.x, dz = fighter.decoyTarget.z - position.z;
+      fighter.yaw = Math.atan2(dx, dz);
+      if (Math.hypot(dx, dz) > 1.5 + fighter.seed * 3 && this._step(fighter, dx, dz, dt)) fighter.moving = 1;
+    } else {
       const breaking = ['retreat', 'regroup'].includes(group.order?.type) || group.reconstitution?.required;
       fighter.retarget -= dt;
       if (fighter.retarget <= 0 || fighter.target && !(fighter.target.hp > 0)) {
@@ -273,14 +315,16 @@ export class SkirmishCrowd {
         const engaged = !isPlayer || !this.combatDirector || distance > 9 || this.combatDirector.canEngage(fighter, target);
         const stop = traits.ranged ? traits.stop + fighter.seed * 9 : engaged ? traits.stop : 2.9 + fighter.seed * 5;
         fighter.yaw = Math.atan2(tx, tz);
-        if (distance > stop) { const go = distance - stop; dx = tx / distance * go; dz = tz / distance * go; }
-        else if (!engaged && distance < stop - 1) { dx = -tx / distance; dz = -tz / distance; }
+        const detour = isPlayer && distance > 3 ? this.flows.get(target)?.step(position) : null;
+        if (detour) { dx = detour.x - position.x; dz = detour.z - position.z; const far = Math.hypot(dx, dz) || 1; dx *= 2 / far; dz *= 2 / far; fighter.yaw = Math.atan2(dx, dz); }
+        else if (distance > stop) { const go = distance - stop; dx = tx / distance * go; dz = tz / distance * go; }
+        else if (!detour && !engaged && distance < stop - 1) { dx = -tx / distance; dz = -tz / distance; }
         if (isPlayer && distance < 1.35) { dx = -tx / distance; dz = -tz / distance; }
-        if (!engaged) { const turn = (fighter.seed < .5 ? 1 : -1) * 1.2; dx += -tz / distance * turn; dz += tx / distance * turn; }
+        if (!engaged && !detour) { const turn = (fighter.seed < .5 ? 1 : -1) * 1.2; dx += -tz / distance * turn; dz += tx / distance * turn; }
         if (distance <= reach && engaged) this._strike(fighter, target, players, dt, distance);
         else if (this.combatDirector?.getAttackState(fighter)?.phase === 'windup' && distance > reach * 1.5) releaseHostileAttack(this, fighter);
         // Past its leash a pursuer gives up and walks back to its post, unless the prey is within arm's reach.
-        if (distance > 8 && Math.hypot(homeX, homeZ) > (isPlayer ? SKIRMISH_POLICY.huntLeash : SKIRMISH_POLICY.leash) && dx * homeX + dz * homeZ < 0) {
+        if (distance > 8 && Math.hypot(homeX, homeZ) > (isPlayer ? SKIRMISH_POLICY.huntLeash : SKIRMISH_POLICY.leash) && (detour || dx * homeX + dz * homeZ < 0)) {
           releaseHostileAttack(this, fighter); fighter.target = null; fighter.retarget = 3; dx = homeX; dz = homeZ;
         }
       } else if (fighter.front && Math.hypot(homeX, homeZ) < SKIRMISH_POLICY.leash) { dx = fighter.front.x - position.x; dz = fighter.front.z - position.z; }
@@ -294,15 +338,20 @@ export class SkirmishCrowd {
         const ox = position.x - other.mesh.position.x, oz = position.z - other.mesh.position.z, room = (fighter.radius + other.radius) * 1.15, gap = Math.hypot(ox, oz);
         if (gap < room) { const force = (room - gap) / room / (gap || .1); sx += (ox || fighter.seed - .5) * force; sz += (oz || .5 - fighter.seed) * force; }
       }
+      // Nobody stands inside a hunter, however hard the ranks behind are pushing.
+      for (const player of players) {
+        const ox = position.x - player.position.x, oz = position.z - player.position.z, gap = Math.hypot(ox, oz), room = fighter.radius + .6;
+        if (gap < room) { const force = (room - gap) / room * 5 / (gap || .1); sx += (ox || fighter.seed - .5) * force; sz += (oz || .5 - fighter.seed) * force; }
+      }
       const wish = Math.hypot(dx, dz), crush = Math.hypot(sx, sz), will = wish > .3 ? Math.min(1, wish) / wish / (1 + crush * 12) : 0;
       if (will && !target) fighter.yaw = Math.atan2(dx, dz);
       if (will || crush > .08) {
-        const mx = dx * will + sx * 4, mz = dz * will + sz * 4, pace = Math.min(1, Math.hypot(mx, mz)) * traits.speed * dt / (Math.hypot(mx, mz) || 1);
+        const mx = dx * will + sx * 4, mz = dz * will + sz * 4, pace = Math.min(1, Math.hypot(mx, mz)) * fighter.speed * dt / (Math.hypot(mx, mz) || 1);
         if (this._step(fighter, mx * pace, mz * pace, dt)) fighter.moving = Math.min(1, Math.hypot(mx, mz));
       }
     }
     syncHostileWarning(this, fighter, 1.2);
-    if (position.x + position.z * 7919 !== before) {
+    if (position.x !== fighter.written[0] || position.z !== fighter.written[1]) {
       // The body's place IS the unit's place: checkpoints and detailed projection start from here.
       simulation.syncUnit(fighter.battleUnitId, { position: [position.x, position.z] });
       fighter.written = [position.x, position.z];
@@ -314,11 +363,18 @@ export class SkirmishCrowd {
     this.time += delta; this.elapsed += delta;
     const living = players.filter(player => player?.hp > 0 && player.position?.isVector3);
     if (this.elapsed >= SKIRMISH_POLICY.membershipSeconds) { this.elapsed = 0; this._membership(living); }
+    for (const player of this.flows.keys()) if (!living.includes(player)) this.flows.delete(player);
+    for (const player of living) if (this.chasers.get(player)) {
+      if (!this.flows.has(player)) this.flows.set(player, new CrowdFlowField((x, z, y) => this._stand(x, z, y)?.y ?? null));
+      this.flows.get(player).update(delta, player.position);
+    }
     const detailed = [...this.detailedActors()], ease = 1 - Math.exp(-delta * 12);
     for (const fighter of this.fighters.values()) {
       // Promoted or killed by the strategic layer this very tick: leave or fall at once.
       if (fighter.unit.state === 'dead') { this._fall(fighter); continue; }
       if (fighter.unit.state !== 'distant') { this._drop(fighter); continue; }
+      if (fighter.doomed) { this.defeatCombatant(fighter, { cause: 'gadget', killerFaction: this.battleSimulation.config.playerFaction }); continue; }
+      if (fighter.isAirborne) { fighter.isAirborne = false; fighter.lift = .05; fighter.liftVelocity = Math.max(8, fighter.airborneVelY ?? 0); }
       fighter.wait += delta;
       if (fighter.wait >= SKIRMISH_POLICY.thinkSeconds) { const dt = Math.min(.25, fighter.wait); fighter.wait = 0; this._think(fighter, dt, living, detailed); }
       if (fighter.lift > 0 || fighter.liftVelocity > 0) {
@@ -342,7 +398,7 @@ export class SkirmishCrowd {
   /** Public damage door shared by the player's arsenal and by detailed actors. */
   applyDamage(fighter, amount, { cause = 'combat', damageType = 'kinetic', killerFaction = null } = {}) {
     const simulation = this.battleSimulation, unit = fighter.unit;
-    if (this.disposed || unit.state !== 'distant' || !(unit.hp > 0) || !Number.isFinite(amount) || amount <= 0) return { damage: 0, killed: false };
+    if (this.disposed || fighter.hp <= 0 || unit.state !== 'distant' || !Number.isFinite(amount) || amount <= 0) return { damage: 0, killed: false };
     fighter.lastDamageFaction = killerFaction; fighter.flash = 1;
     const before = unit.hp, special = simulation.damageDistantRavager?.(unit.id, amount, { damageType, killerFaction });
     if (!special) { unit.hp = Math.max(0, unit.hp - amount); unit.damageTaken += amount; }
@@ -399,7 +455,7 @@ export class SkirmishCrowd {
     if (this.disposed) return;
     for (const fighter of [...this.fighters.values()]) this._drop(fighter);
     this.disposed = true; this.root.removeFromParent();
-    this.fallen.length = this.tracers.length = 0; this.cells.clear(); this.chasers.clear(); this.squads = [];
+    this.fallen.length = this.tracers.length = 0; this.cells.clear(); this.chasers.clear(); this.flows.clear(); this.squads = [];
     this.detailedActors = () => []; this.battleSimulation = this.environment = this.combatDirector = this.combatEvents = this.audio = null;
   }
 }

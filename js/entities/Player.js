@@ -2380,7 +2380,7 @@ export class Player {
 
   _beginCombatWindow(kind, staminaCost, oldDuration) {
     const stealthPrepared = kind === 'light' && (this.isCloaked || this.isInsertionConcealed) && this.stealthRevealTimer <= 0 && this.cloakFlickerTimer <= 0;
-    const candidates = this.gameContext?.horde?.aliens;
+    const candidates = (this.gameContext?.strikeHorde ?? this.gameContext?.horde)?.aliens;
     const stealthUnawareTargets = stealthPrepared && Array.isArray(candidates) ?
       new WeakSet(candidates.filter(target => target && target._npcTarget !== this)) : undefined;
     this.stealthRevealTimer = Math.max(this.stealthRevealTimer, 3);

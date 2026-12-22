@@ -82,6 +82,7 @@ test('dozens surround the hunter, but the combat director still serialises their
     assert.ok(f.wounds.every(wound => wound.context.blockable && wound.attacker.battleUnitId));
     // Bodies keep their distance from each other: no stack of soldiers on one point.
     const crowded = close.filter(a => close.filter(b => a !== b && a.mesh.position.distanceTo(b.mesh.position) < .6).length > 1);
+    assert.ok(close.filter(item => item.mesh.position.distanceTo(f.hunter.position) < .7).length <= 1, 'nobody stands inside the hunter');
     assert.ok(crowded.length <= close.length * .15, `${crowded.length}/${close.length} stacked bodies`);
   } finally { f.dispose(); }
 });
@@ -125,4 +126,35 @@ test('a unit has exactly one picture: light body or far silhouette, never both',
     assert.ok(view.getStats().fallen > 0);
   } finally { view.dispose(); f.dispose(); }
   assert.equal(f.scene.children.length, 0);
+});
+
+test('pursuers walk around a long wall instead of pressing against it', () => {
+  // A 36 m wall north of the hunter, open only beyond its ends.
+  let cx = 0, cz = 0;
+  const walled = { ...openField, navigation: { canStand: p => !(Math.abs(p.z - cz - 6) < 1 && Math.abs(p.x - cx) < 18) } }, f = battle('AFF-14', walled);
+  try {
+    cx = f.hunter.position.x; cz = f.hunter.position.z;
+    f.run(1);
+    const north = [...f.crowd.targets()].filter(item => item.mesh.position.z > cz + 8 && Math.abs(item.mesh.position.x - cx) < 12 && item.species === 'xenomorph');
+    assert.ok(north.length > 3, `${north.length} soldiers start behind the wall`);
+    let around = 0;
+    for (let i = 0; i < 14; i++) { f.run(1); around = Math.max(around, north.filter(item => item.hp > 0 && item.mesh.position.z < cz + 4).length); }
+    assert.ok(around >= 3, `${around}/${north.length} found the way round`);
+    const map = f.crowd.flows.get(f.hunter).map;
+    assert.ok(map.cells.size > 1000);
+    assert.equal(f.simulation.assertConservation(), true);
+  } finally { f.dispose(); }
+});
+
+test('a soldier enters on the floor under a decorative roof, never on top of it', () => {
+  const roofed = { ...openField, getElevationAt: (x, z, y) => y === undefined || y > 4 ? 6 : 0, getPlacementElevationAt: () => 0 }, f = battle('AFF-14', roofed);
+  try { f.run(1); assert.ok(f.crowd.fighters.size > 50); assert.ok([...f.crowd.targets()].every(item => item.mesh.position.y === 0)); } finally { f.dispose(); }
+});
+
+test('under a walkable gallery the crowd fights on the hunter\'s storey', () => {
+  const gallery = { ...openField, getElevationAt: (x, z, y) => y === undefined || y > 4 ? 5.4 : 0, getPlacementElevationAt: () => 5.4 };
+  for (const storey of [0, 5.4]) {
+    const f = battle('AFF-14', gallery);
+    try { f.hunter.position.y = storey; f.run(.4); assert.ok(f.crowd.fighters.size > 50); assert.ok([...f.crowd.targets()].every(item => item.mesh.position.y === storey)); } finally { f.dispose(); }
+  }
 });

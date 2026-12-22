@@ -151,5 +151,5 @@ test('v82: Gauntlet EMP respects faction hostility, cleanly defeats lethal synth
 
 test('v82: main.js forwards synthetics into OrbitalStrikeManager.triggerStrike', () => {
   const mainSrc = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
-  assert.match(mainSrc, /this\.orbital\.triggerStrike\(this\.player\.position, this\.horde, this\.bosses, this\.particles, this\.synthetics\)/);
+  assert.match(mainSrc, /this\.orbital\.triggerStrike\(this\.player\.position, this\.strikeHorde, this\.bosses, this\.particles, this\.synthetics\)/);
 });

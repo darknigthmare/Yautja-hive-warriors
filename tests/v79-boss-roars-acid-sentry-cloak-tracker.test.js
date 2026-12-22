@@ -209,7 +209,7 @@ test('v79: AudioEngine biome footsteps and main.js water/rain cloak, Trax-Net sy
   }
   assert.match(mainSrc, /triggerWaterCloakDisruption/, 'main.js must wire Predator 1987 aquatic cloak disruption');
   assert.match(mainSrc, /_rainCloakFlickerTimer/, 'main.js must wire AVP:R rain/storm cloak static shimmer');
-  assert.match(mainSrc, /this\.sentryGun\.update\(delta, this\.horde, this\.env\)/, 'main.js must pass environment for SentryGun LOS');
+  assert.match(mainSrc, /this\.sentryGun\.update\(delta, this\.strikeHorde, this\.env\)/, 'main.js must pass environment for SentryGun LOS');
   assert.match(mainSrc, /this\.synthetics\?\.androids/, 'main.js must read synthetics.androids for Trax-Net & M314 tracking');
   assert.match(mainSrc, /nearestDist < 25\.0 && !this\.player\.isUnmasked\?\.\(\)/, 'M314 electronic ping must mute when hunter is unmasked');
   assert.match(mainSrc, /getLockedTargetAimPosition\?\.\(hardLock\)/, 'Hard-lock reticle & tri-laser must use canonical target elevation');

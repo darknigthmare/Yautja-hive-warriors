@@ -80,6 +80,14 @@ Le catalogue externe ne fournit pas de système musou prêt à intégrer. Conser
 - Pour une publication autorisée, suivre les scripts et preuves de livraison existants. L'échec de quota du 28 octobre dans `REPRISE.md` est historique : vérifier l'état actuel avant de reprendre, sans effacer les registres ni contourner leurs gardes.
 
 <!-- BEGIN:assistant-skills -->
+## Bilan de livraison (standard demandé par l'auteur le 22 décembre 2026)
+
+Terminer chaque livraison par un bilan court, en français, avec toujours ces trois parties :
+
+1. **Ce qui change en jeu**, puis les limites connues.
+2. **Statistiques de progression** : lancer `node scripts/progress-report.mjs --since <commit de départ>` et reprendre ses chiffres (audit terminé, à valider, en cours, avec l'écart ; contenu ; tests réussis). « À valider » signifie développé mais sans la preuve demandée : ne pas le compter comme terminé. Ne pas inventer de pourcentage global du jeu.
+3. **Suggestions** : trois à cinq propositions classées par intérêt pour le joueur, chacune avec son bénéfice et ce qu'elle demande à l'auteur, dont une recommandée. S'appuyer sur les points ouverts de l'audit, de la bible et les limites constatées.
+
 ## Compétences de projet
 
 - Appliquer [Ponytail](.agents/skills/ponytail/SKILL.md) aux tâches de code et de revue. Chercher la solution complète la plus simple et la vérifier.

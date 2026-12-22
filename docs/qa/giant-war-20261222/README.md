@@ -36,9 +36,18 @@ Aucune mesure sur carte graphique : le conteneur n'en a pas. Le nombre d'images 
 
 - `aff16-assaut.jpg`, `aff27-encerclement.jpg`, `aff14-balayage.jpg` : jeu réel dans Chromium, interface masquée, qualité basse imposée par le rendu logiciel.
 
+## Suite du même jour : arsenal et trajets
+
+- **Arsenal** : grappin, filet, IEM, lance-flammes, grenades, pièges, frappes, tourelle, drone, chiens, blindé et mécanismes de décor atteignent maintenant les combattants légers hostiles. Étourdissement, filet, ralentissement, saignement, projection et leurre agissent sur eux.
+- **Deux effets annoncés mais absents, corrigés aussi pour les ennemis détaillés** : le saignement de la faux d'os (50 dégâts par seconde pendant 4 s) et le leurre vocal, qui attire désormais vraiment les xénomorphes.
+- **Verrouillage** : il atteint la foule (24 plus proches, à moins de 40 m), préfère un adversaire détaillé à distance voisine et suit un soldat qui devient détaillé.
+- **Trajets** : les poursuivants contournent un mur long grâce à une carte de déplacement commune. Coût des combattants légers, même mesure que ci-dessus : 0,55 ms par image en moyenne, 1,16 ms au 95e centile.
+- **Étages** : sous une galerie praticable, les unités apparaissaient à l'étage (26 corps sur 240 dans AFF-14). Elles prennent maintenant l'étage du chasseur, et une galerie seulement si aucun sol voisin n'est libre. Mesure après correction dans AFF-08 et AFF-14 : aucun corps en hauteur, légers, lointains ou détaillés.
+- **Espacement** : plus aucun corps à l'intérieur du chasseur.
+- Au plus dix flaques d'acide par seconde naissent des morts causées par les gadgets.
+
 ## Limites
 
-- Certains gadgets parcourent directement la liste des xénomorphes détaillés (par exemple plusieurs grappins et marquages) : ils ignorent les combattants légers, comme ils ignoraient déjà les humains détaillés.
-- Le verrouillage de cible ne choisit que des acteurs détaillés.
-- Un combattant léger avance en ligne droite avec contournement court ; il ne calcule pas d'itinéraire complet.
+- La carte de déplacement couvre 51 m autour du chasseur et ne sert qu'à le poursuivre ; entre eux, les combattants légers avancent en ligne droite avec contournement court.
+- La mini-carte et la jauge de pression ne comptent que les ennemis détaillés, pour ne pas révéler l'effectif adverse.
 - Silhouettes adaptées, sans fidélité 1:1 revendiquée.

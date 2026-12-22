@@ -111,6 +111,14 @@ export class BattleActorBridge {
     }
   }
 
+  /** A strategic place has no storey: take the nearest hunter's, unless only an upper floor is free there. */
+  _entryElevation(actor) {
+    const env=this.game.env,{x,y,z}=actor.mesh.position,fallback=env.getElevationAt?.(x,z)??y;
+    const hunter=[this.game.player,this.game.player2].filter(player=>player?.hp>0&&player.position).sort((a,b)=>Math.hypot(a.position.x-x,a.position.z-z)-Math.hypot(b.position.x-x,b.position.z-z))[0];
+    const floor=hunter?env.getElevationAt?.(x,z,hunter.position.y):fallback;
+    return Number.isFinite(floor)&&floor<fallback&&env.navigation?.canStand?.(actor.mesh.position.clone().setY(floor),actor.radius??1)?floor:fallback;
+  }
+
   spawnGroup(group, units) {
     if (this.disposed) return false;
     const returningWoundedGroup=this.simulation.relationship(group.factionId,this.simulation.config.playerFaction)==='allied'&&units.some(unit=>unit.incapacitated&&this.game.allyRescue?.hasDowned(unit.id));
@@ -147,7 +155,7 @@ export class BattleActorBridge {
           actor.mesh.position.copy(safe);
         }
         this.game.env.resolveMovement(actor.mesh.position, actor.radius ?? 1);
-        if(!actor.isFlying&&!actor._terrainFall)actor.mesh.position.y=this.game.env.getElevationAt?.(actor.mesh.position.x,actor.mesh.position.z)??actor.mesh.position.y;
+        if(!actor.isFlying&&!actor._terrainFall)actor.mesh.position.y=this._entryElevation(actor);
         this.game.allyRescue?.onMaterialize(actor);
         const minimum = this.simulation.budgets.spawnDistance;
         if (!returningWoundedGroup&&[this.game.player, this.game.player2].some(player => player?.hp > 0 && Math.hypot(player.position.x-actor.mesh.position.x,player.position.z-actor.mesh.position.z)<minimum)) throw new Error('The physical spawn would breach player insertion distance');

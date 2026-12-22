@@ -82,3 +82,5 @@ Une simulation de **20 minutes accélérées** de 952 PNJ vérifie la conservati
 - Restent hors du palier léger : individus uniques, boss, reines, porteurs et leur cargaison, passagers, blessés, hôtes infectés. L'escorte d'un individu unique garde son poste pour que le duel détaillé reste possible.
 - Un corps tombé reste 9 s, 96 au plus.
 - Mesure CPU : `node scripts/benchmark-musou-crowd.mjs AFF-14 25`.
+- `StrikeHorde.js` donne aux gadgets, pièges et soutiens du chasseur la liste « ruche détaillée + combattants légers hostiles ». Une mort est toujours réglée par le propriétaire du corps ; les coups de zone passaient déjà par le pont de bataille.
+- `CrowdFlowField.js` calcule une carte de déplacement par chasseur (rayon 51 m, cellules de 1,5 m), lue par tous ses poursuivants quand la ligne droite est barrée.

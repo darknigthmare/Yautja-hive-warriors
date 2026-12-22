@@ -221,6 +221,28 @@ export class XenomorphHorde {
     return true;
   }
 
+  /** Bleeding and lures are set by the hunters' gadgets; the hive is what makes them real. */
+  _advanceGadgetStatuses(actor, delta) {
+    if (actor.decoyTimer > 0) actor.decoyTimer = Math.max(0, actor.decoyTimer - delta);
+    if (!(actor.bleedTimer > 0) || !(actor.hp > 0)) return;
+    const amount = (actor.bleedDps ?? 0) * Math.min(delta, actor.bleedTimer);
+    actor.bleedTimer = Math.max(0, actor.bleedTimer - delta);
+    if (amount > 0 && !this._damageBattleRavager(actor, amount, { cause: 'bleed', killerFaction: actor.lastDamageFaction })) actor.hp -= amount;
+  }
+
+  _followLure(actor, delta) {
+    if (!(actor.decoyTimer > 0) || !actor.decoyTarget || actor.isLatched || actor.isLeaping || actor.isBurrowed) return false;
+    this.combatDirector?.release(actor); this._clearAttackCue(actor);
+    const dx = actor.decoyTarget.x - actor.mesh.position.x, dz = actor.decoyTarget.z - actor.mesh.position.z, distance = Math.hypot(dx, dz);
+    actor.mesh.rotation.y = Math.atan2(dx, dz);
+    if (distance > 1.8) {
+      const step = Math.min(distance, (actor.speed ?? 0) * delta);
+      actor.mesh.position.x += dx / distance * step; actor.mesh.position.z += dz / distance * step;
+      this.environment?.resolveMovement?.(actor.mesh.position, actor.radius ?? .9);
+    }
+    return true;
+  }
+
   _advanceControlLocks(actor, delta) {
     let locked = false;
     if (actor.isNetEntangled) {
@@ -960,8 +982,10 @@ export class XenomorphHorde {
     for(const actor of this.pendingBoilerDetonations ?? []){actor._boilerQueued=false;this.detonateBoiler(actor,null,{cause:'deferred-boiler-explosion',killerFaction:actor.lastDamageFaction});}
     this.pendingBoilerDetonations=[];
     const livingPlayers = this._livingPlayers;
-    for (const actor of this.aliens)
+    for (const actor of this.aliens) {
+      this._advanceGadgetStatuses(actor, delta);
       actor._controlLockedThisUpdate = this._advanceControlLocks(actor, delta);
+    }
     if (!livingPlayers.length) return;
     player = livingPlayers[0];
     if (!this.battleSimulation && this.pendingSpawns.length && !this.combatDirector?.isInGrace) {
@@ -1125,6 +1149,7 @@ export class XenomorphHorde {
       // particle. It can neither attack nor latch until landing on safe floor.
       if(advanceCarrierFacehuggerFlight(a,delta))return;
       if (this._advanceAirborneActor(a, delta) || controlLocked || a.hp <= 0) return;
+      if (this._followLure(a, delta)) return;
       if (a.isFauna) { this._updateFauna(a, delta, livingPlayers); return; }
       const sourceTarget=a.type==='carrier'?
         this._pursuitTarget(a,livingPlayers,supportTargets):null;

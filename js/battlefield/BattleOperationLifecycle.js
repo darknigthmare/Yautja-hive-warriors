@@ -10,7 +10,7 @@ export function disposeBattleOperation(game) {
     game.bossPhasePressure?.dispose();game.bossPhasePressure=null;
     bridge?.dispose();
     game.battleCrowd?.dispose();game.battleCrowd=null;
-    game.battleSkirmish?.dispose();game.battleSkirmish=null;
+    game.battleSkirmish?.dispose();game.battleSkirmish=game._strikeHorde=null;
     game.hiveNodeWorld?.dispose();game.hiveNodeWorld=null;
     game.operationObjectives?.dispose();game.operationWorld?.dispose();
     game.battleSimulation=null;game.battleBridge=null;game.operationObjectives=null;game.operationWorld=null;

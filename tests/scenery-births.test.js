@@ -47,7 +47,7 @@ test('a hunter standing under a cocoon can open it, and an ambush releases one a
 
 test('main.js passes the interaction helpers their arguments in the declared order', () => {
   const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
-  assert.match(main, /checkCocoonInteraction\(player\.position, this\.horde, this\.audio, this\.ui, this\.particles\)/);
+  assert.match(main, /checkCocoonInteraction\(player\.position, this\.strikeHorde, this\.audio, this\.ui, this\.particles\)/);
   assert.match(main, /checkAirlockConsoleInteraction\(player\.position, this\.audio, this\.ui\)/);
-  assert.match(main, /spawnOrbitalDropPodResupply\(dropPos, this\.player, this\.horde, this\.audio, this\.particles, this\.ui\)/);
+  assert.match(main, /spawnOrbitalDropPodResupply\(dropPos, this\.player, this\.strikeHorde, this\.audio, this\.particles, this\.ui\)/);
 });

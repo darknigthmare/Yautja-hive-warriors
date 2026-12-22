@@ -89,7 +89,10 @@ export class BattleCrowdProjection {
     if (known && (known.x - x) ** 2 + (known.z - z) ** 2 < .5) return known.y;
     this.floorProbes++;
     let y = this.environment?.getPlacementElevationAt?.(x, z) ?? this.environment?.getElevationAt?.(x, z) ?? 0;
-    if (!Number.isFinite(y) || this.environment?.navigation?.canStand && !this.environment.navigation.canStand(new THREE.Vector3(x, y, z), .35)) y = null;
+    const stands = height => Number.isFinite(height) && (!this.environment?.navigation?.canStand || this.environment.navigation.canStand(new THREE.Vector3(x, height, z), .35));
+    // Under a walkable gallery the battle is on the ground, not on the upper storey.
+    const ground = y > 1.3 ? this.environment?.getElevationAt?.(x, z, 0) : y;
+    y = ground < y && stands(ground) ? ground : stands(y) ? y : null;
     this.floors.set(unit.id, { x, z, y });
     return y;
   }

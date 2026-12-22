@@ -32,7 +32,7 @@ function fixture() {
   horde.combatEvents = ledger;
   horde.spawnAcidSplash = horde.spawnAcidPool = horde.spawnChestburster = horde.spawnZeroGAcidGlobule = noop;
   const badBlood = new CPUEncounter(new THREE.Scene(), audio); badBlood.combatEvents = ledger; badBlood.centralDeathScoring = true;
-  Object.assign(game, { player: p1, player2: p2, horde, badBlood, bosses: { activeBoss: null },
+  Object.assign(game, { player: p1, player2: p2, horde, strikeHorde: horde, badBlood, bosses: { activeBoss: null },
     synthetics: { androids: [], checkHits: noop }, weather: { checkExplosions: noop }, env: null,
     particles: {}, audio, ui: { showAnnouncement: noop, showExecutionPrompt: noop },
     score: 0, sessionSkulls: 0, missionRun: 'routing', isPlaying: true, combatEvents: ledger,

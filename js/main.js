@@ -36,6 +36,7 @@ import { OperationBriefing } from './ui/OperationBriefing.js';
 import { OperationWorld } from './battlefield/OperationWorld.js';
 import { HiveNodeWorld } from './battlefield/HiveNodeWorld.js';
 import { BattleCrowdProjection } from './graphics/BattleCrowdProjection.js';
+import { createStrikeHorde } from './battlefield/StrikeHorde.js';
 import { SkirmishCrowd } from './battlefield/SkirmishCrowd.js';
 import { mountSourceCatalogue } from './ui/SourceCatalogue.js';
 import { CommandMap, battleCommandFeedback } from './ui/CommandMap.js';
@@ -490,6 +491,9 @@ class GameApp {
   }
 
   /** Danger drives the music: layers follow nearby enemies; a sustained fight or a boss changes the cue. */
+  /** Hive roster for the hunters' arsenal, traps and supports: includes the light fighters of a battle. */
+  get strikeHorde() { return this._strikeHorde ?? this.horde; }
+
   updateMusicDanger(delta, nearCount) {
     if (!this.music || this.shipHub) return;
     this._musicCalm = nearCount >= 6 ? 0 : (this._musicCalm ?? 0) + delta;
@@ -614,6 +618,7 @@ class GameApp {
     // Light tier: allocated units near a hunter get a strikeable body; everyone else is drawn by the crowd.
     this.battleSkirmish = new SkirmishCrowd(this.renderer.scene,this.env,this.battleSimulation,{combatDirector:this.combatDirector,combatEvents:this.combatEvents,audio:this.audio,
       detailedActors:()=>[...bridge.actors.values()].map(entry=>entry.actor)});
+    this._strikeHorde = createStrikeHorde(this.horde,this.battleSkirmish);
     this.battleCrowd = new BattleCrowdProjection(this.renderer.scene,this.env,this.battleSimulation,{skirmish:this.battleSkirmish,quality:this.renderer.qualityProfile?.effectiveQuality});
     if (config.id === 'AFF-27') {
       this.hiveNodeWorld = new HiveNodeWorld(this.renderer.scene, this.env, this.battleSimulation);
@@ -1126,7 +1131,7 @@ class GameApp {
       if (e.code === 'KeyJ' && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
-          this.player.callInfiltrationDropshipBombing(this.horde, this.bosses, this.particles, this.audio, this.ui);
+          this.player.callInfiltrationDropshipBombing(this.strikeHorde, this.bosses, this.particles, this.audio, this.ui);
         } else {
           const isPerched = this.player.togglePerch();
           this.ui.showAnnouncement(isPerched ? '🌲 AFFÛT PERCHÉ EN HAUTEUR : DOMINANCE VERTICALE' : '⚡ PLONGEON D\'ASSASSINAT FURTIF AU SOL !');
@@ -1153,14 +1158,14 @@ class GameApp {
           this.hellHounds.summonPack(this.player.position, 2);
           this.ui.showAnnouncement('🐕 MEUTE DE CHIENS DE CHASSE HELL-HOUNDS DÉPLOYÉE !');
         } else {
-          this.player.performPredatorChestThumpRoar(this.horde, this.bosses, this.synthetics, this.audio, this.particles, this.ui);
+          this.player.performPredatorChestThumpRoar(this.strikeHorde, this.bosses, this.synthetics, this.audio, this.particles, this.ui);
         }
       }
 
       // Audio Mimicry Voice Lure [Shift + Y] / Yautja Thermal Plasma Tripwire Mine [Y Key] (Chantier 5 & Elena QA)
       if (e.code === 'KeyY' && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
-          this.player.triggerVoiceMimicryDecoy(this.horde, this.audio, this.ui, this.particles);
+          this.player.triggerVoiceMimicryDecoy(this.strikeHorde, this.audio, this.ui, this.particles);
         } else {
           if (this.player.deployTripwireMine(this.renderer.scene, this.particles)) {
             this.ui.showAnnouncement('🕸️ MINE TRIPWIRE PLASMA YAUTJA DÉPLOYÉE (3 FAISCEAUX LASER) !');
@@ -1199,7 +1204,7 @@ class GameApp {
       if ((e.code === 'Digit1' || e.code === 'Numpad1') && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
-          this.player.performMaulEarthshaker(this.horde, this.bosses, this.synthetics, this.env, this.particles, this.ui);
+          this.player.performMaulEarthshaker(this.strikeHorde, this.bosses, this.synthetics, this.env, this.particles, this.ui);
         } else {
           this.performSpineWhip();
         }
@@ -1214,7 +1219,7 @@ class GameApp {
       if ((e.code === 'Digit3' || e.code === 'Numpad3') && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
-          this.player.fireSeegsonBoltGun(this.horde, this.bosses, this.synthetics, this.particles, this.ui);
+          this.player.fireSeegsonBoltGun(this.strikeHorde, this.bosses, this.synthetics, this.particles, this.ui);
         } else {
           this.triggerLaserGuidedFlechettes();
         }
@@ -1252,7 +1257,7 @@ class GameApp {
           if (this.env && this.env.deployReprogrammedAndroidSquad) {
             this.env.deployReprogrammedAndroidSquad(this.player, this.audio, this.ui);
           }
-          this.player.deployAntiGravDisruptor(this.horde, this.synthetics, this.particles);
+          this.player.deployAntiGravDisruptor(this.strikeHorde, this.synthetics, this.particles);
         } else {
           this.deployHoloDecoy();
         }
@@ -1272,7 +1277,7 @@ class GameApp {
           this.player.usedShiftModifier = true;
           this.player.fireM41AGrenade(this.ui, this.horde, this.bosses, this.synthetics, this.env, this.particles);
         } else {
-          if (this.player.triggerPlasmaGlaive(this.horde, this.synthetics, this.bosses)) {
+          if (this.player.triggerPlasmaGlaive(this.strikeHorde, this.synthetics, this.bosses)) {
             this.ui.showAnnouncement('⚡ TOURBILLON DE PLASMA GLAIVE ACTIVÉ : CYCLONE DÉFLECTEUR 360° !');
           } else {
             this.ui.showAnnouncement('⏳ PLASMA GLAIVE EN RECHARGE...');
@@ -1284,7 +1289,7 @@ class GameApp {
       if ((e.code === 'Digit0' || e.code === 'Numpad0') && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
-          this.player.fireBurnerHeavyPlasma(this.horde, this.bosses, this.synthetics, this.particles, this.audio, this.ui);
+          this.player.fireBurnerHeavyPlasma(this.strikeHorde, this.bosses, this.synthetics, this.particles, this.audio, this.ui);
         } else {
           if (this.player.consumeRoyalJelly()) {
             this.ui.showAnnouncement('👑 GELÉE ROYALE CONSOMMÉE : FUREUR BERSERKER YAUTJA ACTIVÉE (+45% VIT, +100% DÉGÂTS) !');
@@ -1304,7 +1309,7 @@ class GameApp {
 
       // Gauntlet EMP Overcharge Pulse [U Key]
       if (e.code === 'KeyU' && this.player) {
-        if (this.player.triggerGauntletEMP(this.horde, this.synthetics)) {
+        if (this.player.triggerGauntletEMP(this.strikeHorde, this.synthetics)) {
           if (this.horde && this.horde.zeroGAcidGlobules) {
             this.horde.zeroGAcidGlobules.forEach(g => {
               const repelDir = g.mesh.position.clone().sub(this.player.position).normalize();
@@ -1324,7 +1329,7 @@ class GameApp {
           // Boarding or exiting the Yautja Skimmer vehicle
           this.skimmer.mountCooldown = 0;
         } else {
-          if (this.player.fireNetgun(this.horde, this.synthetics)) {
+          if (this.player.fireNetgun(this.strikeHorde, this.synthetics)) {
             this.ui.showAnnouncement('🕸️ LANCE-FILET NETGUN DÉPLOYÉ : CIBLE ENTOURÉE DE FIL DE DIAMANT TRANCHANT !');
           } else {
             this.fireFlechetteNeedler();
@@ -1336,7 +1341,7 @@ class GameApp {
       if (e.code === 'Space' && (this.keys['ShiftLeft'] || this.keys['ShiftRight']) && this.player) {
         this.player.usedShiftModifier = true;
         if (this.player.activeWeapon === 'combistick' || this.player.poleVaultCooldown <= 0) {
-          if (this.player.performCombistickPoleVault(this.horde, this.bosses, this.audio, this.particles, this.ui)) {
+          if (this.player.performCombistickPoleVault(this.strikeHorde, this.bosses, this.audio, this.particles, this.ui)) {
             // Vault leaping initiated!
           } else if (this.player.pounceLeap()) {
             this.ui.showAnnouncement('⚡ SUPER-SAUT POUNCE LEAP DÉPLOYÉ !');
@@ -1377,11 +1382,11 @@ class GameApp {
       if (e.code === 'KeyX' && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
-          if (this.orbital.triggerStrike(this.player.position, this.horde, this.bosses, this.particles, this.synthetics)) {
+          if (this.orbital.triggerStrike(this.player.position, this.strikeHorde, this.bosses, this.particles, this.synthetics)) {
             this.ui.showAnnouncement('🚀 FRAPPE PLASMA ORBITALE DÉCLENCHÉE !');
           }
         } else {
-          const tagged = this.player.fireTraxNetDart(this.horde, this.synthetics, this.bosses);
+          const tagged = this.player.fireTraxNetDart(this.strikeHorde, this.synthetics, this.bosses);
           if (tagged) {
             this.ui.showAnnouncement('🎯 BALISE TRAX-NET VERROUILLÉE (+25% DÉGÂTS, TÉLÉMÉTRIE MURALE 25S) !');
           } else {
@@ -1395,7 +1400,7 @@ class GameApp {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
           this.player.deploySonicTrapMine(this.ui);
-        } else if (this.player.deployBearTrap(this.horde)) {
+        } else if (this.player.deployBearTrap(this.strikeHorde)) {
           this.ui.showAnnouncement('🪤 PIÈGE À LOUP YAUTJA STEEL BEAR TRAP DÉPLOYÉ !');
         }
       }
@@ -1403,7 +1408,7 @@ class GameApp {
       // [N] equipped self-destruct; [Shift+N] optional neurotoxin.
       if (e.code === 'KeyN' && this.player && !this.nukeCountingDown) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
-          this.player.throwNeurotoxinCanister?.(this.horde, this.bosses, this.synthetics, this.ui, this.particles, this.env);
+          this.player.throwNeurotoxinCanister?.(this.strikeHorde, this.bosses, this.synthetics, this.ui, this.particles, this.env);
         } else if (this.player.hasGadget?.('nuke')) this.triggerNukeCountdownSequence();
         else this.ui.showAnnouncement("Équipez l’autodestruction avant la chasse.");
       }
@@ -1412,7 +1417,7 @@ class GameApp {
       if (e.code === 'KeyB' && this.player) {
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           this.player.usedShiftModifier = true;
-          this.player.performSmartDiscMultiLock(this.horde, this.bosses, this.synthetics, this.audio, this.particles, this.ui);
+          this.player.performSmartDiscMultiLock(this.strikeHorde, this.bosses, this.synthetics, this.audio, this.particles, this.ui);
           return;
         }
         const activeDisc = this.projectiles.find(p => p.isSmartDisc && p.life > 0.1);
@@ -1431,7 +1436,7 @@ class GameApp {
             this.triggerSmartDiscRicochet(activeDisc);
           }
         } else if (this.player.acidSolventCharges > 0 && this.horde.acidPools.length > 0) {
-          if (this.player.useAcidSolvent(this.horde)) {
+          if (this.player.useAcidSolvent(this.strikeHorde)) {
             this.ui.showAnnouncement('🧪 FIOLE DE SOLVANT D\'ACIDE DÉPLOYÉE: SOL PURIFIÉ !');
           }
         } else {
@@ -1479,7 +1484,7 @@ class GameApp {
           if (this.activeChallenge?.constraints?.forbidPlasmaCaster) {
             this.ui.showAnnouncement('ÉPREUVE DU CLAN : PISTOLET PLASMA INTERDIT !');
           } else {
-            const fired = this.player.firePlasmaPistol(this.horde, this.bosses, this.particles, this.env);
+            const fired = this.player.firePlasmaPistol(this.strikeHorde, this.bosses, this.particles, this.env);
             if (fired) {
               this.ui.showAnnouncement('⚡ RAFALE PISTOLET PLASMA TRIPLETTE (AVP-R) : 3x95 DÉGÂTS D\'ÉNERGIE PURE !');
             } else {
@@ -1518,13 +1523,13 @@ class GameApp {
       // Ki'cte gauntlet grapple [Shift + G]; plain G stays on the netgun, needler and skimmer.
       if (e.code === 'KeyG' && this.player && (this.keys['ShiftLeft'] || this.keys['ShiftRight'])) {
         this.player.usedShiftModifier = true;
-        this.player.performGauntletGrapple(this.horde, this.bosses, this.ui, this.particles, this.env);
+        this.player.performGauntletGrapple(this.strikeHorde, this.bosses, this.ui, this.particles, this.env);
       }
 
       // Chantier 5 (v45): Yautja Pure Energy Plasma Pistol 3-Bolt Burst [Shift+Digit4] (AVP: Requiem 2007)
       if (e.code === 'Digit4' && (this.keys['ShiftLeft'] || this.keys['ShiftRight']) && this.player) {
         this.player.usedShiftModifier = true;
-        const fired = this.player.firePlasmaPistol(this.horde, this.bosses, this.particles, this.env);
+        const fired = this.player.firePlasmaPistol(this.strikeHorde, this.bosses, this.particles, this.env);
         if (fired) {
           this.ui.showAnnouncement('⚡ RAFALE PISTOLET PLASMA TRIPLETTE (AVP-R) : 3x95 DÉGÂTS D\'ÉNERGIE PURE !');
         } else {
@@ -1541,7 +1546,7 @@ class GameApp {
 
       // Chantier 4 (v46): Exosuit Ground Slam Repulsor Shockwave
       if (e.code === 'Space' && this.player && this.player.isExosuitActive) {
-        this.player.performGroundSlam(this.horde, this.bosses, this.synthetics, this.ui, this.particles, this.env);
+        this.player.performGroundSlam(this.strikeHorde, this.bosses, this.synthetics, this.ui, this.particles, this.env);
       }
 
       // Q locks a target and cycles to the next one (HW-DEC-93); the Musou stays on Space.
@@ -1598,13 +1603,13 @@ class GameApp {
       }
       if (e.button === 0) {
         if (this.player && this.player.isMountedSmartgun) {
-          this.env.fireSmartgun(this.player, this.horde, this.bosses, this.synthetics, this.audio, this.particles, this.ui);
+          this.env.fireSmartgun(this.player, this.strikeHorde, this.bosses, this.synthetics, this.audio, this.particles, this.ui);
           return;
         }
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
           if (this.player) this.player.usedShiftModifier = true;
           if (this.activeLoadout && this.activeLoadout.primary === 'katana') {
-            const hits = this.player.performIaijutsuSlash(this.horde, this.synthetics, this.bosses, this.particles);
+            const hits = this.player.performIaijutsuSlash(this.strikeHorde, this.synthetics, this.bosses, this.particles);
             if (hits) {
               this.registerHits(hits);
               this.ui.showAnnouncement('⚔️ TRANCHANT ULTRASONIQUE IAIJUTSU DAH\'DT\'DE : DÉCOUPAGE TOTAL !');
@@ -1616,10 +1621,10 @@ class GameApp {
           }
         } else {
           if (this.player && this.player.isPlasmaScytheActive) {
-            this.player.performPlasmaScytheSlash(this.horde, this.bosses, this.synthetics, this.env, this.particles);
+            this.player.performPlasmaScytheSlash(this.strikeHorde, this.bosses, this.synthetics, this.env, this.particles);
             this.triggerCameraShake(0.7, 0.25);
           } else if (this.player && this.player.hasParryRiposte) {
-            const hits = this.player.performGuanThweiRiposte(this.horde, this.synthetics, this.bosses, this.particles);
+            const hits = this.player.performGuanThweiRiposte(this.strikeHorde, this.synthetics, this.bosses, this.particles);
             this.registerHits(hits);
             this.ui.showAnnouncement('⚔️ CONTRE-RIPOSTE GUAN-THWEI : CISAILLEMENT DÉCAPITANT DÉCHAÎNÉ !');
             this.triggerCameraShake(0.85, 0.35);
@@ -1631,7 +1636,7 @@ class GameApp {
       if (e.button === 2) {
         e.preventDefault();
         if (this.player && this.player.isSniperMode) {
-          this.player.fireSniperPlasmaLance(this.horde, this.bosses, this.synthetics, this.particles, this.audio, this.ui);
+          this.player.fireSniperPlasmaLance(this.strikeHorde, this.bosses, this.synthetics, this.particles, this.audio, this.ui);
           return;
         }
         if (this.keys['ShiftLeft'] || this.keys['ShiftRight']) {
@@ -1639,7 +1644,7 @@ class GameApp {
             this.player.usedShiftModifier = true;
             if (this.keys['Space']) {
               // Chantier 6 (v50.0): Dual Plasma Casters Concentrated Overcharge Beam
-              this.player.fireDualPlasmaOverchargeBeam(this.horde, this.bosses, this.synthetics, this.particles, this.audio, this.ui);
+              this.player.fireDualPlasmaOverchargeBeam(this.strikeHorde, this.bosses, this.synthetics, this.particles, this.audio, this.ui);
             } else {
               // Chantier 6: Plasma Glaive Spin Shield & Kinetic Reflection
               this.player.toggleWhirlShield(true);
@@ -1843,7 +1848,7 @@ class GameApp {
     if (!attack) return;
     this.scheduleAttackImpact(player, attack, () => {
       attack.origin = player.position;
-      const resolvedAttack=createHunterStealthAttack(player,attack,this.horde);
+      const resolvedAttack=createHunterStealthAttack(player,attack,this.strikeHorde);
       this.registerHits(this.horde.checkMeleeHits(resolvedAttack));
       this.synthetics.checkHits(attack);
       if (this.bosses.activeBoss && this.bosses.activeBoss.mesh.position.distanceTo(player.position) <= attack.radius + 2) {
@@ -1904,13 +1909,13 @@ class GameApp {
       // Handled Fiorina 161 Molten Lead Foundry 12-Ton Pouring Vat (Alien 3 1992)!
     } else if (this.env && this.env.checkSmartgunInteraction(player.position, player, this.ui, this.audio)) {
       // Handled USCM M56 Smartgun Turret mounting / dismounting!
-    } else if (this.env && this.env.checkCraneConsoleInteraction(player.position, player, this.ui, this.audio, this.particles, this.horde, this.bosses, this.synthetics)) {
+    } else if (this.env && this.env.checkCraneConsoleInteraction(player.position, player, this.ui, this.audio, this.particles, this.strikeHorde, this.bosses, this.synthetics)) {
       // Handled USCM Cargo Crane 10-Ton Container drop!
     } else if (this.env && this.env.checkAPCInteraction(player.position, player, this.ui, this.audio)) {
       // Handled USCM M577 APC mounting / dismounting!
     } else if (this.env && this.env.checkReactorConsoleInteraction(player.position, player, this.ui, this.audio)) {
       // Handled Colony Reactor meltdown / coolant core purge!
-    } else if (this.env && this.env.checkElectricGridInteraction(player.position, player, this.ui, this.audio, this.particles, this.horde)) {
+    } else if (this.env && this.env.checkElectricGridInteraction(player.position, player, this.ui, this.audio, this.particles, this.strikeHorde)) {
       // Handled High-Voltage Electric Floor Grid activation!
     } else if (this.env && this.env.checkDeconInteraction(player.position, player, this.ui, this.audio, this.particles)) {
       // Handled Med-Lab Decontamination Airlock purge & restoration!
@@ -1919,7 +1924,7 @@ class GameApp {
       this.ui.showAnnouncement('🔋 SENTINELLE UA 571-C : CHARGEUR RECHARGÉ (+250 RDS) !');
     } else if (this.env && this.env.checkAirlockConsoleInteraction(player.position, this.audio, this.ui)) {
       // Handled Emergency Atmospheric Decompression Airlock!
-    } else if (this.env && this.env.checkCocoonInteraction(player.position, this.horde, this.audio, this.ui, this.particles)) {
+    } else if (this.env && this.env.checkCocoonInteraction(player.position, this.strikeHorde, this.audio, this.ui, this.particles)) {
       // Handled Chrysalis Cocoon harvesting or Lurker ambush!
     } else if (this.env && this.env.checkMarineScavengeInteraction(player.position, player, this.sentryGun, this.ui, this.audio)) {
       // Handled USCM Marine salvage!
@@ -1927,29 +1932,29 @@ class GameApp {
       // Handled Weyland-Yutani Autodoc Med-Bay stasis decontamination & embryo purge!
     } else if (this.env && this.env.checkSupplyInteraction(player.position, player, this.ui, this.audio)) {
       // Handled USCM supply cache opening!
-    } else if (this.env && this.env.checkCryoVentInteraction && this.env.checkCryoVentInteraction(player.position, player, this.ui, this.audio, this.horde, this.bosses)) {
+    } else if (this.env && this.env.checkCryoVentInteraction && this.env.checkCryoVentInteraction(player.position, player, this.ui, this.audio, this.strikeHorde, this.bosses)) {
       // Handled Weyland-Yutani Atmospheric Cooling Tower Cryo-Vent Purge (Alien 3 / Fiorina 161)!
     } else if (this.env && this.env.checkAurigaBreakerInteraction && this.env.checkAurigaBreakerInteraction(player, this.audio, this.ui)) {
       // Handled USM Auriga Flooded Hydro-Cryo Basin 50,000V Breaker (Alien Resurrection 1997)!
     } else if (this.env && this.env.checkAncientShrineInteraction && this.env.checkAncientShrineInteraction(player, this.audio, this.ui)) {
       // Handled Ancient Yautja Shrine of the Ancients Divine Blessing!
-    } else if (this.env && this.env.checkRailCannonInteraction && this.env.checkRailCannonInteraction(player, this.audio, this.ui, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkRailCannonInteraction && this.env.checkRailCannonInteraction(player, this.audio, this.ui, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Weyland-Yutani Coastal Defense 155mm Rail-Cannon Artillery Turret!
-    } else if (this.env && this.env.checkCryoPodInteraction && this.env.checkCryoPodInteraction(player, this.audio, this.ui, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkCryoPodInteraction && this.env.checkCryoPodInteraction(player, this.audio, this.ui, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Weyland-Yutani Cryo-Stasis Laboratory Specimen Pod Shatter!
     } else if (this.env && this.env.checkEngineerSarcophagusInteraction && this.env.checkEngineerSarcophagusInteraction(player.position, this.bosses, this.ui, this.audio, this.particles)) {
       // Handled Space Jockey Dais Sacred Engineer Sarcophagus Awakening!
-    } else if (this.env && this.env.checkPowerLoaderInteraction(player.position, player, this.horde, this.ui, this.audio, this.particles)) {
+    } else if (this.env && this.env.checkPowerLoaderInteraction(player.position, player, this.strikeHorde, this.ui, this.audio, this.particles)) {
       // Handled Caterpillar Power Loader crushing clamp!
     } else if (this.env && this.env.checkCrucifiedPredatorInteraction && this.env.checkCrucifiedPredatorInteraction(player, this.ui, this.audio, this.particles)) {
       // Handled Classic Predator Crucifixion Liberation & 1987 Plasma Unlock (Predators 2010)!
     } else if (this.env && this.env.checkMudPitInteraction && this.env.checkMudPitInteraction(player, this.ui, this.audio, this.particles)) {
       // Handled Mud Camouflage Riverbank Viscous Squelch (Predator 1987)!
-    } else if (this.env && this.env.checkValVerdeRadioInteraction && this.env.checkValVerdeRadioInteraction(player.position, this.ui, this.audio, this.horde)) {
+    } else if (this.env && this.env.checkValVerdeRadioInteraction && this.env.checkValVerdeRadioInteraction(player.position, this.ui, this.audio, this.strikeHorde)) {
       // Handled Downed Huey Military Radio Static & Ambush Broadcast (Predator 1987)!
     } else if (this.env && this.env.checkPyramidAltarInteraction && this.env.checkPyramidAltarInteraction(player, this.ui, this.audio, this.particles)) {
       // Handled Antarctic Pyramid Ancient Caster Altar Blessing (AVP 2004)!
-    } else if (this.env && this.env.checkRomulusZeroGInteraction && this.env.checkRomulusZeroGInteraction(player, this.ui, this.audio, this.particles, this.horde)) {
+    } else if (this.env && this.env.checkRomulusZeroGInteraction && this.env.checkRomulusZeroGInteraction(player, this.ui, this.audio, this.particles, this.strikeHorde)) {
       // Handled Romulus Renaissance Station Zero-G Chamber Decompression (Alien: Romulus 2024)!
     } else if (this.env && this.env.checkRookConsoleInteraction && this.env.checkRookConsoleInteraction(player, this.ui, this.audio)) {
       // Handled Science Officer Rook Synthetic Android Console (Alien: Romulus 2024)!
@@ -1957,19 +1962,19 @@ class GameApp {
       // Handled Xenomorph Prime Royal Jelly Resin Node Harvesting (Aliens: Earth War)!
     } else if (this.env && this.env.checkCryptReliquaryInteraction && this.env.checkCryptReliquaryInteraction(player, this.ui, this.audio)) {
       // Handled Gunnison Cemetery Crypt Reliquary Vault (AVP: Requiem 2007)!
-    } else if (this.env && this.env.checkNeuralInhibitorInteraction && this.env.checkNeuralInhibitorInteraction(player, this.horde, this.ui, this.audio)) {
+    } else if (this.env && this.env.checkNeuralInhibitorInteraction && this.env.checkNeuralInhibitorInteraction(player, this.strikeHorde, this.ui, this.audio)) {
       // Handled Charon Base Ultrasonic Neural Inhibitor Pylon (Aliens: Rogue 1993)!
-    } else if (this.env && this.env.checkBoulderDeadfallInteraction && this.env.checkBoulderDeadfallInteraction(player, this.audio, this.horde, this.bosses, this.particles, this.ui)) {
+    } else if (this.env && this.env.checkBoulderDeadfallInteraction && this.env.checkBoulderDeadfallInteraction(player, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui)) {
       // Handled Game Preserve Suspended Boulder Deadfall Trap (Predators 2010)!
-    } else if (this.env && this.env.checkDutchLogTrapTrigger && this.env.checkDutchLogTrapTrigger(player.position, false, this.audio, this.horde, this.bosses, this.particles, this.ui)) {
+    } else if (this.env && this.env.checkDutchLogTrapTrigger && this.env.checkDutchLogTrapTrigger(player.position, false, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui)) {
       // Handled Val Verde Major Dutch Schaefer Counterweight Log Trap (Predator 1987)!
     } else if (this.env && this.env.checkBillyMacheteInteraction && this.env.checkBillyMacheteInteraction(player, this.ui, this.audio)) {
       // Handled Billy Sole's Courage Machete Draw on Fallen Log (Predator 1987)!
     } else if (this.env && this.env.checkHopperSatchelInteraction && this.env.checkHopperSatchelInteraction(player, this.ui, this.audio)) {
       // Handled Captain Jim Hopper's Skinned Berets Satchel (Predator 1987)!
-    } else if (this.env && this.env.checkOldPainlessInteraction && this.env.checkOldPainlessInteraction(player, this.ui, this.audio, this.horde, this.particles)) {
+    } else if (this.env && this.env.checkOldPainlessInteraction && this.env.checkOldPainlessInteraction(player, this.ui, this.audio, this.strikeHorde, this.particles)) {
       // Handled Blain Cooper's M134 Minigun "Old Painless" Deforestation Roar (Predator 1987)!
-    } else if (this.env && this.env.checkDutchChallengeRoar && this.env.checkDutchChallengeRoar(player, this.ui, this.audio, this.horde)) {
+    } else if (this.env && this.env.checkDutchChallengeRoar && this.env.checkDutchChallengeRoar(player, this.ui, this.audio, this.strikeHorde)) {
       // Handled Dutch's Challenge Roar ("KILL ME! I'M HERE!") (Predator 1987)!
     } else if (this.env && this.env.checkExplosiveArrowsInteraction && this.env.checkExplosiveArrowsInteraction(player, this.ui, this.audio)) {
       // Handled Dutch's Primitive Workbench Explosive Arrows Crafting (Predator 1987)!
@@ -1979,9 +1984,9 @@ class GameApp {
       // Handled Wild Javelina Roasting Spit Survival Ration (Predator 1987)!
     } else if (this.env && this.env.checkGlowingBloodInteraction && this.env.checkGlowingBloodInteraction(player, this.ui, this.audio)) {
       // Handled Jungle Hunter Nuclear Blast Crater Glowing Blood Locus (Predator 1987)!
-    } else if (this.env && this.env.checkEasternColumbiaLightning && this.env.checkEasternColumbiaLightning(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkEasternColumbiaLightning && this.env.checkEasternColumbiaLightning(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Eastern Columbia Spire Lightning Rod Supercharge (Predator 2 1990)!
-    } else if (this.env && this.env.checkMeatLockerCryoValve && this.env.checkMeatLockerCryoValve(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkMeatLockerCryoValve && this.env.checkMeatLockerCryoValve(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled OWLF Slaughterhouse Cryogenic Deluge (Predator 2 1990)!
     } else if (this.env && this.env.checkKingWillieAltarInteraction && this.env.checkKingWillieAltarInteraction(player, this.ui, this.audio)) {
       // Handled King Willie's Voodoo Rooftop Altar & Polished Skull (Predator 2 1990)!
@@ -2001,13 +2006,13 @@ class GameApp {
       // Handled Peter Keyes's OWLF Mobile Surveillance Trailer (Predator 2 1990)!
     } else if (this.env && this.env.checkCartelPenthouseLoot && this.env.checkCartelPenthouseLoot(player, this.ui, this.audio)) {
       // Handled El Scorpio's Colombian Cartel Penthouse Drug Lab (Predator 2 1990)!
-    } else if (this.env && this.env.checkPoleVaultLaunchPad && this.env.checkPoleVaultLaunchPad(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkPoleVaultLaunchPad && this.env.checkPoleVaultLaunchPad(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Combi-Stick Pole-Vault Catapult Launch to Eastern Columbia (Predator 2 1990)!
     } else if (this.env && this.env.checkNolandHideoutInteraction && this.env.checkNolandHideoutInteraction(player, this.ui, this.audio)) {
       // Handled Ronald Noland's Drilling Rig Subterranean Hideout (Predators 2010)!
-    } else if (this.env && this.env.checkTrackerWhistleInteraction && this.env.checkTrackerWhistleInteraction(player, this.ui, this.audio, this.horde, this.hellHounds)) {
+    } else if (this.env && this.env.checkTrackerWhistleInteraction && this.env.checkTrackerWhistleInteraction(player, this.ui, this.audio, this.strikeHorde, this.hellHounds)) {
       // Handled Tracker Predator's Whistle Totem & Hell-Hound Summon (Predators 2010)!
-    } else if (this.env && this.env.checkNikolaiClaymoreInteraction && this.env.checkNikolaiClaymoreInteraction(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkNikolaiClaymoreInteraction && this.env.checkNikolaiClaymoreInteraction(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Nikolai's Dual Claymore Suicide Blast Memorial (Predators 2010)!
     } else if (this.env && this.env.checkHanzoArenaInteraction && this.env.checkHanzoArenaInteraction(player, this.ui, this.audio)) {
       // Handled Hanzo's Yakuza Katana Tall-Grass Duel Arena (Predators 2010)!
@@ -2015,13 +2020,13 @@ class GameApp {
       // Handled Dr. Edwin's Neurotoxin Alien Flora Extraction (Predators 2010)!
     } else if (this.env && this.env.checkRoyceCliffLeapInteraction && this.env.checkRoyceCliffLeapInteraction(player, this.ui, this.audio, this.particles)) {
       // Handled Royce's Free-fall Cliff Leap into Plunge Basin (Predators 2010)!
-    } else if (this.env && this.env.checkSuperPredatorShipInteraction && this.env.checkSuperPredatorShipInteraction(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkSuperPredatorShipInteraction && this.env.checkSuperPredatorShipInteraction(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Mr. Black Super Predator Scout Ship Propulsion Overload (Predators 2010)!
     } else if (this.env && this.env.checkFalconerRoostInteraction && this.env.checkFalconerRoostInteraction(player, this.ui, this.audio, this.falconDrone)) {
       // Handled Falconer Predator Recon Drone Launch & Hunt Telemetry (Predators 2010)!
-    } else if (this.env && this.env.checkCuchilloDecoyInteraction && this.env.checkCuchilloDecoyInteraction(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkCuchilloDecoyInteraction && this.env.checkCuchilloDecoyInteraction(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Cuchillo's Booby-Trapped Acoustic Decoy Disarm (Predators 2010)!
-    } else if (this.env && this.env.checkBoneGongInteraction && this.env.checkBoneGongInteraction(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkBoneGongInteraction && this.env.checkBoneGongInteraction(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Royce's Bone Gong Strike & Thermal Flare Braziers (Predators 2010)!
     } else if (this.env && this.env.checkIsabelleSniperStash && this.env.checkIsabelleSniperStash(player, this.ui, this.audio)) {
       // Handled Isabelle's Blaser R93 Precision Sniper Ammo Stash (Predators 2010)!
@@ -2043,7 +2048,7 @@ class GameApp {
       // Handled Sean Traeger's Reversed Plasma Cannon Weapons Locker (The Predator 2018)!
     } else if (this.env && this.env.checkLooniesBusInteraction && this.env.checkLooniesBusInteraction(player, this.ui, this.audio)) {
       // Handled Loonies Military Transport Bus & Casey Bracket Medkit (The Predator 2018)!
-    } else if (this.env && this.env.checkStargazerShieldGenerator && this.env.checkStargazerShieldGenerator(player, this.ui, this.audio, this.horde)) {
+    } else if (this.env && this.env.checkStargazerShieldGenerator && this.env.checkStargazerShieldGenerator(player, this.ui, this.audio, this.strikeHorde)) {
       // Handled Crashed Fugitive Ark Starship Forcefield Shield Overload (The Predator 2018)!
     } else if (this.env && this.env.checkFugitiveLockerInteraction && this.env.checkFugitiveLockerInteraction(player, this.ui, this.audio)) {
       // Handled Fugitive Predator's Gauntlet & Mask Storage Drop (The Predator 2018)!
@@ -2051,11 +2056,11 @@ class GameApp {
       // Handled "Lobo" Friendly Head-Scarred Predator Hound (The Predator 2018)!
     } else if (this.env && this.env.checkBaxleyCoyleBunkerInteraction && this.env.checkBaxleyCoyleBunkerInteraction(player, this.ui, this.audio)) {
       // Handled Baxley & Coyle's Tourette's / Sniper Defilade Bunker (The Predator 2018)!
-    } else if (this.env && this.env.checkNebraskaHarpoonRig && this.env.checkNebraskaHarpoonRig(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkNebraskaHarpoonRig && this.env.checkNebraskaHarpoonRig(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Nebraska Williams' Steel Harpoon Tow Cable Rig (The Predator 2018)!
     } else if (this.env && this.env.checkRoryTranslatorInteraction && this.env.checkRoryTranslatorInteraction(player, this.ui, this.audio, this.bosses)) {
       // Handled Rory McKenna's Decoded Star Map & Predator Mask (The Predator 2018)!
-    } else if (this.env && this.env.checkTurbineCoreOverload && this.env.checkTurbineCoreOverload(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkTurbineCoreOverload && this.env.checkTurbineCoreOverload(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Crashed Ark Ship Main Plasma Turbine Core Overload (The Predator 2018)!
     } else if (this.env && this.env.checkStargazerDecontamination && this.env.checkStargazerDecontamination(player, this.ui, this.audio)) {
       // Handled Dr. Casey Bracket's Biogenetic Decontamination Airlock (The Predator 2018)!
@@ -2063,7 +2068,7 @@ class GameApp {
       // Handled Feral Bone Mask & 3-Laser Homing Decoy Rig (Prey 2022)!
     } else if (this.env && this.env.checkOrangeFlowerInteraction && this.env.checkOrangeFlowerInteraction(player, this.ui, this.audio)) {
       // Handled Naru's Orange Flower (Sariska) Meadow (Prey 2022)!
-    } else if (this.env && this.env.checkAdoliniPistolInteraction && this.env.checkAdoliniPistolInteraction(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkAdoliniPistolInteraction && this.env.checkAdoliniPistolInteraction(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled Raphael Adolini 1715 Flintlock Pistol (Prey 2022)!
     } else if (this.env && this.env.checkTaabeWarBowInteraction && this.env.checkTaabeWarBowInteraction(player, this.ui, this.audio)) {
       // Handled Taabe's Comanche War Horse & Rock Overlook (Prey 2022)!
@@ -2077,7 +2082,7 @@ class GameApp {
       // Handled Archaic Feral Weapon Rack (Prey 2022)!
     } else if (this.env && this.env.checkSariiCompanionInteraction && this.env.checkSariiCompanionInteraction(player, this.ui, this.audio)) {
       // Handled Sarii the Carolina Dog Companion (Prey 2022)!
-    } else if (this.env && this.env.checkTrapperBaitTreeInteraction && this.env.checkTrapperBaitTreeInteraction(player, this.ui, this.audio, this.horde, this.bosses, this.particles)) {
+    } else if (this.env && this.env.checkTrapperBaitTreeInteraction && this.env.checkTrapperBaitTreeInteraction(player, this.ui, this.audio, this.strikeHorde, this.bosses, this.particles)) {
       // Handled French Trappers' Bait Tree & Powder Kegs (Prey 2022)!
     } else if (this.env && this.env.checkVoyageurRaftInteraction && this.env.checkVoyageurRaftInteraction(player, this.ui, this.audio)) {
       // Handled French Voyageurs' River Raft (Prey 2022)!
@@ -2085,13 +2090,13 @@ class GameApp {
       // Handled Comanche Sun Dance War Paint Totem Post (Prey 2022)!
     } else if (this.env && this.env.checkLightningPineInteraction && this.env.checkLightningPineInteraction(player, this.ui, this.audio)) {
       // Handled Lightning-Struck Split Hollow Pine Pouch (Prey 2022)!
-    } else if (this.env && this.env.checkTrapperCampfireInteraction && this.env.checkTrapperCampfireInteraction(player, this.ui, this.audio, this.horde, this.particles)) {
+    } else if (this.env && this.env.checkTrapperCampfireInteraction && this.env.checkTrapperCampfireInteraction(player, this.ui, this.audio, this.strikeHorde, this.particles)) {
       // Handled French Trappers' Campfire Cauldron (Prey 2022)!
     } else if (this.env && this.env.checkBuffaloCairnInteraction && this.env.checkBuffaloCairnInteraction(player, this.ui, this.audio)) {
       // Handled Comanche Buffalo Skull Cairn (Prey 2022)!
     } else if (this.env && this.env.checkFeralSeveredGauntletInteraction && this.env.checkFeralSeveredGauntletInteraction(player, this.ui, this.audio)) {
       // Handled Feral Predator's Severed Arm-Gauntlet (Prey 2022)!
-    } else if (this.env && this.env.checkStasisTrioAwakeningInteraction && this.env.checkStasisTrioAwakeningInteraction(player, this.ui, this.audio, this.bosses, this.horde, this.particles)) {
+    } else if (this.env && this.env.checkStasisTrioAwakeningInteraction && this.env.checkStasisTrioAwakeningInteraction(player, this.ui, this.audio, this.bosses, this.strikeHorde, this.particles)) {
       // Handled Trio Cryo-Stasis Pods (Killer of Killers 2025)!
     } else if (this.env && this.env.checkUrsaShieldInteraction && this.env.checkUrsaShieldInteraction(player, this.ui, this.audio)) {
       // Handled Ursa's Viking Shield (The Shield 850)!
@@ -2099,15 +2104,15 @@ class GameApp {
       // Handled Ursa's Dane Axe & Runestone (The Shield 850)!
     } else if (this.env && this.env.checkKenjiKatanaInteraction && this.env.checkKenjiKatanaInteraction(player, this.ui, this.audio)) {
       // Handled Kenji's Masamune Katana (The Sabre 1620)!
-    } else if (this.env && this.env.checkKenjiBambooDecoyInteraction && this.env.checkKenjiBambooDecoyInteraction(player, this.ui, this.audio, this.horde)) {
+    } else if (this.env && this.env.checkKenjiBambooDecoyInteraction && this.env.checkKenjiBambooDecoyInteraction(player, this.ui, this.audio, this.strikeHorde)) {
       // Handled Kenji's Bamboo Decoy (The Sabre 1620)!
     } else if (this.env && this.env.checkTorresWarhawkInteraction && this.env.checkTorresWarhawkInteraction(player, this.ui, this.audio)) {
       // Handled Torres' Crashed P-40 Warhawk (The Bullet 1943)!
-    } else if (this.env && this.env.checkTorresBrowningInteraction && this.env.checkTorresBrowningInteraction(player, this.ui, this.audio, this.horde, this.particles)) {
+    } else if (this.env && this.env.checkTorresBrowningInteraction && this.env.checkTorresBrowningInteraction(player, this.ui, this.audio, this.strikeHorde, this.particles)) {
       // Handled Torres' Browning .50 Cal M2 Machine Gun (The Bullet 1943)!
-    } else if (this.env && this.env.checkScoutShipConsoleInteraction && this.env.checkScoutShipConsoleInteraction(player.position, this.ui, this.audio, this.horde, player)) {
+    } else if (this.env && this.env.checkScoutShipConsoleInteraction && this.env.checkScoutShipConsoleInteraction(player.position, this.ui, this.audio, this.strikeHorde, player)) {
       // Handled Crashed Scout Ship Telemetry Scan (AVP: Requiem 2007)!
-    } else if (this.env && this.env.checkCharonLabConsoleInteraction && this.env.checkCharonLabConsoleInteraction(player.position, this.horde, this.ui, this.audio)) {
+    } else if (this.env && this.env.checkCharonLabConsoleInteraction && this.env.checkCharonLabConsoleInteraction(player.position, this.strikeHorde, this.ui, this.audio)) {
       // Handled Base Charon Mutagen Pheromone Dispersion (Aliens: Rogue 1993)!
     } else if (this.env && this.env.checkFixedSentryInteraction && this.env.checkFixedSentryInteraction(player.position, this.audio, this.ui)) {
       // Handled Fixed UA 571-C Sentry 250-Round Drum Reload (Aliens 1986)!
@@ -2121,13 +2126,13 @@ class GameApp {
 
   setupDeclarativeControls() {
     const playerActions = {
-      performCombistickPoleVault: () => this.player.performCombistickPoleVault(this.horde, this.bosses, this.audio, this.particles, this.ui),
+      performCombistickPoleVault: () => this.player.performCombistickPoleVault(this.strikeHorde, this.bosses, this.audio, this.particles, this.ui),
       performWristbladeParry: () => this.player.performWristbladeParry(this.audio, this.particles, this.ui),
-      triggerVoiceMimicryDecoy: () => this.player.triggerVoiceMimicryDecoy(this.horde, this.audio, this.ui, this.particles),
-      performPredatorChestThumpRoar: () => this.player.performPredatorChestThumpRoar(this.horde, this.bosses, this.synthetics, this.audio, this.particles, this.ui),
-      performCombistickCycloneWhirl: () => this.player.performCombistickCycloneWhirl(this.horde, this.bosses, this.synthetics, this.audio, this.particles, this.ui),
-      performSmartDiscMultiLock: () => this.player.performSmartDiscMultiLock(this.horde, this.bosses, this.synthetics, this.audio, this.particles, this.ui),
-      fireBurnerHeavyPlasma: () => this.player.fireBurnerHeavyPlasma(this.horde, this.bosses, this.synthetics, this.particles, this.audio, this.ui),
+      triggerVoiceMimicryDecoy: () => this.player.triggerVoiceMimicryDecoy(this.strikeHorde, this.audio, this.ui, this.particles),
+      performPredatorChestThumpRoar: () => this.player.performPredatorChestThumpRoar(this.strikeHorde, this.bosses, this.synthetics, this.audio, this.particles, this.ui),
+      performCombistickCycloneWhirl: () => this.player.performCombistickCycloneWhirl(this.strikeHorde, this.bosses, this.synthetics, this.audio, this.particles, this.ui),
+      performSmartDiscMultiLock: () => this.player.performSmartDiscMultiLock(this.strikeHorde, this.bosses, this.synthetics, this.audio, this.particles, this.ui),
+      fireBurnerHeavyPlasma: () => this.player.fireBurnerHeavyPlasma(this.strikeHorde, this.bosses, this.synthetics, this.particles, this.audio, this.ui),
       toggleSniperPlasmaMode: () => this.player.toggleSniperPlasmaMode(this.renderer.camera, this.audio, this.ui)
     };
     const gameActions = new Set(['inputNukeKeypad', 'abortNukeCountdown', 'toggleClanHonorVaultModal', 'toggleClanForgeModal',
@@ -2319,7 +2324,7 @@ class GameApp {
     }
 
     if (!target && this.horde && this.horde.aliens) {
-      this.horde.aliens.forEach(a => {
+      this.strikeHorde.aliens.forEach(a => {
         if (!a || a.hp <= 0) return;
         const aPos = a.mesh.position;
         const dHoriz = new THREE.Vector2(player.position.x - aPos.x, player.position.z - aPos.z).length();
@@ -2876,7 +2881,7 @@ class GameApp {
     this.consumeWeaponSwapFinisher?.(attack);
 
     attack.origin = this.player.position;
-    attack=createHunterStealthAttack(this.player,attack,this.horde);
+    attack=createHunterStealthAttack(this.player,attack,this.strikeHorde);
     const hits = this.horde.checkMeleeHits(attack);
     if (hits.length > 0) {
       if (!this.battleSimulation && typeof applyWeaponRuneHit === 'function' && this.player?.equippedWeaponRune?.id !== 'none') {
@@ -2931,57 +2936,57 @@ class GameApp {
 
     // Environmental Hazard Interactions
     if (this.env) {
-      this.env.checkCraneCableHit(this.player.position, 3.8, attack.damage, this.audio, this.particles, this.horde);
-      this.env.checkEggClusterHits(this.player.position, 3.8, attack.damage, this.audio, this.particles, this.horde);
+      this.env.checkCraneCableHit(this.player.position, 3.8, attack.damage, this.audio, this.particles, this.strikeHorde);
+      this.env.checkEggClusterHits(this.player.position, 3.8, attack.damage, this.audio, this.particles, this.strikeHorde);
       this.env.checkUrnDamage?.(this.player.position, 3.8, attack.damage, this.audio);
       this.env.checkSteamConduitHits(this.player.position, 3.8, attack.damage, this.audio, this.particles);
-      this.env.checkOvipositorHit(this.player.position, 3.8, attack.damage, this.audio, this.particles, this.horde, this.bosses);
+      this.env.checkOvipositorHit(this.player.position, 3.8, attack.damage, this.audio, this.particles, this.strikeHorde, this.bosses);
       this.env.checkNitrogenTankHits(this.player.position, 3.8, attack.damage, this.audio, this.particles);
       this.env.checkWebbingDamage(this.player.position, 3.8, attack.damage, this.particles);
       if (this.env.checkBarrelHits) {
-        this.env.checkBarrelHits(attack, this.audio, this.particles, this.horde, this.player, this.synthetics);
+        this.env.checkBarrelHits(attack, this.audio, this.particles, this.strikeHorde, this.player, this.synthetics);
       }
       if (this.env.checkStasisTankHits) {
-        this.env.checkStasisTankHits(attack, this.audio, this.particles, this.horde);
+        this.env.checkStasisTankHits(attack, this.audio, this.particles, this.strikeHorde);
       }
       if (this.env.checkAmmoniaPipeDamage) {
-        this.env.checkAmmoniaPipeDamage(attack, this.audio, this.particles, this.horde);
+        this.env.checkAmmoniaPipeDamage(attack, this.audio, this.particles, this.strikeHorde);
       }
       if (this.env.checkWaterTowerDamage) {
-        this.env.checkWaterTowerDamage(attack, this.audio, this.particles, this.horde, this.synthetics);
+        this.env.checkWaterTowerDamage(attack, this.audio, this.particles, this.strikeHorde, this.synthetics);
       }
       if (this.env.checkGunnisonPowerPoleDamage) {
-        this.env.checkGunnisonPowerPoleDamage(attack.origin, attack.damage, this.audio, this.horde, this.particles, this.ui);
+        this.env.checkGunnisonPowerPoleDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.particles, this.ui);
       }
       if (this.env.checkBoulderDeadfallDamage) {
-        this.env.checkBoulderDeadfallDamage(attack.origin, attack.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkBoulderDeadfallDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkDutchLogTrapTrigger) {
-        this.env.checkDutchLogTrapTrigger(attack.origin, true, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkDutchLogTrapTrigger(attack.origin, true, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkHVACChillerDamage) {
-        this.env.checkHVACChillerDamage(attack.origin, attack.damage, this.audio, this.horde, this.particles, this.ui);
+        this.env.checkHVACChillerDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.particles, this.ui);
       }
       if (this.env.checkRebelFuelBarrelsDamage) {
-        this.env.checkRebelFuelBarrelsDamage(attack.origin, attack.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkRebelFuelBarrelsDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkFlareTripwireTrigger) {
-        this.env.checkFlareTripwireTrigger(attack.origin, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkFlareTripwireTrigger(attack.origin, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkNeonTransformerOverload) {
-        this.env.checkNeonTransformerOverload(attack.origin, attack.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkNeonTransformerOverload(attack.origin, attack.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkBoilingTarSpillDamage) {
-        this.env.checkBoilingTarSpillDamage(attack.origin, attack.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkBoilingTarSpillDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkRoyceTripwireTrigger) {
-        this.env.checkRoyceTripwireTrigger(attack.origin, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkRoyceTripwireTrigger(attack.origin, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkMombassaPunjiTrapTrigger) {
-        this.env.checkMombassaPunjiTrapTrigger(attack.origin, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkMombassaPunjiTrapTrigger(attack.origin, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkCryoNitrogenTankTrigger) {
-        this.env.checkCryoNitrogenTankTrigger(attack.origin, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkCryoNitrogenTankTrigger(attack.origin, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
     }
 
@@ -3063,57 +3068,57 @@ class GameApp {
 
     // Environmental Hazard Interactions
     if (this.env) {
-      this.env.checkCraneCableHit(this.player.position, 4.8, attack.damage, this.audio, this.particles, this.horde);
-      this.env.checkEggClusterHits(this.player.position, 4.8, attack.damage, this.audio, this.particles, this.horde);
+      this.env.checkCraneCableHit(this.player.position, 4.8, attack.damage, this.audio, this.particles, this.strikeHorde);
+      this.env.checkEggClusterHits(this.player.position, 4.8, attack.damage, this.audio, this.particles, this.strikeHorde);
       this.env.checkUrnDamage?.(this.player.position, 4.8, attack.damage, this.audio);
       this.env.checkSteamConduitHits(this.player.position, 4.8, attack.damage, this.audio, this.particles);
-      this.env.checkOvipositorHit(this.player.position, 4.8, attack.damage, this.audio, this.particles, this.horde, this.bosses);
+      this.env.checkOvipositorHit(this.player.position, 4.8, attack.damage, this.audio, this.particles, this.strikeHorde, this.bosses);
       this.env.checkNitrogenTankHits(this.player.position, 4.8, attack.damage, this.audio, this.particles);
       this.env.checkWebbingDamage(this.player.position, 4.8, attack.damage, this.particles);
       if (this.env.checkBarrelHits) {
-        this.env.checkBarrelHits(attack, this.audio, this.particles, this.horde, this.player, this.synthetics);
+        this.env.checkBarrelHits(attack, this.audio, this.particles, this.strikeHorde, this.player, this.synthetics);
       }
       if (this.env.checkStasisTankHits) {
-        this.env.checkStasisTankHits(attack, this.audio, this.particles, this.horde);
+        this.env.checkStasisTankHits(attack, this.audio, this.particles, this.strikeHorde);
       }
       if (this.env.checkAmmoniaPipeDamage) {
-        this.env.checkAmmoniaPipeDamage(attack, this.audio, this.particles, this.horde);
+        this.env.checkAmmoniaPipeDamage(attack, this.audio, this.particles, this.strikeHorde);
       }
       if (this.env.checkWaterTowerDamage) {
-        this.env.checkWaterTowerDamage(attack, this.audio, this.particles, this.horde, this.synthetics);
+        this.env.checkWaterTowerDamage(attack, this.audio, this.particles, this.strikeHorde, this.synthetics);
       }
       if (this.env.checkGunnisonPowerPoleDamage) {
-        this.env.checkGunnisonPowerPoleDamage(attack.origin, attack.damage, this.audio, this.horde, this.particles, this.ui);
+        this.env.checkGunnisonPowerPoleDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.particles, this.ui);
       }
       if (this.env.checkBoulderDeadfallDamage) {
-        this.env.checkBoulderDeadfallDamage(attack.origin, attack.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkBoulderDeadfallDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkDutchLogTrapTrigger) {
-        this.env.checkDutchLogTrapTrigger(attack.origin, true, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkDutchLogTrapTrigger(attack.origin, true, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkHVACChillerDamage) {
-        this.env.checkHVACChillerDamage(attack.origin, attack.damage, this.audio, this.horde, this.particles, this.ui);
+        this.env.checkHVACChillerDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.particles, this.ui);
       }
       if (this.env.checkRebelFuelBarrelsDamage) {
-        this.env.checkRebelFuelBarrelsDamage(attack.origin, attack.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkRebelFuelBarrelsDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkFlareTripwireTrigger) {
-        this.env.checkFlareTripwireTrigger(attack.origin, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkFlareTripwireTrigger(attack.origin, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkNeonTransformerOverload) {
-        this.env.checkNeonTransformerOverload(attack.origin, attack.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkNeonTransformerOverload(attack.origin, attack.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkBoilingTarSpillDamage) {
-        this.env.checkBoilingTarSpillDamage(attack.origin, attack.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkBoilingTarSpillDamage(attack.origin, attack.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkRoyceTripwireTrigger) {
-        this.env.checkRoyceTripwireTrigger(attack.origin, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkRoyceTripwireTrigger(attack.origin, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkMombassaPunjiTrapTrigger) {
-        this.env.checkMombassaPunjiTrapTrigger(attack.origin, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkMombassaPunjiTrapTrigger(attack.origin, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
       if (this.env.checkCryoNitrogenTankTrigger) {
-        this.env.checkCryoNitrogenTankTrigger(attack.origin, this.audio, this.horde, this.bosses, this.particles, this.ui);
+        this.env.checkCryoNitrogenTankTrigger(attack.origin, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
       }
     }
 
@@ -3229,7 +3234,7 @@ class GameApp {
 
   throwSmartDisc(player = this.player) {
     if (!player) return;
-    const discData = player.throwSmartDisc(this.horde);
+    const discData = player.throwSmartDisc(this.strikeHorde);
     if (!discData) return;
 
     // Build Circular Razor-Sharp Smart-Disc Mesh
@@ -3276,7 +3281,7 @@ class GameApp {
 
     let closestEnemy = null;
     let minD = 26.0;
-    this.horde.aliens.forEach(a => {
+    this.strikeHorde.aliens.forEach(a => {
       const d = a.mesh.position.distanceTo(disc.mesh.position);
       if (d < minD && a.hp > 0) {
         minD = d;
@@ -3412,7 +3417,7 @@ class GameApp {
 
   performPowerGloveSlam() {
     if (!this.player) return;
-    if (this.player.triggerPowerGloveSlam(this.horde, this.synthetics, this.bosses)) {
+    if (this.player.triggerPowerGloveSlam(this.strikeHorde, this.synthetics, this.bosses)) {
       this.particles.emitSparks(this.player.position, 25);
       this.particles.spawnPlasmaScorch(this.player.position);
       this.ui.showAnnouncement('⚡ FRAPPE GANTELET KINETIC POWER GLOVE : ONDE DE CHOC GÉOLOGIQUE 12M !');
@@ -3421,7 +3426,7 @@ class GameApp {
 
   performSpineWhip() {
     if (!this.player) return;
-    if (this.player.triggerSpineWhipSlash(this.horde, this.synthetics, this.bosses)) {
+    if (this.player.triggerSpineWhipSlash(this.strikeHorde, this.synthetics, this.bosses)) {
       this.particles.emitSparks(this.player.position, 12);
       this.ui.showAnnouncement('🐍 FOUET SEGMENTÉ RAZOR-WHIP (AVP-R) : BALAYAGE 10M & DÉMEMBREMENT !');
     }
@@ -3555,7 +3560,7 @@ class GameApp {
 
   performBoneScytheCleave() {
     if (!this.player) return;
-    if (this.player.performBoneScytheCleave(this.horde, this.synthetics, this.bosses)) {
+    if (this.player.performBoneScytheCleave(this.strikeHorde, this.synthetics, this.bosses)) {
       this.particles.emitSparks(this.player.position, 20);
       this.ui.showAnnouncement('⚔️ FAUX D\'OS PRIMORDIALE DE L\'ALPHA PREDATOR : BALAYAGE CIRCULAIRE 360° 7.5M !');
     }
@@ -4147,7 +4152,7 @@ class GameApp {
 
     this.ui.showCombo(this.comboHits);
     if (this.env && this.player) {
-      this.env.checkTransformerHits(this.player.position, 3.8, this.synthetics, this.horde, this.audio, this.particles);
+      this.env.checkTransformerHits(this.player.position, 3.8, this.synthetics, this.strikeHorde, this.audio, this.particles);
       this.env.checkBlastDoorHits(this.player.position, 3.8, 140, this.audio, this.particles);
       this.env.checkFuelLineDamage(this.player.position, 3.8, 75, this.audio, this.particles, this.ui);
     }
@@ -4307,7 +4312,7 @@ class GameApp {
     this.dropPod.resolveMovement?.(this.player.position);
     this.apc.resolveMovement?.(this.player.position);
     this.player.mesh.position.copy(this.player.position);
-    if (this.player.hp > 0) this.player.update(delta, this.horde);
+    if (this.player.hp > 0) this.player.update(delta, this.strikeHorde);
     if (this.player.insertionConcealmentEndReason) {
       const reason = this.player.insertionConcealmentEndReason; this.player.insertionConcealmentEndReason = null;
       this.ui.showAnnouncement(reason === 'revealed' ? 'OUVERTURE FURTIVE TERMINÉE — VOTRE POSITION EST CONNUE' : 'OUVERTURE FURTIVE ÉCOULÉE — LA RUCHE VOUS CHERCHE');
@@ -4363,7 +4368,7 @@ class GameApp {
 
     // Chantier 7 (v44): Sustained Yautja Burner / Incinerator Plasma Flamer Mode
     if (this.player.isFlamerActive) {
-      this.player.firePlasmaFlamer(delta, this.horde, this.env, this.particles);
+      this.player.firePlasmaFlamer(delta, this.strikeHorde, this.env, this.particles);
     }
 
     // Chantier 5 (v47): USCM M41A Underbarrel 30mm HEDP Grenades Flight & Detonation
@@ -4373,17 +4378,17 @@ class GameApp {
 
     // Chantier 1 (v48): Yautja Scout Ship Stratospheric Thermal Beam Strike
     if (this.player && this.player.updateScoutShipBeam) {
-      this.player.updateScoutShipBeam(delta, this.horde, this.bosses, this.synthetics, this.particles);
+      this.player.updateScoutShipBeam(delta, this.strikeHorde, this.bosses, this.synthetics, this.particles);
     }
 
     // Chantier 5 (v49.0): Tracker Predator Biomechanical Sonic Trap Mine Countdown & Acoustic Implosion
     if (this.player && this.player.updateSonicTraps) {
-      this.player.updateSonicTraps(delta, this.horde, this.bosses, this.particles);
+      this.player.updateSonicTraps(delta, this.strikeHorde, this.bosses, this.particles);
     }
 
     // Chantier 6 (v50.0): Dual Plasma Casters Concentrated Overcharge Beam & Napalm Clusters
     if (this.player && this.player.updateDualPlasmaBeam) {
-      this.player.updateDualPlasmaBeam(delta, this.horde, this.bosses, this.particles);
+      this.player.updateDualPlasmaBeam(delta, this.strikeHorde, this.bosses, this.particles);
     }
 
     // QA Audit #3 (Karim): Critical Low Health Bio-Telemetry Heartbeat Beep
@@ -4402,50 +4407,50 @@ class GameApp {
     // Chantier 6 & 9 (v47) + Chantier 4, 5 & 9 (v48) + Chantier 3, 4 & 9 (v49) Interactive Stations
     if (this.env) {
       if (this.env.updateCoolingTowerCryoVent) {
-        this.env.updateCoolingTowerCryoVent(delta, this.player, this.horde, this.bosses, this.particles, this.audio);
+        this.env.updateCoolingTowerCryoVent(delta, this.player, this.strikeHorde, this.bosses, this.particles, this.audio);
       }
       if (this.env.updateMutagenPuddles) {
-        this.env.updateMutagenPuddles(delta, this.player, this.horde, this.audio);
+        this.env.updateMutagenPuddles(delta, this.player, this.strikeHorde, this.audio);
       }
       if (this.env.updateMoltenLeadFoundry) {
-        this.env.updateMoltenLeadFoundry(delta, this.player, this.horde, this.bosses, this.particles);
+        this.env.updateMoltenLeadFoundry(delta, this.player, this.strikeHorde, this.bosses, this.particles);
       }
       if (this.env.updateReprogrammedAndroids) {
-        this.env.updateReprogrammedAndroids(delta, this.player, this.horde, this.bosses, this.audio, this.particles);
+        this.env.updateReprogrammedAndroids(delta, this.player, this.strikeHorde, this.bosses, this.audio, this.particles);
       }
       if (this.env.updateVolcanicAshStorm) {
         this.env.updateVolcanicAshStorm(delta, this.player, this.audio, this.ui);
       }
       if (this.env.updateUSCMMissileBattery) {
-        this.env.updateUSCMMissileBattery(delta, this.horde, this.bosses, this.audio, this.particles);
+        this.env.updateUSCMMissileBattery(delta, this.strikeHorde, this.bosses, this.audio, this.particles);
       }
       if (this.env.updateAurigaFloodedBasin) {
-        this.env.updateAurigaFloodedBasin(delta, this.player, this.horde, this.bosses, this.particles);
+        this.env.updateAurigaFloodedBasin(delta, this.player, this.strikeHorde, this.bosses, this.particles);
       }
       if (this.env.updateAncientShrine) {
-        this.env.updateAncientShrine(delta, this.player, this.horde);
+        this.env.updateAncientShrine(delta, this.player, this.strikeHorde);
       }
       // v50.0 Interactive Systems (155mm Coastal Rail-Cannon, Cryo-Stasis Lab)
       if (this.env.updateCoastalRailCannon) {
-        this.env.updateCoastalRailCannon(delta, this.horde, this.bosses, this.audio, this.particles);
+        this.env.updateCoastalRailCannon(delta, this.strikeHorde, this.bosses, this.audio, this.particles);
       }
       if (this.env.updateCryoStasisSector) {
-        this.env.updateCryoStasisSector(delta, this.player, this.horde, this.particles);
+        this.env.updateCryoStasisSector(delta, this.player, this.strikeHorde, this.particles);
       }
       // v51.0 Chantier 7: Pressurized Acid Geysers
       if (this.env.updatePressurizedAcidGeysers) {
-        this.env.updatePressurizedAcidGeysers(delta, this.player, this.horde, this.bosses, this.audio, this.particles);
+        this.env.updatePressurizedAcidGeysers(delta, this.player, this.strikeHorde, this.bosses, this.audio, this.particles);
       }
       // Chantier 5 & Sofia QA (v52.0): Hydraulic Cargo Lift & Subterranean Infiltration Vents
       if (this.env.updateHydraulicCargoLift) {
         this.env.updateHydraulicCargoLift(delta, this.player);
       }
       if (this.env.updateSubterraneanVents) {
-        this.env.updateSubterraneanVents(delta, this.horde, this.particles, this.audio);
+        this.env.updateSubterraneanVents(delta, this.strikeHorde, this.particles, this.audio);
       }
       // Chantier 5 & Sofia QA (v53.0): Weyland-Yutani Breakable Specimen Stasis Vats & Cryo Clouds
       if (this.env.updateStasisTanks) {
-        this.env.updateStasisTanks(delta, this.player, this.horde, this.audio, this.particles);
+        this.env.updateStasisTanks(delta, this.player, this.strikeHorde, this.audio, this.particles);
       }
       // Chantier 3, 4, 5 & v56.0 Master Level Design Systems
       if (this.env.updateLevelDesignV56) {
@@ -4509,7 +4514,7 @@ class GameApp {
       this.dropPod.resolveMovement?.(this.player2.position);
       this.apc.resolveMovement?.(this.player2.position);
       this.player2.mesh.position.copy(this.player2.position);
-      if (this.player2.hp > 0) this.player2.update(delta, this.horde);
+      if (this.player2.hp > 0) this.player2.update(delta, this.strikeHorde);
       else this.player2.updateDefeatedEffects(delta);
 
       const cam2Target = this.player2.position.clone().add(new THREE.Vector3(0, 10, 16));
@@ -4519,12 +4524,12 @@ class GameApp {
     this.env.updateBattlefieldVisibility?.([this.player, this.player2].filter(player => player?.hp > 0));
 
     const livingTarget = this.player.hp > 0 ? this.player : (this.player2 ?? this.player);
-    this.hellHounds.update(delta, livingTarget, this.horde, this.env);
+    this.hellHounds.update(delta, livingTarget, this.strikeHorde, this.env);
     this.synthetics.update(delta, livingTarget, this.horde);
     this.dropship.update(delta, this.horde);
-    this.apc.update(delta, this.horde, this.bosses);
-    this.sentryGun.update(delta, this.horde, this.env);
-    this.falconDrone.update(delta, this.player.position, this.horde);
+    this.apc.update(delta, this.strikeHorde, this.bosses);
+    this.sentryGun.update(delta, this.strikeHorde, this.env);
+    this.falconDrone.update(delta, this.player.position, this.strikeHorde);
     const driver=this.operationTransport?.driver??this.player,driverIndex=driver===this.player2?1:0;
     const analogDrive=this.gamepadBridge.moves[driverIndex];
     const drivingKeys={...this.keys,KeyW:this.keys.KeyW||analogDrive.y>.2,KeyS:this.keys.KeyS||analogDrive.y<-.2,KeyA:this.keys.KeyA||analogDrive.x<-.2,KeyD:this.keys.KeyD||analogDrive.x>.2,ShiftLeft:this.keys.ShiftLeft||this.gamepadBridge.vehicleFire?.[driverIndex]};
@@ -4587,7 +4592,7 @@ class GameApp {
 
       // Lure horde aggro towards decoy
       if (this.horde && this.horde.aliens) {
-        this.horde.aliens.forEach(a => {
+        this.strikeHorde.aliens.forEach(a => {
           if (a && a.mesh && a.mesh.position.distanceTo(d.mesh.position) < 18.0) {
             const lureDir = d.mesh.position.clone().sub(a.mesh.position).setY(0).normalize();
             a.mesh.position.addScaledVector(lureDir, 3.5 * delta);
@@ -4719,54 +4724,54 @@ class GameApp {
         p.mesh.position.copy(currentPos);
 
         if (this.env) {
-          this.env.checkTransformerHits(p.mesh.position, 2.2, this.synthetics, this.horde, this.audio, this.particles);
+          this.env.checkTransformerHits(p.mesh.position, 2.2, this.synthetics, this.strikeHorde, this.audio, this.particles);
           this.env.checkBlastDoorHits(p.mesh.position, 2.2, p.damage, this.audio, this.particles);
-          this.env.checkCraneCableHit(p.mesh.position, 2.2, p.damage, this.audio, this.particles, this.horde);
-          this.env.checkEggClusterHits(p.mesh.position, 2.2, p.damage, this.audio, this.particles, this.horde);
+          this.env.checkCraneCableHit(p.mesh.position, 2.2, p.damage, this.audio, this.particles, this.strikeHorde);
+          this.env.checkEggClusterHits(p.mesh.position, 2.2, p.damage, this.audio, this.particles, this.strikeHorde);
           this.env.checkUrnDamage?.(p.mesh.position, 2.2, p.damage, this.audio);
           this.env.checkSteamConduitHits(p.mesh.position, 2.2, p.damage, this.audio, this.particles);
-          this.env.checkOvipositorHit(p.mesh.position, 2.2, p.damage, this.audio, this.particles, this.horde, this.bosses);
+          this.env.checkOvipositorHit(p.mesh.position, 2.2, p.damage, this.audio, this.particles, this.strikeHorde, this.bosses);
           this.env.checkNitrogenTankHits(p.mesh.position, 2.2, p.damage, this.audio, this.particles);
           this.env.checkWebbingDamage(p.mesh.position, 2.2, p.damage, this.particles);
-          this.env.checkCryoTubeHits(p.mesh.position, 2.2, p.damage, this.audio, this.particles, this.horde);
+          this.env.checkCryoTubeHits(p.mesh.position, 2.2, p.damage, this.audio, this.particles, this.strikeHorde);
           if (this.env.checkAmmoniaPipeDamage) {
-            this.env.checkAmmoniaPipeDamage({ origin: p.mesh.position, radius: 2.2, damage: p.damage }, this.audio, this.particles, this.horde);
+            this.env.checkAmmoniaPipeDamage({ origin: p.mesh.position, radius: 2.2, damage: p.damage }, this.audio, this.particles, this.strikeHorde);
           }
           if (this.env.checkWaterTowerDamage) {
-            this.env.checkWaterTowerDamage({ origin: p.mesh.position, radius: 2.2, damage: p.damage }, this.audio, this.particles, this.horde, this.synthetics);
+            this.env.checkWaterTowerDamage({ origin: p.mesh.position, radius: 2.2, damage: p.damage }, this.audio, this.particles, this.strikeHorde, this.synthetics);
           }
           if (this.env.checkGunnisonPowerPoleDamage) {
-            this.env.checkGunnisonPowerPoleDamage(p.mesh.position, p.damage, this.audio, this.horde, this.particles, this.ui);
+            this.env.checkGunnisonPowerPoleDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.particles, this.ui);
           }
           if (this.env.checkBoulderDeadfallDamage) {
-            this.env.checkBoulderDeadfallDamage(p.mesh.position, p.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkBoulderDeadfallDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkDutchLogTrapTrigger) {
-            this.env.checkDutchLogTrapTrigger(p.mesh.position, true, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkDutchLogTrapTrigger(p.mesh.position, true, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkHVACChillerDamage) {
-            this.env.checkHVACChillerDamage(p.mesh.position, p.damage, this.audio, this.horde, this.particles, this.ui);
+            this.env.checkHVACChillerDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.particles, this.ui);
           }
           if (this.env.checkRebelFuelBarrelsDamage) {
-            this.env.checkRebelFuelBarrelsDamage(p.mesh.position, p.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkRebelFuelBarrelsDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkFlareTripwireTrigger) {
-            this.env.checkFlareTripwireTrigger(p.mesh.position, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkFlareTripwireTrigger(p.mesh.position, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkNeonTransformerOverload) {
-            this.env.checkNeonTransformerOverload(p.mesh.position, p.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkNeonTransformerOverload(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkBoilingTarSpillDamage) {
-            this.env.checkBoilingTarSpillDamage(p.mesh.position, p.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkBoilingTarSpillDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkRoyceTripwireTrigger) {
-            this.env.checkRoyceTripwireTrigger(p.mesh.position, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkRoyceTripwireTrigger(p.mesh.position, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkMombassaPunjiTrapTrigger) {
-            this.env.checkMombassaPunjiTrapTrigger(p.mesh.position, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkMombassaPunjiTrapTrigger(p.mesh.position, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkCryoNitrogenTankTrigger) {
-            this.env.checkCryoNitrogenTankTrigger(p.mesh.position, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkCryoNitrogenTankTrigger(p.mesh.position, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
         }
 
@@ -4984,40 +4989,40 @@ class GameApp {
 
         if (this.env) {
           if (this.env.checkWaterTowerDamage) {
-            this.env.checkWaterTowerDamage({ origin: p.mesh.position, radius: 2.2, damage: p.damage }, this.audio, this.particles, this.horde, this.synthetics);
+            this.env.checkWaterTowerDamage({ origin: p.mesh.position, radius: 2.2, damage: p.damage }, this.audio, this.particles, this.strikeHorde, this.synthetics);
           }
           if (this.env.checkGunnisonPowerPoleDamage) {
-            this.env.checkGunnisonPowerPoleDamage(p.mesh.position, p.damage, this.audio, this.horde, this.particles, this.ui);
+            this.env.checkGunnisonPowerPoleDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.particles, this.ui);
           }
           if (this.env.checkBoulderDeadfallDamage) {
-            this.env.checkBoulderDeadfallDamage(p.mesh.position, p.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkBoulderDeadfallDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkDutchLogTrapTrigger) {
-            this.env.checkDutchLogTrapTrigger(p.mesh.position, true, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkDutchLogTrapTrigger(p.mesh.position, true, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkHVACChillerDamage) {
-            this.env.checkHVACChillerDamage(p.mesh.position, p.damage, this.audio, this.horde, this.particles, this.ui);
+            this.env.checkHVACChillerDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.particles, this.ui);
           }
           if (this.env.checkRebelFuelBarrelsDamage) {
-            this.env.checkRebelFuelBarrelsDamage(p.mesh.position, p.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkRebelFuelBarrelsDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkFlareTripwireTrigger) {
-            this.env.checkFlareTripwireTrigger(p.mesh.position, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkFlareTripwireTrigger(p.mesh.position, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkNeonTransformerOverload) {
-            this.env.checkNeonTransformerOverload(p.mesh.position, p.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkNeonTransformerOverload(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkBoilingTarSpillDamage) {
-            this.env.checkBoilingTarSpillDamage(p.mesh.position, p.damage, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkBoilingTarSpillDamage(p.mesh.position, p.damage, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkRoyceTripwireTrigger) {
-            this.env.checkRoyceTripwireTrigger(p.mesh.position, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkRoyceTripwireTrigger(p.mesh.position, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkMombassaPunjiTrapTrigger) {
-            this.env.checkMombassaPunjiTrapTrigger(p.mesh.position, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkMombassaPunjiTrapTrigger(p.mesh.position, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
           if (this.env.checkCryoNitrogenTankTrigger) {
-            this.env.checkCryoNitrogenTankTrigger(p.mesh.position, this.audio, this.horde, this.bosses, this.particles, this.ui);
+            this.env.checkCryoNitrogenTankTrigger(p.mesh.position, this.audio, this.strikeHorde, this.bosses, this.particles, this.ui);
           }
         }
 
@@ -5104,7 +5109,7 @@ class GameApp {
 
     // Trax-Net Wall-Penetrating Tracker HUD (Chantier 3)
     const traxTargets = [];
-    if (this.horde && this.horde.aliens) traxTargets.push(...this.horde.aliens.filter(a => a && a.isTraxTagged));
+    if (this.horde && this.horde.aliens) traxTargets.push(...this.strikeHorde.aliens.filter(a => a && a.isTraxTagged));
     const synList = this.synthetics?.androids ?? this.synthetics?.units ?? [];
     if (synList.length) traxTargets.push(...synList.filter(s => s && s.isTraxTagged));
     if (this.bosses && this.bosses.activeBoss && this.bosses.activeBoss.isTraxTagged) traxTargets.push(this.bosses.activeBoss);
@@ -5165,7 +5170,7 @@ class GameApp {
     }
 
     // Chantier 7 (v45): Ki'cte Gauntlet Grapple Availability Prompt
-    const isNearGrappleTarget = this.player && this.player.grappleCooldown <= 0 && this.horde && this.horde.aliens && this.horde.aliens.some(a => a && a.hp > 0 && a.mesh && a.mesh.position.distanceTo(this.player.position) <= 3.5);
+    const isNearGrappleTarget = this.player && this.player.grappleCooldown <= 0 && this.horde && this.horde.aliens && this.strikeHorde.aliens.some(a => a && a.hp > 0 && a.mesh && a.mesh.position.distanceTo(this.player.position) <= 3.5);
     const grapplePrompt = document.getElementById('grapple-prompt');
     if (grapplePrompt) {
       if (isNearGrappleTarget) grapplePrompt.classList.remove('hidden');
@@ -5180,7 +5185,7 @@ class GameApp {
       if (isMobile && d < nearestDist) nearestDist = d;
       if (d < 25 && isActiveThreat) nearCount++;
     };
-    this.horde.aliens.forEach(a => {
+    this.strikeHorde.aliens.forEach(a => {
       if (!a?.mesh || a.hp <= 0) return;
       trackCandidate(a.mesh.position, !a.isFleeing, !a.isStunned && !a.isBurrowed);
     });
@@ -6227,7 +6232,7 @@ class GameApp {
 
     // 2. Check Xenomorph horde
     if (this.horde && this.horde.aliens) {
-      for (let a of this.horde.aliens) {
+      for (let a of this.strikeHorde.aliens) {
         const toAlien = a.mesh.position.clone().sub(this.player.position);
         const d = toAlien.length();
         toAlien.y = 0;
@@ -6236,7 +6241,10 @@ class GameApp {
           minDistance = d;
           let name = 'XENOMORPH DRONE';
           let weakpoint = 'FAIBLESSE : DÔME CRÂNIEN (-40% ARMURE)';
-          if (a.isFauna) {
+          if (a.isLightFighter && a.species !== 'xenomorph') {
+            name = String(a.profileName ?? a.species).toUpperCase();
+            weakpoint = 'COMBATTANT DE LIGNE : UN BALAYAGE EN TOUCHE PLUSIEURS';
+          } else if (a.isFauna) {
             name = String(a.name ?? 'FAUNE').toUpperCase();
             weakpoint = a.role === 'leader' ? 'MENEUR : SA CHUTE DISPERSE LA HARDE' : 'HARDE : ELLE FUIT QUAND SON MENEUR TOMBE';
           } else if (a.type === 'crusher') {
@@ -6714,7 +6722,7 @@ class GameApp {
 
     if (this.env && this.env.spawnOrbitalDropPodResupply) {
       const dropPos = this.player ? this.player.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 8, 0, (Math.random() - 0.5) * 8)) : new THREE.Vector3(0, 0, 0);
-      this.env.spawnOrbitalDropPodResupply(dropPos, this.player, this.horde, this.audio, this.particles, this.ui);
+      this.env.spawnOrbitalDropPodResupply(dropPos, this.player, this.strikeHorde, this.audio, this.particles, this.ui);
     }
   }
 

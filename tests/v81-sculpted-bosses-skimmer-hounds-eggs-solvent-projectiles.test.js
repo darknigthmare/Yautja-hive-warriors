@@ -170,6 +170,6 @@ test('v81: main.js blocks Combi-Stick, Shuriken & Charged Arrow on walls, routes
   assert.match(mainSrc, /const stickWall = this\.env\?\.traceSegment\?\.\(prevStickPos/, 'Combi-Stick must stop on solid walls');
   assert.match(mainSrc, /const shurikenWall = this\.env\?\.traceSegment\?\.\(prevShurikenPos/, 'Shuriken must stop on solid walls');
   assert.match(mainSrc, /const arrowWall = this\.env\?\.traceSegment\?\.\(prevArrowPos/, 'Charged Arrow must stop on solid walls');
-  assert.match(mainSrc, /this\.hellHounds\.update\(delta, livingTarget, this\.horde, this\.env\)/, 'main.js must pass environment to HellHounds');
+  assert.match(mainSrc, /this\.hellHounds\.update\(delta, livingTarget, this\.strikeHorde, this\.env\)/, 'main.js must pass environment to HellHounds');
   assert.match(mainSrc, /this\.skimmer\.update\(delta,driver,this\.horde,drivingKeys,this\.env\)/, 'main.js must pass environment to YautjaSkimmer');
 });
