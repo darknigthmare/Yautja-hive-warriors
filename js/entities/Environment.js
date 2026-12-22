@@ -97,6 +97,14 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
 
   cancelReferenceTimer(timer) { if (timer) timer.cancelled = true; }
 
+  /** Wet ground (Atmosphere.wetness 0..1): darker albedo and lower roughness, so puddle-sheen reflects the sky. */
+  applyWetness(wetness = 0) {
+    const material = this.floorMat; if (!material?.isMeshStandardMaterial) return;
+    material.userData.dry ??= { roughness: material.roughness, color: material.color.clone() };
+    const w = Math.max(0, Math.min(1, wetness)), dry = material.userData.dry;
+    material.roughness = dry.roughness * (1 - .55 * w); material.color.copy(dry.color).multiplyScalar(1 - .28 * w);
+  }
+
   update(delta, horde, audioEngine, player) {
     this._frameStamp = (this._frameStamp ?? 0) + 1; // collider broadphase is rebuilt once per frame
     if (!this.root || !Number.isFinite(delta) || delta <= 0 || this.game?.isPaused || this.game?.photoMode?.isActive) return;

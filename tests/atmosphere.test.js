@@ -62,3 +62,25 @@ test('the Ultra preset adds the volumetric sky and live sky lighting; lighter pr
   assert.equal(getRenderQualityProfile('ultra', { softwareRenderer: true }).effectiveQuality, 'low', 'software renderers still fall back');
   assert.ok(Object.keys(RENDER_QUALITY_PRESETS).includes('ultra'));
 });
+
+test('rain follows the live precipitation and lightning needs the storm deck', async () => {
+  const THREE = await import('three');
+  const { WeatherSystem } = await import('../js/engine/WeatherSystem.js');
+  const scene = new THREE.Scene(), weather = new WeatherSystem(scene), sky = planet('rain', 5);
+  weather.setWeather('rain'); weather.setAtmosphere(sky);
+  sky.setWeather('scattered', { instant: true }); weather.update(.05);
+  assert.equal(weather.weather.visible, false, 'no streaks under scattered clouds');
+  sky.setWeather('storm', { instant: true }); weather.update(.05);
+  const full = weather.weather.geometry.drawRange.count;
+  sky.setWeather('rain', { instant: true }); weather.update(.05);
+  assert.ok(weather.weather.visible && weather.weather.geometry.drawRange.count < full, 'rain draws fewer streaks than a storm');
+  let flashes = 0; const renderer = { triggerLightningFlash() { flashes++; } };
+  for (let i = 0; i < 600; i++) weather.update(.05, undefined, renderer);
+  assert.equal(flashes, 0, 'plain rain has no lightning');
+  sky.setWeather('storm', { instant: true });
+  for (let i = 0; i < 600; i++) weather.update(.05, undefined, renderer);
+  assert.ok(flashes > 0, 'the storm deck strikes');
+  const dry = new WeatherSystem(new THREE.Scene()); dry.setWeather('none'); dry.setAtmosphere(sky); dry.update(.05);
+  assert.ok(dry.atmosphericRain?.visible, 'a location without authored rain still rains in a storm');
+  weather.clear(); dry.clear(); assert.equal(dry.atmosphericRain, null);
+});

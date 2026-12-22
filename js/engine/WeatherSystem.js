@@ -50,6 +50,43 @@ export class WeatherSystem {
     this._rippleColor = new THREE.Color();
   }
 
+  /** Live atmosphere (Atmosphere.js): rain amount and slant follow precipitation and wind; lightning needs a storm deck. */
+  setAtmosphere(atmosphere) { this.atmosphere = atmosphere?.profile?.kind === 'planet' ? atmosphere : null; }
+
+  _ensureAtmosphericRain() {
+    if (this.atmosphericRain) return this.atmosphericRain;
+    const count = Math.round(540 * (this.quality === 'high' || this.quality === 'ultra' ? 1.5 : this.quality === 'low' ? .5 : 1));
+    const positions = new Float32Array(count * 6);
+    for (let i = 0; i < count; i++) {
+      const index = i * 6; positions[index] = (Math.random() - .5) * 140; positions[index + 1] = Math.random() * 28; positions[index + 2] = (Math.random() - .5) * 140;
+      positions[index + 3] = positions[index] + .16; positions[index + 4] = positions[index + 1] - 1.2; positions[index + 5] = positions[index + 2];
+    }
+    const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    this.atmosphericRain = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: 0xa7d6de, transparent: true, opacity: .22, depthWrite: false, fog: true }));
+    this.atmosphericRain.name = 'atmospheric-rain'; this.atmosphericRain.frustumCulled = false; this.scene.add(this.atmosphericRain);
+    return this.atmosphericRain;
+  }
+
+  _disposeAtmosphericRain() {
+    if (!this.atmosphericRain) return;
+    this.scene.remove(this.atmosphericRain); this.atmosphericRain.geometry.dispose(); this.atmosphericRain.material.dispose(); this.atmosphericRain = null;
+  }
+
+  /** Streaks fall with the wind; only the share matching precipitation is drawn. */
+  _stepRainLines(lines, step, precipitation, wind) {
+    const attribute = lines.geometry.attributes.position, positions = attribute.array, drift = 1.5 + wind * .9, slant = .05 + wind * .035;
+    for (let i = 0; i < positions.length; i += 6) {
+      positions[i + 1] -= step * 23; positions[i] -= step * drift;
+      if (positions[i] < -70) positions[i] = 70;
+      if (positions[i + 1] < 0) positions[i + 1] = 28;
+      positions[i + 3] = positions[i] + slant; positions[i + 4] = positions[i + 1] - 1.2;
+    }
+    attribute.needsUpdate = true;
+    lines.geometry.setDrawRange(0, Math.round(positions.length / 3 * Math.max(0, Math.min(1, precipitation)) / 2) * 2);
+    lines.visible = precipitation > .01;
+    lines.position.copy(this.focus);
+  }
+
   setWeather(type = 'none') {
     this._clearMediaWeather();
     const media = { zero_g_cryo: 'initZeroGCryo', toxic_spores: 'initToxicSpores', humid_mist: 'initHumidMist', autumn_gale: 'initAutumnGale', morning_haze: 'initMorningHaze', prey_mist: 'initMorningHaze', stasis_aurora: 'initStasisAurora', cosmic_nebula: 'initStasisAurora' };
@@ -185,7 +222,11 @@ export class WeatherSystem {
     const step = Math.min(0.1, Math.max(0, delta));
     this.elapsed += step;
     if (this.quality !== (this.scene.userData.graphicsQuality || 'balanced')) this.setWeather(this.weatherType);
-    if (this.weather) {
+    const atmo = this.atmosphere?.weather;
+    if (atmo && this.weather && RAIN_THEMES.has(this.weatherType)) {
+      // The authored rain follows the live atmosphere: amount from precipitation, slant from wind.
+      this._stepRainLines(this.weather, step, atmo.precipitation, atmo.wind);
+    } else if (this.weather) {
       const rain = RAIN_THEMES.has(this.weatherType);
       const attribute = this.weather.geometry.attributes.position;
       const positions = attribute.array;
@@ -205,6 +246,8 @@ export class WeatherSystem {
       }
       attribute.needsUpdate = true;
     }
+    // Locations without authored rain still get rain when their climate brings a rain deck.
+    if (atmo && !(this.weather && RAIN_THEMES.has(this.weatherType)) && (atmo.precipitation > .01 || this.atmosphericRain)) this._stepRainLines(this._ensureAtmosphericRain(), step, atmo.precipitation, atmo.wind);
     this.updateRipples();
     for (let i = this.effects.length - 1; i >= 0; i--) {
       const effect = this.effects[i];
@@ -547,8 +590,8 @@ export class WeatherSystem {
     if (this.weatherType === 'rain' || this.weatherType === 'storm') {
       const isStorm = this.weatherType === 'storm';
 
-      // Lightning Thunderstorm loop
-      if (isStorm) {
+      // Lightning Thunderstorm loop (gated by the live storm deck when an atmosphere drives the sky)
+      if (isStorm && (!this.atmosphere || this.atmosphere.weather.lightning >= .35)) {
         this.lightningTimer -= delta;
         if (this.lightningTimer <= 0) {
           this.lightningTimer = 6.0 + Math.random() * 8.0;
@@ -712,14 +755,16 @@ export class WeatherSystem {
       const source = this.weatherType; this.weatherType = 'none'; this._updateBase(delta); this.weatherType = source;
     } else {
       this._updateBase(delta); this._updateMediaWeather(delta, playerPos, renderer, audioEngine, horde);
-      if (this.weatherType === 'storm') {
+      // Lightning comes from a storm deck: the authored storm without an atmosphere, or the live storm state.
+      const strike = this.atmosphere ? this.atmosphere.weather.lightning >= .35 : this.weatherType === 'storm';
+      if (strike) {
         this.lightningTimer -= delta;
-        if (this.lightningTimer <= 0) { this.lightningTimer = 7; renderer?.triggerLightningFlash?.(); audioEngine?.playThunderClap?.(); }
+        if (this.lightningTimer <= 0) { this.lightningTimer = this.atmosphere ? 5 + Math.random() * 9 / Math.max(.35, this.atmosphere.weather.lightning) : 7; renderer?.triggerLightningFlash?.(); audioEngine?.playThunderClap?.(); }
       }
     }
   }
   clear() {
-    this._clearBase(); this._clearMediaWeather();
+    this._clearBase(); this._clearMediaWeather(); this._disposeAtmosphericRain();
     this._clearSteamVents();
   }
 

@@ -73,6 +73,8 @@ export class AtmosphereState {
     this.from = profile.climate.start; this.to = profile.climate.start;
     this.blend = 1; this.hold = this._nextHold();
     this.windOffset = { x: 0, z: 0 };
+    // Ground wetness 0..1: soaks in about a minute of heavy rain, dries over about five minutes.
+    this.wetness = WEATHER_STATES[this.to].precipitation > 0 ? .8 : 0;
     this.sun = sunDirectionAt(this.hours, profile.latitude); this.moon = { x: 0, y: 0, z: 0 };
     this.weather = { ...WEATHER_STATES[this.to] };
     this._refresh(0);
@@ -115,6 +117,7 @@ export class AtmosphereState {
     this.weather.precipitation = Math.min(this.weather.precipitation, deck);
     this.weather.lightning = Math.min(this.weather.lightning, deck * deck);
     this.windOffset.x += this.weather.wind * delta * .8; this.windOffset.z += this.weather.wind * delta * .35;
+    if (this.profile.kind === 'planet') this.wetness = Math.min(1, Math.max(0, this.wetness + delta * (this.weather.precipitation > .05 ? this.weather.precipitation / 60 : -1 / 300)));
     if (this.profile.kind === 'space') { this.sun.x = -.45; this.sun.y = .3; this.sun.z = -.84; this.moon.x = this.moon.y = this.moon.z = 0; return; }
     sunDirectionAt(this.hours, this.profile.latitude, 12, this.sun);
     // Moon roughly opposite the sun, tilted so it rises a little after dusk.

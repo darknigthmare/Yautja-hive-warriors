@@ -2448,6 +2448,7 @@ class GameApp {
     const atmosphereLevel = this.ui.selectedLevel;
     this.atmosphere = new AtmosphereState(atmosphereProfileFor({ ...atmosphereLevel, seed: this.operationMapSeed ?? atmosphereLevel.seed }, PALETTES[atmosphereLevel.theme] ?? {}));
     this.renderer.setAtmosphere?.(this.atmosphere, atmosphereLevel);
+    this.weather.setAtmosphere?.(this.atmosphere);
     this.weather.setWeather(this.ui.selectedLevel.weather ?? this.ui.selectedLevel.theme);
     this.weather.configureMissionSteamVents?.(this.ui.selectedLevel, this.env);
     this.gore.clear();
@@ -4542,7 +4543,7 @@ class GameApp {
     const tacticalPrompt=document.getElementById('tactical-world-prompt'),tacticalText=this.env.getTacticalWorldPrompt?.(this.player);
     tacticalPrompt?.classList.toggle('hidden',!tacticalText);if(tacticalPrompt&&tacticalText)tacticalPrompt.textContent=tacticalText;
     if (this.renderer) this.renderer.update(delta);
-    if (this.atmosphere) { this.atmosphere.update(delta); this.renderer?.requestRender(); }
+    if (this.atmosphere) { this.atmosphere.update(delta); this.env?.applyWetness?.(this.atmosphere.wetness); this.renderer?.requestRender(); }
     if (this.citadel) this.citadel.update(delta);
     if (!this.battleSimulation && this.horde?.aliens?.length) {
       tickWeaponRuneStatuses(this.horde.aliens, delta, alien => {

@@ -459,7 +459,6 @@ export class EngineRenderer {
     u.groundColor.value.set(palette.ground);
     // Lightning lights the deck from inside.
     this._skyFlash = Math.max(0, (this._skyFlash ?? 0) - step * 4);
-    if (w.lightning > 0 && Math.random() < w.lightning * .06 * step) { this._skyFlash = 1; if (Math.random() < .5) this.triggerLightningFlash(); }
     u.lightning.value = this._skyFlash * 1.6;
     // Fog: horizon colour through the day, dark blue at night, denser with weather.
     const fogBase = this._atmoFog;
@@ -568,7 +567,7 @@ export class EngineRenderer {
 
   triggerLightningFlash(color = 0xd8ecff, intensity = 4.8) {
     if (globalThis.document?.body?.classList.contains('reduced-flashes')) return;
-    this.lightningFlashTimer = this.flashDuration;
+    this.lightningFlashTimer = this.flashDuration; this._skyFlash = 1; // the cloud deck lights up with the strike
     this.ambientLight.color.setHex(color);
     this.dirLight.color.setHex(color);
     this.ambientLight.intensity = this.baseAmbientIntensity + intensity * 0.7;
