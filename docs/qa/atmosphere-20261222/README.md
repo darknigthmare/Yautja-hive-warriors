@@ -40,6 +40,15 @@ Retiré. Le décor est déjà regroupé et instancié, et le streaming existant 
   - presets ;
   - pluie et éclairs couplés à l’atmosphère.
 - **Suite Node complète** : les mêmes 30 échecs que sur la base `d883276` (v93), sans mes changements ; aucun nouvel échec. Ces 30 échecs ne viennent pas de ce chantier.
+- **Tests navigateur** (`browser`, `gameplay`, `render-browser`) : 8 sur 16 réussis. Les 8 mêmes tests échouent aussi sur la base `d883276`, vérifiée dans un worktree séparé : ce chantier n’en introduit aucun. Les échecs sur la base sont les suivants :
+  - démarrage avec des données sauvegardées abîmées ;
+  - menus ;
+  - partie solo ;
+  - victoire de campagne contre un boss ;
+  - coopération ;
+  - mobile en 390 px ;
+  - présentation ;
+  - campagne sur cinq cartes.
 - **Captures dans Chromium**, rendu logiciel SwiftShader, vues fixes prises par script :
   - `val-verde-day-dusk-storm-night.jpg` : 9 h clair, 15 h 30 nuageux, 18 h 36 coucher de soleil, 13 h orage, 23 h nuit ;
   - `lv223-prey-paradise.jpg` : LV-223 en Élevé, Prey en Équilibré, Paradise en Ultra.
