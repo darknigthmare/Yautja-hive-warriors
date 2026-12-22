@@ -14,9 +14,12 @@ Temps CPU, `scripts/benchmark-musou-crowd.mjs`, moyenne / p95 en ms par image :
 
 | Scénario | Simulation | Foule légère | Dessin de la foule |
 | --- | --- | --- | --- |
-| AFF-14, 20 s | 0,093 / 0,954 | 0,768 / 1,681 | 0,282 / 0,563 |
-| AFF-08, 12 s | 0,078 / 0,592 | 0,144 / 0,373 | 0,177 / 0,336 |
+| AFF-14, 20 s, version livrée | 0,072 / 0,808 | 0,574 / 1,330 | 0,204 / 0,419 |
+| AFF-14, 20 s, avant la correction de teinte | 0,093 / 0,954 | 0,768 / 1,681 | 0,282 / 0,563 |
+| AFF-08, 12 s, avant la correction de teinte | 0,078 / 0,592 | 0,144 / 0,373 | 0,177 / 0,336 |
 
-Avant ce lot, AFF-14 20 s donnait 0,549 / 1,159 pour la foule légère et 0,175 pour son dessin. Mesures prises avant la dernière correction de teinte. Aucun temps GPU n'est disponible.
+Avant ce lot, AFF-14 20 s donnait 0,549 / 1,159 pour la foule légère et 0,175 pour son dessin. L'écart entre les deux passages AFF-14 donne une idée de la variabilité de la machine. Aucun temps GPU n'est disponible.
 
 Captures : `aff08-officier-avant.jpg`, `aff08-deroute-2s.jpg`, `aff08-largage-cordes.jpg`, `aff05-arrivee-clan.jpg`, `aff14-terrier.jpg` (prise avant la correction de teinte), `aff27-castes.jpg`.
+
+Suite complète sur le code livré : Node 2 353 réussis, 1 ignoré, 0 échec ; navigateur 16 sur 16.
