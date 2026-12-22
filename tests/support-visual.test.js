@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createMarineModel, createSyntheticModel, createHonorGuardModel, createHoundModel,
-  createAPCModel, createDropPodModel, createDropshipModel, createSkimmerModel, createSkullTrophy } from '../js/graphics/SupportModels.js';
+  createAPCModel, createDropPodModel, createDropshipModel, createSkimmerModel, createSkullTrophy,
+  createHelicopterModel, createWorkingJoeModel } from '../js/graphics/SupportModels.js';
 import { ColonialMarinesManager } from '../js/entities/ColonialMarines.js';
 import { SyntheticsManager } from '../js/entities/Synthetics.js';
 import { APCVehicle } from '../js/entities/APCVehicle.js';
@@ -48,7 +49,10 @@ for (const [name, build, min, max, maxMeshes] of [
   ['APC', () => createAPCModel().group, 26000, 44000, 14],
   ['dropship', createDropshipModel, 20000, 38000, 10],
   ['pod', () => createDropPodModel().group, 28000, 65000, 14],
-  ['skimmer', createSkimmerModel, 22000, 38000, 10]
+  ['skimmer', createSkimmerModel, 22000, 38000, 10],
+  ['huey', () => createHelicopterModel('huey'), 12000, 32000, 8],
+  ['black hawk', () => createHelicopterModel('blackhawk'), 12000, 36000, 8],
+  ['working joe', createWorkingJoeModel, 20000, 40000, 12]
 ]) {
   test(`${name}: detailed finite model stays inside its rendering budget`, () => {
     const group = build();
@@ -195,4 +199,40 @@ test('lofted anatomy and hull surfaces retain finite normals, UVs and outward wi
   assert.ok(size.x > 0.7 && size.x < 0.85);
   assert.ok(size.y > 2 && size.z > 2);
   assert.ok(tire.attributes.position.count > 1000); tire.dispose();
+});
+
+test('era helicopters keep separately spinning rotor pivots outside the merged hull', () => {
+  for (const kind of ['huey', 'blackhawk']) {
+    const model = createHelicopterModel(kind), { mainRotor, tailRotor, supportAircraft } = model.userData;
+    assert.equal(supportAircraft, kind);
+    assert.ok(mainRotor.parent === model && tailRotor.parent === model);
+    assert.ok(stats(mainRotor).meshes === 1 && stats(tailRotor).meshes === 1, 'each rotor is one draw');
+    assert.equal(kind === 'blackhawk', tailRotor.rotation.z !== 0, 'only the UH-60 tail rotor is canted');
+    disposeObject(model);
+  }
+});
+
+test('a Working Joe is a cached Seegson clone without rifle or visor whose legs own their materials', () => {
+  const scene = new THREE.Scene(), manager = new SyntheticsManager(scene, audio, null);
+  manager.spawnSquad(origin(), 2, 'working_joe');
+  const [first, second] = manager.androids;
+  for (const joe of [first, second]) {
+    assert.equal(joe.mesh.userData.syntheticProfile, 'working_joe');
+    for (const name of ['head', 'torso', 'legs']) assert.ok(joe.mesh.getObjectByName(name));
+    assert.equal(joe.mesh.getObjectByName('gun'), undefined); assert.equal(joe.mesh.getObjectByName('visor'), undefined);
+  }
+  const eyes = []; first.mesh.traverse(mesh => { if (mesh.isMesh && mesh.material.name === 'working-joe-eye') eyes.push(mesh); });
+  assert.equal(eyes.length, 1); assert.ok(eyes[0].material.emissiveIntensity > 1);
+  const materials = mesh => { const set = new Set(); mesh.traverse(node => { if (node.isMesh) set.add(node.material); }); return set; };
+  const firstMaterials = materials(first.mesh);
+  for (const material of materials(second.mesh)) assert.equal(firstMaterials.has(material), false, 'actors never share a material');
+  const legMaterials = materials(first.mesh.getObjectByName('legs'));
+  manager.bisectSynthetic(first);
+  for (const material of materials(first.mesh)) assert.equal(legMaterials.has(material), false);
+  manager.clearSquad();
+  assert.equal(scene.children.length, 0);
+  const again = manager.createSyntheticMesh(true); let geometryAlive = true;
+  again.traverse(node => { if (node.isMesh && !node.geometry.attributes.position) geometryAlive = false; });
+  assert.ok(geometryAlive, 'clearing a squad keeps the shared template geometry');
+  disposeObject(again);
 });

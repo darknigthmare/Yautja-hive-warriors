@@ -3,7 +3,27 @@
 import * as THREE from 'three';
 import { applyBattleUnit, despawnBattleActor, selectBattleTarget, battleHostile, moveBattleOrder, requestNPCStrike, applyBattleFormationHit, maintainBattleFormation } from '../engine/BattleActorSupport.js';
 import { recordCombatDeath } from '../engine/CombatEvents.js';
-import { createSyntheticModel } from '../graphics/SupportModels.js';
+import { createSyntheticModel, createWorkingJoeModel } from '../graphics/SupportModels.js';
+
+/* A Seegson Working Joe is built once; each actor clones it, sharing geometry (flagged so disposal
+ * skips it) and owning its materials. The legs own separate copies so bisection never shares a
+ * material between the severed legs and the crawling torso. */
+let workingJoeTemplate = null;
+function cloneWorkingJoe() {
+  if (!workingJoeTemplate) {
+    workingJoeTemplate = createWorkingJoeModel();
+    workingJoeTemplate.traverse(node => { if (node.geometry) node.geometry.userData.sharedTemplate = true; });
+  }
+  const copy = workingJoeTemplate.clone(true), body = new Map(), legs = new Map(), legGroup = copy.getObjectByName('legs');
+  copy.traverse(node => {
+    if (!node.isMesh) return;
+    let inLegs = false; for (let parent = node; parent; parent = parent.parent) if (parent === legGroup) { inLegs = true; break; }
+    const owned = inLegs ? legs : body;
+    if (!owned.has(node.material)) owned.set(node.material, node.material.clone());
+    node.material = owned.get(node.material);
+  });
+  return copy;
+}
 import { disposeObject } from '../engine/SceneResources.js';
 import { selectHostileTarget, requestHostileAttack, syncHostileWarning, releaseHostileAttack } from '../engine/HostilePressure.js';
 import { moveSquadActor, syntheticDuty, syntheticServiceAnchor, hasFriendlyFireLane } from '../engine/FactionSquadRoles.js';
@@ -92,14 +112,8 @@ export class SyntheticsManager {
 
 
   createSyntheticMesh(isWorkingJoe = false) {
-    const mesh = createSyntheticModel(); mesh.userData.syntheticProfile = isWorkingJoe ? 'working_joe' : 'weyland_combat';
-    if (!isWorkingJoe) return mesh;
-    // A Seegson maintenance android has hands and a service suit, not a WY rifle.
-    const gun = mesh.getObjectByName('gun'), visor = mesh.getObjectByName('visor'), retained = new Set();
-    mesh.traverse(node => { if (!node.isMesh) return; let parent = node; while (parent && parent !== gun) parent = parent.parent; if (!parent) for (const material of Array.isArray(node.material) ? node.material : [node.material]) retained.add(material); });
-    disposeObject(gun, retained); disposeObject(visor);
-    mesh.traverse(node => { if (!node.isMesh) return; const materials = Array.isArray(node.material) ? node.material : [node.material]; for (const material of materials) { if (material.name === 'armor' || material.name === 'cloth') material.color.set(0x9b5b32); if (material.name === 'skin') material.color.set(0xd4cec0); } });
-    for (const side of [-1,1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(.027,12,8), new THREE.MeshStandardMaterial({color:0xf6b24b,emissive:0x9b4c13,emissiveIntensity:.8,roughness:.4})); eye.name = 'working-joe-eye'; eye.position.set(side*.078,3.22,.16); mesh.add(eye); }
+    const mesh = isWorkingJoe ? cloneWorkingJoe() : createSyntheticModel();
+    mesh.userData.syntheticProfile = isWorkingJoe ? 'working_joe' : 'weyland_combat';
     return mesh;
   }
 

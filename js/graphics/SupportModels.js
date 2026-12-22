@@ -306,6 +306,52 @@ export function createSyntheticModel() {
   return group;
 }
 
+/* Seegson Working Joe (Alien: Isolation, 2137): a game interpretation, not a scan. A rubbery
+ * grey service android in a moulded coverall, with a bald, simplified mask face, recessed glowing
+ * orange eyes, a ringed neck and mitten-like hands. No rifle and no visor: it is not a
+ * Weyland-Yutani combat synthetic. Pivots match createSyntheticModel ('torso', 'head', 'legs') so
+ * bisection and crawling behave the same; the template is built once and cloned per actor. */
+export function createWorkingJoeModel() {
+  const mats = surfaces(0x6c7275, { clothRepeat: [3, 3] }), group = new THREE.Group(); group.name = 'working-joe';
+  const rubberSkin = createSurfaceMaterial('humanSkin', { color: 0x8e918c, roughness: 0.5, metalness: 0, normalScale: new THREE.Vector2(0.08, 0.08) });
+  rubberSkin.name = 'skin'; mats.skin = rubberSkin;
+  mats.cloth.color.set(0x5d6468); mats.armor.color.set(0x6c7275); mats.armor.roughness = 0.62; mats.armor.metalness = 0.1;
+  const seam = createSurfaceMaterial('leather', { color: 0x2a2d2e, roughness: 0.75 }); seam.name = 'dark';
+  const eyes = glow(0xff8a2a); eyes.name = 'working-joe-eye'; eyes.emissiveIntensity = 2.4;
+  const torso = new Assembly('torso');
+  addHumanTorso(torso, mats); addArms(torso, { ...mats, armor: mats.cloth }, false);
+  // Moulded coverall shell with a high collar, a front seam, a waist band and shoulder seams.
+  torso.add(loftGeometry([[1.62, 0.3, 0.22], [1.76, 0.315, 0.235], [2.05, 0.335, 0.27], [2.42, 0.425, 0.28], [2.62, 0.44, 0.255], [2.74, 0.34, 0.2], [2.84, 0.16, 0.13]], { radial: 36, rows: 28, superellipse: 2.2 }), mats.cloth);
+  torso.tube(seam, [[0, 2.8, 0.14], [0, 2.62, 0.26], [0, 2.3, 0.285], [0, 1.95, 0.27], [0, 1.72, 0.245]], 0.012, 24, 6);
+  torso.add(loftGeometry([[1.7, 0.322, 0.245], [1.74, 0.326, 0.25], [1.78, 0.322, 0.245]], { radial: 32, rows: 4 }), seam);
+  for (const side of [-1, 1]) {
+    torso.tube(seam, [[side * 0.12, 2.83, 0.0], [side * 0.3, 2.74, 0.0], [side * 0.44, 2.6, 0.0]], 0.011, 12, 6);
+    torso.box(seam, [side * 0.2, 2.18, 0.28], [0.16, 0.02, 0.012], true); // chest pocket flap
+  }
+  torso.box(mats.dark, [-0.21, 2.42, 0.285], [0.1, 0.05, 0.012], true); // service ID plate
+  // Segmented neck rings between collar and mask.
+  for (let ring = 0; ring < 3; ring++) torso.add(new THREE.TorusGeometry(0.09 - ring * 0.004, 0.012, 8, 24), seam, [0, 2.9 + ring * 0.045, 0.0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+  const body = torso.finish();
+  body.traverse(mesh => { if (mesh.isMesh) mesh.geometry.translate(0, -1.8, 0); });
+  body.position.y = 1.8; group.add(body);
+  // Mask head: a smooth face with soft features, a seam outlining the mask, recessed eyes.
+  const head = new Assembly('head');
+  head.add(sculptedFaceGeometry({ width: 0.15, height: 0.23, depth: 0.155, radial: 48, rows: 36 }), rubberSkin);
+  head.tube(seam, Array.from({ length: 17 }, (_, i) => { const a = (i / 16) * Math.PI * 1.6 - Math.PI * 0.8; return [Math.sin(a) * 0.142, Math.cos(a) * 0.205 - 0.02, 0.035 + Math.cos(a) * 0.02]; }), 0.006, 32, 5);
+  for (const side of [-1, 1]) {
+    head.sphere(seam, [side * 0.069, 0.04, 0.112], [0.034, 0.022, 0.012], 16);
+    head.sphere(eyes, [side * 0.069, 0.04, 0.118], [0.026, 0.017, 0.008], 16);
+    head.sphere(rubberSkin, [side * 0.148, -0.01, -0.01], [0.018, 0.04, 0.03], 12); // ear stub
+  }
+  head.tube(seam, [[-0.032, -0.105, 0.14], [0, -0.108, 0.151], [0.032, -0.105, 0.14]], 0.003, 10, 5); // mouth slit
+  const headGroup = head.finish(); headGroup.position.set(0, 3.18, 0.01); group.add(headGroup);
+  const legs = new Assembly('legs'); addHumanLegs(legs, mats, false);
+  group.add(legs.finish());
+  group.userData.anatomy = { headHeight: 0.46, standingHeight: 3.41, headsTall: 7.41 };
+  group.userData.visualSource = 'procedural-role-study'; group.userData.visualFidelity1to1Verified = false;
+  return group;
+}
+
 export function createHonorGuardModel(index = 0) {
   return buildClanHunterModel(index);
 }
@@ -364,35 +410,156 @@ export function createDropPodModel() {
 
 /* Era air support (EraSupport): a generic utility helicopter, not a measured replica.
  * 'huey' = UH-1 shape (skids, single cabin, two-blade rotor); 'blackhawk' = UH-60 shape (wheels,
- * longer cabin, four-blade rotor). Facing +Z like the dropship. userData exposes both rotors. */
+ * longer cabin, four-blade rotor). Facing +Z like the dropship. userData exposes both rotors.
+ *
+ * Model pass (22 Dec 2026): one continuous lofted hull from nose to tail boom replaces the box,
+ * sphere and cylinder; glazing is a slightly offset patch of that same hull, so windows follow
+ * its curvature. Huey: slim boom, skids with cross tubes, roof engine cowl, stabilizer bar and
+ * left-hand tail rotor. Black Hawk: longer low cabin, twin engine nacelles, wheels, swept fin and
+ * a canted right-hand tail rotor. Static parts merge per surface; each rotor is one draw. */
+function hullPatch(source, keep, offset = 0.02) {
+  const geometry = source.clone(), position = geometry.attributes.position, normal = geometry.attributes.normal;
+  for (let i = 0; i < position.count; i++) position.setXYZ(i, position.getX(i) + normal.getX(i) * offset, position.getY(i) + normal.getY(i) * offset, position.getZ(i) + normal.getZ(i) * offset);
+  const index = geometry.index.array, kept = [];
+  for (let t = 0; t < index.length; t += 3) {
+    const ids = [index[t], index[t + 1], index[t + 2]];
+    const c = [0, 1, 2].map(axis => ids.reduce((sum, id) => sum + position.array[id * 3 + axis], 0) / 3);
+    if (keep(...c)) kept.push(...ids);
+  }
+  geometry.setIndex(kept); return geometry;
+}
+// Loft winding is outward only for ascending stations; the hulls are authored nose-first.
+const hullLoft = (stations, options) => loftGeometry([...stations].sort((a, b) => a[0] - b[0]), options);
+function finExtrusion(points, thickness) {
+  const shape = new THREE.Shape(); shape.moveTo(...points[0]); for (const point of points.slice(1)) shape.lineTo(...point); shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, steps: 1 });
+  geometry.rotateY(-Math.PI / 2); geometry.translate(thickness / 2, 0, 0); // shape x -> world z
+  return geometry;
+}
+function rotorBlade(parts, material, radius, chord, angle, root = 0.35) {
+  // Flattened aerofoil along +Z with a slight collective pitch, then yawed to its station.
+  const tip = radius - root;
+  parts.add(loftGeometry([[0, chord * 0.32, 0.05], [0.25, chord * 0.5, 0.045], [tip * 0.5, chord * 0.5, 0.035], [tip - 0.15, chord * 0.48, 0.03], [tip, chord * 0.2, 0.02]], { axis: 'z', radial: 12, rows: 16, superellipse: 2 }), material, [Math.sin(angle) * root, 0, Math.cos(angle) * root], [1, 1, 1], [0, angle, 0.06]);
+}
 export function createHelicopterModel(kind = 'huey') {
   const blackhawk = kind === 'blackhawk', group = new THREE.Group(); group.name = `support-helicopter-${kind}`;
-  const body = new THREE.MeshStandardMaterial({ color: blackhawk ? 0x2f3530 : 0x4a5236, roughness: .7, metalness: .25 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1b1d1c, roughness: .6, metalness: .5 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x223038, roughness: .15, metalness: .6, transparent: true, opacity: .8 });
-  const add = (geometry, material, x, y, z, rx = 0, ry = 0, rz = 0) => { const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz); mesh.castShadow = true; group.add(mesh); return mesh; };
-  const cabin = blackhawk ? [2.3, 2.1, 6.2] : [2.1, 2.0, 4.6];
-  // Boxy utility cabin with a rounded nose and a framed windscreen.
-  add(new THREE.BoxGeometry(cabin[0], cabin[1], cabin[2] - 1.2), body, 0, 1.6, -.4);
-  add(new THREE.SphereGeometry(cabin[0] / 2, 16, 12), body, 0, 1.45, cabin[2] / 2 - 1.0).scale.set(1, cabin[1] / cabin[0] * .95, .75);
-  add(new THREE.BoxGeometry(cabin[0] * .9, cabin[1] * .42, .08), glass, 0, 2.05, cabin[2] / 2 - .75, -.55);
-  for (const side of [-1, 1]) add(new THREE.BoxGeometry(.06, cabin[1] * .5, 1.6), glass, side * (cabin[0] / 2 + .01), 1.9, cabin[2] / 2 - 1.6);
-  const boom = blackhawk ? 7.2 : 6.4;
-  add(new THREE.CylinderGeometry(.22, .45, boom, 12), body, 0, 2.05, -cabin[2] / 2 - boom / 2 + .5, Math.PI / 2);
-  add(new THREE.BoxGeometry(.12, 1.5, .9), body, 0, 2.6, -cabin[2] / 2 - boom + .7, -.25);
-  add(new THREE.BoxGeometry(blackhawk ? 2.2 : 1.6, .08, .5), body, 0, 2.0, -cabin[2] / 2 - boom + 1.6);
-  add(new THREE.CylinderGeometry(.35, .5, .6, 12), dark, 0, 2.85, 0);
-  if (blackhawk) { for (const side of [-1, 1]) add(new THREE.CylinderGeometry(.28, .28, .22, 12), dark, side * 1.0, .3, 1.8, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(.18, .18, .16, 10), dark, 0, .55, -cabin[2] / 2 - boom + .9, 0, 0, Math.PI / 2); }
-  else for (const side of [-1, 1]) { add(new THREE.CylinderGeometry(.07, .07, 4.6, 8), dark, side * 1.05, .15, 0, Math.PI / 2); for (const z of [-1, 1]) add(new THREE.CylinderGeometry(.05, .05, 1.2, 6), dark, side * .95, .7, z * 1.1, 0, 0, side * .25); }
-  for (const side of [-1, 1]) add(new THREE.CylinderGeometry(.16, .16, 1.4, 10), dark, side * (cabin[0] / 2 + .35), 1.25, .3, Math.PI / 2); // rocket pods
-  const mainRotor = new THREE.Group(); mainRotor.position.set(0, 3.2, 0); group.add(mainRotor);
-  const blades = blackhawk ? 4 : 2, span = blackhawk ? 8.2 : 7.3;
-  for (let blade = 0; blade < blades; blade++) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(span, .05, .38), dark); mesh.position.x = 0; mesh.rotation.y = blade * Math.PI / blades; mainRotor.add(mesh); }
-  const tailRotor = new THREE.Group(); tailRotor.position.set(.2, 2.6, -cabin[2] / 2 - boom + .7); group.add(tailRotor);
-  for (let blade = 0; blade < 2; blade++) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(.05, 1.5, .16), dark); mesh.rotation.x = blade * Math.PI / 2; tailRotor.add(mesh); }
+  const paint = createSurfaceMaterial('armor', { color: blackhawk ? 0x6a7268 : 0x8a9566, finish: 'painted', repeat: [2, 2] }); paint.name = 'paint';
+  const dark = createSurfaceMaterial('metal', { color: 0x1d2021, roughness: 0.55, metalness: 0.6 }); dark.name = 'dark';
+  const steel = createSurfaceMaterial('metal', { color: 0x80898a, roughness: 0.35, metalness: 0.85 }); steel.name = 'steel';
+  const rubber = createSurfaceMaterial('leather', { color: 0x151718, roughness: 0.85, metalness: 0.02 }); rubber.name = 'rubber';
+  const glass = windowMaterial(); glass.name = 'glass';
+  const body = new Assembly(`helicopter-${kind}-body`);
+  // Stations: [z, half width, half height, 0, centre height]. Nose +Z, boom -Z.
+  const stations = blackhawk
+    ? [[4.45, 0.05, 0.05, 0, 1.3], [4.2, 0.55, 0.5, 0, 1.38], [3.5, 0.98, 0.8, 0, 1.5], [2.5, 1.14, 0.9, 0, 1.55], [-1.3, 1.16, 0.9, 0, 1.55],
+      [-2.3, 1.0, 0.82, 0, 1.65], [-3.3, 0.55, 0.55, 0, 1.95], [-4.3, 0.36, 0.4, 0, 2.06], [-9.4, 0.24, 0.3, 0, 2.2], [-10.3, 0.12, 0.2, 0, 2.35]]
+    : [[3.25, 0.05, 0.05, 0, 1.35], [3.0, 0.55, 0.6, 0, 1.42], [2.5, 0.9, 0.86, 0, 1.52], [1.7, 1.0, 0.94, 0, 1.56], [-0.9, 1.0, 0.94, 0, 1.56],
+      [-1.8, 0.92, 0.86, 0, 1.62], [-2.6, 0.55, 0.52, 0, 1.88], [-3.3, 0.32, 0.33, 0, 2.02], [-8.4, 0.19, 0.21, 0, 2.15], [-9.1, 0.1, 0.13, 0, 2.2]];
+  const hull = hullLoft(stations, { axis: 'z', radial: 40, rows: 96, superellipse: blackhawk ? 3.4 : 3 });
+  const noseZ = stations[0][0], doorX = blackhawk ? 0.85 : 0.75;
+  // The UH-60 keeps a painted nose cone ahead of its windscreen; the UH-1 nose is glazed.
+  const windscreen = (x, y, z) => z > noseZ - (blackhawk ? 1.75 : 1.45) && (!blackhawk || (z < noseZ - 0.6 && y > 1.62)) && y > 1.5 + (noseZ - z) * 0.08 && y < 2.45;
+  const chin = (x, y, z) => !blackhawk && z > noseZ - 0.85 && y < 1.25 && y > 0.82 && Math.abs(x) < 0.6;
+  const cockpitDoor = (x, y, z) => Math.abs(x) > doorX && y > 1.62 && y < 2.2 && z > noseZ - (blackhawk ? 2.6 : 2.25) && z < noseZ - (blackhawk ? 1.8 : 1.5);
+  const cargoWindows = (x, y, z) => Math.abs(x) > doorX && y > 1.7 && y < 2.15 && (blackhawk ? (z > -0.9 && z < -0.2) || (z > 0.3 && z < 1.0) : (z > -0.75 && z < -0.2) || (z > 0.0 && z < 0.55));
+  body.add(hullPatch(hull, (x, y, z) => windscreen(x, y, z) || chin(x, y, z) || cockpitDoor(x, y, z) || cargoWindows(x, y, z)), glass);
+  body.add(hull, paint);
+  for (const side of [-1, 1]) {
+    const sx = side * (blackhawk ? 1.17 : 1.01);
+    // Door outlines and the sliding cargo door rail.
+    const door = blackhawk ? [-1.1, 1.25] : [-0.95, 0.75];
+    for (const z of door) body.box(dark, [sx, 1.55, z], [0.04, 1.35, 0.05]);
+    body.box(dark, [sx, 2.24, (door[0] + door[1]) / 2], [0.04, 0.05, door[1] - door[0]]);
+    body.box(steel, [sx * 1.02, 2.33, (door[0] + door[1]) / 2 - 0.4], [0.05, 0.05, door[1] - door[0] + 0.9]);
+    body.box(dark, [sx, 1.92, noseZ - (blackhawk ? 2.2 : 1.88)], [0.04, 0.6, 0.04]);
+    // Rocket pods on side pylons (gameplay rockets; Black Hawk on ESSS-like stub wings).
+    const pod = blackhawk ? [side * 2.05, 1.55, 0.2] : [side * 1.45, 1.0, 0.1];
+    if (blackhawk) body.box(paint, [side * 1.6, 1.85, 0.2], [1.0, 0.08, 0.7], true, [0, 0, -side * 0.12]);
+    else body.box(dark, [side * 1.2, 1.1, 0.1], [0.4, 0.08, 0.3], true);
+    body.cylinder(paint, pod, [0.24, 0.24], 1.6, [Math.PI / 2, 0, 0], 20);
+    body.add(new THREE.SphereGeometry(0.24, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), paint, [pod[0], pod[1], pod[2] - 0.8], [1, 1, 1], [-Math.PI / 2, 0, 0]);
+    body.cylinder(dark, [pod[0], pod[1], pod[2] + 0.81], [0.23, 0.23], 0.02, [Math.PI / 2, 0, 0], 20);
+    for (let tube = 0; tube < 7; tube++) {
+      const a = tube / 6 * Math.PI * 2, r = tube === 6 ? 0 : 0.13;
+      body.cylinder(steel, [pod[0] + Math.cos(a) * r, pod[1] + Math.sin(a) * r, pod[2] + 0.81], [0.045, 0.045], 0.04, [Math.PI / 2, 0, 0], 16);
+    }
+  }
+  // Rotor mast, transmission fairing and engines on the roof.
+  const roofY = stations[4][4] + stations[4][2];
+  body.cylinder(dark, [0, roofY + 0.45, 0.2], [0.14, 0.2], 0.95, [0, 0, 0], 20);
+  body.add(hullLoft([[1.4, 0.1, 0.06, 0, roofY], [0.9, 0.55, 0.3, 0, roofY + 0.08], [-0.2, 0.6, 0.38, 0, roofY + 0.12], [-0.8, 0.45, 0.3, 0, roofY + 0.08], [-1.2, 0.08, 0.06, 0, roofY]], { axis: 'z', radial: 24, rows: 16, superellipse: 2.6 }), paint);
+  if (blackhawk) {
+    for (const side of [-1, 1]) {
+      body.add(hullLoft([[1.3, 0.16, 0.16], [1.1, 0.33, 0.31], [-1.0, 0.33, 0.31], [-1.6, 0.22, 0.22], [-1.8, 0.16, 0.16]], { axis: 'z', radial: 24, rows: 16, superellipse: 2.4 }), paint, [side * 0.72, roofY + 0.3, 0]);
+      body.cylinder(dark, [side * 0.72, roofY + 0.3, 1.31], [0.15, 0.15], 0.04, [Math.PI / 2, 0, 0], 20);
+      body.cylinder(dark, [side * 0.95, roofY + 0.32, -1.95], [0.16, 0.2], 0.5, [Math.PI / 2, side * 0.5, 0], 16);
+    }
+  } else {
+    body.add(hullLoft([[-0.6, 0.3, 0.16], [-0.9, 0.48, 0.34], [-2.3, 0.46, 0.34], [-2.85, 0.3, 0.24]], { axis: 'z', radial: 24, rows: 16, superellipse: 3 }), paint, [0, roofY + 0.18, 0]);
+    for (const side of [-1, 1]) for (let louvre = 0; louvre < 5; louvre++) body.box(dark, [side * 0.47, roofY + 0.24, -1.1 - louvre * 0.22], [0.03, 0.2, 0.08]);
+    body.cylinder(dark, [0, roofY + 0.42, -3.05], [0.22, 0.26], 0.55, [Math.PI / 2 + 0.35, 0, 0], 16);
+  }
+  // Tail: vertical fin, horizontal stabilizer, tail rotor gearbox.
+  const tailZ = stations[stations.length - 1][0];
+  if (blackhawk) {
+    body.add(finExtrusion([[tailZ + 0.9, 2.05], [tailZ - 0.2, 2.2], [tailZ - 1.0, 4.2], [tailZ - 0.4, 4.3], [tailZ + 1.4, 2.6]], 0.3), paint);
+    body.box(paint, [0, 2.3, tailZ + 0.2], [4.2, 0.08, 0.85], true);
+  } else {
+    body.add(finExtrusion([[tailZ + 0.7, 2.1], [tailZ - 0.1, 2.2], [tailZ - 0.55, 3.55], [tailZ - 0.1, 3.65], [tailZ + 0.9, 2.45]], 0.16), paint);
+    body.box(paint, [0, 2.05, -5.6], [2.9, 0.07, 0.55], true);
+    body.tube(dark, [[0, 1.95, tailZ + 0.8], [0, 1.55, tailZ + 0.3], [0, 1.6, tailZ - 0.15]], 0.04, 10, 6); // tail skid
+  }
+  const tailSide = blackhawk ? 1 : -1, tailRotorAt = blackhawk ? [0.3, 3.55, tailZ - 0.55] : [-0.2, 3.1, tailZ - 0.35];
+  body.sphere(dark, [tailSide * 0.12, tailRotorAt[1], tailRotorAt[2]], [0.16, 0.16, 0.2], 12);
+  // Landing gear.
+  if (blackhawk) {
+    for (const side of [-1, 1]) {
+      body.add(tireGeometry(0.42, 0.3), rubber, [side * 1.35, 0.42, 2.2]);
+      body.cylinder(steel, [side * 1.35, 0.42, 2.2], [0.17, 0.17], 0.34, [0, 0, Math.PI / 2], 16);
+      body.bone(dark, [side * 1.2, 0.5, 2.2], [side * 0.9, 1.05, 2.5], 0.07, 0.06, 10);
+      body.bone(dark, [side * 1.25, 0.55, 2.15], [side * 0.95, 1.0, 1.6], 0.05, 0.05, 10);
+    }
+    body.add(tireGeometry(0.26, 0.18), rubber, [0, 0.27, -7.6]);
+    body.bone(dark, [0, 0.35, -7.6], [0, 1.95, -7.3], 0.06, 0.05, 10);
+  } else {
+    for (const side of [-1, 1]) {
+      body.tube(dark, [[side * 1.25, 0.12, -2.1], [side * 1.25, 0.1, 1.6], [side * 1.25, 0.2, 2.35], [side * 1.25, 0.45, 2.65]], 0.07, 32, 10);
+      for (const z of [1.1, -1.1]) body.tube(dark, [[side * 1.25, 0.12, z], [side * 1.12, 0.55, z], [side * 0.7, 0.68, z]], 0.06, 12, 8);
+    }
+  }
+  // Nose fittings: pitot and antenna.
+  body.bone(dark, [0.25, 2.25, noseZ - 1.2], [0.25, 2.6, noseZ - 0.6], 0.02, 0.012, 6);
+  body.bone(dark, [0, 0.82, -1.5], [0, 0.5, -2.3], 0.015, 0.01, 6);
+  group.add(body.finish());
+  const mainRotor = new THREE.Group(); mainRotor.name = 'main-rotor'; mainRotor.position.set(0, roofY + 1.0, 0.2); group.add(mainRotor);
+  const rotorParts = new Assembly(`helicopter-${kind}-main-rotor`);
+  const blades = blackhawk ? 4 : 2, radius = blackhawk ? 8.2 : 7.3;
+  rotorParts.cylinder(dark, [0, 0, 0], [0.32, 0.28], 0.24, [0, 0, 0], 20);
+  rotorParts.cylinder(dark, [0, 0.25, 0], [0.12, 0.16], 0.3, [0, 0, 0], 16);
+  for (let blade = 0; blade < blades; blade++) {
+    const angle = blade * Math.PI * 2 / blades;
+    rotorBlade(rotorParts, dark, radius, blackhawk ? 0.53 : 0.53, angle);
+    rotorParts.bone(dark, [Math.sin(angle) * 0.15, 0.02, Math.cos(angle) * 0.15], [Math.sin(angle) * 0.5, 0, Math.cos(angle) * 0.5], 0.09, 0.07, 10);
+  }
+  if (!blackhawk) {
+    // UH-1 stabilizer bar with end weights, perpendicular to the blades.
+    rotorParts.bone(dark, [-1.25, 0.3, 0], [1.25, 0.3, 0], 0.035, 0.035, 8);
+    for (const side of [-1, 1]) rotorParts.add(hullLoft([[-0.3, 0.06, 0.025], [0, 0.08, 0.03], [0.3, 0.04, 0.02]], { axis: 'z', radial: 10, rows: 6 }), dark, [side * 1.35, 0.3, 0], [1, 1, 1], [0, Math.PI / 2, 0]);
+  }
+  mainRotor.add(rotorParts.finish());
+  const tailRotor = new THREE.Group(); tailRotor.name = 'tail-rotor'; tailRotor.position.set(...tailRotorAt);
+  if (blackhawk) tailRotor.rotation.z = 0.35; // canted ~20 degrees
+  group.add(tailRotor);
+  const tailParts = new Assembly(`helicopter-${kind}-tail-rotor`), tailRadius = blackhawk ? 1.65 : 1.3, tailBlades = blackhawk ? 4 : 2;
+  tailParts.cylinder(dark, [tailSide * 0.06, 0, 0], [0.1, 0.1], 0.12, [0, 0, Math.PI / 2], 16);
+  for (let blade = 0; blade < tailBlades; blade++) {
+    tailParts.add(hullLoft([[0.05, 0.025, 0.08], [0.3, 0.022, 0.12], [tailRadius - 0.1, 0.018, 0.11], [tailRadius, 0.012, 0.06]], { axis: 'y', radial: 10, rows: 10 }), dark, [tailSide * 0.1, 0, 0], [1, 1, 1], [blade * Math.PI * 2 / tailBlades, 0, 0]);
+  }
+  tailRotor.add(tailParts.finish());
   // Same game-unit scale as the actors (about 1.7 x real metres for a 4.3-unit hunter).
   group.scale.setScalar(1.7);
   group.userData.mainRotor = mainRotor; group.userData.tailRotor = tailRotor; group.userData.supportAircraft = kind;
+  group.userData.visualSource = 'procedural-era-aircraft'; group.userData.visualFidelity1to1Verified = false;
   return group;
 }
 
