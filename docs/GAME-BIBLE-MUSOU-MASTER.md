@@ -3,7 +3,7 @@ Date 2026-12-16. Complément normatif de GAME-BIBLE-MUSOU.md, sans remplacer le 
 
 ## Rectifications
 - AscensionProgress existe dans js/data/AscensionProgress.js ; main.js importe ce chemin. Le 404 précédent concernait js/engine, chemin erroné. Retirer ce faux blocage.
-- AGENTS.md fixe 32 acteurs détaillés provisoires ; les 320 instances distantes ne sont pas 320 acteurs actifs. Ne pas modifier budgets sans comparaison reproductible.
+- AGENTS.md fixe 32 acteurs détaillés provisoires ; les 320 instances distantes ne sont pas 320 acteurs actifs (remplacées le 22 décembre 2026 par la foule sculptée et le palier de combattants légers, voir docs/BATTLE-SIMULATION.md). Ne pas modifier budgets sans comparaison reproductible.
 - REPRISE.md archive des tests Node et 16 scénarios Playwright au 15 novembre ; pas de validation nouvelle ni GPU/humaine.
 - Le suivi officiel comporte 126 actions : Terminé 78, À valider 36, En cours 12. Les statuts sont ceux du dépôt, pas une réévaluation.
 

@@ -36,6 +36,7 @@ import { OperationBriefing } from './ui/OperationBriefing.js';
 import { OperationWorld } from './battlefield/OperationWorld.js';
 import { HiveNodeWorld } from './battlefield/HiveNodeWorld.js';
 import { BattleCrowdProjection } from './graphics/BattleCrowdProjection.js';
+import { SkirmishCrowd } from './battlefield/SkirmishCrowd.js';
 import { mountSourceCatalogue } from './ui/SourceCatalogue.js';
 import { CommandMap, battleCommandFeedback } from './ui/CommandMap.js';
 import { OperationPanel } from './ui/OperationPanel.js';
@@ -610,9 +611,10 @@ class GameApp {
         }
       }
     });
-    // Four tiny instanced visual pools reuse EXISTING distant soldier IDs.
-    // They never participate in combat, awards, spawning or save contracts.
-    this.battleCrowd = new BattleCrowdProjection(this.renderer.scene,this.env,this.battleSimulation);
+    // Light tier: allocated units near a hunter get a strikeable body; everyone else is drawn by the crowd.
+    this.battleSkirmish = new SkirmishCrowd(this.renderer.scene,this.env,this.battleSimulation,{combatDirector:this.combatDirector,combatEvents:this.combatEvents,audio:this.audio,
+      detailedActors:()=>[...bridge.actors.values()].map(entry=>entry.actor)});
+    this.battleCrowd = new BattleCrowdProjection(this.renderer.scene,this.env,this.battleSimulation,{skirmish:this.battleSkirmish,quality:this.renderer.qualityProfile?.effectiveQuality});
     if (config.id === 'AFF-27') {
       this.hiveNodeWorld = new HiveNodeWorld(this.renderer.scene, this.env, this.battleSimulation);
       this.hiveNodeWorld.update();
@@ -656,6 +658,7 @@ class GameApp {
     const players=[this.player,this.player2].filter(Boolean).map((player,index)=>({id:index?'player2':'player1',position:[player.position.x,player.position.z],hp:player.hp}));
     this.battleBridge.sync();this.battleSimulation.update(delta,{players,paused:false});
     this.apcMarineService?.update(delta);
+    this.battleSkirmish?.update(delta,[this.player,this.player2].filter(Boolean));
     this.battleCrowd?.update(delta,[this.player,this.player2].filter(Boolean));
     this.hiveNodeWorld?.update();
     this.allyRescue?.update(delta);
@@ -2161,7 +2164,7 @@ class GameApp {
     const unmasked = Boolean(this.player?.isUnmasked?.());
     const key = typeof visionModeKeyFor === 'function' ? visionModeKeyFor(mode, unmasked) : 'normal';
     this.visionSpectrum.apply(key, {
-      aliens: this.horde?.aliens,
+      aliens: [...(this.horde?.aliens ?? []), ...(this.battleCrowd?.visionSources() ?? [])],
       boss: this.bosses?.activeBoss,
       marines: this.marines?.marines,
       synthetics: this.synthetics?.androids,
@@ -3635,7 +3638,7 @@ class GameApp {
   advancePreyArrow(projectile,delta) {
     const from=projectile.mesh.position.clone(),to=from.clone().addScaledVector(projectile.direction,projectile.speed*delta);
     const targets=[...this.horde.aliens.map(actor=>({actor,kind:'horde'})),...this.synthetics.androids.map(actor=>({actor,kind:'synthetic'})),
-      ...[...(this.battleBridge?.actors?.values()??[])].map(({actor})=>({actor,kind:'horde'}))];
+      ...[...(this.battleBridge?.actors?.values()??[])].map(({actor})=>({actor,kind:'horde'})),...[...(this.battleSkirmish?.targets()??[])].map(actor=>({actor,kind:'horde'}))];
     if(this.bosses.activeBoss)targets.unshift({actor:this.bosses.activeBoss,kind:'boss'});
     const faction=this.battleSimulation?.config.playerFaction??'player_clan';
     const impact=traceSingleProjectileImpact(from,to,targets,this.env,actor=>!this.battleSimulation||!actor.factionId||this.battleSimulation.areHostile(faction,actor.factionId));
@@ -4071,7 +4074,7 @@ class GameApp {
   }
 
   registerHits(hits) {
-    (hits ?? []).forEach(h => {
+    (hits ?? []).forEach((h, order) => {
       if (!h || typeof h !== 'object' || this._processedHitRecords.has(h)) return;
       this._processedHitRecords.add(h);
       if (h.killed) {
@@ -4090,7 +4093,8 @@ class GameApp {
       }
 
       // QA Audit #3 (Karim): Diegetic Yautja targeting computer hitmarker feedback
-      if (this.audio && this.audio.playDiegeticHitmarker) {
+      // One sweep can now strike dozens of bodies: four marks are enough to hear it.
+      if (order < 4 && this.audio && this.audio.playDiegeticHitmarker) {
         this.audio.playDiegeticHitmarker(h.killed || h.isOfficer);
       }
 

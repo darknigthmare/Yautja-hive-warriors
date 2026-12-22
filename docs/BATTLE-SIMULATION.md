@@ -66,3 +66,19 @@ La reconnaissance sociale `ClanRecognition` utilise des résultats confirmés et
 Tests ciblés supplémentaires : `tests/battle-intel.test.js`, `tests/battle-campaign-record.test.js` et `tests/clan-recognition.test.js`. Ces parcours CPU vérifient les composants et leurs contrats ; ils ne constituent pas une victoire jouée dans le navigateur ou une validation visuelle humaine.
 
 Une simulation de **20 minutes accélérées** de 952 PNJ vérifie la conservation des identités et les combats réciproques. Un autre scénario produit le même état à 30, 60 et 120 FPS simulés. Ces contrôles CPU ne constituent pas un playtest humain de 60 minutes, une mesure de FPS sur matériel de jeu ou une preuve de fidélité visuelle 1:1. Les combats détaillés, les commandes HUD et les performances de rendu doivent être contrôlés dans le build intégré.
+
+## Trois paliers de représentation (22 décembre 2026)
+
+| Palier | Unités | Corps | Dégâts |
+| --- | --- | --- | --- |
+| Détaillé | 32 au plus, état `active` | acteur complet du gestionnaire de sa faction | gestionnaire d'origine |
+| Léger | 240 au plus, état `distant`, à moins de 46 m d'un chasseur | `SkirmishCrowd` : déplacement, cible, collision, instance animée | `unit.hp` directement, mort dans le registre commun |
+| Lointain | 240 à 1 000 selon la qualité graphique, 34 à 205 m | image instanciée, sans corps | combat stratégique seulement |
+
+- Une unité n'a qu'une image à la fois. Le palier léger ne crée, ne ressuscite et ne déplace aucun effectif entre états ; la signature des sauvegardes ne change pas.
+- La position du corps léger est celle de l'unité : elle est sauvegardée, et un acteur détaillé reprend au même endroit.
+- Contre un chasseur, les légers passent par le `CombatDirector` : 48 poursuivants au plus par joueur, places d'engagement et intervalle d'impact communs à tous.
+- Léger contre léger : l'animation montre le combat, le combat distant garde les dégâts. Léger contre détaillé : l'unité dépense sa propre cadence `nextAttack`, un coup léger par cible et par seconde.
+- Restent hors du palier léger : individus uniques, boss, reines, porteurs et leur cargaison, passagers, blessés, hôtes infectés. L'escorte d'un individu unique garde son poste pour que le duel détaillé reste possible.
+- Un corps tombé reste 9 s, 96 au plus.
+- Mesure CPU : `node scripts/benchmark-musou-crowd.mjs AFF-14 25`.

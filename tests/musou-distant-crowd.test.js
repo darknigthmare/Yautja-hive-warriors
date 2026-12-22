@@ -17,7 +17,7 @@ const projection=(units,env=environment())=>{
   return {scene,simulation,visual,clear(){visual.dispose();}};
 };
 
-test('hundreds of existing distant units render in four instanced draws, never a second combat roster',()=>{
+test('hundreds of existing distant units render as sculpted instanced bodies, never a second combat roster',()=>{
   const units=[
     ...Array.from({length:260},(_,i)=>unit('xeno-'+i,'xenomorph',70+(i%17),-16+(i%31))),
     ...Array.from({length:135},(_,i)=>unit('human-'+i,'human',80+(i%13),i%19)),
@@ -31,20 +31,17 @@ test('hundreds of existing distant units render in four instanced draws, never a
   try{
     assert.equal(f.visual.update(.5,[seen()]),true);
     const stats=f.visual.getStats();
-    assert.equal(stats.drawCallsAtMost,4);
-    assert.equal(f.scene.children.length,4);
-    assert.equal(stats.instanceCapacity,4*CROWD_VISUAL_POLICY.maxPerSpecies);
-    assert.equal(stats.bySpecies.xenomorph,80);
-    assert.equal(stats.bySpecies.human,80);
-    assert.equal(stats.bySpecies.yautja,80);
-    assert.equal(stats.bySpecies.synthetic,50);
-    assert.ok(stats.visible<=320);
+    // All 535 distant units are drawn: the 80-per-species ceiling of the capsule version is gone.
+    assert.deepEqual(stats.bySpecies,{yautja:90,xenomorph:260,human:135,synthetic:50});
+    assert.equal(stats.visible,535);
+    assert.equal(stats.drawCalls,4,'one draw per silhouette at a single level of detail');
+    assert.equal(stats.drawCallsAtMost,12);
+    assert.equal(f.scene.children.length,12);
     for(const mesh of f.scene.children){
       assert.equal(mesh.isInstancedMesh,true);
-      assert.equal(mesh.geometry,f.visual.geometry);
+      assert.equal(mesh.material.transparent,false,'soldiers are bodies, not ghosts');
       assert.equal(mesh.userData.notACombatant,true);
       assert.equal(mesh.userData.visualFidelity1to1Verified,false);
-      assert.equal(mesh.castShadow,false);
       assert.equal(mesh.raycast(new THREE.Raycaster(),[]),undefined);
     }
     assert.deepEqual(units.map(u=>({id:u.id,state:u.state,position:[...u.position]})),originals,
@@ -52,6 +49,20 @@ test('hundreds of existing distant units render in four instanced draws, never a
     assert.equal(f.simulation.units.size,units.length);
   }finally{f.clear();}
   assert.equal(f.scene.children.length,0);
+});
+
+test('the graphics preset bounds how many far units are drawn, and motion is interpolated between refreshes',()=>{
+  const units=Array.from({length:400},(_,i)=>unit('x'+i,'xenomorph',70+i%20,i%20));
+  const scene=new THREE.Scene(),visual=new BattleCrowdProjection(scene,environment(),{units:new Map(units.map(u=>[u.id,u]))},{quality:'low'});
+  try{
+    visual.update(.4,[seen()]);
+    assert.equal(visual.getStats().visible,CROWD_VISUAL_POLICY.maxVisible.low);
+    const first=visual.far.values().next().value,from=first.x;
+    first.unit.position[0]+=4;
+    visual.update(1/60,[seen()]);
+    assert.ok(first.x>from&&first.x<from+1,'a body walks to its new place instead of jumping');
+    assert.ok(first.stride>0);
+  }finally{visual.dispose();}
 });
 
 test('detailed or dead soldiers disappear from the proxy pool without changing their persistent IDs',()=>{
@@ -108,16 +119,14 @@ test('refresh is bounded to 2.5 Hz, and blocked floors never produce floating si
   }finally{f.clear();}
 });
 
-test('visual cleanup frees its four instance pools and leaves underlying battle units intact',()=>{
+test('visual cleanup releases every instance pool and leaves underlying battle units intact',()=>{
   const f=projection([unit('u','human',55,0)]);
   f.visual.update(.4,[seen()]);
-  const all=[...f.visual.meshes.values()],geometry=f.visual.geometry;
-  let disposed=0;
-  geometry.addEventListener('dispose',()=>disposed++);
+  const all=[...f.scene.children];let disposed=0;
+  for(const mesh of all){mesh.geometry.addEventListener('dispose',()=>disposed++);mesh.addEventListener('dispose',()=>disposed++);}
   f.clear();f.clear();
-  assert.equal(disposed,1);
+  assert.equal(disposed,all.length*2);
   assert.equal(f.scene.children.length,0);
-  assert.equal(all.every(m=>m.parent===null),true);
   assert.equal(f.simulation.units.size,1);
   assert.equal(f.visual.disposed,true);
   assert.equal(f.visual.update(.4,[seen()]),false);
@@ -132,9 +141,8 @@ test('real LV-742 sim keeps its original 952 strategic identities and digest und
     const [x,z]=front.position;
     visual.update(.4,[{position:new THREE.Vector3(x,0,z)}]);
     const stats=visual.getStats();
-    assert.equal(stats.drawCallsAtMost,4);
-    assert.ok(stats.visible<=320);
-    assert.equal(visual.meshes.size,4);
+    assert.ok(stats.drawCallsAtMost<=27,'nine silhouettes by three levels of detail');
+    assert.ok(stats.visible<=CROWD_VISUAL_POLICY.maxVisible.high);
     assert.equal(simulation.units.size,before);
     assert.equal(simulation.digest,digest);
     assert.deepEqual(simulation.getCounts(),states);

@@ -328,7 +328,8 @@ export class BattlefieldNavigation {
     const env = this.environment;
     if (!floorSegment(env, position, position, radius)) return false;
     if (position.y <= .65 && (env.acidTrenches ?? []).some(trench => trenchAt(position, trench, radius))) return false;
-    return !(env.colliders ?? []).some(collider =>
+    // Same answer as the full list, from the outlines near this spot only: a crowd asks this thousands of times a second.
+    return !(env._segmentColliders?.(position, position, { radius: radius + .5 }) ?? env.colliders ?? []).some(collider =>
       !(ignoreOwner&&collider.owner===ignoreOwner)&&intersects(position, collider, radius));
   }
 

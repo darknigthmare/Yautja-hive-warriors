@@ -1,140 +1,231 @@
-/* Distant Musou battle visual LOD.
- * At most FOUR InstancedMesh draw calls for already allocated distant units.
- * Not combat NPCs, not an RTS selection layer, not canonical Predator/Alien
- * models. A proxy disappears as soon as its source unit is materialized.
+/* Musou crowd renderer: every ALLOCATED unit that is not a detailed actor.
+ * Sculpted silhouettes, three levels of detail, one instanced draw per silhouette
+ * and level actually in use. Far units are pictures of the strategic simulation;
+ * light fighters (SkirmishCrowd) share the same meshes but own a real body.
+ * Nothing here spawns, moves or reveals a soldier.
  */
 import * as THREE from 'three';
 import { distantCrowdAppearance } from './DistantCrowdRoleAppearance.js';
 import { MUSOU_CROWD_FRONT_POLICY, selectMusouFrontCandidates } from './MusouFrontVisibility.js';
+import { CROWD_DETAIL_CELLS, CROWD_SILHOUETTES, createCrowdMaterial, crowdGeometries, crowdSilhouetteOf } from './CrowdSilhouettes.js';
 
 export const CROWD_VISUAL_POLICY = Object.freeze({
-  version: 'musou-distant-instancing-v1',
+  version: 'musou-sculpted-crowd-v2',
+  // A far unit nearer than this is hidden unless it has a light fighter's body: nobody untouchable in reach.
   minDistance: 34, maxDistance: 205,
-  maxPerSpecies: 80, speciesCount: 4,
+  // Far units drawn at once per graphics preset. Light fighters are gameplay and never depend on it.
+  maxVisible: Object.freeze({ low: 240, balanced: 480, high: 800, ultra: 1000 }),
+  nearLod: 18, midLod: 48,
   refreshSeconds: .4, visualFidelity1to1Verified: false
 });
-
-const TYPES = Object.freeze({
-  yautja: Object.freeze({ color: 0x627d74, width: 1.16, height: 1.42 }),
-  xenomorph: Object.freeze({ color: 0x323c38, width: .88, height: 1.25 }),
-  human: Object.freeze({ color: 0x727f80, width: .95, height: .95 }),
-  synthetic: Object.freeze({ color: 0x7e9b98, width: .96, height: 1 })
-});
-const validPoint = value => Array.isArray(value) && value.length === 2 &&
-  value.every(Number.isFinite);
+const LEVELS = Object.keys(CROWD_DETAIL_CELLS);
+const validPoint = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 const point = player => {
-  const p=player?.position??player;
-  if(validPoint(p)) return [p[0],p[1]];
-  if(p?.isVector3 && Number.isFinite(p.x) && Number.isFinite(p.z)) return [p.x,p.z];
-  return null;
+  const p = player?.position ?? player;
+  if (validPoint(p)) return [p[0], p[1]];
+  return p?.isVector3 && Number.isFinite(p.x) && Number.isFinite(p.z) ? [p.x, p.z] : null;
 };
-const distanceSquared=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
 const speciesOf = unit => unit.species === 'xeno' ? 'xenomorph' : unit.species;
+const seedOf = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
+const tints = new Map();
+/** The role palette becomes a tint relative to its species, because bodies already carry their colours. */
+function roleTint(species, appearance) {
+  const id = `${species}:${appearance?.role ?? 'default'}`;
+  if (!tints.has(id)) {
+    const own = new THREE.Color(appearance?.color ?? 0xffffff), base = new THREE.Color(distantCrowdAppearance({ species, actorType: 'default' })?.color ?? 0xffffff);
+    tints.set(id, ['r', 'g', 'b'].map(c => THREE.MathUtils.clamp(own[c] / Math.max(.004, base[c]), .65, 1.8)));
+  }
+  return tints.get(id);
+}
 
 export class BattleCrowdProjection {
-  constructor(scene, environment, simulation) {
+  constructor(scene, environment, simulation, { skirmish = null, quality = 'high' } = {}) {
     if (!scene?.add || !simulation?.units?.values) throw new TypeError('Crowd projection requires live scene and battle');
-    this.scene=scene;this.environment=environment;this.simulation=simulation;
-    this.elapsed=0;this.disposed=false;this.refreshes=0;
-    this.geometry=new THREE.CapsuleGeometry(.25,.82,2,5);
-    this.meshes=new Map();this.materials=new Map();this.dummy=new THREE.Object3D();
-    this.colors=new Map();this.byRole={};this.byFront={};this.floorProbes=0;
-    this.visibleCounts=Object.fromEntries(Object.keys(TYPES).map(id=>[id,0]));
-    this.sourceCount=0;
-    for(const [type,look] of Object.entries(TYPES)) {
-      const material=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,
-        opacity:.65,depthWrite:false,side:THREE.FrontSide});
-      const mesh=new THREE.InstancedMesh(this.geometry,material,CROWD_VISUAL_POLICY.maxPerSpecies);
-      mesh.name=`musou-distant-${type}`;mesh.count=0;mesh.frustumCulled=false;
-      mesh.castShadow=false;mesh.receiveShadow=false;
-      mesh.userData={purelyVisual:true,notACombatant:true,
-        visualFidelity1to1Verified:false,source:'already-allocated-distant-units'};
-      mesh.raycast=()=>{}; // Never hit/select an impostor as a real NPC.
-      this.meshes.set(type,mesh);this.materials.set(type,material);scene.add(mesh);
-    }
+    this.scene = scene; this.environment = environment; this.simulation = simulation; this.skirmish = skirmish;
+    this.maxVisible = CROWD_VISUAL_POLICY.maxVisible[quality] ?? CROWD_VISUAL_POLICY.maxVisible.high;
+    this.elapsed = 0; this.disposed = false; this.refreshes = 0; this.time = 0;
+    this.byRole = {}; this.byFront = {}; this.floorProbes = 0; this.sourceCount = 0;
+    this.visibleCounts = { yautja: 0, xenomorph: 0, human: 0, synthetic: 0 };
+    this.far = new Map(); this.floors = new Map(); this.pools = new Map();
+    this.matrix = new THREE.Matrix4(); this.rotation = new THREE.Quaternion(); this.euler = new THREE.Euler(0, 0, 0, 'YXZ');
+    this.place = new THREE.Vector3(); this.scale = new THREE.Vector3();
+    const population = new Map();
+    for (const unit of simulation.units.values()) { const kind = crowdSilhouetteOf(unit); if (kind) population.set(kind, (population.get(kind) ?? 0) + 1); }
+    for (const [kind, count] of population) this._createPool(kind, count);
+    this.tracers = skirmish ? this._createTracers() : null;
   }
 
-  update(delta, players, {force=false}={}) {
-    if (this.disposed || !Number.isFinite(delta) || delta<0) return false;
-    this.elapsed+=delta;
-    if(!force && this.elapsed<CROWD_VISUAL_POLICY.refreshSeconds) return false;
-    this.elapsed=0;this.refreshes++;
-    const observers=(players??[]).map(point).filter(Boolean), near2=CROWD_VISUAL_POLICY.minDistance**2,
-      far2=CROWD_VISUAL_POLICY.maxDistance**2;
-    const buckets=new Map(Object.keys(TYPES).map(type=>[type,[]]));
-    this.sourceCount=0;
-    for(const unit of this.simulation.units.values()) {
-      if(unit.state!=='distant'||!(unit.hp>0)||!validPoint(unit.position))continue;
-      const type=speciesOf(unit),list=buckets.get(type);if(!list)continue;
+  _createPool(kind, count) {
+    const material = createCrowdMaterial(kind), geometries = crowdGeometries(kind), meshes = {};
+    // Fallen bodies are bounded separately and come from the same identities, so the population is enough.
+    for (const level of LEVELS) {
+      const geometry = new THREE.BufferGeometry(), source = geometries[level];
+      for (const [name, attribute] of Object.entries(source.attributes)) geometry.setAttribute(name, attribute);
+      geometry.setIndex(source.index); geometry.boundingBox = source.boundingBox;
+      const crowd = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4); crowd.setUsage(THREE.DynamicDrawUsage);
+      geometry.setAttribute('aCrowd', crowd);
+      const mesh = new THREE.InstancedMesh(geometry, material, count);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      mesh.name = `musou-crowd-${kind}-${level}`; mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
+      mesh.castShadow = level === 'near'; mesh.receiveShadow = true;
+      mesh.userData = { purelyVisual: true, notACombatant: true, visualFidelity1to1Verified: false, source: 'already-allocated-battle-units' };
+      mesh.raycast = () => {}; // Strikes go through SkirmishCrowd, never through a picture.
+      meshes[level] = mesh; this.scene.add(mesh);
+    }
+    this.pools.set(kind, { material, meshes, species: CROWD_SILHOUETTES[kind].species });
+  }
+
+  _createTracers() {
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.05, .05, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), 64);
+    mesh.name = 'musou-crowd-tracers'; mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.raycast = () => {};
+    mesh.userData = { purelyVisual: true, notACombatant: true };
+    this.scene.add(mesh); return mesh;
+  }
+
+  /** Floor under a unit, probed again only after it has really moved. */
+  _floor(unit) {
+    const [x, z] = unit.position, known = this.floors.get(unit.id);
+    if (known && (known.x - x) ** 2 + (known.z - z) ** 2 < .5) return known.y;
+    this.floorProbes++;
+    let y = this.environment?.getPlacementElevationAt?.(x, z) ?? this.environment?.getElevationAt?.(x, z) ?? 0;
+    if (!Number.isFinite(y) || this.environment?.navigation?.canStand && !this.environment.navigation.canStand(new THREE.Vector3(x, y, z), .35)) y = null;
+    this.floors.set(unit.id, { x, z, y });
+    return y;
+  }
+
+  _refresh(observers) {
+    const near2 = CROWD_VISUAL_POLICY.minDistance ** 2, far2 = CROWD_VISUAL_POLICY.maxDistance ** 2, candidates = [];
+    this.refreshes++; this.sourceCount = 0; this.floorProbes = 0; this.byFront = {};
+    for (const unit of this.simulation.units.values()) {
+      if (unit.state !== 'distant' || !(unit.hp > 0) || !validPoint(unit.position) || !this.pools.has(crowdSilhouetteOf(unit))) continue;
       this.sourceCount++;
-      if(!observers.length)continue;
-      let nearest=Infinity;
-      for(const observer of observers)nearest=Math.min(nearest,distanceSquared(observer,unit.position));
-      if(nearest<near2||nearest>far2)continue;
-      // The front belongs to the already allocated strategic group. Visual
-      // observation never reveals a hidden faction or creates tactical intel.
-      const frontId=this.simulation.groups?.get(unit.groupId)?.frontId??null;
-      list.push({id:unit.id,position:unit.position,distSq:nearest,frontId,
-        appearance:distantCrowdAppearance(unit)});
+      if (!observers.length || this.skirmish?.fighters.has(unit.id)) continue;
+      let distSq = Infinity;
+      for (const [x, z] of observers) distSq = Math.min(distSq, (x - unit.position[0]) ** 2 + (z - unit.position[1]) ** 2);
+      if (distSq < near2 || distSq > far2) continue;
+      candidates.push({ id: unit.id, unit, distSq, frontId: this.simulation.groups?.get(unit.groupId)?.frontId ?? null });
     }
-    this.byRole={};this.byFront={};this.floorProbes=0;
-    for(const [type,look] of Object.entries(TYPES)){
-      const list=selectMusouFrontCandidates(buckets.get(type),
-        CROWD_VISUAL_POLICY.maxPerSpecies);
-      const mesh=this.meshes.get(type),current=[];
-      let probes=0;
-      for(const entry of list){
-        if(current.length>=CROWD_VISUAL_POLICY.maxPerSpecies ||
-          probes>=CROWD_VISUAL_POLICY.maxPerSpecies*MUSOU_CROWD_FRONT_POLICY.maxFloorProbesMultiplier)break;
-        probes++;this.floorProbes++;
-        const [x,z]=entry.position;
-        const y=this.environment?.getPlacementElevationAt?.(x,z) ??
-          this.environment?.getElevationAt?.(x,z) ?? 0;
-        if(!Number.isFinite(y))continue;
-        const ground=new THREE.Vector3(x,y,z);
-        if(this.environment?.navigation?.canStand &&
-          !this.environment.navigation.canStand(ground,.35))continue;
-        const index=current.length,visual=entry.appearance;
-        const width=look.width*(visual?.width??1),height=look.height*(visual?.height??1);
-        this.dummy.position.set(x,y+.73*height,z);
-        this.dummy.rotation.set(0,0,0);
-        this.dummy.scale.set(width,height,width);
-        this.dummy.updateMatrix();mesh.setMatrixAt(index,this.dummy.matrix);
-        const color=visual?.color??look.color;
-        if(!this.colors.has(color))this.colors.set(color,new THREE.Color(color));
-        mesh.setColorAt(index,this.colors.get(color));
-        this.byRole[`${type}:${visual?.role??'default'}`]=
-          (this.byRole[`${type}:${visual?.role??'default'}`]??0)+1;
-        if(entry.frontId){
-          const label=`${type}:${entry.frontId}`;
-          this.byFront[label]=(this.byFront[label]??0)+1;
-        }
-        current.push(entry.id);
+    const kept = new Map(), probeLimit = this.maxVisible * MUSOU_CROWD_FRONT_POLICY.maxFloorProbesMultiplier;
+    for (const { id, unit, frontId } of selectMusouFrontCandidates(candidates, this.maxVisible)) {
+      if (kept.size >= this.maxVisible || this.floorProbes >= probeLimit) break;
+      const y = this._floor(unit);
+      if (y === null) continue;
+      const entry = this.far.get(id) ?? { unit, x: unit.position[0], y, z: unit.position[1], yaw: null, seed: seedOf(id), stride: 0, phase: seedOf(id) * 6.28 };
+      entry.floor = y; entry.facing = this._facing(unit); entry.yaw ??= entry.facing;
+      kept.set(id, entry);
+      if (frontId) { const label = `${speciesOf(unit)}:${frontId}`; this.byFront[label] = (this.byFront[label] ?? 0) + 1; }
+    }
+    this.far = kept;
+  }
+
+  /** A held line looks at its front's centre; a marching one is turned by its own motion. */
+  _facing(unit) {
+    const front = this.simulation.fronts?.get(this.simulation.groups?.get(unit.groupId)?.frontId);
+    return front ? Math.atan2(front.position[0] - unit.position[0], front.position[1] - unit.position[1]) : 0;
+  }
+
+  _write(unit, x, y, z, yaw, { pitch = 0, lift = 0, phase = 0, stride = 0, action = 0, flash = 0, seed = .5, sink = 0 }, observers, counted = true) {
+    const kind = crowdSilhouetteOf(unit), pool = this.pools.get(kind);
+    if (!pool) return;
+    let distSq = Infinity;
+    for (const [ox, oz] of observers) distSq = Math.min(distSq, (ox - x) ** 2 + (oz - z) ** 2);
+    const level = distSq < CROWD_VISUAL_POLICY.nearLod ** 2 ? 'near' : distSq < CROWD_VISUAL_POLICY.midLod ** 2 ? 'mid' : 'far';
+    const mesh = pool.meshes[level], index = mesh.count, appearance = distantCrowdAppearance(unit), species = speciesOf(unit);
+    if (index >= mesh.instanceMatrix.count) return;
+    mesh.count++;
+    const size = .95 + seed * .1, sculpted = kind === 'facehugger' || kind === 'runner' || kind === 'praetorian';
+    // Silhouettes with their own sculpture already have the right proportions; other roles vary moderately.
+    const width = sculpted ? 1 : THREE.MathUtils.clamp(appearance?.width ?? 1, .85, 1.3), height = sculpted ? 1 : THREE.MathUtils.clamp(appearance?.height ?? 1, .85, 1.3);
+    this.rotation.setFromEuler(this.euler.set(pitch, yaw, 0));
+    this.matrix.compose(this.place.set(x, y + lift - sink, z), this.rotation, this.scale.set(width * size, height * size, width * size));
+    mesh.setMatrixAt(index, this.matrix);
+    mesh.geometry.attributes.aCrowd.setXYZW(index, phase, stride, action, flash);
+    const tint = roleTint(species, appearance), shade = .84 + seed * .32;
+    mesh.instanceColor.setXYZ(index, tint[0] * shade, tint[1] * shade, tint[2] * shade);
+    if (!counted) return;
+    this.visibleCounts[species] = (this.visibleCounts[species] ?? 0) + 1;
+    const role = `${species}:${appearance?.role ?? 'default'}`; this.byRole[role] = (this.byRole[role] ?? 0) + 1;
+  }
+
+  /** Selection runs at 2.5 Hz; bodies move every frame. Returns true when the selection was refreshed. */
+  update(delta, players, { force = false } = {}) {
+    if (this.disposed || !Number.isFinite(delta) || delta < 0) return false;
+    this.time += delta; this.elapsed += delta;
+    const observers = (players ?? []).map(point).filter(Boolean), refreshed = force || this.elapsed + 1e-9 >= CROWD_VISUAL_POLICY.refreshSeconds;
+    if (refreshed) { this.elapsed = 0; this._refresh(observers); }
+    for (const { meshes } of this.pools.values()) for (const level of LEVELS) meshes[level].count = 0;
+    for (const species of Object.keys(this.visibleCounts)) this.visibleCounts[species] = 0;
+    this.byRole = {};
+    const ease = 1 - Math.exp(-delta * 5);
+    for (const [id, entry] of this.far) {
+      const { unit } = entry;
+      // Promoted, embodied or dead since the last selection: its picture must not linger beside its body.
+      if (unit.state !== 'distant' || !(unit.hp > 0) || this.skirmish?.fighters.has(id)) { this.far.delete(id); continue; }
+      const dx = unit.position[0] - entry.x, dz = unit.position[1] - entry.z, gap = Math.hypot(dx, dz);
+      if (gap > 12) { entry.x = unit.position[0]; entry.z = unit.position[1]; } else { entry.x += dx * ease; entry.z += dz * ease; }
+      entry.y += (entry.floor - entry.y) * ease;
+      const marching = gap > .15, facing = marching ? Math.atan2(dx, dz) : entry.facing;
+      entry.yaw += Math.atan2(Math.sin(facing - entry.yaw), Math.cos(facing - entry.yaw)) * ease;
+      entry.stride += ((marching ? 1 : 0) - entry.stride) * ease; entry.phase += delta * (1.4 + entry.stride * 8);
+      const engaged = this.simulation.fronts?.get(this.simulation.groups?.get(unit.groupId)?.frontId)?.contested;
+      entry.action = engaged && !marching ? Math.max(0, Math.sin(this.time * (2.2 + entry.seed) + entry.seed * 40)) ** 6 : 0;
+      this._write(unit, entry.x, entry.y, entry.z, entry.yaw, entry, observers);
+    }
+    if (this.skirmish) {
+      for (const f of this.skirmish.fighters.values()) if (f.hp > 0 && f.unit.state === 'distant')
+        this._write(f.unit, f.view.x, f.view.y, f.view.z, f.viewYaw, { lift: f.lift, pitch: f.stagger ? -f.stagger * .8 : 0, phase: f.phase, stride: f.stride, action: f.action, flash: f.flash, seed: f.seed }, observers);
+      for (const body of this.skirmish.fallen) {
+        const fall = Math.min(1, body.age / .45);
+        this._write(body.unit, body.position.x, body.position.y, body.position.z, body.yaw,
+          { pitch: -fall * fall * 1.5, lift: .18 * fall, seed: body.seed, sink: Math.max(0, body.age - 7.5) * .5 }, observers, false);
       }
-      mesh.count=current.length;
-      mesh.instanceMatrix.needsUpdate=true;
-      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
-      this.visibleCounts[type]=current.length;
+      this._drawTracers();
     }
-    return true;
+    for (const { meshes } of this.pools.values()) for (const level of LEVELS) {
+      const mesh = meshes[level]; mesh.visible = mesh.count > 0;
+      if (mesh.count) for (const attribute of [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.attributes.aCrowd]) {
+        attribute.clearUpdateRanges(); attribute.addUpdateRange(0, mesh.count * attribute.itemSize); attribute.needsUpdate = true;
+      }
+    }
+    return refreshed;
   }
 
-  getStats(){
-    return {policy:CROWD_VISUAL_POLICY.version,drawCallsAtMost:this.meshes.size,
-      instanceCapacity:this.meshes.size*CROWD_VISUAL_POLICY.maxPerSpecies,
-      visible:Object.values(this.visibleCounts).reduce((a,b)=>a+b,0),
-      bySpecies:{...this.visibleCounts},byRole:{...this.byRole},
-      byFront:{...this.byFront},floorProbes:this.floorProbes,
-      sourceDistantUnits:this.sourceCount,
-      refreshes:this.refreshes,visualFidelity1to1Verified:false};
+  _drawTracers() {
+    const mesh = this.tracers, list = this.skirmish.tracers; mesh.count = Math.min(64, list.length); mesh.visible = mesh.count > 0;
+    const color = this.tracerColor ??= new THREE.Color(), target = this.tracerTarget ??= new THREE.Vector3(), up = this.tracerUp ??= new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < mesh.count; i++) {
+      const { from, to, age, color: hex } = list[i], t = Math.min(.9, age / .12), length = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+      // A short bright streak travelling along the line of fire.
+      this.place.set(from[0], from[1], from[2]).lerp(target.set(to[0], to[1], to[2]), t + .05);
+      this.matrix.lookAt(this.place, target, up).scale(this.scale.set(1, 1, Math.min(3.5, length * .3))).setPosition(this.place);
+      mesh.setMatrixAt(i, this.matrix); mesh.setColorAt(i, color.setHex(hex));
+    }
+    if (mesh.count) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; }
   }
 
-  dispose(){
-    if(this.disposed)return;
-    this.disposed=true;
-    for(const mesh of this.meshes.values())this.scene.remove(mesh);
-    for(const material of this.materials.values())material.dispose();
-    this.geometry.dispose();this.meshes.clear();this.materials.clear();this.colors.clear();
-    this.simulation=null;this.environment=null;this.scene=null;
+  /** Bio-mask spectra treat a crowd like any other body of its species. */
+  visionSources() { return [...this.pools.values()].map(({ meshes, species }) => ({ mesh: meshes.near, species })); }
+
+  getStats() {
+    const meshes = [...this.pools.values()].flatMap(pool => LEVELS.map(level => pool.meshes[level])), used = meshes.filter(mesh => mesh.count > 0);
+    return { policy: CROWD_VISUAL_POLICY.version, drawCallsAtMost: meshes.length + (this.tracers ? 1 : 0), drawCalls: used.length + (this.tracers?.visible ? 1 : 0),
+      triangles: used.reduce((sum, mesh) => sum + mesh.count * mesh.geometry.index.count / 3, 0),
+      maxVisible: this.maxVisible, visible: Object.values(this.visibleCounts).reduce((a, b) => a + b, 0),
+      bySpecies: { ...this.visibleCounts }, byRole: { ...this.byRole }, byFront: { ...this.byFront }, floorProbes: this.floorProbes,
+      lightFighters: this.skirmish?.fighters.size ?? 0, fallen: this.skirmish?.fallen.length ?? 0,
+      sourceDistantUnits: this.sourceCount, refreshes: this.refreshes, visualFidelity1to1Verified: false };
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const { meshes, material } of this.pools.values()) {
+      material.dispose();
+      for (const level of LEVELS) { this.scene.remove(meshes[level]); meshes[level].dispose(); meshes[level].geometry.dispose(); }
+    }
+    if (this.tracers) { this.scene.remove(this.tracers); this.tracers.geometry.dispose(); this.tracers.material.dispose(); this.tracers.dispose(); }
+    this.pools.clear(); this.far.clear(); this.floors.clear();
+    this.simulation = this.environment = this.scene = this.skirmish = this.tracers = null;
   }
 }

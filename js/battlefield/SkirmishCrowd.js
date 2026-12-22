@@ -1,0 +1,405 @@
+/* Light combat tier: ALLOCATED, distant battle units standing close to a hunter.
+ *
+ * The strategic simulation keeps ownership of every identity. A light fighter is
+ * a body for one existing unit: it walks, fights and can be struck, but its HP is
+ * unit.hp, its death is one entry in the shared death ledger and its state stays
+ * `distant`, so the 32 detailed actors budget is untouched.
+ * Strikes on a hunter go through the CombatDirector like everybody else's:
+ * a crowd is a danger to manage, never one hit per soldier.
+ */
+import * as THREE from 'three';
+import { applyBattleFormationHit, targetView } from '../engine/BattleActorSupport.js';
+import { recordCombatDeath } from '../engine/CombatEvents.js';
+import { canDetectConcealedTarget } from '../engine/HunterStealth.js';
+import { releaseHostileAttack, requestHostileAttack, syncHostileWarning } from '../engine/HostilePressure.js';
+
+export const SKIRMISH_POLICY = Object.freeze({
+  version: 'finite-light-fighters-v1',
+  enterDistance: 46, leaveDistance: 56, maxFighters: 240,
+  membershipSeconds: .25, thinkSeconds: .1, targetSeconds: .4,
+  playerAggro: 32, chasersPerPlayer: 48, leash: 26, huntLeash: 60,
+  maxFallen: 96, fallenSeconds: 9, maxTracers: 64,
+  honorValue: 25, scoreValue: 100
+});
+
+const MELEE = { range: 2.3, stop: 1.8, ranged: false, windup: .7, recovery: 1.4 };
+const TRAITS = Object.freeze({
+  runner: { ...MELEE, speed: 12 }, facehugger: { ...MELEE, speed: 10, damageScale: .5 },
+  praetorian: { ...MELEE, speed: 7.5, radius: 1.3, range: 2.9, stop: 2.2 }, crusher: { ...MELEE, speed: 7.5, radius: 1.4, range: 3, stop: 2.3 },
+  xenomorph: { ...MELEE, speed: 9.5 }, yautja: { ...MELEE, speed: 9, range: 2.7, stop: 2.1 },
+  human: { speed: 6.5, range: 20, stop: 6, ranged: true, windup: .9, recovery: 1.6, tracer: 0xffc46b },
+  flametrooper: { speed: 6, range: 5, stop: 3.8, ranged: true, windup: .8, recovery: 1.6, tracer: 0xff7a2a },
+  synthetic: { speed: 5.5, range: 20, stop: 6, ranged: true, windup: .9, recovery: 1.9, tracer: 0xbfe6ff },
+  working_joe: { ...MELEE, speed: 4 }
+});
+const traitsOf = unit => TRAITS[unit.actorType] ?? TRAITS[unit.species] ?? TRAITS.xenomorph;
+const CELL = 8, key = (x, z) => Math.floor(x / CELL) * 73856093 ^ Math.floor(z / CELL) * 19349663;
+const seedOf = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
+const eye = position => position.clone().setY(position.y + 1.2);
+
+/** Individuals with their own encounter, cargo, vehicle seat or rescue stay with the detailed systems. */
+export function canSkirmish(unit) {
+  return unit.state === 'distant' && unit.hp > 0 && !unit.incapacitated && !unit.uniqueId && !unit.sourceBossType &&
+    unit.actorType !== 'queen' && !unit.carrierCargoIds?.length && unit.carriedByCarrierId === undefined &&
+    unit.apcSeat === undefined && unit.apcCrewRole === undefined && !unit.infection && !unit.ravagerCatalepsy;
+}
+
+class LightFighter {
+  constructor(crowd, unit, position) {
+    this.unit = unit; this.combatManager = crowd; this.traits = traitsOf(unit);
+    this.battleUnitId = unit.id; this.battleGroupId = unit.groupId; this.factionId = unit.factionId; this.profileId = unit.profileId;
+    this.profileName = unit.profileName; this.species = unit.species; this.type = unit.actorType; this.role = unit.role;
+    this.isOfficer = this.officer = unit.officer === true; this.isLightFighter = true; this.canBeFacehugged = false;
+    this.radius = this.traits.radius ?? .8; this.seed = seedOf(unit.id);
+    this.mesh = new THREE.Object3D(); this.mesh.name = 'light-fighter'; this.mesh.position.copy(position);
+    this.mesh.userData.battleUnitId = unit.id;
+    this.view = position.clone(); this.home = [position.x, position.z]; this.written = [position.x, position.z];
+    this.yaw = this.viewYaw = this.seed * Math.PI * 2; this.wait = this.seed * SKIRMISH_POLICY.thinkSeconds;
+    this.retarget = this.seed * SKIRMISH_POLICY.targetSeconds; this.cadence = .4 + this.seed;
+    this.target = null; this.push = null; this.lift = 0; this.liftVelocity = 0; this.stagger = 0;
+    this.phase = this.seed * 6.28; this.stride = 0; this.moving = 0; this.action = 0; this.flash = 0;
+  }
+  get hp() { return this.unit.hp; }
+  set hp(value) { this.unit.hp = Math.max(0, Math.min(this.unit.maxHp, value)); }
+  get maxHp() { return this.unit.maxHp; }
+  get coordinationStrength() { return this.combatManager.battleSimulation?.groups.get(this.battleGroupId)?.coordinationStrength ?? 1; }
+}
+
+export class SkirmishCrowd {
+  constructor(scene, environment, simulation, { combatDirector = null, combatEvents = null, detailedActors = () => [], audio = null } = {}) {
+    if (!scene?.add || !simulation?.units?.values) throw new TypeError('A skirmish crowd requires a live scene and battle');
+    this.scene = scene; this.environment = environment; this.battleSimulation = simulation;
+    this.combatDirector = combatDirector; this.combatEvents = combatEvents; this.detailedActors = detailedActors;
+    this.audio = audio;
+    this.root = new THREE.Group(); this.root.name = 'light-fighters'; scene.add(this.root);
+    this.fighters = new Map(); this.fallen = []; this.tracers = []; this.cells = new Map(); this.squads = [];
+    this.chasers = new Map(); this.refused = new Map(); this.elapsed = SKIRMISH_POLICY.membershipSeconds; this.time = 0; this.shotAt = 0;
+    this.kills = 0; this.disposed = false; this.scratch = new THREE.Vector3();
+  }
+
+  /** Live bodies other combat systems may aim at. */
+  targets() { return this.fighters.values(); }
+
+  _ground(x, z, y) {
+    const height = this.environment?.getElevationAt?.(x, z, y) ?? this.environment?.getPlacementElevationAt?.(x, z) ?? 0;
+    return Number.isFinite(height) ? height : null;
+  }
+
+  _stand(x, z, fromY) {
+    const y = this._ground(x, z, fromY);
+    if (y === null || fromY !== undefined && Math.abs(y - fromY) > 1.3) return null;
+    const point = this.scratch.set(x, y, z);
+    return this.environment?.navigation?.canStand && !this.environment.navigation.canStand(point, .45) ? null : point;
+  }
+
+  /** Same identity, same place: at most a three metre correction around a real obstacle. */
+  _entryPoint(unit) {
+    const [x, z] = unit.position;
+    for (let ring = 0; ring < 9; ring++) {
+      const reach = ring ? 1.5 + (ring > 4 ? 1.5 : 0) : 0, angle = ring * Math.PI / 2 + seedOf(unit.id) * 6.28;
+      const point = this._stand(x + Math.cos(angle) * reach, z + Math.sin(angle) * reach);
+      if (point) return point.clone();
+    }
+    return null;
+  }
+
+  _nearest(x, z, players) {
+    let best = Infinity;
+    for (const player of players) best = Math.min(best, (player.position.x - x) ** 2 + (player.position.z - z) ** 2);
+    return best;
+  }
+
+  _drop(fighter) {
+    releaseHostileAttack(this, fighter);
+    fighter.mesh.removeFromParent(); this.fighters.delete(fighter.battleUnitId);
+  }
+
+  _fall(fighter) {
+    this.fallen.push({ unit: fighter.unit, position: fighter.view.clone(), yaw: fighter.viewYaw, age: 0, seed: fighter.seed });
+    if (this.fallen.length > SKIRMISH_POLICY.maxFallen) this.fallen.shift();
+    this._drop(fighter);
+  }
+
+  _membership(players) {
+    const simulation = this.battleSimulation, { enterDistance, leaveDistance, maxFighters } = SKIRMISH_POLICY;
+    for (const fighter of [...this.fighters.values()]) {
+      const unit = fighter.unit;
+      if (!canSkirmish(unit)) { this._drop(fighter); continue; }
+      if (this._nearest(unit.position[0], unit.position[1], players) > leaveDistance ** 2) {
+        // Out of sight, a straggler rejoins the post its squad has already reached.
+        if (Math.hypot(fighter.home[0] - unit.position[0], fighter.home[1] - unit.position[1]) > SKIRMISH_POLICY.leash &&
+            this._nearest(...fighter.home, players) > leaveDistance ** 2) simulation.syncUnit(unit.id, { position: [...fighter.home] });
+        this._drop(fighter); continue;
+      }
+      // The strategic layer moved the group: the body follows by walking, and its post moves with it.
+      const dx = unit.position[0] - fighter.written[0], dz = unit.position[1] - fighter.written[1];
+      if (dx || dz) { fighter.home[0] += dx; fighter.home[1] += dz; fighter.written = [unit.position[0], unit.position[1]]; }
+    }
+    if (this.fighters.size < maxFighters && players.length) {
+      const entering = [];
+      for (const unit of simulation.units.values()) {
+        if (this.fighters.has(unit.id) || !canSkirmish(unit) || (this.refused.get(unit.id) ?? 0) > this.time) continue;
+        const distance = this._nearest(unit.position[0], unit.position[1], players);
+        if (distance <= enterDistance ** 2) entering.push({ unit, distance });
+      }
+      entering.sort((a, b) => a.distance - b.distance || a.unit.id.localeCompare(b.unit.id));
+      for (const { unit } of entering.slice(0, maxFighters - this.fighters.size)) {
+        const point = this._entryPoint(unit);
+        if (!point) { this.refused.set(unit.id, this.time + 3); continue; }
+        const fighter = new LightFighter(this, unit, point);
+        fighter.written = [unit.position[0], unit.position[1]];
+        this.root.add(fighter.mesh); this.fighters.set(unit.id, fighter);
+      }
+    }
+    this.cells.clear(); this.chasers.clear();
+    const squads = new Map();
+    for (const fighter of this.fighters.values()) {
+      const { x, z } = fighter.mesh.position, cell = key(x, z);
+      if (!this.cells.has(cell)) this.cells.set(cell, []);
+      this.cells.get(cell).push(fighter);
+      if (fighter.target?.isLightFighter !== true && players.includes(fighter.target)) this.chasers.set(fighter.target, (this.chasers.get(fighter.target) ?? 0) + 1);
+      let squad = squads.get(fighter.battleGroupId);
+      if (!squad) squads.set(fighter.battleGroupId, squad = { factionId: fighter.factionId, x: 0, z: 0, count: 0 });
+      squad.x += x; squad.z += z; squad.count++;
+    }
+    this.squads = [...squads.values()].map(squad => ({ factionId: squad.factionId, x: squad.x / squad.count, z: squad.z / squad.count }));
+  }
+
+  _neighbours(x, z, visit) {
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const other of this.cells.get(key(x + i * CELL, z + j * CELL)) ?? []) visit(other);
+  }
+
+  /** A squad led by a named individual keeps its post, so its duel can still be staged in full detail. */
+  _escort(group) { return group.units.some(id => { const unit = this.battleSimulation.units.get(id); return unit?.hp > 0 && (unit.uniqueId || unit.sourceBossType); }); }
+
+  _chooseTarget(fighter, players, detailed, group) {
+    const simulation = this.battleSimulation, { x, z } = fighter.mesh.position, previous = fighter.target;
+    let best = null, score = Infinity;
+    const consider = (candidate, position, weight, reach) => {
+      const distance = Math.hypot(position.x - x, position.z - z);
+      if (distance <= reach && Math.abs(position.y - fighter.mesh.position.y) < 4 && distance * weight < score) { score = distance * weight; best = candidate; }
+    };
+    if (simulation.areHostile(fighter.factionId, simulation.config.playerFaction)) for (const player of players) {
+      if (!(player.hp > 0) || !canDetectConcealedTarget(fighter, player, this.environment)) continue;
+      if (previous !== player && (this.chasers.get(player) ?? 0) >= SKIRMISH_POLICY.chasersPerPlayer) continue;
+      consider(player, player.position, .6, this._escort(group) ? 9 : SKIRMISH_POLICY.playerAggro);
+    }
+    this._neighbours(x, z, other => { if (other.hp > 0 && simulation.areHostile(fighter.factionId, other.factionId)) consider(other, other.mesh.position, 1, 20); });
+    for (const actor of detailed) if (actor.hp > 0 && actor.mesh && actor.factionId && simulation.areHostile(fighter.factionId, actor.factionId)) consider(actor, actor.mesh.position, 1, 20);
+    if (best && previous !== best && players.includes(best)) this.chasers.set(best, (this.chasers.get(best) ?? 0) + 1);
+    if (previous && previous !== best) releaseHostileAttack(this, fighter);
+    fighter.target = best;
+    fighter.front = null;
+    if (!best) {
+      // Nobody in reach: close on the nearest hostile squad, which is what makes two lines meet.
+      let nearest = 44;
+      for (const squad of this.squads) if (simulation.areHostile(fighter.factionId, squad.factionId)) {
+        const distance = Math.hypot(squad.x - x, squad.z - z);
+        if (distance < nearest) { nearest = distance; fighter.front = squad; }
+      }
+    }
+  }
+
+  _step(fighter, dx, dz, dt) {
+    const length = Math.hypot(dx, dz), position = fighter.mesh.position;
+    if (length < .02) return false;
+    const reach = Math.min(length, fighter.traits.speed * dt), ux = dx / length * reach, uz = dz / length * reach, side = fighter.seed < .5 ? 1 : -1;
+    for (const [mx, mz] of [[ux, uz], [ux * .5 - uz * side * .85, uz * .5 + ux * side * .85], [ux * .5 + uz * side * .85, uz * .5 - ux * side * .85]]) {
+      const point = this._stand(position.x + mx, position.z + mz, position.y);
+      if (point) { position.copy(point); return true; }
+    }
+    return false;
+  }
+
+  _strike(fighter, target, players, dt, distance) {
+    const { traits } = fighter, simulation = this.battleSimulation, profile = simulation.profiles.get(fighter.profileId);
+    const isPlayer = players.includes(target);
+    if (isPlayer) {
+      const granted = requestHostileAttack(this, fighter, target, dt, { kind: traits.ranged ? 'ranged' : 'melee', windup: traits.windup, recovery: traits.recovery });
+      const state = this.combatDirector?.getAttackState(fighter);
+      if (state?.phase === 'windup') fighter.action = Math.max(fighter.action, .35);
+      if (!granted) return;
+      fighter.action = 1;
+      if (traits.ranged) this._shoot(fighter, target.position);
+      if (this.environment?.hasLineOfSight?.(eye(fighter.mesh.position), eye(target.position)) === false) return;
+      target.takeDamage(profile.damage * (traits.damageScale ?? 1), false, fighter, { attackKind: traits.ranged ? 'projectile' : 'melee', blockable: true, parryable: !traits.ranged });
+      return;
+    }
+    fighter.cadence -= dt;
+    if (fighter.cadence > 0) return;
+    fighter.cadence = 1 + fighter.seed * .9; fighter.action = 1;
+    const body = target.mesh.position;
+    if (traits.ranged) this._shoot(fighter, body);
+    // Light against light is resolved by the strategic layer (distant combat), which owns that damage.
+    // Against a detailed actor the unit spends that SAME attack budget; one light strike per actor and second.
+    if (target.isLightFighter || fighter.unit.nextAttack > simulation.time || (target._lightStrikeAt ?? -1) > this.time) return;
+    if (traits.ranged && this.environment?.hasLineOfSight?.(eye(fighter.mesh.position), eye(body)) === false) return;
+    target._lightStrikeAt = this.time + 1; fighter.unit.nextAttack = simulation.time + profile.attackInterval;
+    targetView(target, fighter).takeDamage(profile.damage * (traits.damageScale ?? 1));
+  }
+
+  _shoot(fighter, at) {
+    const from = fighter.mesh.position;
+    if (this.tracers.length >= SKIRMISH_POLICY.maxTracers) this.tracers.shift();
+    this.tracers.push({ from: [from.x, from.y + 2.2, from.z], to: [at.x + (fighter.seed - .5), at.y + 1.6, at.z + (fighter.seed - .5)], color: fighter.traits.tracer, age: 0 });
+    if (this.time >= this.shotAt) { this.shotAt = this.time + .45; this.audio?.playPulseRifleBurst?.(); }
+  }
+
+  _think(fighter, dt, players, detailed) {
+    const simulation = this.battleSimulation, group = simulation.groups.get(fighter.battleGroupId), position = fighter.mesh.position;
+    const before = position.x + position.z * 7919;
+    if (fighter.isStunned) { fighter.stunTimer = (fighter.stunTimer ?? 1) - dt; if (fighter.stunTimer <= 0) fighter.isStunned = false; }
+    fighter.stagger = Math.max(0, fighter.stagger - dt);
+    if (fighter.push) {
+      this._stand(position.x + fighter.push[0] * dt, position.z + fighter.push[1] * dt, position.y) && position.copy(this.scratch);
+      fighter.push = Math.hypot(fighter.push[0], fighter.push[1]) < 1 ? null : [fighter.push[0] * .55, fighter.push[1] * .55];
+    }
+    fighter.moving = 0;
+    const disabled = fighter.isStunned || fighter.stagger > 0 || fighter.lift > 0 || (group?.rootUntil ?? 0) > simulation.time;
+    if (disabled) releaseHostileAttack(this, fighter);
+    else {
+      const breaking = ['retreat', 'regroup'].includes(group.order?.type) || group.reconstitution?.required;
+      fighter.retarget -= dt;
+      if (fighter.retarget <= 0 || fighter.target && !(fighter.target.hp > 0)) {
+        fighter.retarget = SKIRMISH_POLICY.targetSeconds * (.8 + fighter.seed * .4);
+        if (breaking) { releaseHostileAttack(this, fighter); fighter.target = fighter.front = null; } else this._chooseTarget(fighter, players, detailed, group);
+      }
+      const homeX = fighter.home[0] - position.x, homeZ = fighter.home[1] - position.z, target = fighter.target, { traits } = fighter;
+      let dx = 0, dz = 0;
+      if (target) {
+        const at = target.mesh?.position ?? target.position, tx = at.x - position.x, tz = at.z - position.z, distance = Math.hypot(tx, tz) || .001;
+        const isPlayer = players.includes(target), reach = traits.range + (isPlayer ? .4 : target.radius ?? .8);
+        // The director grants a few engagement places; everyone else holds a loose, shifting ring.
+        const engaged = !isPlayer || !this.combatDirector || distance > 9 || this.combatDirector.canEngage(fighter, target);
+        const stop = traits.ranged ? traits.stop + fighter.seed * 9 : engaged ? traits.stop : 2.9 + fighter.seed * 5;
+        fighter.yaw = Math.atan2(tx, tz);
+        if (distance > stop) { const go = distance - stop; dx = tx / distance * go; dz = tz / distance * go; }
+        else if (!engaged && distance < stop - 1) { dx = -tx / distance; dz = -tz / distance; }
+        if (isPlayer && distance < 1.35) { dx = -tx / distance; dz = -tz / distance; }
+        if (!engaged) { const turn = (fighter.seed < .5 ? 1 : -1) * 1.2; dx += -tz / distance * turn; dz += tx / distance * turn; }
+        if (distance <= reach && engaged) this._strike(fighter, target, players, dt, distance);
+        else if (this.combatDirector?.getAttackState(fighter)?.phase === 'windup' && distance > reach * 1.5) releaseHostileAttack(this, fighter);
+        // Past its leash a pursuer gives up and walks back to its post, unless the prey is within arm's reach.
+        if (distance > 8 && Math.hypot(homeX, homeZ) > (isPlayer ? SKIRMISH_POLICY.huntLeash : SKIRMISH_POLICY.leash) && dx * homeX + dz * homeZ < 0) {
+          releaseHostileAttack(this, fighter); fighter.target = null; fighter.retarget = 3; dx = homeX; dz = homeZ;
+        }
+      } else if (fighter.front && Math.hypot(homeX, homeZ) < SKIRMISH_POLICY.leash) { dx = fighter.front.x - position.x; dz = fighter.front.z - position.z; }
+      else if (Math.hypot(homeX, homeZ) > 1.5) { dx = homeX; dz = homeZ; }
+      if (fighter.hp <= 0) return;
+      // Personal space wins over eagerness: a crowd surrounds its prey, it never stacks on it.
+      let sx = 0, sz = 0;
+      const ix = position.x % CELL, iz = position.z % CELL, low = value => ((value + CELL) % CELL) < CELL / 2 ? -1 : 1;
+      for (const [cx, cz] of [[0, 0], [low(ix), 0], [0, low(iz)], [low(ix), low(iz)]]) for (const other of this.cells.get(key(position.x + cx * CELL, position.z + cz * CELL)) ?? []) {
+        if (other === fighter) continue;
+        const ox = position.x - other.mesh.position.x, oz = position.z - other.mesh.position.z, room = (fighter.radius + other.radius) * 1.15, gap = Math.hypot(ox, oz);
+        if (gap < room) { const force = (room - gap) / room / (gap || .1); sx += (ox || fighter.seed - .5) * force; sz += (oz || .5 - fighter.seed) * force; }
+      }
+      const wish = Math.hypot(dx, dz), crush = Math.hypot(sx, sz), will = wish > .3 ? Math.min(1, wish) / wish / (1 + crush * 12) : 0;
+      if (will && !target) fighter.yaw = Math.atan2(dx, dz);
+      if (will || crush > .08) {
+        const mx = dx * will + sx * 4, mz = dz * will + sz * 4, pace = Math.min(1, Math.hypot(mx, mz)) * traits.speed * dt / (Math.hypot(mx, mz) || 1);
+        if (this._step(fighter, mx * pace, mz * pace, dt)) fighter.moving = Math.min(1, Math.hypot(mx, mz));
+      }
+    }
+    syncHostileWarning(this, fighter, 1.2);
+    if (position.x + position.z * 7919 !== before) {
+      // The body's place IS the unit's place: checkpoints and detailed projection start from here.
+      simulation.syncUnit(fighter.battleUnitId, { position: [position.x, position.z] });
+      fighter.written = [position.x, position.z];
+    }
+  }
+
+  update(delta, players = []) {
+    if (this.disposed || !Number.isFinite(delta) || delta <= 0 || this.battleSimulation.result) return false;
+    this.time += delta; this.elapsed += delta;
+    const living = players.filter(player => player?.hp > 0 && player.position?.isVector3);
+    if (this.elapsed >= SKIRMISH_POLICY.membershipSeconds) { this.elapsed = 0; this._membership(living); }
+    const detailed = [...this.detailedActors()], ease = 1 - Math.exp(-delta * 12);
+    for (const fighter of this.fighters.values()) {
+      // Promoted or killed by the strategic layer this very tick: leave or fall at once.
+      if (fighter.unit.state === 'dead') { this._fall(fighter); continue; }
+      if (fighter.unit.state !== 'distant') { this._drop(fighter); continue; }
+      fighter.wait += delta;
+      if (fighter.wait >= SKIRMISH_POLICY.thinkSeconds) { const dt = Math.min(.25, fighter.wait); fighter.wait = 0; this._think(fighter, dt, living, detailed); }
+      if (fighter.lift > 0 || fighter.liftVelocity > 0) {
+        fighter.liftVelocity -= 34 * delta; fighter.lift = Math.max(0, fighter.lift + fighter.liftVelocity * delta);
+        if (!fighter.lift) fighter.liftVelocity = 0;
+      }
+      fighter.view.lerp(fighter.mesh.position, ease);
+      fighter.viewYaw += Math.atan2(Math.sin(fighter.yaw - fighter.viewYaw), Math.cos(fighter.yaw - fighter.viewYaw)) * ease;
+      fighter.mesh.rotation.y = fighter.viewYaw;
+      fighter.stride += (fighter.moving - fighter.stride) * ease;
+      fighter.phase += delta * (1.4 + fighter.stride * fighter.traits.speed * 1.05);
+      fighter.action = Math.max(0, fighter.action - delta * 2.6); fighter.flash = Math.max(0, fighter.flash - delta * 6);
+    }
+    for (const body of this.fallen) body.age += delta;
+    while (this.fallen[0]?.age > SKIRMISH_POLICY.fallenSeconds) this.fallen.shift();
+    for (const tracer of this.tracers) tracer.age += delta;
+    while (this.tracers[0]?.age > .12) this.tracers.shift();
+    return true;
+  }
+
+  /** Public damage door shared by the player's arsenal and by detailed actors. */
+  applyDamage(fighter, amount, { cause = 'combat', damageType = 'kinetic', killerFaction = null } = {}) {
+    const simulation = this.battleSimulation, unit = fighter.unit;
+    if (this.disposed || unit.state !== 'distant' || !(unit.hp > 0) || !Number.isFinite(amount) || amount <= 0) return { damage: 0, killed: false };
+    fighter.lastDamageFaction = killerFaction; fighter.flash = 1;
+    const before = unit.hp, special = simulation.damageDistantRavager?.(unit.id, amount, { damageType, killerFaction });
+    if (!special) { unit.hp = Math.max(0, unit.hp - amount); unit.damageTaken += amount; }
+    if (unit.hp > 0) return { damage: before - unit.hp, killed: false };
+    const event = this.defeatCombatant(fighter, { cause, killerFaction });
+    return { damage: before, killed: true, event };
+  }
+
+  defeatCombatant(fighter, { cause = 'combat', killerFaction = null } = {}) {
+    if (!this.fighters.has(fighter.battleUnitId)) return null;
+    fighter.unit.hp = 0;
+    const event = recordCombatDeath(this, fighter, { kind: fighter.type, cause, killerFaction,
+      honorValue: SKIRMISH_POLICY.honorValue, scoreValue: SKIRMISH_POLICY.scoreValue });
+    // The ledger normally reaches the simulation through the game's death listener; this is idempotent.
+    this.battleSimulation.recordDeath({ entityId: fighter.battleUnitId, cause, killerFaction });
+    this.kills++; this._fall(fighter);
+    return event;
+  }
+
+  /** Every hostile body inside the blow is struck: that is the point of a musou swing. */
+  hit(attack) {
+    if (this.disposed || !attack?.origin?.isVector3 || !(attack.damage > 0) || !(attack.radius >= 0)) return [];
+    const simulation = this.battleSimulation, faction = attack.killerFaction ?? simulation.config.playerFaction, hits = [];
+    if (attack.targetOnly && !attack.targetOnly.isLightFighter) return hits;
+    const from = eye(attack.origin), thermal = /plasma|flame|fire|incendiary/.test(attack.type ?? '');
+    for (const fighter of [...this.fighters.values()]) {
+      if (attack.targetOnly && fighter !== attack.targetOnly || fighter.unit.state !== 'distant' || !(fighter.hp > 0)) continue;
+      const position = fighter.mesh.position, dx = position.x - attack.origin.x, dz = position.z - attack.origin.z, distance = Math.hypot(dx, dz);
+      if (position.distanceTo(attack.origin) > attack.radius + fighter.radius + (fighter.lift > 0 ? .5 : 0) || !simulation.areHostile(faction, fighter.factionId)) continue;
+      if (this.environment?.hasLineOfSight?.(from, eye(position)) === false) continue;
+      const requested = typeof attack.damageForTarget === 'function' ? attack.damageForTarget(fighter, attack.damage) : attack.damage;
+      if (!Number.isFinite(requested) || requested <= 0) continue;
+      const raw = applyBattleFormationHit(this, fighter, attack, requested);
+      const dealt = simulation.absorbExosuitDamage?.(fighter.battleUnitId, raw) ?? raw;
+      const pos = position.clone(), result = this.applyDamage(fighter, dealt, { cause: attack.type ?? 'melee', damageType: thermal ? 'fire' : 'kinetic', killerFaction: faction });
+      if (!result.killed) {
+        const force = Math.min(12, attack.knockback ?? (attack.isLauncher ? 5 : 0)) * 4.5;
+        if (force) fighter.push = [dx / (distance || 1) * force, dz / (distance || 1) * force];
+        if (attack.isLauncher) { fighter.lift = .05; fighter.liftVelocity = Math.min(16, attack.launchVelY || 13); }
+        if (requested >= 20) { fighter.stagger = .35; releaseHostileAttack(this, fighter); }
+      }
+      hits.push({ alien: fighter, pos, damage: result.damage, killed: result.killed, event: result.event,
+        faction: fighter.species === 'xeno' ? 'xenomorph' : fighter.species, isOfficer: fighter.isOfficer, officerTitle: fighter.isOfficer ? fighter.profileName ?? null : null });
+    }
+    return hits;
+  }
+
+  getStats() {
+    let chasing = 0; for (const count of this.chasers.values()) chasing += count;
+    return { policy: SKIRMISH_POLICY.version, fighters: this.fighters.size, chasing, fallen: this.fallen.length, kills: this.kills };
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    for (const fighter of [...this.fighters.values()]) this._drop(fighter);
+    this.disposed = true; this.root.removeFromParent();
+    this.fallen.length = this.tracers.length = 0; this.cells.clear(); this.chasers.clear(); this.squads = [];
+    this.detailedActors = () => []; this.battleSimulation = this.environment = this.combatDirector = this.combatEvents = this.audio = null;
+  }
+}

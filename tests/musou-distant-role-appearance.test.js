@@ -51,7 +51,7 @@ test('source Marine specialists and Seegson Working Joe do not all share the sam
   assert.equal(distantCrowdAppearance(unit('leader','yautja','clan_hunter',70,0,{officer:true})).role,'officer');
 });
 
-test('large Musou battles keep FOUR InstancedMesh draws while displaying caste-specific matrices and tints',()=>{
+test('each role keeps its own silhouette, size and tint inside a bounded set of draws',()=>{
   const all=[
     unit('warrior','xenomorph','warrior',68,0),
     unit('queen','xenomorph','queen',69,1),
@@ -63,38 +63,22 @@ test('large Musou battles keep FOUR InstancedMesh draws while displaying caste-s
     unit('hunter','yautja','clan_hunter',81,1)
   ];
   const scene=new THREE.Scene(),simulation={units:new Map(all.map(u=>[u.id,u]))};
-  const env={getPlacementElevationAt:()=>0,navigation:{canStand:()=>true}};
-  const view=new BattleCrowdProjection(scene,env,simulation);
-  const getMatrix=(mesh,index)=>{
-    const matrix=new THREE.Matrix4();mesh.getMatrixAt(index,matrix);
-    const pos=new THREE.Vector3(),rot=new THREE.Quaternion(),scale=new THREE.Vector3();
-    matrix.decompose(pos,rot,scale);
-    return {pos,scale};
-  };
-  const getColor=(mesh,index)=>{const color=new THREE.Color();mesh.getColorAt(index,color);return color.getHex();};
+  const view=new BattleCrowdProjection(scene,{getPlacementElevationAt:()=>0,navigation:{canStand:()=>true}},simulation);
+  const color=(kind,index)=>[...view.pools.get(kind).meshes.far.instanceColor.array.slice(index*3,index*3+3)].join();
   try{
     assert.equal(view.update(.4,[{position:new THREE.Vector3()}]),true);
-    assert.equal(view.meshes.size,4);
-    assert.equal(scene.children.length,4);
+    assert.deepEqual([...view.pools.keys()].sort(),['facehugger','marine','praetorian','synthetic','warrior','working_joe','yautja']);
     assert.equal(view.getStats().visible,all.length);
-    assert.equal(view.getStats().drawCallsAtMost,4);
+    assert.equal(view.getStats().drawCalls,7);
     assert.equal(view.getStats().byRole['xenomorph:queen'],1);
     assert.equal(view.getStats().byRole['human:exosuit'],1);
-    const alien=view.meshes.get('xenomorph');
-    const warrior=getMatrix(alien,0),queen=getMatrix(alien,1),facehugger=getMatrix(alien,2);
-    assert.ok(queen.scale.y>warrior.scale.y);
-    assert.ok(facehugger.scale.y<warrior.scale.y);
-    assert.ok(facehugger.pos.y<warrior.pos.y);
-    assert.equal(getColor(alien,1),DISTANT_CROWD_APPEARANCES.xenomorph.queen.color);
-    assert.equal(getColor(alien,2),DISTANT_CROWD_APPEARANCES.xenomorph.facehugger.color);
-    const synthetic=view.meshes.get('synthetic');
-    assert.notEqual(getColor(synthetic,0),getColor(synthetic,1));
-    assert.equal(view.meshes.get('human').count,2);
-    assert.ok(view.meshes.get('xenomorph').instanceColor);
+    const height=kind=>{const box=view.pools.get(kind).meshes.far.geometry.boundingBox;return box.max.y-box.min.y;};
+    assert.ok(height('praetorian')>height('warrior')&&height('facehugger')<height('warrior')*.3);
+    assert.notEqual(color('marine',0),color('marine',1),'medic and exosuit stay distinguishable');
     assert.deepEqual([...simulation.units.keys()],all.map(u=>u.id));
     all[1].state='active';all[2].hp=0;all[2].state='dead';
-    view.update(.4,[{position:new THREE.Vector3()}]);
-    assert.equal(view.getStats().bySpecies.xenomorph,1);
+    view.update(1/60,[{position:new THREE.Vector3()}]);
+    assert.equal(view.getStats().bySpecies.xenomorph,1,'a promoted or dead unit leaves the crowd at once, not at the next refresh');
     assert.equal(view.getStats().byRole['xenomorph:queen'],undefined);
     assert.equal(view.getStats().byRole['xenomorph:facehugger'],undefined);
     assert.equal(simulation.units.size,all.length,'LOD never adds or retires strategic identities');
@@ -102,18 +86,15 @@ test('large Musou battles keep FOUR InstancedMesh draws while displaying caste-s
   assert.equal(scene.children.length,0);
 });
 
-test('role variation reuses a fixed palette for hundreds of actors without adding species draws or costs per unit',()=>{
+test('eight hundred soldiers of four castes cost one draw per silhouette',()=>{
   const soldiers=Array.from({length:800},(_,i)=>unit('soldier-'+i,'xenomorph',
-    i%6===0?'runner':i%6===1?'praetorian':i%6===2?'facehugger':'warrior',
-    60+(i%18),i%19));
+    i%6===0?'runner':i%6===1?'praetorian':i%6===2?'facehugger':'warrior',60+(i%18),i%19));
   const scene=new THREE.Scene(),sim={units:new Map(soldiers.map(u=>[u.id,u]))};
-  const view=new BattleCrowdProjection(scene,{getElevationAt:()=>0},sim);
+  const view=new BattleCrowdProjection(scene,{getElevationAt:()=>0},sim,{quality:'ultra'});
   try{
     view.update(.4,[{position:new THREE.Vector3()}]);
-    assert.equal(view.meshes.size,4);
-    assert.equal(view.meshes.get('xenomorph').count,CROWD_VISUAL_POLICY.maxPerSpecies);
-    assert.ok(view.colors.size<=4,'role tints cached once, regardless of population');
-    assert.equal(view.getStats().visible,80);
+    assert.equal(view.getStats().visible,800);
+    assert.equal(view.getStats().drawCalls,4);
     assert.equal(view.getStats().sourceDistantUnits,800);
   }finally{view.dispose();}
   assert.equal(sim.units.size,800);

@@ -35,7 +35,7 @@ export class BattleActorBridge {
   bind(simulation) {
     if (this.simulation || this.disposed) throw new Error('A battle projection can be bound only once');
     this.simulation = simulation;
-    const provider = () => [...new Set([this.game.player, this.game.player2, ...(this.game.horde.getActiveCombatants?.() ?? []), ...(this.game.operationWorld?.combatants ?? []), ...(this.game.hiveNodeWorld?.combatants ?? []), ...(this.game.getSupportCombatants?.()??[]), ...this.actors.values()].map(item => item?.actor ?? item).filter(Boolean))];
+    const provider = () => [...new Set([this.game.player, this.game.player2, ...(this.game.horde.getActiveCombatants?.() ?? []), ...(this.game.operationWorld?.combatants ?? []), ...(this.game.hiveNodeWorld?.combatants ?? []), ...(this.game.getSupportCombatants?.()??[]), ...(this.game.battleSkirmish?.targets() ?? []), ...this.actors.values()].map(item => item?.actor ?? item).filter(Boolean))];
     for (const manager of new Set(Object.values(this.managers))) {
       this.previous.set(manager, { battleSimulation: manager.battleSimulation, provider: manager.combatActorsProvider, director: manager.combatDirector, environment: manager.environment });
       manager.battleSimulation = simulation;manager.environment=this.game.env;
@@ -239,6 +239,7 @@ export class BattleActorBridge {
       const killed = actor.hp <= 0;
       hits.push({ pos: actor.mesh.position.clone(), damage: dealt, killed, event, isOfficer: actor.isOfficer === true });
     }
+    hits.push(...(this.game.battleSkirmish?.hit(attack) ?? []));
     hits.push(...(this.game.hiveNodeWorld?.hitWithAttack(attack, faction) ?? []));
     return hits;
   }

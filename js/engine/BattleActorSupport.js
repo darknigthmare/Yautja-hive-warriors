@@ -121,7 +121,7 @@ export function selectBattleTarget(manager, actor, fallbacks = [], others = []) 
 }
 
 const targetViews = new WeakMap();
-function targetView(actor, attacker) {
+export function targetView(actor, attacker) {
   // Node proxies have no soldier identity and require the actual attacker
   // faction for damage policy. A bare target would silently attribute NPC
   // fire to the player clan or reject it because the source is unknown.

@@ -18,28 +18,27 @@ function fixture(units,env={getPlacementElevationAt:()=>0,navigation:{canStand:(
       ['g-B',{id:'g-B',frontId:'front_b'}],
       ['g-C',{id:'g-C',frontId:'front_c'}]
     ])};
-  const visual=new BattleCrowdProjection(scene,env,simulation);
+  const visual=new BattleCrowdProjection(scene,env,simulation,{quality:'low'});
   return {visual,scene,simulation,dispose(){visual.dispose();}};
 }
 const observer=(x=0,z=0)=>({position:new THREE.Vector3(x,0,z)});
 
 test('Musou LOD reserves some visibility for a second active front without additional draw calls',()=>{
   const units=[
-    ...Array.from({length:220},(_,i)=>soldier('A-'+i,'A',70+(i%8)*.04,i%9)),
+    ...Array.from({length:260},(_,i)=>soldier('A-'+i,'A',70+(i%8)*.04,i%9)),
     ...Array.from({length:35},(_,i)=>soldier('B-'+i,'B',175+(i%8)*.03,i%9))
   ];
   const f=fixture(units),before=units.map(u=>[u.id,u.state,[...u.position]]);
   try{
     assert.equal(f.visual.update(.4,[observer()]),true);
     const stats=f.visual.getStats();
-    assert.equal(stats.bySpecies.xenomorph,CROWD_VISUAL_POLICY.maxPerSpecies);
+    assert.equal(stats.bySpecies.xenomorph,CROWD_VISUAL_POLICY.maxVisible.low);
     assert.ok(stats.byFront['xenomorph:front_a']>=65);
     assert.ok(stats.byFront['xenomorph:front_b']>=MUSOU_CROWD_FRONT_POLICY.minimumPerVisibleFront,
       'a distant parallel battle must not disappear behind the first 80 nearby troops');
-    assert.equal(stats.drawCallsAtMost,4);
-    assert.equal(f.scene.children.length,4);
+    assert.equal(stats.drawCalls,1,'two fronts of one silhouette share the same draw');
     assert.deepEqual(units.map(u=>[u.id,u.state,[...u.position]]),before);
-    assert.equal(f.simulation.units.size,255);
+    assert.equal(f.simulation.units.size,295);
   }finally{f.dispose();}
 });
 
@@ -56,7 +55,7 @@ test('the historical closest-soldier ordering stays deterministic when no front/
   }finally{f.dispose();}
 });
 
-test('an obstructed nearest 80-unit cluster does not leave slots blank when legal fighters are behind it',()=>{
+test('an obstructed nearest cluster does not leave slots blank when legal fighters are behind it',()=>{
   const blocked=Array.from({length:83},(_,i)=>soldier('blocked-'+i,'A',70+(i%9)*.2,3));
   const safe=Array.from({length:45},(_,i)=>soldier('safe-'+i,'B',145+(i%9)*.4,4));
   const f=fixture([...blocked,...safe],{
@@ -69,7 +68,7 @@ test('an obstructed nearest 80-unit cluster does not leave slots blank when lega
     assert.equal(stats.bySpecies.xenomorph,safe.length);
     assert.equal(stats.byFront['xenomorph:front_b'],safe.length);
     assert.ok(stats.floorProbes>safe.length);
-    assert.ok(stats.floorProbes<=CROWD_VISUAL_POLICY.maxPerSpecies*
+    assert.ok(stats.floorProbes<=CROWD_VISUAL_POLICY.maxVisible.low*
       MUSOU_CROWD_FRONT_POLICY.maxFloorProbesMultiplier);
     assert.equal(f.simulation.units.size,128);
   }finally{f.dispose();}
@@ -86,8 +85,8 @@ test('co-op proximity suppresses representations around either hunter even when 
     assert.ok(f.visual.getStats().byFront['xenomorph:front_b']>=8);
     f.visual.update(.4,[observer(),observer(170,0)]);
     assert.equal(f.visual.getStats().byFront['xenomorph:front_b'],undefined);
-    assert.equal(f.visual.getStats().visible,80);
-    assert.equal(f.visual.getStats().drawCallsAtMost,4);
+    assert.equal(f.visual.getStats().visible,90);
+    assert.equal(f.visual.getStats().drawCalls,1);
   }finally{f.dispose();}
 });
 
@@ -102,8 +101,9 @@ test('large battle selection bounds ground probes and never mutates finite squad
     f.visual.update(.4,[observer()]);
     assert.equal(f.visual.getStats().sourceDistantUnits,1240);
     assert.equal(f.visual.getStats().visible,0);
-    assert.ok(f.visual.getStats().floorProbes<=320);
-    assert.equal(f.scene.children.length,4);
+    assert.ok(f.visual.getStats().floorProbes<=CROWD_VISUAL_POLICY.maxVisible.low*MUSOU_CROWD_FRONT_POLICY.maxFloorProbesMultiplier);
+    const probed=f.visual.getStats().floorProbes;f.visual.update(.4,[observer()]);
+    assert.ok(probed>0&&f.visual.floors.size>=probed,'a floor already judged is not probed again until the unit moves');
     assert.equal(f.simulation.units.size,1270);
     assert.equal(units.filter(u=>u.state==='reserve').length,30);
   }finally{f.dispose();}
