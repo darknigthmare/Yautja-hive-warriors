@@ -34,7 +34,7 @@ Aucune mesure sur carte graphique : le conteneur n'en a pas. Le nombre d'images 
 
 ## Captures
 
-- `aff16-assaut.jpg`, `aff27-encerclement.jpg`, `aff14-balayage.jpg` : jeu réel dans Chromium, interface masquée, qualité basse imposée par le rendu logiciel.
+- `aff16-assaut.jpg`, `aff27-encerclement.jpg`, `aff14-balayage.jpg`, et `aff14-encerclement-final.jpg` après les corrections d'étage et d'espacement : jeu réel dans Chromium, interface masquée, qualité basse imposée par le rendu logiciel.
 
 ## Suite du même jour : arsenal et trajets
 
