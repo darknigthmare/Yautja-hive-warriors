@@ -12,8 +12,9 @@ import { getRenderQualityProfile, normalizeRenderQuality, isSoftwareGraphicsRend
 import { setTextureAnisotropy } from '../graphics/SurfaceLibrary.js';
 import { updateCreatureDetail } from '../graphics/CreatureModels.js';
 import { FrameTelemetry } from './FrameTelemetry.js';
+import { createPhysicalSkyMaterial } from '../graphics/PhysicalSky.js';
 
-const PALETTES = {
+export const PALETTES = {
   rain_forest: { horizon: 0x68776f, zenith: 0x253c43, key: 0xf1e8d6, ground: 0x313e2e, accent: 0xa8bec5, clouds: 0.74, stars: 0, exposure: 1.16 },
   jungle: { horizon: 0x9fae81, zenith: 0x294953, key: 0xffe0ad, ground: 0x39442b, accent: 0x91e2bc, clouds: 0.48, stars: 0, exposure: 1.02 },
   hive_world: { horizon: 0x56415d, zenith: 0x140f25, key: 0xd1bfe5, ground: 0x30253b, accent: 0x9be9c5, clouds: 0.86, stars: 0.18, exposure: 1.16 },
@@ -291,6 +292,10 @@ export class EngineRenderer {
     this.scene.userData.graphicsQuality = this.qualityProfile.effectiveQuality;
     this.container.setAttribute('data-graphics-quality', this.qualityProfile.effectiveQuality);
     this.dirLight.shadow.mapSize.set(this.qualityProfile.shadowSize, this.qualityProfile.shadowSize);
+    const extent = this.qualityProfile.shadowExtent ?? 30;
+    Object.assign(this.dirLight.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent, far: Math.max(110, extent * 3) });
+    this.dirLight.shadow.camera.updateProjectionMatrix();
+    if (this.atmosphere) this._applySkyMaterial();
     // Changing mapSize must invalidate a previously allocated shadow render target.
     if (this.dirLight.shadow.map) { this.dirLight.shadow.map.dispose(); this.dirLight.shadow.map = null; }
     this.renderer.shadowMap.needsUpdate = true;
@@ -382,6 +387,110 @@ export class EngineRenderer {
     this.requestRender();
   }
 
+  /** Live atmosphere (Atmosphere.js): day/night, weather, physical sky, photometric light, live IBL.
+   * Space profiles keep the authored palette sky; planets switch to the physical sky. */
+  setAtmosphere(state, levelConfig = {}) {
+    this.atmosphere = state ?? null;
+    this._atmoLevel = levelConfig; this._atmoPalette = PALETTES[levelConfig.theme] || PALETTES.rain_forest;
+    this._atmoFog = { color: this.scene.fog.color.clone(), density: this.scene.fog.density };
+    this._envTimer = 0; this._adaptedExposure = null; this._skyFlash = 0;
+    this._applySkyMaterial(); this.requestRender();
+  }
+
+  _applySkyMaterial() {
+    if (this.atmosphere?.profile.kind !== 'planet') { this.sky.material = this.skyMaterial; this.sky.renderOrder = -100; return; }
+    const { cloudSteps = 0, lightSteps = 1 } = this.qualityProfile ?? {}, key = `${cloudSteps}/${lightSteps}`;
+    if (this.physicalSky?.userData.key !== key) {
+      this.physicalSky?.dispose();
+      this.physicalSky = createPhysicalSkyMaterial({ cloudSteps, lightSteps }); this.physicalSky.userData.key = key;
+    }
+    this.sky.material = this.physicalSky;
+    // Drawn after opaque geometry: pixels hidden by the world fail the depth test before the cloud march.
+    this.sky.renderOrder = 1000;
+  }
+
+  _updateAtmosphere(step) {
+    const atmo = this.atmosphere;
+    if (!atmo || atmo.profile.kind !== 'planet' || !this.physicalSky) return;
+    const w = atmo.weather, palette = this._atmoPalette, level = this._atmoLevel ?? {}, u = this.physicalSky.uniforms;
+    const E = atmo.illuminance(), night = atmo.nightFactor(), cloud = w.cover * w.density;
+    const elevation = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(atmo.sun.y, -1, 1)));
+    const useMoon = atmo.sun.y < .03;
+    const source = useMoon ? atmo.moon : atmo.sun;
+    this._lightOffset.set(source.x, Math.max(.15, source.y), source.z).normalize().multiplyScalar(60);
+    // Sun colour: warm low sun, white high sun, greyed by cloud; the map's key colour keeps its identity.
+    const warm = THREE.MathUtils.smoothstep(elevation, -2, 22);
+    const sunColor = (this._sunColor ??= new THREE.Color()).setRGB(1, .55 + .4 * warm, .3 + .6 * warm)
+      .lerp(new THREE.Color(.78, .8, .84), cloud * .7).lerp(new THREE.Color(level.keyLightColor ?? palette.key), .3);
+    const moonColor = new THREE.Color(.62, .71, .88);
+    const lightColor = useMoon ? moonColor : sunColor;
+    // Photometric ratios (lux) drive light; the night term is an artistic scotopic boost so night stays playable.
+    const dir = useMoon ? .55 * THREE.MathUtils.clamp(atmo.moon.y * 3, 0, 1) * (1 - .75 * cloud) + .04
+      : 3.4 * THREE.MathUtils.clamp(E.sun / 70000, 0, 1.6);
+    const dayAmbient = .85 * THREE.MathUtils.clamp(E.sky / 15000, .25, 1.8);
+    const ambient = THREE.MathUtils.lerp(dayAmbient, .3 * (1 - .4 * cloud) + .06, night);
+    this.baseDirIntensity = dir; this.baseAmbientIntensity = ambient;
+    const visionActive = this._visionMode && this._visionMode !== 'normal';
+    if (!(this.lightningFlashTimer > 0) && !visionActive) {
+      this.dirLight.intensity = dir; this.ambientLight.intensity = ambient;
+      this.dirLight.color.copy(lightColor); this.currentSkyColor = this.dirLight.color.getHex();
+      const ambientDay = new THREE.Color(level.ambientColor ?? 0xc0dfe4).lerp(new THREE.Color(.74, .8, .86), .4 + .3 * cloud);
+      this.ambientLight.color.copy(ambientDay).lerp(new THREE.Color(.27, .34, .48), night);
+      // Eye adaptation: exposure follows the scene's illuminance, compressed and smoothed (~2 s).
+      const target = palette.exposure * THREE.MathUtils.clamp(Math.pow(70000 / Math.max(E.total, 30), .16), .85, 1.9);
+      this._adaptedExposure ??= target;
+      this._adaptedExposure += (target - this._adaptedExposure) * (1 - Math.exp(-step / 1.8));
+      this.renderer.toneMappingExposure = this._adaptedExposure;
+      if (this._lightingRest) { this._lightingRest.exposure = this._adaptedExposure; this._lightingRest.ambient = this.ambientLight.color.getHex(); }
+    }
+    // Sky uniforms.
+    u.sunPosition.value.set(atmo.sun.x, atmo.sun.y, atmo.sun.z).multiplyScalar(450000);
+    u.turbidity.value = w.turbidity; u.rayleigh.value = 1.4 + .8 * (1 - cloud); u.mieCoefficient.value = .004 + .003 * cloud;
+    u.cloudCover.value = w.cover; u.cloudDensity.value = w.density;
+    u.windOffset.value.set(atmo.windOffset.x, atmo.windOffset.z); u.time.value = this._skyTime;
+    u.sunColor.value.copy(sunColor).multiplyScalar(useMoon ? .04 : THREE.MathUtils.clamp(E.sun / 60000, .06, 1.3) * (1 - .55 * cloud));
+    // Cloud ambient: blue-white under a clear sky, slate grey and darker as the deck thickens (storms read heavy).
+    u.skyAmbient.value.setRGB(.42, .5, .62).lerp(new THREE.Color(.34, .35, .37), Math.min(1, w.cover * 1.1))
+      .multiplyScalar((1 - .85 * night) * (1 - .62 * cloud)).add(new THREE.Color(.012, .016, .028));
+    u.moonDirection.value.set(atmo.moon.x, atmo.moon.y, atmo.moon.z); u.nightFactor.value = night; u.starAmount.value = 1 - cloud;
+    // Preetham radiance is bright for this exposure: scale it so a clear sky stays blue, then dim under cloud.
+    u.skyBrightness.value = .5 * (1 - .5 * cloud);
+    u.tint.value.set(palette.horizon).multiplyScalar(1.6); u.tintAmount.value = level.continuity === 'Predator' && !/stargazer|preserve|arena/.test(level.id ?? '') ? .12 : .3;
+    u.groundColor.value.set(palette.ground);
+    // Lightning lights the deck from inside.
+    this._skyFlash = Math.max(0, (this._skyFlash ?? 0) - step * 4);
+    if (w.lightning > 0 && Math.random() < w.lightning * .06 * step) { this._skyFlash = 1; if (Math.random() < .5) this.triggerLightningFlash(); }
+    u.lightning.value = this._skyFlash * 1.6;
+    // Fog: horizon colour through the day, dark blue at night, denser with weather.
+    const fogBase = this._atmoFog;
+    if (fogBase) {
+      this.scene.fog.color.copy(fogBase.color).multiplyScalar(.45 + .55 * Math.min(1, E.total / 30000) * (1 - .3 * cloud)).lerp(new THREE.Color(.03, .045, .07), night * .85);
+      this.scene.fog.density = fogBase.density * w.fog;
+      this.scene.background.copy(this.scene.fog.color);
+    }
+    // Image-based lighting rebuilt from the live sky at the preset's cadence.
+    const refresh = this.qualityProfile?.envRefreshSeconds ?? 0;
+    if (refresh > 0 && (this._envTimer -= step) <= 0) { this._envTimer = refresh; this.refreshEnvironmentFromSky(); }
+  }
+
+  refreshEnvironmentFromSky() {
+    if (!this.physicalSky) return false;
+    if (!this._envSkyScene) {
+      this._envSkyMaterial = createPhysicalSkyMaterial({ cloudSteps: 0 });
+      this._envSkyScene = new THREE.Scene(); this._envSkyScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), this._envSkyMaterial));
+    }
+    for (const [key, uniform] of Object.entries(this.physicalSky.uniforms)) {
+      const target = this._envSkyMaterial.uniforms[key]; if (!target) continue;
+      if (uniform.value?.copy) target.value.copy(uniform.value); else target.value = uniform.value;
+    }
+    this._pmrem ??= new THREE.PMREMGenerator(this.renderer);
+    const previous = this.environmentTarget;
+    this.environmentTarget = this._pmrem.fromScene(this._envSkyScene, 0, .1, 100);
+    this.scene.environment = this.environmentTarget.texture;
+    previous?.dispose();
+    return true;
+  }
+
   onWindowResize() {
     this.requestRender();
     const width = Math.max(1, this.container.clientWidth || window.innerWidth);
@@ -412,6 +521,7 @@ export class EngineRenderer {
     this._lastRenderTime = now;
     if (!document.body?.classList.contains('reduced-motion')) this._skyTime += step;
     this.skyMaterial.uniforms.time.value = this._skyTime;
+    this._updateAtmosphere(step);
     this.camera.getWorldDirection(this._direction);
     const distance = this._direction.y < -0.05 ? Math.min(50, -this.camera.position.y / this._direction.y) : 12;
     this._focus.copy(this.camera.position).addScaledVector(this._direction, distance);
@@ -452,6 +562,7 @@ export class EngineRenderer {
     this.renderer.domElement.removeEventListener('webglcontextrestored', this._onContextRestored);
     this.disposePostprocessing();
     this.environmentTarget.dispose(); this.sky.geometry.dispose(); this.skyMaterial.dispose();
+    this.physicalSky?.dispose(); this._envSkyMaterial?.dispose(); this._pmrem?.dispose();
     this.renderer.dispose(); this.renderer.domElement.remove();
   }
 
