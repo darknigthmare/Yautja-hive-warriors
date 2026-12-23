@@ -60,6 +60,7 @@ export function registerReferenceWalkSurface(environment, mesh, { id, bounds, he
 }
 
 export function referenceGroundElevation(environment, x, z) {
+  const relief = environment.relief?.heightAt(x, z); if (relief) return relief;
   for (const grate of environment.collapsibleFloorGrates ?? []) if (grate.isCollapsed && Math.hypot(x - grate.pos.x, z - grate.pos.z) <= 2.5) return -2.2;
   for (const trench of environment.acidTrenches ?? []) if (inside(trench, x, z) && !(trench.bridges ?? []).some(bridge => inside(bridge, x, z))) return trench.depth || -1.5;
   return 0;
@@ -72,6 +73,7 @@ export function referenceWalkElevation(environment, x, z, currentY, legacyHeight
   // An explicitly registered surface takes precedence over historical nominal
   // elevations, which could differ from the visible deck's actual upper face.
   if (candidates.length) return valid.length ? Math.max(ground, ...valid) : ground;
+  if (environment.relief && ground) return ground;
   return !Number.isFinite(currentY) || legacyHeight <= currentY + .65 ? legacyHeight : ground;
 }
 

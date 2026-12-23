@@ -23,6 +23,7 @@ import { prepareBossEncounter } from './data/BossEncounterValidation.js';
 import { sectorSupportPlan, hunterEncounterProvenance } from './data/LevelEncounterPolicy.js';
 import { AllyRescueSystem } from './battlefield/AllyRescueSystem.js';
 import { Strongholds } from './battlefield/Strongholds.js';
+import { CaptainDuels } from './battlefield/CaptainDuels.js';
 import { FrontPlaces } from './battlefield/FrontPlaces.js';
 import { paintLandmarks, watchFromHighGround } from './entities/FrontScenery.js';
 import { BossPhasePressure } from './battlefield/BossPhasePressure.js';
@@ -647,6 +648,8 @@ class GameApp {
     this.strongholds=new Strongholds({simulation:this.battleSimulation,environment:this.env,bodies:()=>[...[...bridge.actors.values()].map(entry=>entry.actor),...(this.battleSkirmish?.fighters.values()??[])]});
     this.strongholds.flows=()=>this.battleSkirmish?.flows.values()??[];
     if(saved?.strongholds)this.strongholds.restore(saved.strongholds);
+    this.captainDuels=new CaptainDuels({simulation:this.battleSimulation,environment:this.env,strongholds:this.strongholds,director:this.combatDirector,root:this.renderer.scene,bodyOf:id=>bridge.actors.get(id)?.actor??this.battleSkirmish?.fighters.get(id)??null});
+    if(saved?.duels)this.captainDuels.restore(saved.duels);
     this.companionLoadouts=new CompanionLoadouts({simulation:this.battleSimulation,actors:bridge.actors,players:()=>[this.player,this.player2].filter(Boolean),environment:this.env});
     if(saved?.companions)this.companionLoadouts.restore(saved.companions);
     this.operationTransport=new OperationTransport(this.env,this.skimmer,this.battleSimulation,{hostilesProvider:()=>[...bridge.actors.values()].map(entry=>entry.actor),feedback:message=>this.operationPanel.feedback(message)});
@@ -696,6 +699,12 @@ class GameApp {
     for(const {text} of this.frontPlaces?.update(delta,hunters)??[]){this.operationPanel.feedback(text);this.ui.showAnnouncement(text);}
     this.env.updateGroundCover?.(hunters);
     for(const text of this.strongholds?.update(delta,hunters)??[]){this.operationPanel.feedback(text);this.ui.showAnnouncement(text);}
+    for(const event of this.captainDuels?.update(delta,hunters)??[])this.showDuelEvent(event);
+    this.ui.updateDuelGauge?.(this.captainDuels?.getHUDState()??null);
+    for(const {kind,position} of this.strongholds?.assault.takeEffects()??[]){
+      if(kind==='charge'){this.particles?.emitExplosion?.(position,26);this.audio?.playDropPodImpact?.();}
+      else{this.particles?.emitSparks?.(position,kind==='ram'?16:5);if(kind==='ram')this.audio?.playPowerGloveSlam?.();}
+    }
     state.places=[...this.frontPlaces?.markers()??[],...this.strongholds?.markers()??[]];
     state.apcTransport=this.apcMarineService?.getHUDState()??null;
     state.phaseThreats=this.bossPhasePressure?.getHUDState().threats??[];
@@ -743,6 +752,17 @@ class GameApp {
       this.operationPanel.feedback(message);this.ui.showAnnouncement(message);
     }
 
+  }
+
+  /** A captain's duel, told without ever stopping the battle. */
+  showDuelEvent({kind,text,position,species,title,score,name,from,ux,uz,length}) {
+    const voice={yautja:'playYautjaRoar',xenomorph:'playXenoHiss',human:'playWarhorn',synthetic:'playHydraulicDoorGrind'};
+    if(kind==='entrance'){this.ui.showAnnouncement(text);this.audio?.[voice[species]]?.();this.particles?.emitKineticShockRing?.(position,18);this.triggerCameraShake(.35,.3);}
+    else if(kind==='signature')this.audio?.[species==='human'?'playTargetLockPing':voice[species]]?.();
+    else if(kind==='open'){this.particles?.emitGoldRageSparks?.(position,24);this.audio?.playParryClang?.();this.operationPanel.feedback(text);}
+    else if(kind==='slam'){this.particles?.emitKineticShockRing?.(position,20);this.audio?.playPowerGloveSlam?.();this.triggerCameraShake(.3,.2);}
+    else if(kind==='barrage'){for(let i=1;i<=6;i++)this.particles?.emitSparks?.(from.clone().add({x:ux*length*i/6,y:1.4,z:uz*length*i/6}),5);this.audio?.playSmartgunBurst?.();}
+    else if(kind==='reward'){this.score+=score;this.ui.showAnnouncement(text);this.operationPanel.feedback(text);this.audio?.playTrophyClaim?.();}
   }
 
   /** Only for an officer the hunters could actually see fall; one message at a time in a dense crowd. */
@@ -854,7 +874,7 @@ class GameApp {
     }
     this.battleBridge.sync();
     const snapshot={version:1,score:this.score,sessionSkulls:this.sessionSkulls,sessionDefeats:this._sessionDefeats,campaignArcId:this.campaignArcId,campaignRunId:this.campaignRunId,levelId:this.ui.selectedLevel.id,operationId:this.operationId,players:this.isCoOp?2:1,characterId:this.ui.selectedChar.id,loadout:this.activeLoadout,scene:{mapSeed:this.operationMapSeed,difficultyId:this.operationDifficulty,
-      deploymentPlan:this.operationDeploymentPlan??'authored',extinctionVariant:this.extinctionVariant??'none'},simulation:this.battleSimulation.saveState(),objectives:this.operationObjectives?.serialize(),tacticalWorld:this.env.serializeTacticalWorld?.(),preyInteractions:this.env.serializePreyInteractions?.(),supports:{version:1,apc:this.apc.serialize(),cheyenne:this.dropship.serialize()},companions:this.companionLoadouts?.serialize(),rescue:this.allyRescue?.serialize(),places:this.frontPlaces?.serialize(),strongholds:this.strongholds?.serialize(),bossPressure:this.bossPhasePressure?.serialize(),playerStates:[this.player,this.player2].filter(Boolean).map(snapshotOperationPlayer)};
+      deploymentPlan:this.operationDeploymentPlan??'authored',extinctionVariant:this.extinctionVariant??'none'},simulation:this.battleSimulation.saveState(),objectives:this.operationObjectives?.serialize(),tacticalWorld:this.env.serializeTacticalWorld?.(),preyInteractions:this.env.serializePreyInteractions?.(),supports:{version:1,apc:this.apc.serialize(),cheyenne:this.dropship.serialize()},companions:this.companionLoadouts?.serialize(),rescue:this.allyRescue?.serialize(),places:this.frontPlaces?.serialize(),strongholds:this.strongholds?.serialize(),duels:this.captainDuels?.serialize(),bossPressure:this.bossPhasePressure?.serialize(),playerStates:[this.player,this.player2].filter(Boolean).map(snapshotOperationPlayer)};
     try{localStorage.setItem('yautja-operation-checkpoint-v1',JSON.stringify(snapshot));this.operationPanel.feedback('Opération sauvegardée : identités, blessures, pertes et objectifs conservés.');document.getElementById('btn-resume-operation').classList.remove('hidden');}catch{this.operationPanel.feedback('Stockage indisponible : la partie reste active en mémoire.');}
   }
 

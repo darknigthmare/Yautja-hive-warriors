@@ -72,7 +72,7 @@ export function syncHostileWarning(manager, attacker, radius = 1.3) {
   const warning = attacker.attackWarning;
   attacker.mesh.getWorldPosition(warningWorldPosition);
   attacker.mesh.getWorldScale(warningWorldScale);
-  warning.visible = true; warning.position.y = (0.035 - warningWorldPosition.y) / warningWorldScale.y;
+  warning.visible = true; warning.position.y = ((manager.environment?.relief?.heightAt(warningWorldPosition.x, warningWorldPosition.z) || 0) + .035 - warningWorldPosition.y) / warningWorldScale.y;
   const progress = Math.max(0, Math.min(1, state.progress ?? 0));
   warning.scale.setScalar((1 + progress * 0.15) / warningWorldScale.x);
   warning.material.opacity = 0.4 + progress * 0.5;

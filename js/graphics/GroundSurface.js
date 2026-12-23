@@ -1,5 +1,5 @@
 /* Ground that looks walked on: large patches, wear and puddles painted by the shader in world metres, so that nothing
- * repeats, then small things lying around each hunter. Height never changes: the plane bodies walk on stays flat. */
+ * repeats, then small things lying around each hunter. Height never changes here: mounds and trenches belong to BattlefieldRelief. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -84,10 +84,11 @@ export class GroundCover {
   _fill(gx, gz, slot) {
     const { cell, share } = GROUND_COVER, { environment: env, pose } = this; this.cells[slot * 2] = gx; this.cells[slot * 2 + 1] = gz;
     const x = (gx + .15 + hash(gx, gz, 1) * .7) * cell, z = (gz + .15 + hash(gx, gz, 2) * .7) * cell, kind = hash(gx, gz, 3) < .68 ? 0 : 1;
-    // Only on the bare plane: not under a building, not on a ramp, not on the landing pad.
+    // Only on bare ground, level or not: not under a building, not on a ramp, not on the landing pad.
+    const y = env.relief?.heightAt(x, z) || 0;
     const pad = env.battlefieldLayout?.sectors?.[0]?.center ?? [0, 0];
-    const lies = hash(gx, gz, 4) < share[this.look] && Math.hypot(x - pad[0], z - pad[1]) > 11 && Math.abs(env.getElevationAt(x, z, 0)) < .02 && (env.navigation?.canStand?.(this.spot.set(x, 0, z), .35) ?? true);
-    this.meshes.forEach((mesh, i) => { const size = lies && i === kind ? .75 + hash(gx, gz, 5) * .8 : 0; pose.position.set(x, 0, z); pose.rotation.y = hash(gx, gz, 6) * 6.283; pose.scale.setScalar(size); pose.updateMatrix(); mesh.setMatrixAt(slot, pose.matrix); mesh.instanceMatrix.needsUpdate = true; });
+    const lies = hash(gx, gz, 4) < share[this.look] && Math.hypot(x - pad[0], z - pad[1]) > 11 && Math.abs(env.getElevationAt(x, z, y) - y) < .02 && (env.navigation?.canStand?.(this.spot.set(x, y, z), .35) ?? true);
+    this.meshes.forEach((mesh, i) => { const size = lies && i === kind ? .75 + hash(gx, gz, 5) * .8 : 0; pose.position.set(x, y, z); pose.rotation.y = hash(gx, gz, 6) * 6.283; pose.scale.setScalar(size); pose.updateMatrix(); mesh.setMatrixAt(slot, pose.matrix); mesh.instanceMatrix.needsUpdate = true; });
   }
 
   dispose() { for (const mesh of this.meshes) { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.dispose(); } this.material.dispose(); }

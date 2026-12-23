@@ -3,6 +3,7 @@
 export function disposeBattleOperation(game) {
   game.operationTransport?.dispose();game.operationTransport=null;
   game.apcMarineService?.dispose();game.apcMarineService=null;game.companionLoadouts=null;
+  game.captainDuels?.dispose();game.captainDuels=null;game.ui?.updateDuelGauge?.(null);game.strongholds?.dispose();game.strongholds=null;
   const simulation=game.battleSimulation, bridge=game.battleBridge;
   try { simulation?.dispose(); }
   finally {

@@ -39,7 +39,9 @@ test('blows break a shut gate once and for all, without making or killing anybod
 test('the death of the captain opens the gates, and damage survives a save', () => {
   const { holds, simulation, environment, gate, frontId } = setup(), player = hunter(gate, 4);
   holds.update(.1, [player]); holds.hitWithAttack(blow(player)); const saved = JSON.parse(JSON.stringify(holds.serialize())), again = new Strongholds({ simulation, environment }); assert.ok(again.restore(saved)); assert.equal(again.gates[0].hp, STRONGHOLD.hp - 400);
-  let captain; while ((captain = holds.captainOf(frontId))) simulation.recordDeath({ entityId: captain.id, cause: 'combat', killerFaction: simulation.config.playerFaction });
+  const captain = holds.captainOf(frontId); assert.ok([...simulation.groups.values()].filter(group => group.frontId === frontId && simulation.areHostile(simulation.config.playerFaction, group.factionId)).length > 1, 'other officers are there');
+  simulation.recordDeath({ entityId: captain.id, cause: 'combat', killerFaction: simulation.config.playerFaction }); assert.equal(holds.captainOf(frontId), null, 'nobody steps into his place');
+  const later = new Strongholds({ simulation, environment }); later.restore(JSON.parse(JSON.stringify(holds.serialize()))); assert.equal(later.captainOf(frontId), null, 'even after a save');
   assert.match(holds.update(.1, [player]).join(), /Capitaine abattu/); assert.equal(holds.gates[0].shut, false); assert.equal(environment.colliders.length, 0);
 });
 

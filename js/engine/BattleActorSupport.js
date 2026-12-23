@@ -252,6 +252,7 @@ export function requestNPCStrike(actor, target, delta, { windup = .8, recovery =
 
 export function applyBattleFormationHit(manager,actor,attack,amount=attack.damage) {
   const simulation=manager.battleSimulation,group=simulation?.groups?.get(actor.battleGroupId),kind=formationAttackKind(attack);
+  if(actor.duel)amount=simulation?.captainDuels?.guard(actor,amount)??amount;
   if(!group || !kind)return amount;
   if(!attackIdentities.has(attack))attackIdentities.set(attack,{id:`physical-${++attackSequence}`,multipliers:new Map()});
   const identity=attackIdentities.get(attack);if(!identity.multipliers.has(group.id))identity.multipliers.set(group.id,formationDamageMultiplier(group,kind));
@@ -267,6 +268,13 @@ export function maintainBattleFormation(manager,actor,delta,speed) {
   if(Array.isArray(actor.companionOrderTarget)) {
     const [x,z]=actor.companionOrderTarget,dx=x-actor.mesh.position.x,dz=z-actor.mesh.position.z,distance=Math.hypot(dx,dz),range=actor.companionOrderRange??3;
     if(distance>range) {const step=Math.min(speed*delta,distance-range);actor.mesh.position.x+=dx/distance*step;actor.mesh.position.z+=dz/distance*step;manager.environment?.resolveAgentMovement?.(actor.mesh.position,actor.mesh.position.clone().set(x,actor.mesh.position.y,z),step,actor.radius??1);actor.mesh.rotation.y=Math.atan2(dx,dz);}
+    releaseHostileAttack(manager,actor);actor._npcPreparation=0;return true;
+  }
+  if(actor.duelBusy)return true; // Entrance, signature attack or broken guard: CaptainDuels holds the body.
+  if(actor.siege&&!['retreat','regroup'].includes(actor.battleOrder?.type)) { // With the party that breaks a shut gate (GateAssault).
+    const {x,z,yaw}=actor.siege,dx=x-actor.mesh.position.x,dz=z-actor.mesh.position.z,distance=Math.hypot(dx,dz);
+    if(distance>.35) {const step=Math.min(speed*delta,distance);actor.mesh.position.x+=dx/distance*step;actor.mesh.position.z+=dz/distance*step;manager.environment?.resolveAgentMovement?.(actor.mesh.position,actor.mesh.position.clone().set(x,actor.mesh.position.y,z),step,actor.radius??1);}
+    actor.mesh.rotation.y=actor.siege.posted?yaw:Math.atan2(dx,dz);
     releaseHostileAttack(manager,actor);actor._npcPreparation=0;return true;
   }
   const slot=actor.battleFormationTarget;

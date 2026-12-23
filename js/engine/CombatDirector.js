@@ -15,6 +15,7 @@ export class CombatDirector {
     this.engagements = new Map();
     this.nextImpact = new Map();
     this.hazardBudgets = new Map();
+    this.reservations = new Map();
   }
 
   get isInGrace() { return this.time < this.graceUntil; }
@@ -32,6 +33,7 @@ export class CombatDirector {
       for (const [attacker, seen] of engaged) if (this.time - seen > 0.6) engaged.delete(attacker);
       if (!this.livingPlayers.includes(target)) this.engagements.delete(target);
     }
+    for (const target of this.reservations.keys()) if (!this.livingPlayers.includes(target)) this.reservations.delete(target);
     for (const target of this.hazardBudgets.keys()) if (!this.livingPlayers.includes(target)) this.hazardBudgets.delete(target);
   }
 
@@ -52,6 +54,9 @@ export class CombatDirector {
     return true;
   }
 
+  /** The next free turn against this hunter goes to that attack; nobody gets one more turn than before. */
+  reserve(target, attacker, kind, seconds = 3) { this.reservations.set(target, { attacker, kind, until: this.time + Math.min(5, seconds) }); }
+
   requestAttack(attacker, target, { kind = 'melee', windup = 0.65, recovery = 1.4, duration = 0.35 } = {}) {
     if (!attacker || !target || target.hp === 0 || this.isInGrace) return false;
     let attack = this.attacks.get(attacker);
@@ -64,11 +69,13 @@ export class CombatDirector {
       this.nextImpact.set(target, this.time + this.impactGap);
       return true;
     }
+    const reserved = this.reservations.get(target);
+    if (reserved && this.time < reserved.until && (reserved.attacker !== attacker || reserved.kind !== kind)) return false;
     if (this.slots.has(target) || this.time < (this.nextImpact.get(target) ?? 0)) return false;
     attack = { target, kind, phase: 'windup', startedAt: this.time,
       impactAt: this.time + Math.max(0.35, Number(windup) || 0.65),
       recovery: Math.max(0.3, Number(recovery) || 1.4), duration: Math.max(0.1, Number(duration) || 0.35) };
-    this.attacks.set(attacker, attack);
+    this.attacks.set(attacker, attack); this.reservations.delete(target);
     this.slots.set(target, attacker);
     return false;
   }
@@ -81,6 +88,7 @@ export class CombatDirector {
   }
 
   release(attacker) {
+    for (const [target, reserved] of this.reservations) if (reserved.attacker === attacker && !this.attacks.has(attacker)) this.reservations.delete(target);
     const attack = this.attacks.get(attacker);
     if (attack && this.slots.get(attack.target) === attacker) this.slots.delete(attack.target);
     this.attacks.delete(attacker);

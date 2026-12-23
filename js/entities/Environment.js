@@ -72,7 +72,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.clearReferenceState();
     for (const bridge of this.tacticalBridges?.values() ?? []) bridge.dispose();
     this.tacticalBridges?.clear();
-    this.referenceWalkSurfaces.length = 0; this.frontScenery = null;
+    this.referenceWalkSurfaces.length = 0; this.frontScenery = null; this.relief = null;
     this.routeCues.length = 0;
     this.referenceTimers.length = 0; this.referenceTime = 0; this.referenceBatches = null; this.referenceContacts = []; this.referenceInterest = [];
     this.referenceOwnedRoots.clear(); this.referenceResourceRefs.clear();

@@ -240,6 +240,13 @@ export class SkirmishCrowd {
       this.lowSource = environment.colliders.length;
       this.low = environment.colliders.filter(shape => shape.height >= 1 && shape.height <= 2.6 && Math.max(shape.halfWidth, shape.halfDepth) < 8);
     }
+    // A trench first: from its firing step the parapet hides the body and the rifle clears it.
+    for (const post of environment.relief?.posts ?? []) {
+      if (this.probes <= 0 || Math.hypot(post.x - x, post.z - z) > coverReach || Math.hypot(post.x - at.x, post.z - at.z) < 9) continue;
+      let taken = false; this._neighbours(post.x, post.z, other => { taken ||= other !== fighter && other.cover && Math.hypot(other.cover.x - post.x, other.cover.z - post.z) < 1; }); if (taken) continue;
+      this.probes--; const place = this._stand(post.x, post.z)?.clone(); if (!place) continue;
+      const aim = at.clone().setY(at.y + 1.6); if (!environment.hasLineOfSight(place.clone().setY(place.y + .8), aim) && environment.hasLineOfSight(place.clone().setY(place.y + 2.7), aim)) return place;
+    }
     for (const shape of this.low) {
       if (Math.hypot(shape.x - x, shape.z - z) > coverReach || this.probes <= 0) continue;
       const dx = shape.x - at.x, dz = shape.z - at.z, gap = Math.hypot(dx, dz) || 1, side = (fighter.seed - .5) * 1.6 * Math.min(shape.halfWidth, shape.halfDepth);
@@ -450,9 +457,11 @@ export class SkirmishCrowd {
       return;
     }
     let broken = null;
-    const disabled = fighter.isStunned || fighter.isNetEntangled || fighter.stagger > 0 || fighter.lift > 0 || (group?.rootUntil ?? 0) > simulation.time;
+    if (fighter.duel) { fighter.stagger = fighter.duel.open > 0 ? .2 : 0; if (!fighter.duel.open) fighter.push = null; } // On his guard a captain does not give ground.
+    const disabled = fighter.duelBusy || fighter.isStunned || fighter.isNetEntangled || fighter.stagger > 0 || fighter.lift > 0 || (group?.rootUntil ?? 0) > simulation.time;
     if (fighter.decoyTimer > 0) fighter.decoyTimer -= dt;
-    if (disabled) releaseHostileAttack(this, fighter);
+    if (fighter.duelBusy) fighter.drawn = fighter.duelDrawn ?? 0;
+    else if (disabled) releaseHostileAttack(this, fighter);
     else if (fighter.decoyTimer > 0 && fighter.decoyTarget) {
       // Lured by a voice: it walks to the sound and forgets its prey.
       releaseHostileAttack(this, fighter); fighter.target = null; fighter.retarget = .3;
@@ -462,8 +471,10 @@ export class SkirmishCrowd {
     } else {
       const breaking = ['retreat', 'regroup'].includes(group.order?.type) || group.reconstitution?.required; broken = squadBreak(simulation, group);
       if (broken === 'rout' || breaking) this._pickUp(fighter); else if (fighter.carrying) this._putDown(fighter);
+      const siege = !broken && !breaking && fighter.siege || null; // At a shut gate with the assault party: the door is its enemy.
       fighter.retarget -= dt;
-      if (fighter.retarget <= 0 || fighter.target && !(fighter.target.hp > 0)) {
+      if (siege) { if (fighter.target) releaseHostileAttack(this, fighter); fighter.target = fighter.front = fighter.cover = null; fighter.retarget = 0; }
+      else if (fighter.retarget <= 0 || fighter.target && !(fighter.target.hp > 0)) {
         fighter.retarget = SKIRMISH_POLICY.targetSeconds * (.8 + fighter.seed * .4);
         if (breaking || broken) { releaseHostileAttack(this, fighter); fighter.target = fighter.front = null; } else this._chooseTarget(fighter, players, detailed, group);
         if (!fighter.target || !fighter.traits.ranged) fighter.cover = null;
@@ -477,6 +488,8 @@ export class SkirmishCrowd {
         const away = breakDestination(broken, position, players, fighter.seed);
         if (away) { dx = away[0] - position.x; dz = away[1] - position.z; }
         else if (broken === 'confusion') { const turn = fighter.seed * 6.28 + this.time * (fighter.seed < .5 ? 1.6 : -1.6); dx = Math.sin(turn) * .5; dz = Math.cos(turn) * .5; }
+      } else if (siege) {
+        dx = siege.x - position.x; dz = siege.z - position.z; if (Math.hypot(dx, dz) < .35) dx = dz = 0;
       } else if (target) {
         const at = target.mesh?.position ?? target.position, tx = at.x - position.x, tz = at.z - position.z, distance = Math.hypot(tx, tz) || .001;
         const isPlayer = players.includes(target), reach = traits.range + (isPlayer ? .4 : target.radius ?? .8);
@@ -518,7 +531,7 @@ export class SkirmishCrowd {
         if (gap < room) { const force = (room - gap) / room * 5 / (gap || .1); sx += (ox || fighter.seed - .5) * force; sz += (oz || .5 - fighter.seed) * force; }
       }
       const wish = Math.hypot(dx, dz), crush = Math.hypot(sx, sz), will = wish > .3 ? Math.min(1, wish) / wish / (1 + crush * 12) : 0;
-      if (will && !fighter.target) fighter.yaw = Math.atan2(dx, dz);
+      if (siege?.posted) { fighter.yaw = siege.yaw; fighter.drawn = siege.drawn; } else if (will && !fighter.target) fighter.yaw = Math.atan2(dx, dz);
       if (will || crush > .08) {
         const mx = dx * will + sx * 4, mz = dz * will + sz * 4, pace = Math.min(1, Math.hypot(mx, mz)) * fighter.speed * fighter.pace * (fighter.carrying ? .7 : 1) * dt / (Math.hypot(mx, mz) || 1);
         if (this._step(fighter, mx * pace, mz * pace, dt)) fighter.moving = Math.min(1, Math.hypot(mx, mz));
@@ -695,8 +708,8 @@ export class SkirmishCrowd {
       if (!result.killed) {
         fighter.fling = null;
         if (force) fighter.push = [nx * force, nz * force];
-        if (attack.isLauncher) { fighter.lift = .05; fighter.liftVelocity = Math.min(16, attack.launchVelY || 13); fighter.slam = swing; }
-        if (requested >= 20) { fighter.stagger = .35; releaseHostileAttack(this, fighter); }
+        if (attack.isLauncher && !(fighter.duel && !(fighter.duel.open > 0))) { fighter.lift = .05; fighter.liftVelocity = Math.min(16, attack.launchVelY || 13); fighter.slam = swing; }
+        if (requested >= 20 && !fighter.duel) { fighter.stagger = .35; releaseHostileAttack(this, fighter); }
       }
       if (strong && !(attack.isLauncher && !result.killed)) this._impact(pos, nx, nz, swing, CROWD_IMPACT.depth, fighter);
       hits.push({ alien: fighter, pos, damage: result.damage, killed: result.killed, event: result.event,

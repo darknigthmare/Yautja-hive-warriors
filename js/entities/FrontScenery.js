@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { frontSectorIndices } from '../battlefield/BattlefieldOperation.js';
+import { buildBattlefieldRelief } from './BattlefieldRelief.js';
 import { receiveBakedLight } from '../graphics/HorizonLandscape.js';
 import { walkRampGeometry } from './ReferenceWalkSurfaces.js';
 import { buildCover, buildDoor, buildGate, buildSetPiece, dressHighGround, GATE, SET_PIECES } from './FrontSetPieces.js';
@@ -210,7 +211,25 @@ export function buildFrontScenery(env) {
     const { gates, banner, doors } = buildGates(env, sector, style, cap, parent);
     return { sectorId, index, highGround, covers, place, gates, banner, doors };
   });
+  // Last, on what is still free: ground that rises and sinks, on the pilot maps.
+  env.relief = buildBattlefieldRelief(env, fronts.map(front => layout.sectors.find(sector => sector.id === front.sectorId)), (sector, half, order) => placeRelief(env, sector, half, order));
   return { style, fronts, reports: new Map() };
+}
+/** Broadside to the middle of the front, so that a line can hold it, on the nearest free ground. */
+function placeRelief(env, sector, [along, across], order) {
+  const [cx, cz] = sector.center, limit = Math.max(sector.bounds.maxX - cx, sector.bounds.maxZ - cz) - across - 3, matrix = new THREE.Matrix4(), standing = [];
+  // Tall ornaments of the sector have no collider: they need level ground all the same.
+  env.root.traverse(mesh => { if (mesh.isInstancedMesh && /-landmarks$/.test(mesh.name)) for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, matrix); standing.push([matrix.elements[12] + mesh.position.x, matrix.elements[14] + mesh.position.z]); } });
+  // The plain must be the same all around: no paving of a corridor, nor the cross and ring of the landing sector (Environment.buildRoutes).
+  const paved = (x, z) => env.battlefieldLayout.corridors.some(({ bounds: b }) => x > b.minX - 1 && x < b.maxX + 1 && z > b.minZ - 1 && z < b.maxZ + 1) || sector.id === 'insertion' && (Math.abs(x) < 6 || Math.abs(z) < 6 || Math.hypot(x, z) < 32);
+  const steps = [-1, -.75, -.5, -.25, 0, .25, .5, .75, 1];
+  for (let radius = 20; radius < limit; radius += 3) for (let step = 0; step < 20; step++) {
+    const angle = sector.index * 1.9 + order * 2.1 + (step % 2 ? 1 : -1) * Math.ceil(step / 2) * Math.PI / 10, x = cx + Math.sin(angle) * radius, z = cz + Math.cos(angle) * radius, c = Math.cos(angle), s = Math.sin(angle);
+    if (standing.some(([px, pz]) => { const dx = px - x, dz = pz - z; return Math.abs(dx * c - dz * s) < along + 2 && Math.abs(dx * s + dz * c) < across + 2; })) continue;
+    if (steps.some(a => steps.some(b => paved(x + a * along * c + b * across * s, z - a * along * s + b * across * c)))) continue;
+    if (freeRectangle(env, sector, x, z, along, across, angle, { margin: 1.2, objective: 9, route: 4.5 })) return { x, z, turn: angle };
+  }
+  return null;
 }
 
 /** Whoever holds the high ground reads the field. @returns {{frontIndex:number, groups:number}|null} on a new report. */

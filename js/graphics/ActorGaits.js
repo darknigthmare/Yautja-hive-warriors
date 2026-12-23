@@ -33,14 +33,14 @@ export class ActorGaits {
       }
       if (!gait) continue;
       if (actor.mesh.morphTargetInfluences == null && family === 'yautja') gait.root.traverse(mesh => mesh.morphTargetInfluences?.fill(0)); // The stiff walk baked in the model gives way.
-      const attack = director?.getAttackState?.(actor), melee = attack?.kind !== 'ranged';
+      const attack = director?.getAttackState?.(actor), melee = attack?.kind !== 'ranged', siege = actor.siege?.posted ? actor.siege : null, open = actor.duel?.open > 0;
       gait.update(delta, {
         grounded: !(actor.isLeaping || actor.isAirborne || actor.isFlying || actor.airborneY > 0),
         still: Boolean(actor.isBisected || actor.isDowned || actor.isLatched || actor.isBurrowed || actor.hp <= 0),
         // Drawn back while the blow is announced, thrown forward as it lands.
-        strike: !attack ? 0 : attack.phase === 'windup' ? melee ? -.6 * attack.progress : 0 : 1, blow: attack ? 'blow' : null,
-        crouch: attack && melee ? attack.phase === 'windup' ? .35 * attack.progress : .3 : actor.isLeaping ? .4 : 0,
-        limp: actor.maxHp > 0 && actor.hp < actor.maxHp * .35 && !actor.isBoss ? .8 : 0
+        strike: !attack ? siege ? siege.blow > 0 ? 1 : -.6 * siege.drawn : 0 : attack.phase === 'windup' ? melee ? -.6 * attack.progress : 0 : 1, blow: attack || siege ? 'blow' : null,
+        crouch: open ? .7 : actor.duel?.entrance > 0 ? .25 : attack && melee ? attack.phase === 'windup' ? .35 * attack.progress : .3 : actor.isLeaping ? .4 : 0,
+        limp: open ? 1 : actor.maxHp > 0 && actor.hp < actor.maxHp * .35 && !actor.isBoss ? .8 : 0
       });
     }
     for (const [actor, gait] of this.gaits) if (!seen.has(actor)) { gait?.dispose(); this.gaits.delete(actor); }

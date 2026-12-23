@@ -1538,6 +1538,15 @@ export class UIManager {
     }
   }
 
+  /** Life and guard of the captain being fought; the boss gauge keeps its place when both are there. */
+  updateDuelGauge(duel) {
+    const root = document.getElementById('hud-duel'); if (!root) return;
+    const boss = document.getElementById('hud-boss-container'), shown = Boolean(duel) && (!boss || boss.classList.contains('hidden')); root.classList.toggle('hidden', !shown); if (!shown) return;
+    const text = (id, value) => { const node = document.getElementById(id); if (node.textContent !== value) node.textContent = value; }, bar = (id, value) => { document.getElementById(id).style.transform = `scaleX(${Math.max(0, Math.min(1, value)).toFixed(3)})`; };
+    text('hud-duel-name', `${duel.name} · ${duel.people}`); text('hud-duel-state', duel.open ? 'GARDE BRISÉE' : duel.attack ? `⚠ ${duel.attack}` : `Garde ${Math.round(duel.guard * 100)} %`);
+    root.classList.toggle('is-open', duel.open); root.classList.toggle('is-striking', Boolean(duel.attack)); bar('hud-duel-health', duel.health); bar('hud-duel-guard', duel.guard);
+  }
+
   showOfficerDefeatedBanner(officerTitle = 'PRAETORIAN ROYAL GUARD') {
     if (!this.officerBanner) {
       this.officerBanner = document.getElementById('officer-defeated-banner');
