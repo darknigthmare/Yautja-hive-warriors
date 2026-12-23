@@ -133,3 +133,5 @@ Chaque front reçoit des portes sur ses routes et, selon son lieu, des soins, un
 ### Prise de base, dépôts et trains
 
 `Strongholds.js` ferme les portes d'un front tenu par un capitaine vivant, seulement près d'un chasseur ; les routes stratégiques n'en dépendent pas. `breachGate` retire du moral, sauf à la ruche. `transitCandidate` et l'émetteur d'ordre `transit` accélèrent un groupe existant sur sa route, à pied en vue des deux fronts. Règles : [note du lot](qa/prise-de-base-20261223/README.md).
+
+Un seul officier est le capitaine d'un front ; mort, personne ne le remplace avant un changement de propriétaire. `GateAssault.js` fait enfoncer la porte par les alliés déjà sur place. `CaptainDuels.js` ajoute garde, attaque annoncée et récompense sans changer les PV ; `CombatDirector.reserve` lui donne le prochain tour libre, jamais un tour de plus. `BattlefieldRelief.js` porte les buttes, cratères et tranchées de trois cartes. Détails : [assaut, duels, relief](qa/assaut-duels-relief-20261223/README.md).
