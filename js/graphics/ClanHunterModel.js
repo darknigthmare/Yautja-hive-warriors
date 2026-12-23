@@ -41,7 +41,7 @@ class ClanAssembly extends Assembly {
 function markSkin(mesh) {
   if (mesh.material.userData.surfaceType !== 'skin') return;
   const p = mesh.geometry.attributes.position, colors = mesh.geometry.attributes.color;
-  const pale = new THREE.Color(0xc9b288), dark = new THREE.Color(0x4a4431), ochre = new THREE.Color(0x8d7a50);
+  const pale = new THREE.Color(0xa58e66), dark = new THREE.Color(0x4a4431), ochre = new THREE.Color(0x78653f);
   const color = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -335,7 +335,7 @@ function createBody(m) {
 export function buildClanHunterModel(index = 0) {
   const m = {
     skin: createSurfaceMaterial('skin', { body: true, color: 0xffffff, vertexColors: true, roughness: .65, metalness: 0, normalScale: new THREE.Vector2(.28, .28), repeat: [2, 3] }),
-    armor: createSurfaceMaterial('armor', { body: true, color: index % 2 ? 0x7e817a : 0x8c9695, roughness: .45, metalness: .69 }),
+    armor: createSurfaceMaterial('armor', { body: true, color: index % 2 ? 0x62655f : 0x6b7474, roughness: .45, metalness: .69 }),
     dark: createSurfaceMaterial('metal', { body: true, color: 0x222c2d, roughness: .52, metalness: .63 }),
     leather: createSurfaceMaterial('leather', { body: true, color: 0x252522, roughness: .87, metalness: .02 }),
     steel: createSurfaceMaterial('metal', { body: true, color: 0xb1b9b6, roughness: .31, metalness: .82 }),

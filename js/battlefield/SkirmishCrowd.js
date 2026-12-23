@@ -96,6 +96,8 @@ class LightFighter {
     else this.combatManager._wound(this, this.unit.hp - value);
   }
   get _npcTarget() { return this.target; }
+  // The shared pressure rules let go of a hunter they can no longer see by clearing this field.
+  set _npcTarget(target) { this.target = target; }
   get maxHp() { return this.unit.maxHp; }
   get coordinationStrength() { return this.combatManager.battleSimulation?.groups.get(this.battleGroupId)?.coordinationStrength ?? 1; }
 }

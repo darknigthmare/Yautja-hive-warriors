@@ -102,6 +102,16 @@ test('a hidden hunter is not hunted, allies are not struck, and special individu
   } finally { f.dispose(); }
 });
 
+test('a hunter who cloaks in the middle of an attack is let go, and the battle goes on', () => {
+  const f = battle('AFF-10');
+  try {
+    f.run(9); const chasing = () => [...f.crowd.targets()].filter(item => item._npcTarget === f.hunter); assert.ok(chasing().length > 0);
+    // At arm's length a body still senses the hunter; one step out, it asks for its blow at someone it no longer sees.
+    f.hunter.isCloaked = true; for (const item of chasing()) item.mesh.position.x += 4;
+    f.run(2); assert.equal(chasing().filter(item => item.mesh.position.distanceTo(f.hunter.position) > 8).length, 0);
+  } finally { f.dispose(); }
+});
+
 test('a pursuer walks back past its leash instead of freezing, and walls stop bodies', () => {
   const wall = { ...openField, navigation: { canStand: position => position.x < 6 } }, f = battle('AFF-14', wall);
   try {
