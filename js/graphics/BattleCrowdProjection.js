@@ -4,6 +4,7 @@
  * light fighters (SkirmishCrowd) share the same meshes but own a real body.
  * Nothing here spawns, moves or reveals a soldier.
  */
+import { blowCurve, fallPose } from './CombatPoses.js';
 import { bodyRoom, relaxBodies } from '../engine/BodySeparation.js';
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -92,7 +93,7 @@ export class BattleCrowdProjection {
       geometry.setAttribute('aCrowd', crowd);
       const pose = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4); pose.setUsage(THREE.DynamicDrawUsage);
       geometry.setAttribute('aPose', pose);
-      for (const [name, size] of [['aLegs', 4], ['aFeet', 4], ['aDrop', 1]]) geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(count * size), size).setUsage(THREE.DynamicDrawUsage));
+      for (const [name, size] of [['aLegs', 4], ['aFeet', 4], ['aDrop', 2]]) geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(count * size), size).setUsage(THREE.DynamicDrawUsage));
       const mesh = new THREE.InstancedMesh(geometry, material, count);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -220,7 +221,7 @@ export class BattleCrowdProjection {
     return front ? Math.atan2(front.position[0] - unit.position[0], front.position[1] - unit.position[1]) : 0;
   }
 
-  _write(unit, x, y, z, yaw, { pitch = 0, lift = 0, phase = 0, stride = 0, action = 0, flash = 0, seed = .5, sink = 0, pose = STANDING, gait = REST }, observers, counted = true) {
+  _write(unit, x, y, z, yaw, { pitch = 0, roll = 0, turn = 0, lift = 0, hand = 0, phase = 0, stride = 0, action = 0, flash = 0, seed = .5, sink = 0, pose = STANDING, gait = REST }, observers, counted = true) {
     const own = this.kinds.get(unit.id), entry = this.arrivals?.pose(unit.id);
     if (!own || entry?.hidden) return;
     if (entry) lift += entry.lift;
@@ -233,17 +234,20 @@ export class BattleCrowdProjection {
     const size = .95 + seed * .1, sculpted = kind !== 'marine' && kind !== 'warrior' && kind !== 'yautja' && kind !== 'synthetic' && kind !== 'working_joe';
     // Silhouettes with their own sculpture already have the right proportions; other roles vary moderately.
     const width = sculpted ? 1 : THREE.MathUtils.clamp(appearance?.width ?? 1, .85, 1.3), height = sculpted ? 1 : THREE.MathUtils.clamp(appearance?.height ?? 1, .85, 1.3);
-    this.rotation.setFromEuler(this.euler.set(pitch, yaw, 0));
+    this.rotation.setFromEuler(this.euler.set(pitch, yaw + turn, roll));
     this.matrix.compose(this.place.set(x, y + lift - sink, z), this.rotation, this.scale.set(width * size, height * size, width * size));
     mesh.setMatrixAt(index, this.matrix);
     mesh.geometry.attributes.aCrowd.setXYZW(index, phase, stride, action, flash); mesh.geometry.attributes.aPose.setXYZW(index, pose[0], pose[1], pose[2], pose[3]);
-    mesh.geometry.attributes.aLegs.array.set(gait.legs, index * 4); mesh.geometry.attributes.aFeet.array.set(gait.feet, index * 4); mesh.geometry.attributes.aDrop.array[index] = gait.drop;
+    mesh.geometry.attributes.aLegs.array.set(gait.legs, index * 4); mesh.geometry.attributes.aFeet.array.set(gait.feet, index * 4); mesh.geometry.attributes.aDrop.setXY(index, gait.drop, hand);
     const tint = roleTint(species, appearance), shade = .84 + seed * .32;
     mesh.instanceColor.setXYZ(index, tint[0] * shade, tint[1] * shade, tint[2] * shade);
     if (!counted) return;
     this.visibleCounts[species] = (this.visibleCounts[species] ?? 0) + 1;
     const role = `${species}:${appearance?.role ?? 'default'}`; this.byRole[role] = (this.byRole[role] ?? 0) + 1;
   }
+
+  /** A wound throws the chest back for an instant, on top of whatever the body was doing. */
+  _bent({ pose, flash, stagger }) { const back = Math.max(flash, Math.min(1, stagger)) * .6; if (!back) return pose; const bent = this.bent ??= [0, 0, 0, 0]; bent[0] = pose[0]; bent[1] = pose[1]; bent[2] = pose[2] - back; bent[3] = pose[3]; return bent; }
 
   /** Selection runs at 2.5 Hz; bodies move every frame. Returns true when the selection was refreshed. */
   update(delta, players, { force = false } = {}) {
@@ -280,11 +284,11 @@ export class BattleCrowdProjection {
       for (const f of this.skirmish.fighters.values()) if (f.hp > 0 && f.unit.state === 'distant')
         // A carried comrade lies across the shoulders of the one who runs.
         if (f.carriedBy) this._write(f.unit, f.view.x + Math.cos(f.viewYaw) * 1.5, f.view.y, f.view.z - Math.sin(f.viewYaw) * 1.5, f.viewYaw - Math.PI / 2, { ...CARRIED, flash: f.flash, seed: f.seed }, observers);
-        else this._write(f.unit, f.view.x, f.view.y, f.view.z, f.viewYaw, { lift: f.lift, pitch: f.stagger ? -f.stagger * .8 : 0, phase: f.phase, stride: f.stride, action: f.action, flash: f.flash, seed: f.seed, pose: f.pose, gait: f.gait }, observers);
+        else this._write(f.unit, f.view.x, f.view.y, f.view.z, f.viewYaw, { lift: f.lift, pitch: f.stagger ? -f.stagger * .5 : 0, phase: f.phase, stride: f.stride, action: f.drawn > 0 ? -.6 * f.drawn : blowCurve(f.action), hand: f.hand, flash: f.flash, seed: f.seed, pose: this._bent(f), gait: f.gait }, observers);
       for (const body of this.skirmish.fallen) {
-        const fall = Math.min(1, body.age / .45);
+        const fall = fallPose(crowdGait(this.kinds.get(body.unit.id)), body.age, body.seed, body.thrown);
         this._write(body.unit, body.position.x, body.position.y, body.position.z, body.yaw,
-          { pitch: -fall * fall * 1.5, lift: .18 * fall + (body.lift ?? 0), seed: body.seed, sink: Math.max(0, body.age - 7.5) * .5 }, observers, false);
+          { ...fall, lift: fall.lift + (body.lift ?? 0), seed: body.seed, sink: Math.max(0, body.age - 7.5) * .5 }, observers, false);
       }
       this._drawTracers(); this._drawMarks(observers);
     }

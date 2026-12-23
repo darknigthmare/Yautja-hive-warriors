@@ -38,8 +38,8 @@ export class ActorGaits {
         grounded: !(actor.isLeaping || actor.isAirborne || actor.isFlying || actor.airborneY > 0),
         still: Boolean(actor.isBisected || actor.isDowned || actor.isLatched || actor.isBurrowed || actor.hp <= 0),
         // Drawn back while the blow is announced, thrown forward as it lands.
-        strike: !attack ? 0 : attack.phase === 'windup' ? melee ? -.35 * attack.progress : 0 : melee ? 1 : .3,
-        crouch: attack?.phase === 'windup' && melee ? .35 * attack.progress : actor.isLeaping ? .4 : 0,
+        strike: !attack ? 0 : attack.phase === 'windup' ? melee ? -.6 * attack.progress : 0 : 1, blow: attack ? 'blow' : null,
+        crouch: attack && melee ? attack.phase === 'windup' ? .35 * attack.progress : .3 : actor.isLeaping ? .4 : 0,
         limp: actor.maxHp > 0 && actor.hp < actor.maxHp * .35 && !actor.isBoss ? .8 : 0
       });
     }

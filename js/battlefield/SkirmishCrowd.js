@@ -84,7 +84,7 @@ class LightFighter {
     this.retarget = this.seed * SKIRMISH_POLICY.targetSeconds; this.cadence = .4 + this.seed;
     this.target = null; this.push = null; this.lift = 0; this.liftVelocity = 0; this.stagger = 0;
     this.speed = this.traits.speed; this.doomed = false; this.gone = false;
-    this.pose = [0, 0, 0, 0]; this.cover = null; this.coverAt = 0; this.carrying = null; this.carriedBy = null;
+    this.pose = [0, 0, 0, 0]; this.drawn = 0; this.hand = this.seed * 10 % 1 < .5 ? 1 : -1; this.cover = null; this.coverAt = 0; this.carrying = null; this.carriedBy = null;
     this.gait = createGaitState(this.seed); this.gaitProfile = GAIT_PROFILES[unit.actorType] ?? GAIT_PROFILES[unit.species] ?? GAIT_PROFILES.xenomorph; this.phase = this.gait.phase; this.stride = 0; this.moving = 0; this.action = 0; this.flash = 0;
   }
   /** A body whose unit left the light tier is inert for whoever still holds it (net, lock, delayed blow). */
@@ -184,9 +184,21 @@ export class SkirmishCrowd {
   }
 
   _fall(fighter) {
-    this.fallen.push({ unit: fighter.unit, position: fighter.view.clone(), yaw: fighter.viewYaw, age: 0, seed: fighter.seed, lift: fighter.lift, fling: fighter.fling ?? null });
+    this.fallen.push({ unit: fighter.unit, position: fighter.view.clone(), yaw: fighter.viewYaw, age: 0, seed: fighter.seed, lift: fighter.lift, fling: fighter.fling ?? null, thrown: Boolean(fighter.fling) });
     if (this.fallen.length > SKIRMISH_POLICY.maxFallen) this.fallen.shift();
     this._drop(fighter);
+  }
+
+  /** A detailed actor leaves its body too: same identity, same list, same bound as the rest of the crowd. */
+  layDown(actor, players = []) {
+    const unit = this.battleSimulation?.units.get(actor?.battleUnitId), at = actor?.mesh?.position;
+    if (this.disposed || !unit || !at || this.fighters.has(unit.id) || actor.isBoss || actor.isBisected || this.fallen.some(body => body.unit === unit)) return false;
+    const floor = this._ground(at.x, at.z, at.y) ?? at.y, near = players.find(player => player?.position && Math.hypot(at.x - player.position.x, at.z - player.position.z) < 7);
+    const dx = near ? at.x - near.position.x : 0, dz = near ? at.z - near.position.z : 0, far = Math.hypot(dx, dz) || 1, laid = actor.isDowned || actor._visualFloored;
+    this.fallen.push({ unit, position: at.clone().setY(floor), yaw: actor.mesh.rotation.y, age: laid ? .72 : 0, seed: Math.abs(Math.sin(at.x * 12.9 + at.z * 78.2)), lift: Math.max(0, at.y - floor),
+      fling: near && !laid ? [dx / far * 6, dz / far * 6, 3.5] : null, thrown: Boolean(near) });
+    if (this.fallen.length > SKIRMISH_POLICY.maxFallen) this.fallen.shift();
+    return true;
   }
 
   /** Bodies each hunter may keep: the shared total alone, a guaranteed half each once they fight far apart. */
@@ -390,9 +402,9 @@ export class SkirmishCrowd {
     if (isPlayer) {
       const granted = requestHostileAttack(this, fighter, target, dt, { kind: traits.ranged ? 'ranged' : 'melee', windup: traits.windup, recovery: traits.recovery });
       const state = this.combatDirector?.getAttackState(fighter);
-      if (state?.phase === 'windup') fighter.action = Math.max(fighter.action, .35);
+      fighter.drawn = state?.phase === 'windup' ? Math.max(.2, state.progress) : 0; // Drawn back for as long as the blow is announced.
       if (!granted) return;
-      fighter.action = 1;
+      fighter.action = 1; fighter.hand = -fighter.hand;
       if (traits.ranged) this._shoot(fighter, target.position);
       if (this.environment?.hasLineOfSight?.(muzzle(fighter), eye(target.position)) === false) return;
       target.takeDamage(profile.damage * (traits.damageScale ?? 1), false, fighter, { attackKind: traits.ranged ? 'projectile' : 'melee', blockable: true, parryable: !traits.ranged });
@@ -400,7 +412,7 @@ export class SkirmishCrowd {
     }
     fighter.cadence -= dt;
     if (fighter.cadence > 0) return;
-    fighter.cadence = 1 + fighter.seed * .9; fighter.action = 1;
+    fighter.cadence = 1 + fighter.seed * .9; fighter.action = 1; fighter.hand = -fighter.hand;
     const body = target.mesh.position;
     if (traits.ranged) this._shoot(fighter, body);
     // Light against light is resolved by the strategic layer (distant combat), which owns that damage.
@@ -540,7 +552,7 @@ export class SkirmishCrowd {
       if (fighter.doomed) { this.defeatCombatant(fighter, { cause: 'gadget', killerFaction: this.battleSimulation.config.playerFaction }); continue; }
       if (fighter.isAirborne) { fighter.isAirborne = false; fighter.lift = .05; fighter.liftVelocity = Math.max(8, fighter.airborneVelY ?? 0); }
       fighter.wait += delta;
-      if (fighter.wait >= SKIRMISH_POLICY.thinkSeconds) { const dt = Math.min(.25, fighter.wait); fighter.wait = 0; this._think(fighter, dt, living, detailed); }
+      if (fighter.wait >= SKIRMISH_POLICY.thinkSeconds) { const dt = Math.min(.25, fighter.wait); fighter.wait = 0; fighter.drawn = 0; this._think(fighter, dt, living, detailed); }
       if (fighter.lift > 0 || fighter.liftVelocity > 0) {
         fighter.liftVelocity -= 34 * delta; fighter.lift = Math.max(0, fighter.lift + fighter.liftVelocity * delta);
         if (!fighter.lift) {

@@ -144,6 +144,18 @@ export const GATE_STYLES = Object.freeze({
   industrial: k => { for (const s of [-1, 1]) { lattice(k, s * 7.9, 0, 10.4, 2.2, C.rust); k.box(2.9, .6, 2.9, s * 7.9, 0, 0, C.dark).lamp(.4, .4, .4, s * 7.9, 10.6, 0, L.amber); k.box(8.5, 2.3, 1.5, s * 13.6, 0, 0, C.rust).box(8.5, 2.2, 1.5, s * 13.6, 2.35, 0, C.blue); for (let i = -5; i <= 5; i++) for (const z of [-.78, .78]) k.box(.14, 4.2, .1, s * 13.6 + i * .78, .2, z, i % 5 ? C.steel : C.dark); } for (const z of [-.8, .8]) k.box(18.6, .3, .3, 0, 9, z, C.rust).box(18.6, .3, .3, 0, 10.3, z, C.rust); for (let i = -5; i < 6; i++) for (const z of [-.8, .8]) k.box(.14, 1.75, .14, i * 1.6, 8.9, z, C.rust, { rz: i % 2 ? .75 : -.75 }); k.box(6, .5, 1.9, 0, 8.6, 0, C.hazard); },
   tundra: k => { for (const s of [-1, 1]) { k.box(2.8, 9, 2.6, s * 7.9, 0, 0, C.olive).box(3.1, .5, 2.9, s * 7.9, 4.4, 0, C.dark).box(3.4, .4, 3.2, s * 7.9, 9, 0, C.dark).lamp(.7, .4, .2, s * 7.9, 7.6, 1.36, L.warm).lamp(.7, .4, .2, s * 7.9, 7.6, -1.36, L.warm); for (let row = 0; row < 4; row++) for (let i = 0; i < 4; i++) k.box(2.05, 1.15, 1.7 - row * .22, s * (10.4 + i * 2.15 + (row % 2) * .15), row * 1.12, 0, (i + row) % 2 ? 0xb9cdd6 : 0xc6d8df); } k.box(18.6, 1, 1.4, 0, 8.7, 0, C.dark).box(7, 1.3, .2, 0, 8.6, .82, C.olive).box(7, 1.3, .2, 0, 8.6, -.82, C.olive); }
 });
+/** One leaf of the doors that close a gate, from its middle (x = 0) to its tower, below the lintel. The other leaf is the same one turned round. */
+const DOOR_STYLES = {
+  hive: k => { for (let i = 0; i < 6; i++) k.ball(1, .7 + i * 1.02, 3.6 + (i % 2) * .3, (i % 2 ? .12 : -.12), i % 2 ? C.resin : C.resinDark, { scale: [.72, 3.8, .34] }); for (let i = 0; i < 3; i++) k.tube(.16, .2, 6.3, 3.2, 1.2 + i * 2.3 - 3.15, 0, C.resinDark, { rz: Math.PI / 2, sides: 7 }); },
+  temple: k => { for (let row = 0; row < 4; row++) for (let i = 0; i < 2; i++) k.box(3.08, 1.86, .62, 1.62 + i * 3.14, .02 + row * 1.92, 0, (row + i) % 2 ? C.stone : C.stoneDark); for (const z of [-.36, .36]) k.lamp(.1, 4.6, .06, 3.2, 1.6, z, L.red); },
+  jungle: k => { for (let i = 0; i < 9; i++) k.tube(.3, .35, 7 + (i * 5 % 3) * .35, .42 + i * .7, 0, 0, C.wood, { sides: 7 }); for (const y of [1.6, 5]) k.box(6.2, .3, .3, 3.2, y, .42, C.bronze).box(6.2, .3, .3, 3.2, y, -.42, C.bronze); },
+  plate: (k, body, edge, light) => { k.box(6.2, 7.6, .5, 3.2, 0, 0, body); for (const z of [-.3, .3]) { for (const y of [.3, 3.6, 6.9]) k.box(6.2, .34, .16, 3.2, y, z, edge); for (const x of [1.2, 5.2]) k.box(.34, 7.2, .16, x, .2, z, edge); k.lamp(.12, 1.6, .1, .5, 3, z * 1.25, light); } }
+};
+export function buildDoor(style, cap) {
+  const k = new SceneryKit(), plate = { station: [C.white, C.dark, L.cold], city: [C.steel, C.hazard, L.warm], industrial: [C.rust, C.dark, L.amber], tundra: [C.olive, C.dark, L.warm] }[style] ?? [C.white, C.dark, L.cold];
+  if (DOOR_STYLES[style] && style !== 'plate') DOOR_STYLES[style](k); else DOOR_STYLES.plate(k, ...plate);
+  return k.finish(cap);
+}
 export function buildGate(style, cap) {
   const k = new SceneryKit(); (GATE_STYLES[style] ?? GATE_STYLES.station)(k);
   for (const s of [-1, 1]) k.block(s * (GATE.opening + GATE.tower), 0, GATE.tower, 1.4, 9).block(s * (GATE.opening + GATE.tower * 2 + GATE.wall), 0, GATE.wall, .8, GATE.wallHeight);

@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { frontSectorIndices } from '../battlefield/BattlefieldOperation.js';
 import { receiveBakedLight } from '../graphics/HorizonLandscape.js';
 import { walkRampGeometry } from './ReferenceWalkSurfaces.js';
-import { buildCover, buildGate, buildSetPiece, dressHighGround, GATE, SET_PIECES } from './FrontSetPieces.js';
+import { buildCover, buildDoor, buildGate, buildSetPiece, dressHighGround, GATE, SET_PIECES } from './FrontSetPieces.js';
 
 export const FRONT_SCENERY = Object.freeze({
   /* Style of the shelters, what settles on them, then one place per front (A, B, C, D), read in the map's own brief. */
@@ -167,7 +167,7 @@ function bannerCloth() {
   const cloth = mergeGeometries(parts); parts.forEach(part => part.dispose()); return cloth;
 }
 function buildGates(env, sector, style, cap, parent) {
-  const gates = placeGates(env, sector); if (!gates.length) return { gates, banner: null };
+  const gates = placeGates(env, sector); if (!gates.length) return { gates, banner: null, doors: [] };
   const built = buildGate(style, cap), pose = new THREE.Object3D(), banner = new THREE.MeshLambertMaterial({ color: 0xd8dcc8, vertexColors: true, side: THREE.DoubleSide });
   const cloth = bannerCloth(), cloths = mergeGeometries([-1, 1].map(side => cloth.clone().translate(side * 7.9, 6.2, 1.75)).concat([-1, 1].map(side => cloth.clone().rotateY(Math.PI).translate(side * 7.9, 6.2, -1.75)))); cloth.dispose();
   for (const [geometry, material, name] of [[built.body, painted(env, SURFACES[style].surface), 'body'], [built.lamps, lampMaterial(env), 'lamps'], [cloths, banner, 'banners']]) {
@@ -176,7 +176,17 @@ function buildGates(env, sector, style, cap, parent) {
     mesh.name = `front-gates-${sector.id}-${name}`; mesh.castShadow = mesh.receiveShadow = name === 'body'; mesh.computeBoundingSphere(); parent.add(mesh);
   }
   for (const gate of gates) { const c = Math.cos(gate.turn), s = Math.sin(gate.turn); for (const b of built.blocks) { env.addBoxCollider(gate.x + b.x * c, gate.z - b.x * s, b.halfWidth, b.halfDepth, b.height, gate.turn); env.colliders.at(-1).owner = `front-gate-${sector.id}`; } }
-  return { gates, banner };
+  const leaf = buildDoor(style, cap), doors = [[leaf.body, painted(env, SURFACES[style].surface), 'doors'], [leaf.lamps, lampMaterial(env), 'door-lamps']].filter(([geometry]) => geometry).map(([geometry, material, name]) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, gates.length * 2); mesh.name = `front-gates-${sector.id}-${name}`; mesh.castShadow = mesh.receiveShadow = name === 'doors'; mesh.frustumCulled = false; mesh.visible = false; parent.add(mesh); return mesh; });
+  gates.forEach((gate, i) => poseDoor(doors, gate, i, { sunk: 1 }));
+  return { gates, banner, doors };
+}
+const DOOR = { body: new THREE.Matrix4(), part: new THREE.Matrix4(), flip: new THREE.Matrix4().makeRotationY(Math.PI) };
+/** sunk 0..1: from shut to hidden in the ground. fallen 0..1: from upright to flat on the ground, inside the stronghold. */
+export function poseDoor(doors, gate, index, { sunk = 0, fallen = 0, shake = 0 }) {
+  const inward = Math.cos(gate.out - gate.turn) > 0 ? -1 : 1;
+  DOOR.body.makeRotationY(gate.turn).setPosition(gate.x + shake * Math.sin(gate.turn), .25 * fallen - 8.3 * sunk, gate.z + shake * Math.cos(gate.turn)).multiply(DOOR.part.makeRotationX(inward * fallen * Math.PI / 2));
+  for (const mesh of doors) { mesh.setMatrixAt(index * 2, DOOR.body); mesh.setMatrixAt(index * 2 + 1, DOOR.part.multiplyMatrices(DOOR.body, DOOR.flip)); mesh.instanceMatrix.needsUpdate = true; }
 }
 
 export function buildFrontScenery(env) {
@@ -197,8 +207,8 @@ export function buildFrontScenery(env) {
       own.forEach((cover, i) => { pose.position.set(cover.x, 0, cover.z); pose.rotation.y = cover.angle; pose.updateMatrix(); mesh.setMatrixAt(i, pose.matrix); env.addBoxCollider(cover.x, cover.z, 2.4, .75, FRONT_SCENERY.coverHeight, cover.angle); env.colliders.at(-1).owner = `front-cover-${sectorId}`; });
       mesh.name = `front-covers-${sectorId}-${variant}`; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); parent.add(mesh);
     }
-    const { gates, banner } = buildGates(env, sector, style, cap, parent);
-    return { sectorId, index, highGround, covers, place, gates, banner };
+    const { gates, banner, doors } = buildGates(env, sector, style, cap, parent);
+    return { sectorId, index, highGround, covers, place, gates, banner, doors };
   });
   return { style, fronts, reports: new Map() };
 }

@@ -255,6 +255,7 @@ export class BattleActorBridge {
     }
     hits.push(...(this.game.battleSkirmish?.hit(attack) ?? []));
     hits.push(...(this.game.hiveNodeWorld?.hitWithAttack(attack, faction) ?? []));
+    if (faction === this.simulation.config.playerFaction) hits.push(...(this.game.strongholds?.hitWithAttack(attack) ?? []));
     return hits;
   }
 

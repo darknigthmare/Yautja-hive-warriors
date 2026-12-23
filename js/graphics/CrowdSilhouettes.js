@@ -206,7 +206,7 @@ const CROWD_GAITS = { runner: 'runner', praetorian: 'praetorian', facehugger: 'f
 export const crowdGait = kind => GAIT_PROFILES[CROWD_GAITS[kind] ?? crowdProfile(kind).species] ?? GAIT_PROFILES.human;
 export const crowdHunters = { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] };
 
-/** Instanced attributes: aCrowd = (walk phase, stride 0-1, attack 0-1, hit flash 0-1),
+/** Instanced attributes: aCrowd = (walk phase, stride 0-1, blow -1 drawn back to 1 landed, hit flash 0-1),
  * aPose = (crouch 0-1, rifle raised 0-1, bend -1 back to 1 forward, limp 0-1). */
 export function createCrowdMaterial(kind) {
   const profile = crowdProfile(kind), { roughness, metalness } = crowdGeometries(kind).surface;
@@ -216,10 +216,10 @@ export function createCrowdMaterial(kind) {
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, { uHunters: crowdHunters, uCrowdTime: crowdTime });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute float aDrop;\nuniform vec4 uHunters[2];\nuniform float uCrowdTime;\nvarying float vScreen;\n' + gaitChunk(gait))
+      .replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute vec2 aDrop;\nuniform vec4 uHunters[2];\nuniform float uCrowdTime;\nvarying float vScreen;\n' + gaitChunk(gait))
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         vec3 gaitAt = position;
-        gaitPose(gaitAt, objectNormal, vec4(aCrowd.xyz, uCrowdTime + instanceMatrix[3].x * 1.7 + instanceMatrix[3].z), aPose, aLegs, aFeet, aDrop, ${rifle}.);`)
+        gaitPose(gaitAt, objectNormal, vec4(aCrowd.xyz, uCrowdTime + instanceMatrix[3].x * 1.7 + instanceMatrix[3].z), aPose, aLegs, aFeet, aDrop.x, ${rifle}., aDrop.y);`)
       .replace('#include <color_vertex>', '#include <color_vertex>\n  vColor.rgb = mix(vColor.rgb, vec3(1.0, .55, .32), aCrowd.w * .65);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         transformed = gaitAt;
@@ -234,6 +234,6 @@ export function createCrowdMaterial(kind) {
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         if (vScreen > .02) { vec2 cell = mod(floor(gl_FragCoord.xy), 4.); float grain = mod(cell.x * 5. + cell.y * 7. + cell.x * cell.y * 2., 16.) / 16.; if (grain < vScreen * .8) discard; }`);
   };
-  material.customProgramCacheKey = () => `musou-crowd-v4-${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}`;
+  material.customProgramCacheKey = () => `musou-crowd-v5-${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}`;
   return material;
 }

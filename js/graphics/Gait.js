@@ -9,7 +9,7 @@ const TAU = Math.PI * 2, clamp = (value, low, high) => Math.max(low, Math.min(hi
 const HUMAN = { hip: [1.62, 0], knee: [.95, .05], ankle: [.2, 0], shoulder: 2.58, elbow: 2.2, armX: .4, cruise: 6.5, stride: 3.1, air: .34, swing: 0, reach: .25, lean: .2 };
 const XENO = { hip: [1.84, -.08], knee: [1.12, .17], ankle: [.15, -.1], shoulder: 2.98, elbow: 2.35, armX: .46, cruise: 9.5, stride: 3.8, air: .35, swing: .75, reach: 1.15, lean: .3, tail: 1 };
 export const GAIT_PROFILES = Object.freeze({
-  human: HUMAN, synthetic: { ...HUMAN, cruise: 5.5, stride: 2.8, lean: .08 }, working_joe: { ...HUMAN, cruise: 4, stride: 2.3, air: .5, swing: .3, reach: .9, lean: .03 },
+  human: HUMAN, synthetic: { ...HUMAN, cruise: 5.5, stride: 2.8, lean: .08 }, working_joe: { ...HUMAN, cruise: 4, stride: 2.3, air: .5, swing: .3, reach: .6, lean: .03 },
   yautja: { hip: [1.92, 0], knee: [1.16, .08], ankle: [.24, -.02], shoulder: 3.05, elbow: 2.55, armX: .62, cruise: 9, stride: 3.9, air: .33, swing: .5, reach: 1, lean: .26 },
   xenomorph: XENO, praetorian: { ...XENO, hip: [2.15, -.09], knee: [1.31, .2], ankle: [.18, -.12], shoulder: 3.49, elbow: 2.75, armX: .54, cruise: 7.5, stride: 4, air: .4 },
   runner: { ...XENO, hip: [1.27, -.78], knee: [.7, -.46], ankle: [.18, -.9], shoulder: 1.92, elbow: 1.1, armX: .3, cruise: 12, stride: 3.6, swing: 0, reach: .5, lean: .05, front: .45 },
@@ -118,7 +118,8 @@ export function gaitChunk(profile) {
 vec2 gaitTurn(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
 /* state = phase, stride, strike, time. pose = crouch, rifle raised, bend, limp. legs = thigh and shin turns, left then right.
  * feet = pitch and sideways offset, left then right. */
-void gaitPose(inout vec3 p, inout vec3 n, vec4 state, vec4 pose, vec4 legs, vec4 feet, float drop, float rifle) {
+void gaitPose(inout vec3 p, inout vec3 n, vec4 state, vec4 pose, vec4 legs, vec4 feet, float drop, float rifle, float hand) {
+  hand *= 1. - rifle; float blow = state.z * mix(1., -.8, rifle); // A blow leads with one arm (hand: 1 right, -1 left, 0 both); a rifle kicks back.
   vec3 rest = p; float right = step(0., rest.x), wave = sin(state.x), sideSign = right * 2. - 1.;
   vec2 bend = mix(legs.xy, legs.zw, right), foot = mix(feet.xy, feet.zw, right);
   float arm = smoothstep(${f(p.armX - .09)}, ${f(p.armX + .1)}, abs(rest.x)) * smoothstep(${f(p.hip[0] * .55)}, ${f(p.hip[0] * .8)}, rest.y);
@@ -138,15 +139,15 @@ void gaitPose(inout vec3 p, inout vec3 n, vec4 state, vec4 pose, vec4 legs, vec4
   p.zy = mix(q, bent, leg); p.x += foot.y * leg * (1. - rest.y / ${f(p.hip[0])});
   n.zy = mix(n.zy, gaitTurn(n.zy, mix(mix(bend.x, bend.y, below), foot.x, sole)), leg);`}
   // Arms answer the opposite leg; elbows close at a run; a strike throws them forward.
-  float opposite = mix(legs.z, legs.x, right), turn = ${front ? `mix(mix(legs.z, legs.w, .5), mix(legs.x, legs.y, .5), right) * ${f(front * 1.9)}` : `opposite * ${f(p.swing)} * (1. - rifle)`} + state.z * ${f(p.reach)};
+  float opposite = mix(legs.z, legs.x, right), turn = ${front ? `mix(mix(legs.z, legs.w, .5), mix(legs.x, legs.y, .5), right) * ${f(front * 1.9)}` : `opposite * ${f(p.swing)} * (1. - rifle)`} + blow * ${f(p.reach)} * mix(1., .65 + .35 * sideSign * sign(hand), abs(hand));
   float fore = smoothstep(${f(p.elbow + .16)}, ${f(p.elbow - .12)}, rest.y) * state.y * ${f(front ? 0 : p.swing * .75)} * (1. - rifle);
   vec2 S = vec2(${f(front ? front : 0)}, ${f(p.shoulder)}), E = vec2(${f(front ? front : .04)}, ${f(p.elbow)});
   vec2 armed = rest.zy; armed = mix(armed, E + gaitTurn(armed - E, fore), step(.001, fore)); armed = S + gaitTurn(armed - S, turn);
   p.zy = mix(p.zy, armed, arm); n.zy = mix(n.zy, gaitTurn(n.zy, turn + fore), arm);
   // Chest: counter-turn, lean into the run, weight over the standing foot.
-  float twist = -wave * state.y * .13 * upper * ${front ? '0.' : '1.'}, ct = cos(twist), st = sin(twist); p.xz = vec2(p.x * ct + p.z * st, -p.x * st + p.z * ct);
+  float twist = -(wave * state.y * .13 + hand * blow * .75) * upper * ${front ? '0.' : '1.'}, ct = cos(twist), st = sin(twist); p.xz = vec2(p.x * ct + p.z * st, -p.x * st + p.z * ct);
   float over = smoothstep(${f(p.hip[0] * .9)}, ${f(p.hip[0] * 1.5)}, rest.y); p.x -= wave * state.y * .045 * (1. - leg);
-  p.z += upper * (state.y * ${f(p.lean)} * 1.6 + state.z * ${f(p.reach)} * .35);
+  p.z += upper * (state.y * ${f(p.lean)} * 1.6 + blow * ${f(p.reach)} * .35);
   p.y += upper * sin(state.w * 1.7 + 1.) * .018;
   // Gun up, back bent or thrown, a dip on the hurt leg.
   p.y += smoothstep(.12, .5, rest.z) * smoothstep(${f(p.hip[0] * .75)}, ${f(p.hip[0])}, rest.y) * pose.y * rifle * .5;
@@ -165,17 +166,17 @@ function patchActorMaterial(material, profile, uniforms, key) {
     const depth = material.isMeshDepthMaterial || material.isMeshBasicMaterial, // Neither carries a normal to turn.
       anchor = shader.vertexShader.includes('#include <skinning_vertex>') ? '#include <skinning_vertex>' : '#include <begin_vertex>';
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nuniform mat4 uGaitFrame; uniform vec4 uGaitState, uGaitPose, uGaitLegs, uGaitFeet; uniform vec2 uGaitDrop;\n${gaitChunk(profile)}`)
+      .replace('#include <common>', `#include <common>\nuniform mat4 uGaitFrame; uniform vec4 uGaitState, uGaitPose, uGaitLegs, uGaitFeet; uniform vec3 uGaitDrop;\n${gaitChunk(profile)}`)
       .replace(anchor, `${anchor}
         { mat4 gaitTo = uGaitFrame * modelMatrix; vec3 gaitAt = (gaitTo * vec4(transformed, 1.)).xyz, gaitWas = gaitAt, gaitN = vec3(0., 1., 0.);
           float gaitSize = max(1e-6, dot(gaitTo[0].xyz, gaitTo[0].xyz));
           ${depth ? '' : '#ifndef FLAT_SHADED\n          gaitN = normalize(mat3(gaitTo) * objectNormal);\n          #endif'}
-          gaitPose(gaitAt, gaitN, uGaitState, uGaitPose, uGaitLegs, uGaitFeet, uGaitDrop.x, uGaitDrop.y);
+          gaitPose(gaitAt, gaitN, uGaitState, uGaitPose, uGaitLegs, uGaitFeet, uGaitDrop.x, uGaitDrop.y, uGaitDrop.z);
           transformed += (transpose(mat3(gaitTo)) * (gaitAt - gaitWas)) / gaitSize;
           ${depth ? '' : '#ifndef FLAT_SHADED\n          vNormal = normalize(normalMatrix * (transpose(mat3(gaitTo)) * gaitN));\n          #endif'}
         }`);
   };
-  material.customProgramCacheKey = () => `gait-v1-${key}-${beforeKey}`; material.userData.gait = uniforms; material.needsUpdate = true;
+  material.customProgramCacheKey = () => `gait-v2-${key}-${beforeKey}`; material.userData.gait = uniforms; material.needsUpdate = true;
 }
 
 /** Bodies with a skeleton of their own keep it. */
@@ -185,8 +186,8 @@ const imported = (node, root) => { for (; node && node !== root; node = node.par
 export class ActorGait {
   constructor(actor, kind, { rifle = false, scale = 1, seed = 0, root = actor.mesh } = {}) {
     this.actor = actor; this.kind = kind; this.profile = GAIT_PROFILES[kind]; this.root = root; this.scale = scale; this.rifle = rifle ? 1 : 0;
-    this.state = createGaitState(seed); this.last = root.getWorldPosition(new THREE.Vector3()); this.at = new THREE.Vector3(); this.turn = new THREE.Quaternion(); this.size = new THREE.Vector3(scale, scale, scale); this.strike = 0; this.crouch = 0; this.sinceScan = Infinity;
-    this.uniforms = { uGaitFrame: { value: new THREE.Matrix4() }, uGaitDrop: { value: new THREE.Vector2(0, this.rifle) } };
+    this.state = createGaitState(seed); this.last = root.getWorldPosition(new THREE.Vector3()); this.at = new THREE.Vector3(); this.turn = new THREE.Quaternion(); this.size = new THREE.Vector3(scale, scale, scale); this.strike = 0; this.crouch = 0; this.hurt = 0; this.hand = 1; this.hp = actor.hp; this.struck = null; this.sinceScan = Infinity;
+    this.uniforms = { uGaitFrame: { value: new THREE.Matrix4() }, uGaitDrop: { value: new THREE.Vector3(0, this.rifle, 0) } };
     for (const [name, make] of Object.entries(ACTOR)) this.uniforms[`uGait${name[0].toUpperCase()}${name.slice(1)}`] = { value: make() };
     this.owned = new Map();
   }
@@ -204,17 +205,20 @@ export class ActorGait {
       if (mesh.castShadow && !mesh.customDepthMaterial) { this.depth ??= (() => { const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); patchActorMaterial(depth, this.profile, this.uniforms, `${this.kind}-depth`); return depth; })(); mesh.customDepthMaterial = this.depth; }
     });
   }
-  update(delta, { grounded = true, strike = 0, crouch = 0, limp = 0, cadence = 0, still = false } = {}) {
+  update(delta, { grounded = true, strike = 0, crouch = 0, limp = 0, cadence = 0, still = false, blow = null } = {}) {
     if ((this.sinceScan += delta) > .5) this.scan();
     const { root, state, uniforms: u } = this; root.updateWorldMatrix(true, false); root.matrixWorld.decompose(this.at, this.turn, this.where ??= new THREE.Vector3());
     const e = root.matrixWorld.elements, yaw = Math.atan2(e[8], e[10]), dx = this.at.x - this.last.x, dz = this.at.z - this.last.z; this.last.copy(this.at);
-    const ease = 1 - Math.exp(-delta * 9); this.crouch += (crouch - this.crouch) * ease; this.strike += (strike - this.strike) * (1 - Math.exp(-delta * (strike > this.strike ? 22 : 8)));
+    const ease = 1 - Math.exp(-delta * 9), { actor } = this;
+    // Each new blow comes from the other arm; each wound throws the chest back.
+    if (blow && blow !== this.struck && this.strike > -.1 && this.strike < .15) this.hand = -this.hand; this.struck = blow;
+    if (actor.hp < this.hp - .01) this.hurt = Math.min(1, Math.max(this.hurt, .45 + 2 * (this.hp - actor.hp) / Math.max(1, actor.maxHp || this.hp))); this.hp = actor.hp; this.hurt *= Math.exp(-delta * 7); this.crouch += (crouch - this.crouch) * ease; this.strike += (strike - this.strike) * (1 - Math.exp(-delta * (strike > this.strike ? 22 : 8)));
     advanceGait(state, this.profile, grounded ? dx : 0, grounded ? dz : 0, yaw, delta, { crouch: this.crouch, limp, cadence, scale: this.scale });
     // The frame of the body: its place and heading, without its own scale, which the profile already counts.
     u.uGaitFrame.value.compose(this.at, this.turn, this.size).invert();
-    u.uGaitState.value.set(state.phase, state.stride, this.strike, state.time); u.uGaitPose.value.set(this.crouch, 0, 0, limp);
+    u.uGaitState.value.set(state.phase, state.stride, this.strike, state.time); u.uGaitPose.value.set(this.crouch, 0, -.6 * this.hurt, limp);
     if (still) { state.legs.fill(0); state.feet.fill(0); state.drop = state.stride = 0; u.uGaitState.value.set(0, 0, 0, 0); u.uGaitPose.value.set(0, 0, 0, 0); } // Fallen, carried or cut down: another system owns the pose.
-    u.uGaitLegs.value.fromArray(state.legs); u.uGaitFeet.value.fromArray(state.feet); u.uGaitDrop.value.x = state.drop;
+    u.uGaitLegs.value.fromArray(state.legs); u.uGaitFeet.value.fromArray(state.feet); u.uGaitDrop.value.x = state.drop; u.uGaitDrop.value.z = still ? 0 : this.hand;
   }
   dispose() { for (const copy of this.owned.values()) copy.dispose(); this.depth?.dispose(); this.owned.clear(); }
 }

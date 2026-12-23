@@ -64,7 +64,8 @@ const REMOTE_DEATHS_PER_FRONT_TICK = 1;
 const REMOTE_PLACES_PER_TARGET = 3, REMOTE_PLACE_SECONDS = 8;
 /* Reserves and rallied survivors do not walk a six-kilometre route for seventeen minutes: between
  * fronts a leg lasts about this long. Around a front everybody marches at the ordinary pace. */
-const FORCED_MARCH_SECONDS = 150, FORCED_MARCH_UNSEEN = 130;
+export const TRANSIT_ISSUER = 'transit';
+const TRANSIT_SECONDS = 70, FORCED_MARCH_SECONDS = 150, FORCED_MARCH_UNSEEN = 130;
 /** Allied survivors: how often they decide, when a stand is hopeless, and the smallest band that strikes back. */
 export const ALLIED_RALLY = Object.freeze({ seconds: 30, hopeless: 3, counterattackSeconds: 90, openingSeconds: 300, minimum: 6, odds: .2, issuer: 'rally' });
 /** Where no hunter can see it, a front where a crowd stands at three against one or worse fights by assaults separated by lulls, for every
@@ -503,6 +504,8 @@ export class BattleSimulation {
   /** How much faster than on foot this group covers its leg. Ordinary pace around both fronts, where hunters fight;
    * the place of a hunter never changes the date at which a remote front receives its soldiers. */
   _marchPace(group, route) {
+    // Aboard a train or a shuttle: the same road, at the speed of the machine, on foot again within sight of both ends.
+    if (group.order.issuer === TRANSIT_ISSUER && !group.materialized && ![route.from, route.to].some(frontId => dist(this.fronts.get(frontId).position, group.position) < this.fronts.get(frontId).radius)) return Math.max(1, route.travelSeconds / TRANSIT_SECONDS);
     if (route.travelSeconds <= FORCED_MARCH_SECONDS || group.materialized || !group.reinforcementDestination && group.order.issuer !== ALLIED_RALLY.issuer) return 1;
     return [route.from, route.to].some(frontId => dist(this.fronts.get(frontId).position, group.position) < this.fronts.get(frontId).radius + FORCED_MARCH_UNSEEN) ? 1 : route.travelSeconds / FORCED_MARCH_SECONDS;
   }
@@ -960,6 +963,19 @@ export class BattleSimulation {
   _changeMorale(group, amount, reason) {
     const before = group.morale; group.morale = Math.max(0, Math.min(100, before + amount));
     if (Math.abs(group.morale - before) > EPSILON) this._emit('morale_changed', { groupId: group.id, frontId: group.frontId, before, after: group.morale, reason });
+  }
+
+  /** A gate of this front was broken down. People lose heart; a hive does not. @returns whether anybody was shaken. */
+  breachGate(frontId, amount) {
+    let shaken = false; if (this.disposed || this.result || !this.fronts.has(frontId) || !number(amount, 0, 25)) return shaken;
+    for (const group of this.groups.values()) if (group.frontId === frontId && group.state !== 'reserve' && this.areHostile(this.config.playerFaction, group.factionId) && this.factions.get(group.factionId).moraleModel !== 'hive' && group.units.some(unitId => combatReady(this.units.get(unitId)))) { this._changeMorale(group, -amount, 'gate_breached'); shaken = true; }
+    this._emit('gate_breached', { frontId }, 1); return shaken;
+  }
+
+  /** The allied group a train or a shuttle can fetch for this held front: existing, whole, rested, on a quiet front. */
+  transitCandidate(frontId) {
+    const free = [...this.groups.values()].filter(group => group.frontId !== frontId && group.state !== 'reserve' && !group.materialized && !group.path.length && !group.delegated && !group.apcCarrierId && !group.reconstitution?.required && this.relationship(group.factionId, this.config.playerFaction) === 'allied' && !this.fronts.get(group.frontId).contested && group.units.some(unitId => combatReady(this.units.get(unitId)) && this.units.get(unitId).state !== 'reserve') && this._path(group.frontId, frontId));
+    const reach = group => this._path(group.frontId, frontId).length; return free.sort((a, b) => reach(b) - reach(a) || a.id.localeCompare(b.id))[0] ?? null;
   }
 
   /** Both representations own one signed upgrade, timer and finite life.
