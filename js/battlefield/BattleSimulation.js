@@ -59,6 +59,9 @@ const speciesOf = value => value === 'xeno' ? 'xenomorph' : value;
  */
 const RESERVE_WAVE_SECONDS = 45;
 const REMOTE_DEATHS_PER_FRONT_TICK = 1;
+// A distant war obeys the same crowding as a close one: three attackers fit around a target (as in CombatDirector)
+// and take about eight seconds to close in, strike and make room, however many wait behind them. Same rule for every camp.
+const REMOTE_PLACES_PER_TARGET = 3, REMOTE_PLACE_SECONDS = 8;
 const BROOD_CHAMBER_RADIUS = 15;
 
 function focusedRemoteTarget(targets, pending) {
@@ -951,6 +954,10 @@ export class BattleSimulation {
           dist(node.position, front.position) <= front.radius) : [];
         this.targetingCounters.targetCandidateEntries += targets.length + nodes.length;
         if (!targets.length && !nodes.length) continue;
+        // Places open one after another on the saved clock: nothing more to store in a checkpoint.
+        const flow = targets.length * REMOTE_PLACES_PER_TARGET * this.step / REMOTE_PLACE_SECONDS, opened = tick => Math.ceil(flow * tick - EPSILON);
+        // At one against one or better, each has a duel of their own and nobody waits.
+        let places = attackers.length > targets.length && targets.length ? opened(this.tick + 1) - opened(this.tick) : Infinity;
         for (const attacker of attackers) {
           this.targetingCounters.attackerVisits++;
           if (!combatReady(attacker)) continue;
@@ -964,6 +971,7 @@ export class BattleSimulation {
               a.id.localeCompare(b.id))[0];
           if (!targets.length && !nodeTarget) continue;
           const role = sourceSpecialistRole(attacker), rule = SPECIALIST_ATTACKS[role];
+          if (!rule && places-- <= 0) continue; // specialists already have finite ammunition and their own delay
           const ammunition = role === 'sniper' ? 'sniperRounds' : role === 'sadar' ? 'sadarMissiles' : null;
           // The distant front cannot fire unlimited specialist weapons just
           // because the physical model is not currently materialized.

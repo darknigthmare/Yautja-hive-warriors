@@ -6038,3 +6038,9 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
   #char-select-menu .carousel-list { overflow: visible; }
   #char-select-menu .char-info-card #btn-confirm-char { position: sticky; bottom: 12px; z-index: 3; }
 }
+
+/* Écran partagé : le panneau du joueur 2 occupe le haut de sa moitié, à gauche de la carte. */
+.hud-second-hunter{position:absolute;top:64px;left:calc(50% + 12px);width:min(250px,calc(50vw - 260px));min-width:150px;padding:8px 10px;display:grid;gap:4px;font-size:11px;line-height:1.35;color:#eff6e8;pointer-events:none;}
+.hud-second-hunter.hidden{display:none;}
+.hud-second-hunter #hud-p2-front{color:#8fe3ff;}
+.hud-second-hunter .is-impaired{border-left:3px solid currentColor;padding-left:5px;font-weight:bold;}

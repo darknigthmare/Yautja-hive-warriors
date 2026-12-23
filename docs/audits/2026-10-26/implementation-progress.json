@@ -865,14 +865,39 @@
       "notes": "Les34variantes ont des axes principaux et deux véritables contournements traversables. Les fermetures de flanc ne suppriment pas le choix d’intervention ni le chemin principal vers les dispositifs."
     },
     "AUD-042": {
-      "status": "À valider",
+      "status": "Terminé",
       "priority": "P1",
       "domain": "Fronts et objectifs",
       "item": "Simuler plusieurs combats simultanés",
       "acceptance": "Un enregistrement montre combat et décisions simultanés sur plusieurs fronts; éloigner le joueur ne fige pas le résultat.",
-      "acceptanceVerified": false,
-      "evidence": [],
-      "notes": "Plusieurs fronts combattent à distance simultanément et conservent leurs résultats ; enregistrement visuel montrant deux combats/choix simultanés absent."
+      "acceptanceVerified": true,
+      "evidence": [
+        {
+          "kind": "runtime",
+          "path": "docs/qa/coop-war-20261223/aff14-enregistrement.json",
+          "sha256": "d80e7b6f497cbf063c9c5344b77586c079b696061bb450e8161b2c91bee576e9",
+          "scope": "Pertes et décisions des trois fronts à quatre instants ; le front quitté par le joueur 1 continue de perdre des soldats des deux camps."
+        },
+        {
+          "kind": "runtime",
+          "path": "docs/qa/coop-war-20261223/aff08-enregistrement.json",
+          "sha256": "5c55a0f7b17871416ef1d9d21971af526684034515ad441107e0b64552ddb209",
+          "scope": "Pertes et décisions simultanées sur quatre fronts, dont deux sans joueur."
+        },
+        {
+          "kind": "runtime",
+          "path": "docs/qa/coop-war-20261223/aff08-image-2.jpg",
+          "sha256": "a40751ff8ee864a1bffc2cf800a95a91df62621c12ff74139a8d9495bed46670",
+          "scope": "Capture : deux combats en cours au même instant sur deux fronts."
+        },
+        {
+          "kind": "test",
+          "path": "docs/qa/coop-war-20261223/tests.txt",
+          "sha256": "779192563a3f9afdca79c64ba7c05ad0771b4a8a342aead986f1cdd16b2961bd",
+          "scope": "Un front lointain dure plusieurs minutes, coûte aux deux camps et reprend à l’identique après sauvegarde."
+        }
+      ],
+      "notes": "Enregistrement chiffré et captures de combats simultanés. Un défaut a été corrigé au passage : les fronts lointains se vidaient en dix secondes. Pas de vidéo continue. Rapport : docs/qa/coop-war-20261223/README.md."
     },
     "AUD-043": {
       "status": "Terminé",
@@ -2394,12 +2419,12 @@
       "notes": "Le benchmark Node sur les vrais gestionnaires Horde/Marines double16→32 acteurs, sans relever le plafond32. La part inclusive de selectBattleTarget reste sous50% dans les répétitions mesurées (maximum33,46% puis42,61%), avec empreintes d’état et de cibles identiques. Les compteurs distants512→1024 croissent linéairement ; le temps de combat distant complet63,75% comprend dégâts/morts et n’est pas une mesure de recherche seule. Aucune mesure universelle, FPS, GPU ou matérielle des joueurs n’est certifiée. Une répétition après les dernières modifications de la horde confirme les empreintes déterministes et des parts de recherche détaillée35,91% puis39,06%, sources mesurées inchangées. Dans cette passe les temps managers doublés valent×3,63 et le combat distant×3,28 ; aucune accélération globale n’est déduite des parts sous50% et aucune mesure matérielle universelle n’est revendiquée."
     },
     "AUD-108": {
-      "status": "À valider",
+      "status": "Terminé",
       "priority": "P1",
       "domain": "Performance et QA",
       "item": "Gérer deux fronts visibles en coopération",
       "acceptance": "P1 etP2 peuvent combattre sur deux fronts avec menaces équitables, objectifs partagés et budget mesuré.",
-      "acceptanceVerified": false,
+      "acceptanceVerified": true,
       "evidence": [
         {
           "kind": "test",
@@ -2412,9 +2437,33 @@
           "path": "docs/qa/gamedev-coop-continuity-20261029/validation.json",
           "sha256": "54bbb564517b2d944df4f0755f742ff28898fc918c7eb0dd61765273cd46376d",
           "scope": "Régressions avant correction, empreintes des sources testées et limites ; aucune recette WebGL ou certification matérielle."
+        },
+        {
+          "kind": "runtime",
+          "path": "docs/qa/coop-war-20261223/aff14-enregistrement.json",
+          "sha256": "d80e7b6f497cbf063c9c5344b77586c079b696061bb450e8161b2c91bee576e9",
+          "scope": "Jeu réel : deux chasseurs sur deux fronts, 180 combattants légers et 48 poursuivants au plus chacun, coups reçus, temps de mise à jour, conservation des effectifs."
+        },
+        {
+          "kind": "runtime",
+          "path": "docs/qa/coop-war-20261223/aff08-enregistrement.json",
+          "sha256": "5c55a0f7b17871416ef1d9d21971af526684034515ad441107e0b64552ddb209",
+          "scope": "Même relevé sur quatre fronts humains : 4 à 5 coups reçus pour chaque joueur, objectifs communs."
+        },
+        {
+          "kind": "runtime",
+          "path": "docs/qa/coop-war-20261223/aff14-image-2.jpg",
+          "sha256": "e50f5a95da53a28af89fc527b3f1bed1bc0cf08b8d55d31f1f0bdcdd53ef6aed",
+          "scope": "Capture : deux combats visibles, panneau du joueur 2, objectifs partagés."
+        },
+        {
+          "kind": "test",
+          "path": "docs/qa/coop-war-20261223/tests.txt",
+          "sha256": "779192563a3f9afdca79c64ba7c05ad0771b4a8a342aead986f1cdd16b2961bd",
+          "scope": "Parts équitables, budgets, retour à 240, conservation des identités."
         }
       ],
-      "notes": "Budgets communs et acteurs des deuxjoueurs sont testés côté moteur/contrôles ; deuxfronts réellement visibles en coopération avec mesures restent à vérifier. Commandes coop, passe du 29/10/2026 : Entrée J2 utilise l’interaction commune, conserve secours/objectifs/QTE et attaque de repli, sans double action ni dépendance à la survie de J1. 15 tests de listener/méthodes de production et 17 contrôles manette adjacents ; deux fronts rendus et budget matériel restent à vérifier. Rapport : docs/qa/gamedev-coop-continuity-20261029/README.md."
+      "notes": "Chaque chasseur a son combat, sa part garantie de foule, son ciel, ses ombres et son panneau. Menaces, objectifs et budget relevés dans le jeu réel en rendu logiciel. Aucune mesure de FPS sur machine de jeu ni playtest humain. Rapport : docs/qa/coop-war-20261223/README.md."
     },
     "AUD-109": {
       "status": "À valider",

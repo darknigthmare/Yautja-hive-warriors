@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: a hunter who opens a second front gets a real battle, even when the first one had filled the crowd
+ok 1 - a hunter who opens a second front gets a real battle, even when the first one had filled the crowd
+  ---
+  duration_ms: 2802.256601
+  type: 'test'
+  ...
+# Subtest: a small battle leaves its unused places to the other hunter, and one hunter keeps the solo limit
+ok 2 - a small battle leaves its unused places to the other hunter, and one hunter keeps the solo limit
+  ---
+  duration_ms: 37.849832
+  type: 'test'
+  ...
+# Subtest: the horizon and the officer marks are shared between two hunters
+ok 3 - the horizon and the officer marks are shared between two hunters
+  ---
+  duration_ms: 9767.230903
+  type: 'test'
+  ...
+# Subtest: postures follow the real situation of each soldier
+ok 4 - postures follow the real situation of each soldier
+  ---
+  duration_ms: 243.600755
+  type: 'test'
+  ...
+# Subtest: riflemen take cover behind a low obstacle only when it hides the legs and not the rifle
+ok 5 - riflemen take cover behind a low obstacle only when it hides the legs and not the rifle
+  ---
+  duration_ms: 66.395546
+  type: 'test'
+  ...
+# Subtest: in a rout a healthy soldier carries a wounded comrade, and both stay one identity each
+ok 6 - in a rout a healthy soldier carries a wounded comrade, and both stay one identity each
+  ---
+  duration_ms: 623.354698
+  type: 'test'
+  ...
+# Subtest: the second hunter reads their own state on their half of the screen
+ok 7 - the second hunter reads their own state on their half of the screen
+  ---
+  duration_ms: 0.641882
+  type: 'test'
+  ...
+# Subtest: a distant front stays a battle: outnumbered hunters hold for minutes and both camps lose soldiers
+ok 8 - a distant front stays a battle: outnumbered hunters hold for minutes and both camps lose soldiers
+  ---
+  duration_ms: 1297.65028
+  type: 'test'
+  ...
+# Subtest: a hunter joining a second front is not left alone by slots held on the first front
+ok 9 - a hunter joining a second front is not left alone by slots held on the first front
+  ---
+  duration_ms: 2220.353004
+  type: 'test'
+  ...
+# Subtest: the per-front share respects each faction cap
+ok 10 - the per-front share respects each faction cap
+  ---
+  duration_ms: 102.149258
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15353.802828

@@ -47,7 +47,11 @@ test('doubling distant armies doubles indexed candidate work without changing th
   const small = new BattleSimulation(targetingConfiguration(128, 4)), large = new BattleSimulation(targetingConfiguration(256, 4));
   small.update(.25); large.update(.25);
   const first = small.getTargetingCounters(), second = large.getTargetingCounters();
-  for (const key of ['groupVisits', 'attackerVisits', 'targetCandidateEntries', 'attacksResolved']) assert.equal(second[key], first[key] * 2, key);
+  for (const key of ['groupVisits', 'attackerVisits', 'targetCandidateEntries']) assert.equal(second[key], first[key] * 2, key);
+  // Attacks are spread over one eight-second exchange (three places per target), so they are compared over a whole one.
+  const attacks = [first.attacksResolved, second.attacksResolved];
+  for (let tick = 1; tick < 32; tick++) [small, large].forEach((simulation, i) => { simulation.update(.25); attacks[i] += simulation.getTargetingCounters().attacksResolved; });
+  assert.ok(attacks[0] > 0 && Math.abs(attacks[1] / attacks[0] - 2) < .1, `attacksResolved ${attacks}`);
   assert.equal(small.budgets.active, 32); assert.equal(large.budgets.active, 32);
   assert.equal(small.assertConservation(), true); assert.equal(large.assertConservation(), true);
   small.dispose(); large.dispose();

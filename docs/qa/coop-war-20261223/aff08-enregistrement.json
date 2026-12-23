@@ -1,0 +1,652 @@
+{
+ "operation": "AFF-08",
+ "frames": [
+  {
+   "time": 23,
+   "hunterFronts": [
+    "front_a",
+    "front_c"
+   ],
+   "fightersPerHunter": [
+    110,
+    46
+   ],
+   "chasers": [
+    32,
+    16
+   ],
+   "damageCallsPerHunter": [
+    5,
+    5
+   ],
+   "fronts": {
+    "front_a": {
+     "allies": 12,
+     "hostiles": 135,
+     "alliedLosses": 4,
+     "hostileLosses": 9
+    },
+    "front_b": {
+     "allies": 3,
+     "hostiles": 140,
+     "alliedLosses": 1,
+     "hostileLosses": 4
+    },
+    "front_c": {
+     "allies": 6,
+     "hostiles": 113,
+     "alliedLosses": 2,
+     "hostileLosses": 7
+    },
+    "front_d": {
+     "allies": 3,
+     "hostiles": 116,
+     "alliedLosses": 1,
+     "hostileLosses": 4
+    }
+   },
+   "decisions": [
+    {
+     "t": 15.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 15.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_d"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 16,
+     "type": "reinforcements_inbound",
+     "front": "front_b"
+    },
+    {
+     "t": 16,
+     "type": "reinforcements_inbound",
+     "front": "front_c"
+    },
+    {
+     "t": 17.3,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 17.3,
+     "type": "morale_changed",
+     "front": "front_d"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 19,
+     "type": "group_order",
+     "front": "front_a"
+    },
+    {
+     "t": 19,
+     "type": "reinforcements_arrived",
+     "front": "front_a"
+    },
+    {
+     "t": 19,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 19,
+     "type": "reinforcements_arrived",
+     "front": "front_b"
+    },
+    {
+     "t": 19,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 19.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 20,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 21,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 22,
+     "type": "morale_changed",
+     "front": "front_d"
+    },
+    {
+     "t": 22.3,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 22.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    }
+   ],
+   "updateMs": {
+    "median": 8.8,
+    "p95": 17.5
+   },
+   "conservation": true,
+   "errors": []
+  },
+  {
+   "time": 32,
+   "hunterFronts": [
+    "front_a",
+    "front_c"
+   ],
+   "fightersPerHunter": [
+    110,
+    41
+   ],
+   "chasers": [
+    40,
+    16
+   ],
+   "damageCallsPerHunter": [
+    5,
+    5
+   ],
+   "fronts": {
+    "front_a": {
+     "allies": 9,
+     "hostiles": 134,
+     "alliedLosses": 7,
+     "hostileLosses": 10
+    },
+    "front_b": {
+     "allies": 3,
+     "hostiles": 147,
+     "alliedLosses": 1,
+     "hostileLosses": 5
+    },
+    "front_c": {
+     "allies": 6,
+     "hostiles": 112,
+     "alliedLosses": 2,
+     "hostileLosses": 8
+    },
+    "front_d": {
+     "allies": 3,
+     "hostiles": 115,
+     "alliedLosses": 1,
+     "hostileLosses": 5
+    }
+   },
+   "decisions": [
+    {
+     "t": 24,
+     "type": "reinforcements_inbound",
+     "front": "front_c"
+    },
+    {
+     "t": 24.3,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 26.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "reinforcements_arrived",
+     "front": "front_b"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 29,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.3,
+     "type": "morale_changed",
+     "front": "front_d"
+    },
+    {
+     "t": 32,
+     "type": "reinforcements_inbound",
+     "front": "front_c"
+    }
+   ],
+   "updateMs": {
+    "median": 10,
+    "p95": 16.3
+   },
+   "conservation": true,
+   "errors": []
+  },
+  {
+   "time": 40.5,
+   "hunterFronts": [
+    "front_a",
+    "front_c"
+   ],
+   "fightersPerHunter": [
+    110,
+    41
+   ],
+   "chasers": [
+    36,
+    4
+   ],
+   "damageCallsPerHunter": [
+    5,
+    5
+   ],
+   "fronts": {
+    "front_a": {
+     "allies": 9,
+     "hostiles": 133,
+     "alliedLosses": 7,
+     "hostileLosses": 11
+    },
+    "front_b": {
+     "allies": 2,
+     "hostiles": 154,
+     "alliedLosses": 2,
+     "hostileLosses": 6
+    },
+    "front_c": {
+     "allies": 6,
+     "hostiles": 109,
+     "alliedLosses": 2,
+     "hostileLosses": 11
+    },
+    "front_d": {
+     "allies": 3,
+     "hostiles": 114,
+     "alliedLosses": 1,
+     "hostileLosses": 6
+    }
+   },
+   "decisions": [
+    {
+     "t": 35,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 35,
+     "type": "reinforcements_arrived",
+     "front": "front_b"
+    },
+    {
+     "t": 35.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 35.5,
+     "type": "morale_changed",
+     "front": "front_d"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 38.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 39.3,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 40,
+     "type": "reinforcements_inbound",
+     "front": "front_c"
+    },
+    {
+     "t": 40,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 40.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    }
+   ],
+   "updateMs": {
+    "median": 9.2,
+    "p95": 14.2
+   },
+   "conservation": true,
+   "errors": []
+  },
+  {
+   "time": 49.5,
+   "hunterFronts": [
+    "front_b",
+    "front_c"
+   ],
+   "fightersPerHunter": [
+    84,
+    34
+   ],
+   "chasers": [
+    13,
+    29
+   ],
+   "damageCallsPerHunter": [
+    4,
+    5
+   ],
+   "fronts": {
+    "front_a": {
+     "allies": 9,
+     "hostiles": 133,
+     "alliedLosses": 7,
+     "hostileLosses": 11
+    },
+    "front_b": {
+     "allies": 2,
+     "hostiles": 162,
+     "alliedLosses": 2,
+     "hostileLosses": 6
+    },
+    "front_c": {
+     "allies": 5,
+     "hostiles": 104,
+     "alliedLosses": 3,
+     "hostileLosses": 16
+    },
+    "front_d": {
+     "allies": 2,
+     "hostiles": 113,
+     "alliedLosses": 2,
+     "hostileLosses": 7
+    }
+   },
+   "decisions": [
+    {
+     "t": 41.8,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 42,
+     "type": "morale_changed",
+     "front": "front_d"
+    },
+    {
+     "t": 42.5,
+     "type": "morale_changed",
+     "front": "front_d"
+    },
+    {
+     "t": 42.8,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 43,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 43,
+     "type": "reinforcements_arrived",
+     "front": "front_b"
+    },
+    {
+     "t": 44.3,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 45.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 47,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 48,
+     "type": "reinforcements_inbound",
+     "front": "front_c"
+    },
+    {
+     "t": 48.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    }
+   ],
+   "updateMs": {
+    "median": 10.1,
+    "p95": 22.8
+   },
+   "conservation": true,
+   "errors": []
+  }
+ ]
+}

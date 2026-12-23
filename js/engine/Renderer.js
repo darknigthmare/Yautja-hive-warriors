@@ -509,6 +509,19 @@ export class EngineRenderer {
     }
   }
 
+  /** Sky dome, sun and shadow volume follow the camera about to be drawn. */
+  _centerView(camera) {
+    camera.getWorldDirection(this._direction);
+    const distance = this._direction.y < -0.05 ? Math.min(50, -camera.position.y / this._direction.y) : 12;
+    this._focus.copy(camera.position).addScaledVector(this._direction, distance);
+    this._focus.y = 0;
+    this.dirLight.target.position.copy(this._focus);
+    this.dirLight.position.copy(this._focus).add(this._lightOffset);
+    this.rimLight.target.position.copy(this._focus);
+    this.rimLight.position.copy(this._focus).add(this._rimOffset);
+    this.sky.position.copy(camera.position);
+  }
+
   render() {
     if (this.contextLost) return;
     this.needsRender = false;
@@ -523,15 +536,7 @@ export class EngineRenderer {
     this.skyMaterial.uniforms.time.value = this._skyTime;
     this._updateAtmosphere(step);
     updateWaterSurfaces(this._skyTime, this.atmosphere?.profile.kind === 'planet' ? this.atmosphere : null, this.qualityProfile?.effectiveQuality);
-    this.camera.getWorldDirection(this._direction);
-    const distance = this._direction.y < -0.05 ? Math.min(50, -this.camera.position.y / this._direction.y) : 12;
-    this._focus.copy(this.camera.position).addScaledVector(this._direction, distance);
-    this._focus.y = 0;
-    this.dirLight.target.position.copy(this._focus);
-    this.dirLight.position.copy(this._focus).add(this._lightOffset);
-    this.rimLight.target.position.copy(this._focus);
-    this.rimLight.position.copy(this._focus).add(this._rimOffset);
-    this.sky.position.copy(this.camera.position);
+    this._centerView(this.camera);
     // Select geometry before shadow and color passes; co-op keeps the detail
     // required by the nearer of the two independent cameras.
     updateCreatureDetail(this.scene, this.isSplitScreen ? this._coopDetailCameras : this._soloDetailCameras);
@@ -546,7 +551,10 @@ export class EngineRenderer {
       this.renderer.setViewport(0, 0, leftWidth, height); this.renderer.setScissor(0, 0, leftWidth, height);
       this.renderer.render(this.scene, this.camera);
       this.renderer.setViewport(leftWidth, 0, width - leftWidth, height); this.renderer.setScissor(leftWidth, 0, width - leftWidth, height);
+      // The second hunter may fight kilometres away: same sky, sun and shadows, around their own camera.
+      this._centerView(this.cameraP2); this.onView?.(1);
       this.renderer.render(this.scene, this.cameraP2);
+      this.onView?.(0);
       this.renderer.setScissorTest(false); this.renderer.setViewport(0, 0, width, height);
     } else this.renderer.render(this.scene, this.camera);
     } finally {

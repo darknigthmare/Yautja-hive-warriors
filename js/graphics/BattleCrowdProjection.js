@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { distantCrowdAppearance } from './DistantCrowdRoleAppearance.js';
 import { MUSOU_CROWD_FRONT_POLICY, selectMusouFrontCandidates } from './MusouFrontVisibility.js';
-import { CROWD_DETAIL_CELLS, createCrowdMaterial, crowdGeometries, crowdProfile, crowdSilhouetteOf } from './CrowdSilhouettes.js';
+import { CROWD_DETAIL_CELLS, crowdHunters, createCrowdMaterial, crowdGeometries, crowdProfile, crowdSilhouetteOf } from './CrowdSilhouettes.js';
 
 export const CROWD_VISUAL_POLICY = Object.freeze({
   version: 'musou-sculpted-crowd-v2',
@@ -20,6 +20,7 @@ export const CROWD_VISUAL_POLICY = Object.freeze({
   officerMarkDistance: 30, maxOfficerMarks: 10,
   refreshSeconds: .4, visualFidelity1to1Verified: false
 });
+const STANDING = Object.freeze([0, 0, 0, 0]), CARRIED = Object.freeze({ pitch: Math.PI / 2, lift: 2.75 });
 const LEVELS = Object.keys(CROWD_DETAIL_CELLS);
 const validPoint = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 const point = player => {
@@ -74,6 +75,8 @@ export class BattleCrowdProjection {
       geometry.setIndex(source.index); geometry.boundingBox = source.boundingBox;
       const crowd = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4); crowd.setUsage(THREE.DynamicDrawUsage);
       geometry.setAttribute('aCrowd', crowd);
+      const pose = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4); pose.setUsage(THREE.DynamicDrawUsage);
+      geometry.setAttribute('aPose', pose);
       const mesh = new THREE.InstancedMesh(geometry, material, count);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -91,7 +94,7 @@ export class BattleCrowdProjection {
 
   _createMarks() {
     const geometry = new THREE.ConeGeometry(.2, .45, 4); geometry.rotateX(Math.PI);
-    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({ color: 0xff7a3c, toneMapped: false }), CROWD_VISUAL_POLICY.maxOfficerMarks);
+    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({ color: 0xff7a3c, toneMapped: false }), CROWD_VISUAL_POLICY.maxOfficerMarks * 2);
     mesh.name = 'musou-officer-marks'; mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.raycast = () => {};
     mesh.userData = { purelyVisual: true, notACombatant: true };
     this.scene.add(mesh); return mesh;
@@ -102,15 +105,18 @@ export class BattleCrowdProjection {
     const mesh = this.marks, faction = this.simulation.config.playerFaction, reach = CROWD_VISUAL_POLICY.officerMarkDistance ** 2, near = [];
     const consider = (officer, place, lift) => {
       if (!(officer.hp > 0) || !this.simulation.areHostile(faction, officer.factionId)) return;
-      let distSq = Infinity; for (const [x, z] of observers) distSq = Math.min(distSq, (x - place.x) ** 2 + (z - place.z) ** 2);
-      if (distSq < reach) near.push({ distSq, place, y: place.y + lift + this._headHeight(officer.battleUnitId) });
+      let distSq = Infinity, owner = 0;
+      observers.forEach(([x, z], i) => { const own = (x - place.x) ** 2 + (z - place.z) ** 2; if (own < distSq) { distSq = own; owner = i; } });
+      if (distSq < reach) near.push({ distSq, owner, place, y: place.y + lift + this._headHeight(officer.battleUnitId) });
     };
     for (const fighter of this.skirmish.fighters.values()) if (fighter.isOfficer && fighter.unit.state === 'distant' && !this.arrivals?.pose(fighter.battleUnitId)) consider(fighter, fighter.view, fighter.lift);
     for (const actor of this.skirmish.detailedActors()) if (actor.isOfficer && actor.mesh && !actor.isBoss) consider(actor, actor.mesh.position, 0);
-    near.sort((a, b) => a.distSq - b.distSq); mesh.count = Math.min(near.length, CROWD_VISUAL_POLICY.maxOfficerMarks);
+    near.sort((a, b) => a.distSq - b.distSq);
+    const seats = observers.map(() => CROWD_VISUAL_POLICY.maxOfficerMarks), shown = near.filter(({ owner }) => seats[owner]-- > 0);
+    mesh.count = Math.min(shown.length, mesh.instanceMatrix.count);
     this.rotation.setFromEuler(this.euler.set(0, this.time * 2, 0)); this.scale.set(1, 1, 1);
     for (let i = 0; i < mesh.count; i++) {
-      const { place, y } = near[i];
+      const { place, y } = shown[i];
       mesh.setMatrixAt(i, this.matrix.compose(this.place.set(place.x, y + .75 + Math.sin(this.time * 3) * .12, place.z), this.rotation, this.scale));
     }
     mesh.visible = mesh.count > 0; if (mesh.visible) mesh.instanceMatrix.needsUpdate = true;
@@ -145,13 +151,13 @@ export class BattleCrowdProjection {
       if (unit.state !== 'distant' || !(unit.hp > 0) || !validPoint(unit.position) || !this.kinds.has(unit.id)) continue;
       this.sourceCount++;
       if (!observers.length || this.skirmish?.fighters.has(unit.id)) continue;
-      let distSq = Infinity;
-      for (const [x, z] of observers) distSq = Math.min(distSq, (x - unit.position[0]) ** 2 + (z - unit.position[1]) ** 2);
+      let distSq = Infinity, owner = 0;
+      observers.forEach(([x, z], i) => { const own = (x - unit.position[0]) ** 2 + (z - unit.position[1]) ** 2; if (own < distSq) { distSq = own; owner = i; } });
       if (distSq < near2 || distSq > far2) continue;
-      candidates.push({ id: unit.id, unit, distSq, frontId: this.simulation.groups?.get(unit.groupId)?.frontId ?? null });
+      candidates.push({ id: unit.id, unit, distSq, owner, frontId: this.simulation.groups?.get(unit.groupId)?.frontId ?? null });
     }
     const kept = new Map(), probeLimit = this.maxVisible * MUSOU_CROWD_FRONT_POLICY.maxFloorProbesMultiplier;
-    for (const { id, unit, frontId } of selectMusouFrontCandidates(candidates, this.maxVisible)) {
+    for (const { id, unit, frontId } of this._shareSeats(candidates, observers.length)) {
       if (kept.size >= this.maxVisible || this.floorProbes >= probeLimit) break;
       const y = this._floor(unit);
       if (y === null) continue;
@@ -163,13 +169,21 @@ export class BattleCrowdProjection {
     this.far = kept;
   }
 
+  /** Each hunter's horizon is served in turn: a dense army around one never empties the other's battlefield. */
+  _shareSeats(candidates, hunters) {
+    if (hunters < 2) return selectMusouFrontCandidates(candidates, this.maxVisible);
+    const lists = Array.from({ length: hunters }, (_, i) => selectMusouFrontCandidates(candidates.filter(item => item.owner === i), Math.ceil(this.maxVisible / hunters))), order = [];
+    for (let i = 0; i < Math.max(...lists.map(list => list.length)); i++) for (const list of lists) if (i < list.length) order.push(list[i]);
+    return order;
+  }
+
   /** A held line looks at its front's centre; a marching one is turned by its own motion. */
   _facing(unit) {
     const front = this.simulation.fronts?.get(this.simulation.groups?.get(unit.groupId)?.frontId);
     return front ? Math.atan2(front.position[0] - unit.position[0], front.position[1] - unit.position[1]) : 0;
   }
 
-  _write(unit, x, y, z, yaw, { pitch = 0, lift = 0, phase = 0, stride = 0, action = 0, flash = 0, seed = .5, sink = 0 }, observers, counted = true) {
+  _write(unit, x, y, z, yaw, { pitch = 0, lift = 0, phase = 0, stride = 0, action = 0, flash = 0, seed = .5, sink = 0, pose = STANDING }, observers, counted = true) {
     const own = this.kinds.get(unit.id), entry = this.arrivals?.pose(unit.id);
     if (!own || entry?.hidden) return;
     if (entry) lift += entry.lift;
@@ -185,7 +199,7 @@ export class BattleCrowdProjection {
     this.rotation.setFromEuler(this.euler.set(pitch, yaw, 0));
     this.matrix.compose(this.place.set(x, y + lift - sink, z), this.rotation, this.scale.set(width * size, height * size, width * size));
     mesh.setMatrixAt(index, this.matrix);
-    mesh.geometry.attributes.aCrowd.setXYZW(index, phase, stride, action, flash);
+    mesh.geometry.attributes.aCrowd.setXYZW(index, phase, stride, action, flash); mesh.geometry.attributes.aPose.setXYZW(index, pose[0], pose[1], pose[2], pose[3]);
     const tint = roleTint(species, appearance), shade = .84 + seed * .32;
     mesh.instanceColor.setXYZ(index, tint[0] * shade, tint[1] * shade, tint[2] * shade);
     if (!counted) return;
@@ -199,6 +213,7 @@ export class BattleCrowdProjection {
     this.time += delta; this.elapsed += delta;
     const observers = (players ?? []).map(point).filter(Boolean), refreshed = force || this.elapsed + 1e-9 >= CROWD_VISUAL_POLICY.refreshSeconds;
     if (refreshed) { this.elapsed = 0; this._refresh(observers); }
+    crowdHunters.value.forEach((slot, i) => { const at = players?.[i]?.position; if (at?.isVector3) slot.set(at.x, at.y + 1.8, at.z, 1); else slot.w = 0; });
     for (const mesh of this._meshes()) mesh.count = 0;
     for (const species of Object.keys(this.visibleCounts)) this.visibleCounts[species] = 0;
     this.byRole = {};
@@ -215,11 +230,16 @@ export class BattleCrowdProjection {
       entry.stride += ((marching ? 1 : 0) - entry.stride) * ease; entry.phase += delta * (1.4 + entry.stride * 8);
       const engaged = this.simulation.fronts?.get(this.simulation.groups?.get(unit.groupId)?.frontId)?.contested;
       entry.action = engaged && !marching ? Math.max(0, Math.sin(this.time * (2.2 + entry.seed) + entry.seed * 40)) ** 6 : 0;
+      // Far lines are not a parade: a third kneels, the rest stands; aliens crouch or rear up.
+      const ranged = unit.species === 'human' || unit.species === 'synthetic', pose = entry.pose ??= [0, 0, 0, 0], low = marching ? 0 : entry.seed < .35 ? 1 : 0;
+      pose[0] += ((ranged ? low : low * .7) - pose[0]) * ease; pose[1] = ranged && engaged ? 1 : 0; pose[2] = ranged ? 0 : entry.seed > .8 && !marching ? -.4 : .15;
       this._write(unit, entry.x, entry.y, entry.z, entry.yaw, entry, observers);
     }
     if (this.skirmish) {
       for (const f of this.skirmish.fighters.values()) if (f.hp > 0 && f.unit.state === 'distant')
-        this._write(f.unit, f.view.x, f.view.y, f.view.z, f.viewYaw, { lift: f.lift, pitch: f.stagger ? -f.stagger * .8 : 0, phase: f.phase, stride: f.stride, action: f.action, flash: f.flash, seed: f.seed }, observers);
+        // A carried comrade lies across the shoulders of the one who runs.
+        if (f.carriedBy) this._write(f.unit, f.view.x + Math.cos(f.viewYaw) * 1.5, f.view.y, f.view.z - Math.sin(f.viewYaw) * 1.5, f.viewYaw - Math.PI / 2, { ...CARRIED, flash: f.flash, seed: f.seed }, observers);
+        else this._write(f.unit, f.view.x, f.view.y, f.view.z, f.viewYaw, { lift: f.lift, pitch: f.stagger ? -f.stagger * .8 : 0, phase: f.phase, stride: f.stride, action: f.action, flash: f.flash, seed: f.seed, pose: f.pose }, observers);
       for (const body of this.skirmish.fallen) {
         const fall = Math.min(1, body.age / .45);
         this._write(body.unit, body.position.x, body.position.y, body.position.z, body.yaw,
@@ -229,7 +249,7 @@ export class BattleCrowdProjection {
     }
     for (const mesh of this._meshes()) {
       mesh.visible = mesh.count > 0;
-      if (mesh.count) for (const attribute of [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.attributes.aCrowd]) {
+      if (mesh.count) for (const attribute of [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.attributes.aCrowd, mesh.geometry.attributes.aPose]) {
         attribute.clearUpdateRanges(); attribute.addUpdateRange(0, mesh.count * attribute.itemSize); attribute.needsUpdate = true;
       }
     }

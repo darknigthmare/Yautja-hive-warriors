@@ -1,0 +1,2078 @@
+{
+ "operation": "AFF-14",
+ "frames": [
+  {
+   "time": 23,
+   "hunterFronts": [
+    "front_a",
+    "front_b"
+   ],
+   "fightersPerHunter": [
+    180,
+    180
+   ],
+   "chasers": [
+    48,
+    48
+   ],
+   "damageCallsPerHunter": [
+    2,
+    2
+   ],
+   "fronts": {
+    "front_a": {
+     "allies": 12,
+     "hostiles": 217,
+     "alliedLosses": 8,
+     "hostileLosses": 23
+    },
+    "front_b": {
+     "allies": 7,
+     "hostiles": 210,
+     "alliedLosses": 5,
+     "hostileLosses": 6
+    },
+    "front_c": {
+     "allies": 7,
+     "hostiles": 190,
+     "alliedLosses": 5,
+     "hostileLosses": 10
+    }
+   },
+   "decisions": [
+    {
+     "t": 15.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 15.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 16,
+     "type": "reinforcements_inbound",
+     "front": "front_b"
+    },
+    {
+     "t": 16,
+     "type": "reinforcements_inbound",
+     "front": "front_c"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 16,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 17.3,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 18,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 18.3,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 18.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 19,
+     "type": "group_order",
+     "front": "front_a"
+    },
+    {
+     "t": 19,
+     "type": "reinforcements_arrived",
+     "front": "front_a"
+    },
+    {
+     "t": 19,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 19,
+     "type": "reinforcements_arrived",
+     "front": "front_b"
+    },
+    {
+     "t": 20,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 20.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 23,
+     "type": "morale_changed",
+     "front": "front_c"
+    }
+   ],
+   "updateMs": {
+    "median": 21.1,
+    "p95": 44.7
+   },
+   "conservation": true,
+   "errors": []
+  },
+  {
+   "time": 31.8,
+   "hunterFronts": [
+    "front_a",
+    "front_b"
+   ],
+   "fightersPerHunter": [
+    180,
+    180
+   ],
+   "chasers": [
+    41,
+    48
+   ],
+   "damageCallsPerHunter": [
+    2,
+    0
+   ],
+   "fronts": {
+    "front_a": {
+     "allies": 12,
+     "hostiles": 216,
+     "alliedLosses": 10,
+     "hostileLosses": 24
+    },
+    "front_b": {
+     "allies": 4,
+     "hostiles": 216,
+     "alliedLosses": 8,
+     "hostileLosses": 8
+    },
+    "front_c": {
+     "allies": 6,
+     "hostiles": 187,
+     "alliedLosses": 6,
+     "hostileLosses": 13
+    }
+   },
+   "decisions": [
+    {
+     "t": 24,
+     "type": "reinforcements_inbound",
+     "front": "front_b"
+    },
+    {
+     "t": 24,
+     "type": "reinforcements_inbound",
+     "front": "front_c"
+    },
+    {
+     "t": 26.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 27,
+     "type": "group_order",
+     "front": "front_a"
+    },
+    {
+     "t": 27,
+     "type": "reinforcements_arrived",
+     "front": "front_a"
+    },
+    {
+     "t": 27,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "reinforcements_arrived",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 27,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 28.8,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 29.8,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 31.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    }
+   ],
+   "updateMs": {
+    "median": 23.9,
+    "p95": 49.2
+   },
+   "conservation": true,
+   "errors": []
+  },
+  {
+   "time": 40.5,
+   "hunterFronts": [
+    "front_a",
+    "front_b"
+   ],
+   "fightersPerHunter": [
+    180,
+    180
+   ],
+   "chasers": [
+    48,
+    48
+   ],
+   "damageCallsPerHunter": [
+    1,
+    1
+   ],
+   "fronts": {
+    "front_a": {
+     "allies": 13,
+     "hostiles": 216,
+     "alliedLosses": 11,
+     "hostileLosses": 24
+    },
+    "front_b": {
+     "allies": 2,
+     "hostiles": 223,
+     "alliedLosses": 10,
+     "hostileLosses": 9
+    },
+    "front_c": {
+     "allies": 5,
+     "hostiles": 184,
+     "alliedLosses": 7,
+     "hostileLosses": 16
+    }
+   },
+   "decisions": [
+    {
+     "t": 33.3,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 33.5,
+     "type": "morale_changed",
+     "front": "front_b"
+    },
+    {
+     "t": 35,
+     "type": "group_order",
+     "front": "front_a"
+    },
+    {
+     "t": 35,
+     "type": "reinforcements_arrived",
+     "front": "front_a"
+    },
+    {
+     "t": 35,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 35,
+     "type": "reinforcements_arrived",
+     "front": "front_b"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 37.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 38.5,
+     "type": "morale_changed",
+     "front": "front_c"
+    },
+    {
+     "t": 40,
+     "type": "reinforcements_inbound",
+     "front": "front_c"
+    },
+    {
+     "t": 40,
+     "type": "group_order",
+     "front": "front_b"
+    }
+   ],
+   "updateMs": {
+    "median": 22.3,
+    "p95": 44.2
+   },
+   "conservation": true,
+   "errors": []
+  },
+  {
+   "time": 49.5,
+   "hunterFronts": [
+    "front_c",
+    "front_b"
+   ],
+   "fightersPerHunter": [
+    171,
+    189
+   ],
+   "chasers": [
+    48,
+    48
+   ],
+   "damageCallsPerHunter": [
+    3,
+    3
+   ],
+   "fronts": {
+    "front_a": {
+     "allies": 10,
+     "hostiles": 214,
+     "alliedLosses": 14,
+     "hostileLosses": 26
+    },
+    "front_b": {
+     "allies": 1,
+     "hostiles": 231,
+     "alliedLosses": 11,
+     "hostileLosses": 9
+    },
+    "front_c": {
+     "allies": 5,
+     "hostiles": 184,
+     "alliedLosses": 7,
+     "hostileLosses": 16
+    }
+   },
+   "decisions": [
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 41.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 42.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 42.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43,
+     "type": "group_order",
+     "front": "front_b"
+    },
+    {
+     "t": 43,
+     "type": "reinforcements_arrived",
+     "front": "front_b"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 43.5,
+     "type": "morale_changed",
+     "front": "front_a"
+    },
+    {
+     "t": 48,
+     "type": "reinforcements_inbound",
+     "front": "front_c"
+    }
+   ],
+   "updateMs": {
+    "median": 21,
+    "p95": 39.8
+   },
+   "conservation": true,
+   "errors": []
+  }
+ ]
+}

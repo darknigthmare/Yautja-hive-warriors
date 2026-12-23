@@ -1,5 +1,6 @@
 /* User Interface Manager & Minimap Renderer */
 
+import { updateSecondHunterPanel } from './SecondHunterPanel.js';
 import confetti from 'canvas-confetti';
 import { AccessibilityPreferences, drawAccessibleMarker } from './AccessibilityPreferences.js';
 import { readStored, readStoredNumber, writeStored } from './storage.js';
@@ -878,8 +879,7 @@ export class UIManager {
     const readability=combatReadabilityState(combat,weapon),costs=document.getElementById('hud-combat-costs'),status=document.getElementById('hud-combat-state');
     if(costs&&costs.textContent!==readability.costs)costs.textContent=readability.costs;
     if(status){if(status.textContent!==readability.status)status.textContent=readability.status;status.classList.toggle('is-impaired',readability.impaired);}
-    const secondary=document.getElementById('hud-secondary-combat-state'),second=factions.secondaryPlayer;
-    if(secondary){secondary.classList.toggle('hidden',!second);if(second){const state=combatReadabilityState(second.getCombatState?.(),second.getWeaponState?.()),text=`P2 · ${state.costs} · ${state.status}`;if(secondary.textContent!==text)secondary.textContent=text;secondary.classList.toggle('is-impaired',state.impaired);}else secondary.textContent='';}
+    updateSecondHunterPanel(factions.secondaryPlayer, { front: factions.secondaryFront });
     document.getElementById('wrist-ecg-holoscan')?.classList.toggle('is-critical',Boolean(player.isChestbursterImplanted||player.isFacehuggerLatched));
     const rankBadge = document.getElementById('wrist-blooded-badge');
     if (rankBadge) {

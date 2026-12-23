@@ -131,17 +131,18 @@ test('REC-002 — les fronts non secourus ne retrouvent pas un résultat imposé
   const help = branches.secourir_B.snapshots.compare, cut = branches.fermer_tunnel_C.snapshots.compare, ref = branches.reference.snapshots.compare;
   const capturesFromSimulation = Object.values(branches).every(branch => branch.sim.events.filter(event => event.type === 'base_captured').every(event => event.reason === 'unopposed_presence'));
   const bUnhelpedVsHelped = JSON.stringify(cut.fronts[B.id]) !== JSON.stringify(help.fronts[B.id]);
-  const bUnhelpedVsRef = JSON.stringify(cut.fronts[B.id].captures) !== JSON.stringify(ref.fronts[B.id].captures);
+  // A distant front now lasts minutes: B may still be fighting at the compared instant, so its whole state counts, not only its captures.
+  const bUnhelpedVsRef = JSON.stringify(cut.fronts[B.id]) !== JSON.stringify(ref.fronts[B.id]);
   const cUnhelpedVsRef = JSON.stringify(help.fronts[C.id]) !== JSON.stringify(ref.fronts[C.id]);
   evidence.clauses.push({ id: 'REC-002-2', texte: 'Les fronts non secourus ne retrouvent pas artificiellement le même résultat imposé.',
     verdict: capturesFromSimulation && bUnhelpedVsHelped && bUnhelpedVsRef ? 'conforme' : 'non conforme',
     preuve: { capturesToutesParPresenceSimulee: capturesFromSimulation,
       B_nonSecouru_vs_secouru: { nonSecouru: cut.fronts[B.id], secouru: help.fronts[B.id], different: bUnhelpedVsHelped },
-      B_nonSecouru_vs_reference: { nonSecouru: cut.fronts[B.id].captures, reference: ref.fronts[B.id].captures, different: bUnhelpedVsRef },
+      B_nonSecouru_vs_reference: { nonSecouru: cut.fronts[B.id], reference: ref.fronts[B.id], different: bUnhelpedVsRef },
       C_nonSecouru_vs_reference: { nonSecouru: help.fronts[C.id], reference: ref.fronts[C.id], different: cUnhelpedVsRef } } });
   assert.equal(capturesFromSimulation, true, 'aucune capture scriptée');
   assert.ok(bUnhelpedVsHelped, 'B non secouru ≠ B secouru');
-  assert.ok(bUnhelpedVsRef, 'B non secouru suit sa propre chronologie (capture déplacée par la coordination de ruche réduite)');
+  assert.ok(bUnhelpedVsRef, 'B non secouru suit sa propre chronologie (coordination de ruche réduite)');
 });
 
 test('REC-002 — replays vidéo comparables non automatisables', () => {

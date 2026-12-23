@@ -437,7 +437,7 @@
           </div>
 
           <div class="hud-bar-container stamina-bar-bg"><div id="hud-stamina-fill" class="bar-fill stamina-fill" style="width:100%"></div><span id="hud-stamina-text" class="bar-label">ENDURANCE 100/100</span></div>
-          <div class="combat-readability" aria-label="Coûts et état de combat"><span id="hud-combat-costs"></span><span id="hud-combat-state"></span><span id="hud-secondary-combat-state" class="hidden"></span></div>
+          <div class="combat-readability" aria-label="Coûts et état de combat"><span id="hud-combat-costs"></span><span id="hud-combat-state"></span></div>
           <div id="hud-active-states-bar" class="hud-active-states-bar hidden" role="region" aria-label="États tactiques actifs du biomasque"></div>
 
           <!-- Chantier 5 & Marc UI QA (v54.0): Yautja Biometric ECG Holoscan & Z-01 Embryo Monitor -->
@@ -507,6 +507,13 @@
         </div>
       </div>
 
+      <!-- Écran partagé : état du second chasseur, sur sa propre moitié -->
+      <section id="hud-second-hunter" class="hud-second-hunter glass-panel hidden" aria-label="État du joueur 2">
+        <strong id="hud-p2-name"></strong>
+        <div class="hud-bar-container hp-bar-bg"><div id="hud-p2-health" class="bar-fill hp-fill"></div><span id="hud-p2-health-text" class="bar-label"></span></div>
+        <div class="hud-bar-container plasma-bar-bg"><div id="hud-p2-energy" class="bar-fill plasma-fill"></div><span class="bar-label">ÉNERGIE</span></div>
+        <span id="hud-p2-front"></span><span id="hud-p2-state"></span>
+      </section>
       <div class="hud-top-right">
         <div class="minimap-card glass-panel">
           <div class="minimap-header">
@@ -1474,7 +1481,7 @@
 
       <div class="hud-bottom-right glass-panel">
         <div class="ko-box">
-          <div class="ko-label">XENOMORPHES ÉLIMINÉS</div>
+          <div class="ko-label">ENNEMIS ÉLIMINÉS</div>
           <div id="hud-ko-count" class="ko-number">0</div>
         </div>
         <div class="honor-score-box">
@@ -2070,7 +2077,7 @@
         <section id="battle-debrief" class="battle-debrief hidden" aria-label="Bilan des forces et des objectifs"></section>
         <div class="end-stats">
           <div class="end-stat-item">
-            <span class="label">Xenomorphes Éliminés:</span>
+            <span class="label">Ennemis éliminés :</span>
             <span id="end-ko-count" class="value">0</span>
           </div>
           <div class="end-stat-item">

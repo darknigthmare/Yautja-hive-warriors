@@ -739,6 +739,14 @@ class GameApp {
     this.toggleTacticalModal('command-map-modal');
   }
 
+  /** Where a hunter is fighting, in the words of the command map; empty between fronts. */
+  hunterFrontLabel(player) {
+    if (!player || !this.battleSimulation) return '';
+    const fronts = [...this.battleSimulation.fronts.values()], gap = front => Math.hypot(front.position[0] - player.position.x, front.position[1] - player.position.z);
+    const index = fronts.findIndex(front => gap(front) <= front.radius * 1.5);
+    return index < 0 ? 'EN ROUTE' : `FRONT ${index + 1} · ${fronts[index].label ?? fronts[index].id}${fronts[index].contested ? ' · DISPUTÉ' : ''}`;
+  }
+
   commandMapExtras() {
     const state=this.battleSimulation.getHUDState();
     return{relationships:Object.fromEntries(this.battleSimulation.config.factions.map(faction=>[faction.id,this.battleSimulation.relationship(state.playerFaction,faction.id)])),units:this.battleSimulation.getActiveUnits().filter(unit=>unit.factionId===state.playerFaction&&!unit.uniqueId).map((unit,index)=>({id:unit.id,label:`Combattant ${index+1} · ${this.battleSimulation.getGroup(unit.groupId)?.label??''}`})),hostileGroups:state.groups.filter(group=>this.battleSimulation.areHostile(state.playerFaction,group.factionId)),companions:this.companionLoadouts?.getState(),phaseThreats:this.bossPhasePressure?.getHUDState().threats??[],difficultyLabel:this.battleSimulation.config.difficulty?.label??'Standard',mapSeed:this.operationMapSeed};
@@ -2387,7 +2395,7 @@ class GameApp {
   }
 
   startMission(options = {}) {
-    { const killLabel = document.querySelector('.ko-label'); if (killLabel) killLabel.textContent = this.missionMode?.startsWith('ascension') ? 'PROIES ABATTUES' : 'XENOMORPHES ÉLIMINÉS'; }
+    { const killLabel = document.querySelector('.ko-label'); if (killLabel) killLabel.textContent = this.missionMode?.startsWith('ascension') ? 'PROIES ABATTUES' : 'ENNEMIS ÉLIMINÉS'; }
     this.huntTally = { player: 0, pack: {} }; this.ascensionTally = null;
     this.allies.onAllyKill = ally => { if (ally.name) this.huntTally.pack[ally.name] = (this.huntTally.pack[ally.name] ?? 0) + 1; };
     const selectedLevel=this.ui.selectedLevel??LEVELS_DATA[0];
@@ -2596,7 +2604,7 @@ class GameApp {
     this.ui.showScreen(this.ui.inGameHud);
     this.beginLoadingHold();
     this.ui.showCombo(0);
-    this.ui.updateHUD(this.player, this.horde, this.bosses, this.waveIndex, this.totalWaves, this.score,{secondaryPlayer:this.player2,waveLabel:this.shipHub?'À BORD — ENTRE DEUX CHASSES':undefined,supports:this.missionMode?.startsWith('ascension')?null:{apc:this.apc.getSupportState(),cheyenne:this.dropship.getSupportState()}});
+    this.ui.updateHUD(this.player, this.horde, this.bosses, this.waveIndex, this.totalWaves, this.score,{secondaryPlayer:this.player2,secondaryFront:this.hunterFrontLabel(this.player2),waveLabel:this.shipHub?'À BORD — ENTRE DEUX CHASSES':undefined,supports:this.missionMode?.startsWith('ascension')?null:{apc:this.apc.getSupportState(),cheyenne:this.dropship.getSupportState()}});
     this.ui.updateBattlefieldHUD(this.battlefieldProgression, this.env.battlefieldLayout, this.player, this.combatDirector, [this.player, this.player2].filter(Boolean));
     document.getElementById('hud-weapon-label').innerText = 'ARME: PRINCIPALE';
     const visionTag = document.getElementById('hud-vision-tag');
@@ -4286,7 +4294,7 @@ class GameApp {
       this.updateInsertionPresentation(delta);
       this.env.updateBattlefieldVisibility?.([this.player, this.player2].filter(Boolean));
       this.particles.update(delta, this.renderer.camera);
-      this.ui.updateHUD(this.player, this.horde, this.bosses, this.waveIndex, this.totalWaves, this.score,{secondaryPlayer:this.player2,waveLabel:this.shipHub?'À BORD — ENTRE DEUX CHASSES':undefined,supports:this.missionMode?.startsWith('ascension')?null:{apc:this.apc.getSupportState(),cheyenne:this.dropship.getSupportState()}});
+      this.ui.updateHUD(this.player, this.horde, this.bosses, this.waveIndex, this.totalWaves, this.score,{secondaryPlayer:this.player2,secondaryFront:this.hunterFrontLabel(this.player2),waveLabel:this.shipHub?'À BORD — ENTRE DEUX CHASSES':undefined,supports:this.missionMode?.startsWith('ascension')?null:{apc:this.apc.getSupportState(),cheyenne:this.dropship.getSupportState()}});
       this.ui.updateBattlefieldHUD(this.battlefieldProgression, this.env.battlefieldLayout, this.player, this.combatDirector, [this.player, this.player2].filter(Boolean));
       return;
     }
@@ -4345,6 +4353,8 @@ class GameApp {
       else if (buffered === 'heavy') this.performHeavyAttack();
     }
     this.weather.setFocus?.(this.player.hp > 0 ? this.player.position : (this.player2?.position ?? this.player.position));
+    // Split screen: rain and dust surround whichever hunter is being drawn.
+    this.renderer.onView ??= index => { const hunter = index ? this.player2 : this.player; if (hunter) this.weather.setFocus?.(hunter.position); };
 
     // Aquatic cloak disruption (Predator 1987) + storm rain static shimmer (AVP:R) + biome footsteps
     const inAurigaWater = Boolean(
@@ -6112,7 +6122,7 @@ class GameApp {
     }
 
     this.ui.updateHUD(this.player, this.horde, this.bosses, this.waveIndex, this.totalWaves, this.score, {
-      secondaryPlayer: this.player2,
+      secondaryPlayer: this.player2, secondaryFront: this.hunterFrontLabel(this.player2),
       badBlood: this.badBlood,
       marines: this.marines,
       allies: this.allies,
