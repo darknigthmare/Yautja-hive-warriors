@@ -87,7 +87,9 @@ d'adaptation s'y ajoute hors catalogue :
 EFF-06 (1 000 ennemis, 12 Yautja et 108 survivants
 humains, soit 1 120 allocations). Les 13 524
 allocations des 27 scénarios audités sont
-inchangées. Le couvoir de LV-742 regroupe 8
+inchangées. Depuis le 23 décembre 2026,
+**ADP-02** joue les 952 allocations d'AFF-27 en
+quatre actes, sans combattant ajouté. Le couvoir de LV-742 regroupe 8
 facehuggers déjà alloués, sans en créer. Les
 civils chiffrés par l'audit restent hors de ces
 effectifs (HW-DEC-90, HW-DEC-100). Ces effectifs

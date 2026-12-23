@@ -1,3 +1,9 @@
+## Reprise du 23 décembre 2026 — branche `claude/fervent-volta-hmhdfw`
+
+- Lire [la simulation des batailles](docs/BATTLE-SIMULATION.md), sections des 22 et 23 décembre : trois paliers de foule, guerre lointaine, ralliement, impacts, camps, décors, et **ADP-02**, la grande bataille en quatre actes.
+- Suivi : 81 terminés, 34 à valider, 11 en cours. Chiffres à jour : `node scripts/progress-report.mjs --since <commit>`.
+- Restent à l'auteur : la fiche de test, la mise à jour du site public et une mesure de fluidité sur sa machine.
+
 ## Reprise du 15 novembre 2026 — branche `claude/fervent-volta-hmhdfw`
 
 Cette branche porte le travail des 14 et 15 novembre vers `master` par la PR n° 9. Elle prolonge la base décrite plus bas. Vérifier les références Git présentes avant de reprendre : cette photographie ne remplace pas leur état réel.
