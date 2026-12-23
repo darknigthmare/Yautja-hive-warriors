@@ -68,15 +68,16 @@ test('each role keeps its own silhouette, size and tint inside a bounded set of 
   const color=(kind,index)=>[...view.pools.get(kind).meshes.far.instanceColor.array.slice(index*3,index*3+3)].join();
   try{
     assert.equal(view.update(.4,[{position:new THREE.Vector3()}]),true);
-    assert.deepEqual([...view.pools.keys()].sort(),['exosuit','facehugger','marine','medic','praetorian','synthetic','warrior','working_joe','yautja']);
-    assert.deepEqual(Object.keys(view.pools.get('medic').meshes),['near','mid'],'far away a role shares the draw of its species');
+    assert.deepEqual([...view.pools.keys()].sort(),['exosuit','facehugger','medic','praetorian','synthetic','warrior','working_joe','yautja']);
+    assert.deepEqual(Object.keys(view.pools.get('medic').meshes),['near','mid','far'],'far away a medic keeps their own outline');
+    assert.equal(view.pools.get('medic').meshes.far.count,1);assert.equal(view.pools.get('exosuit').meshes.far.count,1);
     assert.equal(view.getStats().visible,all.length);
-    assert.equal(view.getStats().drawCalls,7);
+    assert.equal(view.getStats().drawCalls,8,'one draw per silhouette, medic included');
     assert.equal(view.getStats().byRole['xenomorph:queen'],1);
     assert.equal(view.getStats().byRole['human:exosuit'],1);
     const height=kind=>{const box=view.pools.get(kind).meshes.far.geometry.boundingBox;return box.max.y-box.min.y;};
     assert.ok(height('praetorian')>height('warrior')&&height('facehugger')<height('warrior')*.3);
-    assert.notEqual(color('marine',0),color('marine',1),'medic and exosuit stay distinguishable');
+    assert.notEqual(color('medic',0),color('exosuit',0),'medic and exosuit stay distinguishable');
     assert.deepEqual([...simulation.units.keys()],all.map(u=>u.id));
     all[1].state='active';all[2].hp=0;all[2].state='dead';
     view.update(1/60,[{position:new THREE.Vector3()}]);
