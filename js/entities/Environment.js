@@ -285,7 +285,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.landingMat = this.material('landing-metal', { color: this.organic ? 0x5c6154 : levelConfig.wallColor, roughness: this.organic ? 0.82 : 0.64, metalness: this.organic ? 0.24 : 0.55, surface: 'metal', repeat: [1, 1] });
 
     const look = groundLook(this.type, FRONT_SCENERY.maps[levelConfig.mapId]?.[1]); this.groundLook = look;
-    enrichGround(this.floorMat, look); enrichGround(this.pathMat, look);
+    enrichGround(this.floorMat, look); enrichGround(this.pathMat, look, this.floorMat);
     this.buildGround();
     this.buildRoutes();
     if (!levelConfig.battlefield) this.buildBoundary();

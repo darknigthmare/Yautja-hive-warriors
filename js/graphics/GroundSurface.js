@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* first / second: tint of the two patches against the floor's own colour; cover: a layer lying on the first patch; wet: how much the hollows shine; lift: overall value. */
 const LOOKS = {
-  soil: { first: [1, 1.75, .6], second: [1.35, 1, .72], wet: .75, lift: 1.5, relief: .5 },
+  soil: { first: [1, 1.75, .6], second: [1.35, 1, .72], wet: .75, lift: 1.5, relief: .5, cover: [.05, .068, .022], thick: .75 },
   sand: { first: [1.22, 1.12, .95], second: [.8, .74, .7], wet: 0, lift: 1.15, relief: .35 },
   flags: { first: [.78, 1.12, .7], second: [1.25, 1.2, 1.1], wet: .35, lift: 1.4, relief: .4 },
   resin: { first: [1.3, .9, 1.35], second: [.7, .75, .8], wet: .8, lift: 1.3, relief: .55 },
@@ -15,9 +15,10 @@ const LOOKS = {
 };
 export const groundLook = (type, cap = null) => cap === 'snow' ? 'snow' : { forest: 'soil', jungle: 'soil', desert: 'sand', temple: 'flags', hive: 'resin', city: 'street', rooftop: 'street' }[type] ?? 'deck';
 
-export function enrichGround(material, look) {
+/** `beside`: the floor a path runs through. Most of its colour is shared, so that patches cross the edge without a seam. */
+export function enrichGround(material, look, beside = null) {
   if (!material?.isMeshStandardMaterial || material.userData.ground) return material; material.userData.ground = look;
-  const { first, second, wet, lift, relief, cover } = LOOKS[look], before = Object.hasOwn(material, 'onBeforeCompile') ? material.onBeforeCompile : null, key = Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey() : '', v = list => `vec3(${list.map(n => n.toFixed(3)).join()})`;
+  const { first, second, wet, lift, relief, cover, thick = .9 } = LOOKS[look], before = Object.hasOwn(material, 'onBeforeCompile') ? material.onBeforeCompile : null, key = Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey() : '', own = beside ? ['r', 'g', 'b'].map(c => 1 + .8 * (beside.color[c] / Math.max(.004, material.color[c]) - 1)) : [1, 1, 1], v = list => `vec3(${list.map(n => n.toFixed(3)).join()})`;
   material.onBeforeCompile = (shader, renderer) => {
     before?.call(material, shader, renderer);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGroundAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGroundAt = (modelMatrix * vec4(position, 1.)).xz;');
@@ -32,13 +33,13 @@ export function enrichGround(material, look) {
         vec3 broad = groundNoise(vGroundAt / 17.), patchy = groundNoise(vGroundAt.yx / 4.7 + broad.x * 2.), grain = groundNoise(vGroundAt / .55) * vec3(1., groundNear, groundNear);
         float firstPatch = smoothstep(.5, .72, broad.x * .55 + patchy.x * .45 + (grain.x - .5) * .18 * groundNear), secondPatch = smoothstep(.54, .74, (1. - broad.x) * .5 + groundNoise(vGroundAt / 6.3 + 40.).x * .5 + (grain.x - .5) * .16 * groundNear);
         float hollow = smoothstep(.62, .72, (1. - patchy.x) * .6 + (1. - broad.x) * .4) * ${wet.toFixed(2)};
-        diffuseColor.rgb *= ${lift.toFixed(2)} * mix(mix(vec3(1.), ${v(first)}, firstPatch), ${v(second)}, secondPatch) * (.86 + .28 * mix(.5, grain.x, groundNear)) * (1. - .3 * hollow);${cover ? `
-        diffuseColor.rgb = mix(diffuseColor.rgb, ${v(cover)} * (.85 + .3 * grain.x), .9 * firstPatch); // Settled snow hides what it lies on.` : ''}`)
+        diffuseColor.rgb *= ${v(own)} * ${lift.toFixed(2)} * mix(mix(vec3(1.), ${v(first)}, firstPatch), ${v(second)}, secondPatch) * (.86 + .28 * mix(.5, grain.x, groundNear)) * (1. - .3 * hollow);${cover ? `
+        diffuseColor.rgb = mix(diffuseColor.rgb, ${v(cover)} * (.85 + .3 * grain.x), ${thick.toFixed(2)} * firstPatch);` : ''}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n        roughnessFactor = mix(clamp(roughnessFactor + .12 * firstPatch, .04, 1.), .2, hollow * .8);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal = normalize(mix(normal, normalize(vNormal), hollow * .7) - mat3(viewMatrix) * vec3(patchy.z * .35 + grain.y, 0., patchy.y * .35 + grain.z) * ${relief.toFixed(2)} * .35 * (1. - hollow));`);
   };
-  material.customProgramCacheKey = () => `${key}|ground-${look}`; material.needsUpdate = true; return material;
+  material.customProgramCacheKey = () => `${key}|ground-${look}-${own.map(n => n.toFixed(2)).join()}`; material.needsUpdate = true; return material;
 }
 
 /* What lies on the ground, as one little mesh per kind. Colours are in the geometry. */
