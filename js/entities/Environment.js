@@ -25,6 +25,7 @@ import { buildFrontScenery } from './FrontScenery.js';
 import { buildBattlefieldWayfinding } from '../graphics/BattlefieldWayfinding.js';
 import { buildPolygonalSectorFloorGeometry, buildDiegeticBattlefieldWalls } from '../graphics/DiegeticPerimeterBuilder.js';
 
+const SHADE_BOUNCE = .2;
 export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
   constructor(scene) {
     super(scene);
@@ -190,7 +191,10 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
         : /bark/.test(name) ? 'bark' : /leaf|undergrowth/.test(name) ? 'leaf'
         : /stone|rock/.test(name) || this.type === 'temple' ? 'stone'
         : name === 'floor' || name === 'path' ? (organic ? 'soil' : this.type === 'hive' ? 'chitin' : 'metal') : 'metal';
-      this.materials.set(name, createSurfaceMaterial(surface || fallback, options));
+      const made = createSurfaceMaterial(surface || fallback, options);
+      // One sun lights each world: without the light the sky and ground send back, every face in the shade went black.
+      if (made.emissive && !options.emissive && !made.transparent && !made.vertexColors && name !== 'floor' && name !== 'path') { made.emissive.copy(made.color).multiplyScalar(SHADE_BOUNCE * (this.type === 'hive' || this.type === 'station' ? 2.6 : .8)); made.emissiveMap = made.map ?? null; }
+      this.materials.set(name, made);
     }
     return this.materials.get(name);
   }
@@ -257,14 +261,16 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       vertexColors: true,
       repeat: [1, 1]
     });
+    // The shared surface maps are dark: a wall painted darker still read as a black hole. Same hue, readable value.
+    const readable = (color, value) => { const tint = new THREE.Color(color), peak = Math.max(tint.r, tint.g, tint.b, .01); return tint.multiplyScalar(Math.max(1, value / peak)).getHex(); };
     this.wallMat = this.material('walls', {
-      color: levelConfig.wallColor,
+      color: readable(levelConfig.wallColor, .3),
       roughness: isArid ? 0.92 : 0.76,
       metalness: this.type === 'station' ? 0.65 : isArid ? 0.03 : 0.16,
       surface: isArid ? 'stone' : undefined
     });
     this.trimMat = this.material('trim', { color: this.organic || isArid ? 0x9b8c74 : accent, emissive: accent, emissiveIntensity: this.organic || isArid ? 0.18 : 0.5, roughness: this.organic || isArid ? 0.72 : 0.35, metalness: isArid ? 0.12 : 0.45 });
-    this.darkMat = this.material('dark', { color: isArid ? 0x3b2d22 : 0x182228, roughness: isArid ? 0.92 : 0.8, metalness: isArid ? 0.06 : 0.35 });
+    this.darkMat = this.material('dark', { color: isArid ? 0x5d4a39 : 0x3b4a52, roughness: isArid ? 0.92 : 0.8, metalness: isArid ? 0.06 : 0.35 });
     this.pathMat = this.material('path', { color: this.organic ? 0x50594b : isArid ? 0x86674a : levelConfig.wallColor, roughness: this.organic || isArid ? 0.96 : 0.85, metalness: this.organic || isArid ? 0 : 0.1, vertexColors: this.organic, repeat: [1, 1] });
     this.landingMat = this.material('landing-metal', { color: this.organic ? 0x5c6154 : levelConfig.wallColor, roughness: this.organic ? 0.82 : 0.64, metalness: this.organic ? 0.24 : 0.55, surface: 'metal', repeat: [1, 1] });
 

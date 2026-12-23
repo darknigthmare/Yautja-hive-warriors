@@ -8,7 +8,8 @@ const ROLES = Object.freeze({
   hostile: { color: '#ef9b8c', accessible: '#D55E00', shape: 'triangle', glyph: 'E', label: 'Hostile' },
   neutral: { color: '#c6a2d7', accessible: '#56B4E9', shape: 'square', glyph: 'N', label: 'Neutre' },
   objective: { color: '#ffdb8a', accessible: '#E69F00', shape: 'star', glyph: 'O', label: 'Objectif' },
-  danger: { color: '#ff7777', accessible: '#CC79A7', shape: 'cross', glyph: '!', label: 'Danger' }
+  danger: { color: '#ff7777', accessible: '#CC79A7', shape: 'cross', glyph: '!', label: 'Danger' },
+  place: { color: '#bfe6ff', accessible: '#56B4E9', shape: 'square', glyph: 'L', label: 'Lieu utile' }
 });
 const noop = () => {};
 function normalize(value, previous = ACCESSIBILITY_DEFAULTS) {
@@ -66,10 +67,10 @@ function camp(factionId) {
   return null;
 }
 
-export function markerAppearance({ role = 'neutral', factionId = '', label = '' } = {}, preferences = ACCESSIBILITY_DEFAULTS) {
+export function markerAppearance({ role = 'neutral', factionId = '', label = '', glyph: own } = {}, preferences = ACCESSIBILITY_DEFAULTS) {
   const descriptor = ROLES[role] ?? ROLES.neutral, family = camp(factionId), accessible = preferences?.palette === 'accessible';
   const color = preferences?.palette === 'monochrome' ? '#FFFFFF' : accessible ? ((role === 'ally' || role === 'hostile' || role === 'neutral') && family ? family.color : descriptor.accessible) : descriptor.color;
-  const glyph = ['player', 'objective', 'danger'].includes(role) ? descriptor.glyph : family?.glyph ?? descriptor.glyph;
+  const glyph = role === 'place' && own ? own : ['player', 'objective', 'danger', 'place'].includes(role) ? descriptor.glyph : family?.glyph ?? descriptor.glyph;
   return { role: ROLES[role] ? role : 'neutral', color, shape: descriptor.shape,
     glyph: preferences?.symbols === false ? '' : glyph, symbols: preferences?.symbols !== false,
     accessibleLabel: [descriptor.label, String(label || factionId || '')].filter(Boolean).join(' · ') };

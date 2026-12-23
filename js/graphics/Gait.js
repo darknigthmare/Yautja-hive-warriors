@@ -162,7 +162,8 @@ function patchActorMaterial(material, profile, uniforms, key) {
   const before = Object.hasOwn(material, 'onBeforeCompile') ? material.onBeforeCompile : null, beforeKey = Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey() : '';
   material.onBeforeCompile = (shader, renderer) => {
     before?.call(material, shader, renderer); Object.assign(shader.uniforms, uniforms);
-    const depth = material.isMeshDepthMaterial, anchor = shader.vertexShader.includes('#include <skinning_vertex>') ? '#include <skinning_vertex>' : '#include <begin_vertex>';
+    const depth = material.isMeshDepthMaterial || material.isMeshBasicMaterial, // Neither carries a normal to turn.
+      anchor = shader.vertexShader.includes('#include <skinning_vertex>') ? '#include <skinning_vertex>' : '#include <begin_vertex>';
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nuniform mat4 uGaitFrame; uniform vec4 uGaitState, uGaitPose, uGaitLegs, uGaitFeet; uniform vec2 uGaitDrop;\n${gaitChunk(profile)}`)
       .replace(anchor, `${anchor}

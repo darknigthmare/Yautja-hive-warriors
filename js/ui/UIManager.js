@@ -1199,6 +1199,7 @@ export class UIManager {
     for(const[index,front]of state.fronts.entries()){dot(front.position,6,front.owner===state.playerFaction?'ally':'objective',front.owner,front.label);const[x,y]=project(front.position);drawOperationFrontLabel(ctx,frontEntries[index],x,y,width,height,9);}
     for(const group of state.groups)if(group.alive>0){const relation=state.relationships?.[group.factionId],role=group.factionId===state.playerFaction||relation==='allied'?'ally':relation==='hostile'?'hostile':'neutral';dot(group.position,3,role,group.factionId,group.label,group.precisePositionKnown);}
     for(const task of objectives?.tasks??[])if(task.available&&task.status!=='done')dot(task.position,5,'objective','',task.label);
+    for(const place of state.places??[]){const[x,y]=project(place.position);drawAccessibleMarker(ctx,{x,y,size:5,role:'place',label:place.label,glyph:place.glyph},preferences);}
     for(const player of players)if(player.hp>0)dot(player.position,5,'player',state.playerFaction,player.id??'Joueur');
   }
 

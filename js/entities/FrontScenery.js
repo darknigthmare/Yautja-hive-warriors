@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { frontSectorIndices } from '../battlefield/BattlefieldOperation.js';
 import { receiveBakedLight } from '../graphics/HorizonLandscape.js';
 import { walkRampGeometry } from './ReferenceWalkSurfaces.js';
-import { buildCover, buildSetPiece, dressHighGround, SET_PIECES } from './FrontSetPieces.js';
+import { buildCover, buildGate, buildSetPiece, dressHighGround, GATE, SET_PIECES } from './FrontSetPieces.js';
 
 export const FRONT_SCENERY = Object.freeze({
   /* Style of the shelters, what settles on them, then one place per front (A, B, C, D), read in the map's own brief. */
@@ -123,12 +123,12 @@ function placeSetPiece(env, sector, kind) {
   return null;
 }
 function buildPlace(env, sector, kind, site, parent, cap) {
-  const { surface, label } = SET_PIECES[kind], { x, z, turn } = site, { body, lamps, blocks } = buildSetPiece(kind, cap), c = Math.cos(turn), s = Math.sin(turn);
+  const { surface, label } = SET_PIECES[kind], { x, z, turn } = site, meshes = {}, { body, lamps, blocks } = buildSetPiece(kind, cap), c = Math.cos(turn), s = Math.sin(turn);
   for (const [geometry, material, name] of [[body, painted(env, surface), 'body'], [lamps, lampMaterial(env), 'lamps']]) if (geometry) {
-    const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, 0, z); mesh.rotation.y = turn; mesh.name = `front-place-${sector.id}-${name}`; mesh.castShadow = mesh.receiveShadow = name === 'body'; parent.add(mesh);
+    const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, 0, z); mesh.rotation.y = turn; mesh.name = `front-place-${sector.id}-${name}`; mesh.castShadow = mesh.receiveShadow = name === 'body'; parent.add(mesh); meshes[name] = mesh;
   }
   for (const b of blocks) { env.addBoxCollider(x + b.x * c + b.z * s, z - b.x * s + b.z * c, b.halfWidth, b.halfDepth, b.height, turn); env.colliders.at(-1).owner = `front-place-${sector.id}`; }
-  return { kind, label, x, z, turn };
+  return { kind, label, x, z, turn, reach: Math.hypot(...SET_PIECES[kind].size) + 3.5, lamps: meshes.lamps ?? null };
 }
 
 /** Broken arcs around the middle of the front, always leaving gaps wider than a squad between two shelters. */
@@ -140,6 +140,43 @@ function placeCovers(env, sector, highGround) {
     if (freeRectangle(env, sector, x, z, 2.5, .8, angle, { margin: 2.6, objective: 11, route: 4 })) placed.push({ x, z, angle });
   }
   return placed;
+}
+
+/** A front is a stronghold: a gate astride each road that reaches it, walls on both sides of the gate. The ring stays
+ * open between two gates, so nobody is ever locked in or out, and the road itself keeps its whole width. */
+function placeGates(env, sector) {
+  const [cx, cz] = sector.center, { bounds } = sector, limit = Math.min(bounds.maxX - cx, bounds.maxZ - cz, cx - bounds.minX, cz - bounds.minZ) - 7, gates = [];
+  const roads = [...env.battlefieldLayout.strategicRoutes.flatMap(route => route.waypoints.slice(1).map((point, i) => [route.waypoints[i], point])), ...env.battlefieldLayout.corridors.filter(item => item.from === sector.id || item.to === sector.id).map(item => [sector.center, item.center])];
+  const wing = GATE.wall + GATE.tower + .1, offset = GATE.opening + wing;
+  // Not where something already narrows the road.
+  const opening = (x, z, turn) => [-1, 0, 1].every(side => [-3, 0, 3].every(across => { const px = x + side * 4.6 * Math.cos(turn) + across * Math.sin(turn), pz = z - side * 4.6 * Math.sin(turn) + across * Math.cos(turn); return env.colliders.every(shape => clearance(px, pz, shape) > 1); }));
+  for (const [a, b] of roads) for (let radius = limit; radius >= 34; radius -= 3) {
+    // Where this road crosses the ring, coming in square to the wall.
+    const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz); if (length < 1) break;
+    const px = a[0] - cx, pz = a[1] - cz, half = (px * dx + pz * dz) / length, root = half * half - px * px - pz * pz + radius * radius; if (root < 0) break;
+    const spots = [-half - Math.sqrt(root), -half + Math.sqrt(root)].filter(t => t >= 0 && t <= length).map(t => { const x = a[0] + dx / length * t, z = a[1] + dz / length * t, out = Math.atan2(x - cx, z - cz); return { x, z, out, turn: Math.atan2(dx, dz) }; })
+      .filter(({ out, turn, x, z }) => Math.abs(Math.sin(out - turn)) < .5 && opening(x, z, turn) && !gates.some(gate => Math.hypot(gate.x - x, gate.z - z) < 34) && [-1, 1].every(side => freeRectangle(env, sector, x + side * offset * Math.cos(turn), z - side * offset * Math.sin(turn), wing, 1.5, turn, { margin: 1.4, route: 5.2 })));
+    if (spots.length) { gates.push(...spots.slice(0, 1)); break; }
+  }
+  return gates.slice(0, 4);
+}
+/** A swallow-tailed cloth marked with three claw strokes, darker towards the foot. */
+function bannerCloth() {
+  const claw = x => new THREE.Shape([[x + .3, 1.1], [x + .42, 1], [x - .12, -.75]].map(([a, b]) => new THREE.Vector2(a, b))), outline = (w, top, foot, notch) => new THREE.Shape([[-w, top], [w, top], [w, foot], [0, notch], [-w, foot]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const parts = [[outline(.78, 1.8, -1.9, -1.2), 0, 1], ...[-.45, -.1, .25].map(x => [claw(x), .03, 2.2])].map(([shape, z, light]) => { const g = new THREE.ShapeGeometry(shape).toNonIndexed().translate(0, 0, z), p = g.attributes.position; g.setAttribute('color', new THREE.Float32BufferAttribute(Float32Array.from({ length: p.count * 3 }, (_, i) => light * (.62 + .2 * p.getY(i / 3 | 0) / 1.8)), 3)); return g; });
+  const cloth = mergeGeometries(parts); parts.forEach(part => part.dispose()); return cloth;
+}
+function buildGates(env, sector, style, cap, parent) {
+  const gates = placeGates(env, sector); if (!gates.length) return { gates, banner: null };
+  const built = buildGate(style, cap), pose = new THREE.Object3D(), banner = new THREE.MeshLambertMaterial({ color: 0xd8dcc8, vertexColors: true, side: THREE.DoubleSide });
+  const cloth = bannerCloth(), cloths = mergeGeometries([-1, 1].map(side => cloth.clone().translate(side * 7.9, 6.2, 1.75)).concat([-1, 1].map(side => cloth.clone().rotateY(Math.PI).translate(side * 7.9, 6.2, -1.75)))); cloth.dispose();
+  for (const [geometry, material, name] of [[built.body, painted(env, SURFACES[style].surface), 'body'], [built.lamps, lampMaterial(env), 'lamps'], [cloths, banner, 'banners']]) {
+    if (!geometry) continue; const mesh = new THREE.InstancedMesh(geometry, material, gates.length);
+    gates.forEach((gate, i) => { pose.position.set(gate.x, 0, gate.z); pose.rotation.y = gate.turn; pose.updateMatrix(); mesh.setMatrixAt(i, pose.matrix); });
+    mesh.name = `front-gates-${sector.id}-${name}`; mesh.castShadow = mesh.receiveShadow = name === 'body'; mesh.computeBoundingSphere(); parent.add(mesh);
+  }
+  for (const gate of gates) { const c = Math.cos(gate.turn), s = Math.sin(gate.turn); for (const b of built.blocks) { env.addBoxCollider(gate.x + b.x * c, gate.z - b.x * s, b.halfWidth, b.halfDepth, b.height, gate.turn); env.colliders.at(-1).owner = `front-gate-${sector.id}`; } }
+  return { gates, banner };
 }
 
 export function buildFrontScenery(env) {
@@ -160,7 +197,8 @@ export function buildFrontScenery(env) {
       own.forEach((cover, i) => { pose.position.set(cover.x, 0, cover.z); pose.rotation.y = cover.angle; pose.updateMatrix(); mesh.setMatrixAt(i, pose.matrix); env.addBoxCollider(cover.x, cover.z, 2.4, .75, FRONT_SCENERY.coverHeight, cover.angle); env.colliders.at(-1).owner = `front-cover-${sectorId}`; });
       mesh.name = `front-covers-${sectorId}-${variant}`; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); parent.add(mesh);
     }
-    return { sectorId, index, highGround, covers, place };
+    const { gates, banner } = buildGates(env, sector, style, cap, parent);
+    return { sectorId, index, highGround, covers, place, gates, banner };
   });
   return { style, fronts, reports: new Map() };
 }
@@ -180,7 +218,11 @@ export function watchFromHighGround(scenery, player, simulation) {
   return { frontIndex: post.index, groups };
 }
 
-/** The landmark takes the colour of whoever is known to hold the front. */
+/** The landmark and the banners of the gates take the colour of whoever is known to hold the front. */
 export function paintLandmarks(scenery, fronts, playerFaction) {
-  for (const { index, highGround } of scenery?.fronts ?? []) if (highGround && fronts[index]) highGround.mast.material.color.setHex(fronts[index].contested ? 0xffc940 : fronts[index].owner === playerFaction ? 0x59e6a0 : fronts[index].owner ? 0xff5a4a : 0xd8dcc8);
+  for (const { index, highGround, banner, place } of scenery?.fronts ?? []) if (fronts[index]) {
+    if (place?.kind === 'hiveMouth' && place.lamps) place.lamps.visible = fronts[index].sourceHP !== 0; // A sealed mouth goes dark.
+    const colour = fronts[index].contested ? 0xffc940 : fronts[index].owner === playerFaction ? 0x59e6a0 : fronts[index].owner ? 0xff5a4a : 0xd8dcc8;
+    highGround?.mast.material.color.setHex(colour); banner?.color.setHex(colour).multiplyScalar(.85);
+  }
 }

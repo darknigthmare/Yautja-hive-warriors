@@ -22,6 +22,7 @@ import { BattleActorBridge } from './battlefield/BattleActorBridge.js';
 import { prepareBossEncounter } from './data/BossEncounterValidation.js';
 import { sectorSupportPlan, hunterEncounterProvenance } from './data/LevelEncounterPolicy.js';
 import { AllyRescueSystem } from './battlefield/AllyRescueSystem.js';
+import { FrontPlaces } from './battlefield/FrontPlaces.js';
 import { paintLandmarks, watchFromHighGround } from './entities/FrontScenery.js';
 import { BossPhasePressure } from './battlefield/BossPhasePressure.js';
 import { CompanionLoadouts, COMPANION_KITS } from './battlefield/CompanionLoadouts.js';
@@ -640,6 +641,8 @@ class GameApp {
     if(saved?.bossPressure)this.bossPhasePressure.restore(saved.bossPressure);
     this.battleSimulation.routeAvailabilityProvider=(route, options)=>physicalOperationRouteAvailable(this.env,route,options);
     if(saved?.tacticalWorld)this.env.restoreTacticalWorld?.(saved.tacticalWorld);
+    this.frontPlaces=new FrontPlaces({simulation:this.battleSimulation,scenery:this.env.frontScenery});
+    if(saved?.places)this.frontPlaces.restore(saved.places);
     this.companionLoadouts=new CompanionLoadouts({simulation:this.battleSimulation,actors:bridge.actors,players:()=>[this.player,this.player2].filter(Boolean),environment:this.env});
     if(saved?.companions)this.companionLoadouts.restore(saved.companions);
     this.operationTransport=new OperationTransport(this.env,this.skimmer,this.battleSimulation,{hostilesProvider:()=>[...bridge.actors.values()].map(entry=>entry.actor),feedback:message=>this.operationPanel.feedback(message)});
@@ -685,10 +688,13 @@ class GameApp {
     paintLandmarks(this.env.frontScenery,state.fronts??[],state.playerFaction);
     for(const player of [this.player,this.player2]){const report=watchFromHighGround(this.env.frontScenery,player,this.battleSimulation);
       if(report)this.operationPanel.feedback(`Point haut du front ${report.frontIndex+1} : ${report.groups} groupe${report.groups>1?'s':''} hostile${report.groups>1?'s':''} repéré${report.groups>1?'s':''} sur le front et ses approches.`);}
+    const hunters=[this.player,this.player2].filter(Boolean);
+    for(const {text} of this.frontPlaces?.update(delta,hunters)??[]){this.operationPanel.feedback(text);this.ui.showAnnouncement(text);}
+    state.places=this.frontPlaces?.markers()??[];
     state.apcTransport=this.apcMarineService?.getHUDState()??null;
     state.phaseThreats=this.bossPhasePressure?.getHUDState().threats??[];
     state.rescue=this.allyRescue?.getState();
-    const rescuePrompts=[this.player,this.player2].map((player,index)=>{const prompt=player&&this.allyRescue?.getPrompt(player);return prompt?`${this.isCoOp?`J${index+1} : `:''}${prompt.label.replace('[E]',this.gamepadBridge.inputMode==='gamepad'?'[X]':index?'[ENTRÉE]':'[E]')}`:null;}).filter(Boolean),rescueNode=document.getElementById('ally-rescue-prompt');
+    const rescuePrompts=[this.player,this.player2].map((player,index)=>{const prompt=player&&this.allyRescue?.getPrompt(player);return prompt?`${this.isCoOp?`J${index+1} : `:''}${prompt.label.replace('[E]',this.gamepadBridge.inputMode==='gamepad'?'[X]':index?'[ENTRÉE]':'[E]')}`:null;}).concat(hunters.map((player,index)=>{const text=this.frontPlaces?.prompt(player);return text&&`${this.isCoOp?`J${index+1} : `:''}${text}`;})).filter(Boolean),rescueNode=document.getElementById('ally-rescue-prompt');
     if(rescueNode){rescueNode.classList.toggle('hidden',!rescuePrompts.length);rescueNode.textContent=rescuePrompts.join(' · ');}
     for(const alert of state.alerts??[])if(alert.priority>=3&&!this._seenStrategicAlerts.has(alert.id)){this._seenStrategicAlerts.add(alert.id);this.ui.showAnnouncement(operationAlertState(state,objectives,players).text);break;}
     // Combat owns the screen: the long mission texts come back a few seconds after the last blow, or on pause.
@@ -842,7 +848,7 @@ class GameApp {
     }
     this.battleBridge.sync();
     const snapshot={version:1,score:this.score,sessionSkulls:this.sessionSkulls,sessionDefeats:this._sessionDefeats,campaignArcId:this.campaignArcId,campaignRunId:this.campaignRunId,levelId:this.ui.selectedLevel.id,operationId:this.operationId,players:this.isCoOp?2:1,characterId:this.ui.selectedChar.id,loadout:this.activeLoadout,scene:{mapSeed:this.operationMapSeed,difficultyId:this.operationDifficulty,
-      deploymentPlan:this.operationDeploymentPlan??'authored',extinctionVariant:this.extinctionVariant??'none'},simulation:this.battleSimulation.saveState(),objectives:this.operationObjectives?.serialize(),tacticalWorld:this.env.serializeTacticalWorld?.(),preyInteractions:this.env.serializePreyInteractions?.(),supports:{version:1,apc:this.apc.serialize(),cheyenne:this.dropship.serialize()},companions:this.companionLoadouts?.serialize(),rescue:this.allyRescue?.serialize(),bossPressure:this.bossPhasePressure?.serialize(),playerStates:[this.player,this.player2].filter(Boolean).map(snapshotOperationPlayer)};
+      deploymentPlan:this.operationDeploymentPlan??'authored',extinctionVariant:this.extinctionVariant??'none'},simulation:this.battleSimulation.saveState(),objectives:this.operationObjectives?.serialize(),tacticalWorld:this.env.serializeTacticalWorld?.(),preyInteractions:this.env.serializePreyInteractions?.(),supports:{version:1,apc:this.apc.serialize(),cheyenne:this.dropship.serialize()},companions:this.companionLoadouts?.serialize(),rescue:this.allyRescue?.serialize(),places:this.frontPlaces?.serialize(),bossPressure:this.bossPhasePressure?.serialize(),playerStates:[this.player,this.player2].filter(Boolean).map(snapshotOperationPlayer)};
     try{localStorage.setItem('yautja-operation-checkpoint-v1',JSON.stringify(snapshot));this.operationPanel.feedback('Opération sauvegardée : identités, blessures, pertes et objectifs conservés.');document.getElementById('btn-resume-operation').classList.remove('hidden');}catch{this.operationPanel.feedback('Stockage indisponible : la partie reste active en mémoire.');}
   }
 

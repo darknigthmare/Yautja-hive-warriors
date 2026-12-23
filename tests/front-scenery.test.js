@@ -40,6 +40,12 @@ for (const [order, mapId] of Object.keys(FRONT_SCENERY.maps).entries()) if (orde
     const cover = covers[0], n = new THREE.Vector3(Math.sin(cover.angle), 0, Math.cos(cover.angle)), at = (side, y) => new THREE.Vector3(cover.x, y, cover.z).addScaledVector(n, side * 2);
     assert.equal(env.hasLineOfSight(at(-1, .8), at(1, .8)), false); assert.equal(env.hasLineOfSight(at(-1, 2.7), at(1, 1.6)), true);
   }
+  assert.ok(fronts.filter(front => front.gates.length).length >= fronts.length - 1, `${mapId}: fronts are entered through gates`);
+  for (const { gates: doors } of fronts) for (const { x, z, turn } of doors) {
+    const c = Math.cos(turn), s = Math.sin(turn), at = (along, across) => new THREE.Vector3(x + along * c + across * s, 0, z - along * s + across * c);
+    for (const along of [-3.5, 0, 3.5]) assert.equal(env.hasLineOfSight(at(along, -2.5).setY(1.5), at(along, 2.5).setY(1.5)), true, `${mapId}: the opening is open`);
+    for (const side of [-1, 1]) { assert.equal(env.hasLineOfSight(at(side * 13.5, -2).setY(1.5), at(side * 13.5, 2).setY(1.5)), false, 'the wall stops a shot'); assert.equal(env.navigation.canStand(at(side * 13.5, 0), .65), false); }
+  }
   const gates = env.battlefieldLayout.gates; gates.forEach(gate => env.openGate(gate.id));
   for (const route of env.battlefieldLayout.strategicRoutes) for (let i = 1; i < route.waypoints.length; i++) { const [a, b] = [route.waypoints[i - 1], route.waypoints[i]], n = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]));
     for (let k = 0; k <= n; k++) for (const { covers, highGround } of fronts) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; assert.ok(covers.every(cover => Math.hypot(cover.x - x, cover.z - z) > 3.5)); if (highGround) assert.ok(Math.hypot(highGround.position.x - x, highGround.position.z - z) > 6); } }
