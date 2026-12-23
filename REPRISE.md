@@ -1,7 +1,7 @@
 ## Reprise du 23 décembre 2026 — branche `claude/fervent-volta-hmhdfw`
 
 - Lire [la simulation des batailles](docs/BATTLE-SIMULATION.md), sections des 22 et 23 décembre : trois paliers de foule, guerre lointaine, ralliement, impacts, camps, décors, et **ADP-02**, la grande bataille en quatre actes.
-- Dernier lot : [collisions, rôles de loin et décors des 23 terrains](docs/qa/level-design-20261223/README.md).
+- Dernier lot : [places fortes, lieux utiles et démarches](docs/qa/places-fortes-20261223/README.md). Avant lui : [collisions, rôles de loin et décors des 23 terrains](docs/qa/level-design-20261223/README.md).
 - Suivi : 81 terminés, 34 à valider, 11 en cours. Chiffres à jour : `node scripts/progress-report.mjs --since <commit>`.
 - Restent à l'auteur : la fiche de test, la mise à jour du site public et une mesure de fluidité sur sa machine.
 

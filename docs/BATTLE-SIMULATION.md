@@ -125,3 +125,7 @@ Une colonne est tenue pour brisée au quart de son effectif, si elle est détour
 Mesure sans joueur : les premières colonnes de la ruche atteignent le sanctuaire environ 200 s après l'annonce. Le retour depuis le front B demande environ 184 s à 10 u/s en ligne droite.
 
 Tests : `great-battle`, `crowd-impact`, `faction-doctrine`, `role-silhouettes`, `front-scenery`, `acid-readability`, `allied-rally`, et « battle HUD » dans `browser.test.mjs`. Captures : `docs/qa/grande-bataille-20261223/`.
+
+## Places fortes et lieux utiles — 23 décembre 2026
+
+Chaque front reçoit des portes sur ses routes et, selon son lieu, des soins, un relais d'observation ou une ouverture de ruche à sceller (`FrontPlaces.js`). Le scellement passe par `damageSource` : il retire une source existante et ne touche ni aux réserves ni aux unités. Règles et chiffres : [note du lot](qa/places-fortes-20261223/README.md).
