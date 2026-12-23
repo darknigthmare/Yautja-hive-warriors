@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { atFineness } from './SupportSculpt.js';
 
 /** Metres. Past the first one the middle level is drawn, past the second the light one. */
-export const DETAIL_DISTANCES = Object.freeze([18, 38]);
+export const DETAIL_DISTANCES = Object.freeze([14, 32]);
 export const DETAIL_FINENESS = Object.freeze([1, .5, .2]);
 const DEAD_BAND = .06;
 const levels = new WeakMap();

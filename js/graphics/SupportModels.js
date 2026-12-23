@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Assembly } from './SupportAssembly.js';
 import { buildClanHunterModel } from './ClanHunterModel.js';
-import { addGrippingArms, addMarineAnatomy } from './MarineAnatomy.js';
+import { addGrippingArms, addMarineAnatomy, addMarineKit } from './MarineAnatomy.js';
 import { createSurfaceMaterial } from './SurfaceLibrary.js';
 import { buildWithLevels } from './ModelDetail.js';
 import { finer, loftGeometry, sweptLimb, sculptedFaceGeometry, tireGeometry } from './SupportSculpt.js';
@@ -244,6 +244,7 @@ function marineLevel(smartgunner) {
   const mats = surfaces(weaponKind === 'smartgunner' ? 0x65715f : 0x766d54, { armorFinish: 'painted', clothRepeat: [3, 3], body: true }), parts = new Assembly('colonial-marine');
   // Painted ballistic plates and original role equipment share a fitted adult body.
   const marineAnatomy = addMarineAnatomy(parts, mats, weaponKind);
+  addMarineKit(parts, mats);
   if (weaponKind === 'flametrooper') addFlamethrower(parts, mats);
   else if (weaponKind === 'medic') { addMedicSidearm(parts, mats); addMedicalPack(parts, mats); }
   else if (weaponKind === 'commtech') { addCommtechMP9(parts, mats); addCommtechPack(parts, mats); }
@@ -301,34 +302,35 @@ export function createSyntheticModel() {
 function syntheticLevel() {
   const mats = surfaces(0xb9c4c0, { clothRepeat: [3, 3], body: true }), group = new THREE.Group(); group.name = 'combat-synthetic';
   mats.skin.color.set(0xc3b5a2); mats.cloth.color.set(0x2b3033);
+  const trim = { ...mats, dark: mats.rubber, steel: mats.rubber }; // One dark trim over the body: a surface less is a draw less.
   const torso = new Assembly('torso');
-  addHumanTorso(torso, mats); addGrippingArms(torso, mats, 'commtech', false);
+  addHumanTorso(torso, trim); addGrippingArms(torso, trim, 'commtech', false);
   for (const side of [-1, 1]) {
-    torso.add(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.armor, [side * 0.475, 2.56, -0.015], [0.175, 0.17, 0.2], [0, 0, side * -0.32]);
+    torso.add(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), trim.armor, [side * 0.475, 2.56, -0.015], [0.175, 0.17, 0.2], [0, 0, side * -0.32]);
   }
   // White service shell of the maker: collar ring, sternum spine, flank plates and a back power pack.
-  torso.add(loftGeometry([[2.68, 0.3, 0.2], [2.78, 0.235, 0.165], [2.85, 0.17, 0.14], [2.87, 0.15, 0.125]], { radial: 28, rows: 8 }), mats.armor);
-  for (const side of [-1, 1]) torso.add(loftGeometry([[1.84, 0.035, 0.1, side * 0.29, 0.03], [2.0, 0.045, 0.15, side * 0.325, 0.03], [2.3, 0.045, 0.14, side * 0.395, 0.02], [2.4, 0.03, 0.08, side * 0.42, 0.02]], { radial: 16, rows: 10, superellipse: 3 }), mats.dark);
-  torso.add(loftGeometry([[1.95, 0.13, 0.05, 0, -0.27], [2.05, 0.19, 0.08, 0, -0.28], [2.45, 0.2, 0.08, 0, -0.28], [2.56, 0.12, 0.05, 0, -0.26]], { radial: 20, rows: 10, superellipse: 3.2 }), mats.dark);
-  for (let fin = 0; fin < 4; fin++) torso.box(mats.steel, [0, 2.1 + fin * 0.1, -0.362], [0.24, 0.026, 0.02], true);
-  torso.add(loftGeometry([[1.76, 0.31, 0.23], [2.05, 0.33, 0.27], [2.42, 0.43, 0.285], [2.62, 0.445, 0.26], [2.72, 0.39, 0.22]], { radial: 36, rows: 28, superellipse: 2.3 }), mats.armor);
-  for (let rib = 0; rib < 5; rib++) torso.box(mats.dark, [0, 2.1 + rib * 0.075, 0.273], [0.34, 0.02, 0.012], true);
+  torso.add(loftGeometry([[2.68, 0.3, 0.2], [2.78, 0.235, 0.165], [2.85, 0.17, 0.14], [2.87, 0.15, 0.125]], { radial: 28, rows: 8 }), trim.armor);
+  for (const side of [-1, 1]) torso.add(loftGeometry([[1.84, 0.035, 0.1, side * 0.29, 0.03], [2.0, 0.045, 0.15, side * 0.325, 0.03], [2.3, 0.045, 0.14, side * 0.395, 0.02], [2.4, 0.03, 0.08, side * 0.42, 0.02]], { radial: 16, rows: 10, superellipse: 3 }), trim.dark);
+  torso.add(loftGeometry([[1.95, 0.13, 0.05, 0, -0.27], [2.05, 0.19, 0.08, 0, -0.28], [2.45, 0.2, 0.08, 0, -0.28], [2.56, 0.12, 0.05, 0, -0.26]], { radial: 20, rows: 10, superellipse: 3.2 }), trim.dark);
+  for (let fin = 0; fin < 4; fin++) torso.box(trim.steel, [0, 2.1 + fin * 0.1, -0.362], [0.24, 0.026, 0.02], true);
+  torso.add(loftGeometry([[1.76, 0.31, 0.23], [2.05, 0.33, 0.27], [2.42, 0.43, 0.285], [2.62, 0.445, 0.26], [2.72, 0.39, 0.22]], { radial: 36, rows: 28, superellipse: 2.3 }), trim.armor);
+  for (let rib = 0; rib < 5; rib++) torso.box(trim.dark, [0, 2.1 + rib * 0.075, 0.273], [0.34, 0.02, 0.012], true);
   const body = torso.finish();
   body.traverse(mesh => { if (mesh.isMesh) mesh.geometry.translate(0, -1.8, 0); });
   body.position.y = 1.8; group.add(body);
   const head = new Assembly('head'); addFace(head, mats, [0, 0, 0]);
-  const headGroup = head.finish(); headGroup.position.set(0, 3.18, 0.01); group.add(headGroup);
   // A dark optic band wraps the brow from ear to ear, with one thin lit line in it.
-  headGroup.add(...(() => { const band = new Assembly('optic-band'); band.add(loftGeometry([[-0.026, 0.158, 0.158], [-0.014, 0.17, 0.175], [0.02, 0.17, 0.176], [0.034, 0.158, 0.16]], { radial: 32, rows: 6, superellipse: 2.3 }), mats.dark, [0, 0.043, 0.004]); return band.finish().children; })());
+  head.add(loftGeometry([[-0.026, 0.158, 0.158], [-0.014, 0.17, 0.175], [0.02, 0.17, 0.176], [0.034, 0.158, 0.16]], { radial: 32, rows: 6, superellipse: 2.3 }), mats.dark, [0, 0.043, 0.004]);
+  const headGroup = head.finish(); headGroup.position.set(0, 3.18, 0.01); group.add(headGroup);
   const visor = new THREE.Mesh(new THREE.TorusGeometry(0.176, 0.006, 5, finer(28, 8), Math.PI * 0.62), glow(0x93bfc2)); visor.material.emissiveIntensity = 1.1;
   visor.name = 'visor'; visor.rotation.set(Math.PI / 2, 0, Math.PI * 0.19); visor.position.set(0, 3.226, 0.014); group.add(visor);
-  const legs = new Assembly('legs'); addHumanLegs(legs, mats);
+  const legs = new Assembly('legs'); addHumanLegs(legs, trim);
   const detachableLegs = legs.finish();
   detachableLegs.traverse(mesh => { if (mesh.isMesh) mesh.material = mesh.material.clone(); }); group.add(detachableLegs);
   const gunParts = new Assembly('gun'); // Same places as the two grips the hands close on.
   gunParts.add(loftGeometry([[-0.24, 0.05, 0.06], [-0.18, 0.062, 0.08], [0.24, 0.06, 0.078], [0.32, 0.036, 0.045]], { axis: 'z', radial: 16, rows: 10, superellipse: 4 }), mats.dark);
-  gunParts.box(mats.armor, [0, 0.07, 0.02], [0.085, 0.05, 0.36], true);
-  gunParts.box(mats.rubber, [0.01, -0.19, -0.03], [0.09, 0.28, 0.12], true, [0.12, 0, 0]);
+  gunParts.box(mats.dark, [0, 0.07, 0.02], [0.085, 0.05, 0.36], true);
+  gunParts.box(mats.dark, [0.01, -0.19, -0.03], [0.09, 0.28, 0.12], true, [0.12, 0, 0]);
   gunParts.box(mats.dark, [0.01, -0.17, 0.25], [0.07, 0.27, 0.08], true, [-0.12, 0, 0]);
   gunParts.cylinder(mats.steel, [0, 0.012, 0.42], [0.026, 0.03], 0.24, [Math.PI / 2, 0, 0], 18);
   gunParts.cylinder(mats.dark, [0, 0.012, 0.56], [0.036, 0.036], 0.07, [Math.PI / 2, 0, 0], 18);

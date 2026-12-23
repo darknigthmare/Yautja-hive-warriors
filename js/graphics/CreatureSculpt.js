@@ -35,7 +35,7 @@ function sweep(sections, rows = 56, radial = 24, sculpt = null) {
       }
     }
   }
-  roundEnds(positions, uvs, indices, radial, rows);
+  roundEnds(positions, uvs, indices, radial, rows, tessellation > .4);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
@@ -132,7 +132,7 @@ function buildCreatureSculpt(kind) {
   const quadruped = ['runner', 'crusher', 'carrier'].includes(kind);
   const crusher = kind === 'crusher';
   const parts = [], core = [], ridges = [], jaw = [], head = [], tail = [], dark = [];
-  const rows = boss ? 100 : 58, radial = boss ? 44 : 32;
+  const rows = offspring ? 104 : queen ? 88 : 58, radial = boss ? 42 : 32;
   const add = (name, inputs, material, pivot = [0, 0, 0]) => {
     if (!inputs.length) return;
     const geometry = merged(inputs);
@@ -209,7 +209,7 @@ function buildCreatureSculpt(kind) {
       const rearZ = quadruped ? -0.5 : drone ? -1.14 : -0.85;
       head.push(sweep([[0, headY - 0.04, rearZ - 0.18, 0.002, 0.002], [0, headY + 0.02, rearZ, 0.17, 0.12], [0, headY + 0.09, rearZ + 0.35, drone ? 0.245 : 0.27, drone ? 0.17 : 0.19],
         [0, headY + 0.08, frontZ - 0.65, crusher ? 0.48 : queen ? 0.33 : drone ? 0.285 : 0.295, crusher ? 0.27 : drone ? 0.19 : 0.21], [0, headY, frontZ - 0.25, queen ? 0.32 : 0.265, 0.17],
-        [0, headY - 0.12, frontZ, 0.16, 0.1], [0, headY - 0.18, frontZ + 0.05, 0.005, 0.005]], boss ? 110 : 66, boss ? 52 : 34,
+        [0, headY - 0.12, frontZ, 0.16, 0.1], [0, headY - 0.18, frontZ + 0.05, 0.005, 0.005]], boss ? 98 : 66, boss ? 46 : 34,
         (p, c, t, a) => { // Smooth dome above, ribbed vault below, a shallow furrow along each temple.
           const under = clamp((c.y - p.y) / 0.1, 0, 1), inside = Math.sin(t * Math.PI), temple = Math.exp(-(((p.y - c.y) / 0.045) ** 2));
           const f = 1 + Math.sin(t * Math.PI * 12 + a * 6) * (drone ? 0.0005 : 0.003) + Math.cos(t * Math.PI * 30) * 0.045 * under * inside - temple * (drone ? 0.02 : 0.05) * inside;
@@ -258,7 +258,7 @@ function buildCreatureSculpt(kind) {
         const y = chestY + 0.17 - rib * (queen ? 0.105 : 0.095), surface = sectionAt(y), points = [];
         // Ribs fall toward the front and thin out as they reach the breastbone.
         for (let n = 0; n <= 7; n++) { const a = n / 7 * Math.PI; points.push([side * Math.sin(a) * (surface.w + 0.014), y + Math.sin(a) * 0.03 - Math.cos(a) * 0.035, Math.cos(a) * (surface.d + 0.024) + surface.z]); }
-        ridges.push(tendon(points, offspring ? 0.018 : 0.026 - rib * 0.001, boss ? 30 : 20, boss ? 10 : 7));
+        ridges.push(tendon(points, offspring ? 0.018 : 0.026 - rib * 0.001, offspring ? 30 : queen ? 26 : 20, offspring ? 10 : queen ? 9 : 7));
       }
       const sternum = [chestY - 0.52, chestY - 0.27, chestY + 0.05, chestY + 0.22].map((y, i) => {
         const surface = sectionAt(y);
@@ -287,7 +287,7 @@ function buildCreatureSculpt(kind) {
       const hock = [side * (crusher ? 0.9 : 0.36), 0.46, quadruped ? -0.86 : offspring ? 0.02 : -0.29];
       const ankle = [side * (crusher ? 0.98 : 0.36), 0.15, quadruped ? -0.75 : -0.1];
       leg.push(sweep([[...hip, 0.15 * bulk, 0.19 * bulk], [side * (crusher ? 0.79 : 0.31), hipY - 0.27, quadruped ? -0.62 : -0.06, (offspring ? 0.14 : 0.18) * bulk, 0.2 * bulk], [...knee, 0.092 * bulk, 0.108 * bulk],
-        [knee[0], knee[1] - 0.2, knee[2] - 0.1, 0.122 * bulk, 0.128 * bulk], [...hock, 0.06 * bulk, 0.08 * bulk], [...ankle, 0.055 * bulk, 0.074 * bulk]], boss ? 80 : 46, boss ? 28 : 22, fibres(5, offspring ? 0.02 : 0.05)));
+        [knee[0], knee[1] - 0.2, knee[2] - 0.1, 0.122 * bulk, 0.128 * bulk], [...hock, 0.06 * bulk, 0.08 * bulk], [...ankle, 0.055 * bulk, 0.074 * bulk]], boss ? 70 : 46, boss ? 26 : 22, fibres(5, offspring ? 0.02 : 0.05)));
       if (!offspring) {
         // Shell over the joints: outer thigh, kneecap, shin and the spur of the raised heel.
         leg.push(sweep([[hip[0] + side * 0.09 * bulk, hipY + 0.03, hip[2], 0.03, 0.06], [hip[0] + side * 0.2 * bulk, hipY - 0.26, hip[2] + 0.02, 0.045, 0.12], [knee[0] + side * 0.085 * bulk, knee[1] + 0.1, knee[2] - 0.02, 0.018, 0.04]], 12, 10));
@@ -305,7 +305,7 @@ function buildCreatureSculpt(kind) {
       const elbow = [side * (crusher ? 1.01 : offspring ? 0.62 : 0.68), quadruped ? 0.92 : chestY - (queen ? 0.67 : 0.52), quadruped ? 0.54 : 0.07];
       const wrist = [side * (crusher ? 1.02 : offspring ? 0.7 : 0.72), quadruped ? 0.18 : hipY - 0.05, quadruped ? 0.92 : 0.22];
       arm.push(sweep([[...shoulder, 0.12 * bulk, 0.13 * bulk], [side * (crusher ? 0.92 : chestW * 1.42), shoulder[1] - 0.22, shoulder[2] + 0.025, (offspring ? 0.1 : 0.125) * bulk, 0.128 * bulk],
-        [...elbow, 0.062 * bulk, 0.072 * bulk], [elbow[0] * 1.03, elbow[1] - 0.17, elbow[2] + 0.04, 0.098 * bulk, 0.092 * bulk], [...wrist, 0.046 * bulk, 0.058 * bulk]], boss ? 76 : 40, boss ? 26 : 20, fibres(5, offspring ? 0.02 : 0.05)));
+        [...elbow, 0.062 * bulk, 0.072 * bulk], [elbow[0] * 1.03, elbow[1] - 0.17, elbow[2] + 0.04, 0.098 * bulk, 0.092 * bulk], [...wrist, 0.046 * bulk, 0.058 * bulk]], boss ? 66 : 40, boss ? 24 : 20, fibres(5, offspring ? 0.02 : 0.05)));
       if (!offspring) {
         // Shoulder shell, elbow spur and the blade of the forearm.
         const lean = shoulder[0] + side * 0.02;
@@ -333,7 +333,7 @@ function buildCreatureSculpt(kind) {
       }
       add(side < 0 ? 'arm-left' : 'arm-right', arm, 'body', shoulder);
     }
-    tail.push(sweep([[0, hipY - 0.08, -0.23, 0.105, 0.12], [0.08, hipY - 0.3, -0.76, 0.1, 0.105], [0.24, hipY - 0.65, -1.4, 0.075, 0.075], [0.7, 0.75, -2.1, 0.06, 0.06], [1.2, 1.06, -2.75, 0.04, 0.04], [1.1, 1.6, -3.15, 0.018, 0.018]], boss ? 144 : 104, boss ? 20 : 14,
+    tail.push(sweep([[0, hipY - 0.08, -0.23, 0.105, 0.12], [0.08, hipY - 0.3, -0.76, 0.1, 0.105], [0.24, hipY - 0.65, -1.4, 0.075, 0.075], [0.7, 0.75, -2.1, 0.06, 0.06], [1.2, 1.06, -2.75, 0.04, 0.04], [1.1, 1.6, -3.15, 0.018, 0.018]], boss ? 132 : 104, boss ? 17 : 14,
       (p, c, t) => { // Vertebrae, each with a short process on its back.
         const link = 0.5 + 0.5 * Math.cos(t * Math.PI * (boss ? 72 : 52)), over = p.y > c.y ? (p.y - c.y) ** 2 * 26 : 0; p.sub(c).multiplyScalar(0.86 + link * (0.26 + over)).add(c); }));
     tail.push(sweep([[1.115, 1.54, -3.09, 0.016, 0.018], [1.1, 1.61, -3.16, 0.06, 0.03], [1.04, 1.77, -3.34, 0.075, 0.018], [0.92, 1.94, -3.57, 0.001, 0.001]], 24, 12));

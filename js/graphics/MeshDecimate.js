@@ -85,7 +85,7 @@ export function decimate(mesh, targets) {
       for (const v of piece) { for (const t of faces[v]) if (alive[t]) { alive[t] = 0; left--; } gone[v] = 1; faces[v] = []; }
     }
   };
-  return targets.map(({ triangles: goal, piece }) => {
+  return targets.map(({ triangles: goal = Infinity, piece = 0 }) => {
     dropSmall(piece);
     while (left > goal && heap.length) { const edge = pop(); if (!gone[edge[1]] && !gone[edge[2]] && stamp[edge[1]] === edge[3] && stamp[edge[2]] === edge[4]) collapse(edge); }
     const map = new Map(), out = { positions: [], colors: [], parts: [], triangles: [] };

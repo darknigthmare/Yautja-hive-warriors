@@ -87,14 +87,14 @@ export function sweptLimb(stations, radial = 32, rows = 28) {
 
 /** Closes both ends of a swept tube with a low dome, so no limb shows its hollow inside. Added after the tube's own
  * vertices: their numbering stays (row, column). */
-export function roundEnds(positions, uvs, indices, radial, rows, bulge = .5) {
+export function roundEnds(positions, uvs, indices, radial, rows, domed = true, bulge = .5) {
   const width = radial + 1, ring = (row, k) => { const i = (row * width + k) * 3; return [positions[i], positions[i + 1], positions[i + 2]]; };
   const middle = row => { const m = [0, 0, 0]; for (let k = 0; k < radial; k++) ring(row, k).forEach((v, c) => { m[c] += v / radial; }); return m; };
   for (const [row, next, flip] of [[0, 1, true], [rows, rows - 1, false]]) {
     const center = middle(row), inner = middle(next), out = center.map((v, c) => v - inner[c]), long = Math.hypot(...out) || 1;
     let radius = 0; for (let k = 0; k < radial; k++) radius += Math.hypot(...ring(row, k).map((v, c) => v - center[c])) / radial;
     if (radius < .012) continue;
-    const rings = radius < .04 ? [] : [[.8, .55], [.42, .9]]; // A finger tip only needs closing.
+    const rings = !domed || radius < .04 ? [] : [[.8, .55], [.42, .9]]; // A finger tip only needs closing.
     const point = (k, shrink, rise) => ring(row, k).map((v, c) => center[c] + (v - center[c]) * shrink + out[c] / long * radius * bulge * rise);
     let previous = row * width;
     for (const [shrink, rise] of rings) {

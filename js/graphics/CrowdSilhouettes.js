@@ -212,6 +212,7 @@ export function createCrowdMaterial(kind) {
   const profile = crowdProfile(kind), { roughness, metalness } = crowdGeometries(kind).surface;
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide });
   material.name = `crowd-${kind}`;
+  const spots = profile.species === 'yautja' ? .42 : 0; // The dark blotches of a hunter's hide are finer than these triangles.
   const gait = crowdGait(kind), rifle = profile.species === 'human' || kind === 'synthetic' ? 1 : 0;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, { uHunters: crowdHunters, uCrowdTime: crowdTime });
@@ -239,7 +240,7 @@ export function createCrowdMaterial(kind) {
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         if (vViewPosition.z < 45.) { // The mottling of the detailed bodies, one grain only.
           float mottle = (crowdNoise(vRest * vec3(9., 6., 9.)) - .5) * (1. - smoothstep(28., 45., vViewPosition.z));
-          diffuseColor.rgb *= 1. + mottle * .5; roughnessFactor = clamp(roughnessFactor + mottle * .35, .1, 1.);
+          diffuseColor.rgb *= 1. + mottle * .5;${spots ? ` diffuseColor.rgb *= 1. - ${spots} * smoothstep(-.1, .16, mottle);` : ''} roughnessFactor = clamp(roughnessFactor + mottle * .35, .1, 1.);
         }`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         if (vScreen > .02) { vec2 cell = mod(floor(gl_FragCoord.xy), 4.); float grain = mod(cell.x * 5. + cell.y * 7. + cell.x * cell.y * 2., 16.) / 16.; if (grain < vScreen * .8) discard; }`);
@@ -254,6 +255,6 @@ export function createCrowdMaterial(kind) {
   };
   depth.customProgramCacheKey = () => `${material.customProgramCacheKey()}-depth`;
   material.addEventListener('dispose', () => depth.dispose());
-  material.customProgramCacheKey = () => `musou-crowd-v6-${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}`;
+  material.customProgramCacheKey = () => `musou-crowd-v6-${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}-${spots}`;
   return material;
 }

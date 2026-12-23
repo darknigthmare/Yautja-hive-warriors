@@ -18,12 +18,12 @@ function createProfile(kind) {
   const color = ({ drone: 0x242a2c, runner: 0x55443a, red_warrior: 0x5c3030, officer: 0x3c2e31, neomorph: 0xbeb4a6,
     facehugger: 0xac987d, chestburster: 0xb1967a, offspring: 0xc8c1b1, egg: 0x6b5d49,
     predalien: 0x494638, empress: 0x35313f,
-    carrier: 0x353c2d, ravager: 0x222b28 })[kind] ?? 0x30363b;
+    carrier: 0x353c2d, ravager: 0x222b28 })[kind] ?? 0x272c30;
   const materialType = egg ? 'leather' : pale ? 'skin' : 'chitin';
   const materials = {
     body: createSurfaceMaterial(materialType, { body: true, color, roughness: pale ? 0.65 : 0.52, metalness: pale ? 0.01 : 0.035, envMapIntensity: 0.62 }),
     skull: createSurfaceMaterial(pale ? 'skin' : 'chitin', { body: true, color, roughness: pale ? 0.58 : kind === 'drone' ? 0.21 : 0.3, metalness: pale ? 0 : 0.04, envMapIntensity: kind === 'drone' ? 0.9 : 0.7 }),
-    ridges: createSurfaceMaterial(pale ? 'skin' : 'chitin', { body: true, color: pale ? 0xaaa090 : 0x303b3e, roughness: 0.54, metalness: 0.02, envMapIntensity: 0.5 }),
+    ridges: createSurfaceMaterial(pale ? 'skin' : 'chitin', { body: true, color: pale ? 0xaaa090 : 0x293235, roughness: 0.54, metalness: 0.02, envMapIntensity: 0.5 }),
     tooth: createSurfaceMaterial('bone', { body: true, color: pale ? 0xbdb3a0 : 0x939989, roughness: 0.4, metalness: 0.08, envMapIntensity: 0.5 }),
     dark: createSurfaceMaterial(pale ? 'skin' : 'chitin', { body: true, color: 0x101316, roughness: 0.58, metalness: 0.01 }),
     flesh: createSurfaceMaterial('skin', { body: true, color: 0x8c7563, roughness: 0.58, metalness: 0 }),
@@ -31,7 +31,7 @@ function createProfile(kind) {
   };
   const sculpt = sculptCreature(kind);
   const mid = SINGLE_DETAIL.has(kind) ? sculpt : sculptCreature(kind, 0.55);
-  const far = SINGLE_DETAIL.has(kind) ? sculpt : sculptCreature(kind, 0.3);
+  const far = SINGLE_DETAIL.has(kind) ? sculpt : sculptCreature(kind, 0.27);
   const place = part => ({ geometry: part.geometry, matrix: new THREE.Matrix4().makeTranslation(...part.pivot) }), grid = occupancy(mid.parts.map(place));
   for (const level of new Set([sculpt, mid, far])) bakeSurfaceCues(level.parts.map(place), grid);
   const resources = new Set();

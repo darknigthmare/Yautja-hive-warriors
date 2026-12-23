@@ -37,7 +37,7 @@ function uniformTorso(parts, mats) {
     { radial: 28, rows: 16 }), mats.skin);
   // The textile collar has a rolled edge and two short seams. It does not
   // create an opaque disc underneath the jaw.
-  parts.add(new THREE.TorusGeometry(.13, .019, finer(7, 4), finer(28, 9)), mats.cloth, [0, 2.906, 0], [1, 1, .83], [Math.PI / 2, 0, 0]);
+  parts.add(new THREE.TorusGeometry(.13, .019, finer(5, 4), finer(22, 9)), mats.cloth, [0, 2.906, 0], [1, 1, .83], [Math.PI / 2, 0, 0]);
   for (const side of [-1, 1]) {
     parts.tube(mats.cloth, [[side * .13, 2.78, .105], [side * .25, 2.69, .15], [side * .35, 2.61, .16]], .009, 12, 5);
   }
@@ -78,7 +78,7 @@ function bootsAndLegs(parts, mats) {
       [.12, .151, .031, 0, .033], [.32, .14, .027, 0, .031], [.405, .062, .02, 0, .029]],
     { axis: 'z', radial: 18, rows: 14, superellipse: 3 }), mats.dark, [ankle, 0, 0]);
     fitting(parts, mats.dark, [ankle, .03, -.145], [.17, .06, .16], true);
-    parts.add(new THREE.TorusGeometry(.11, .012, finer(6, 4), finer(24, 8)), mats.rubber, [ankle, .47, -.035], [1, 1, .9], [Math.PI / 2, 0, 0]);
+    parts.add(new THREE.TorusGeometry(.11, .012, finer(5, 4), finer(20, 8)), mats.rubber, [ankle, .47, -.035], [1, 1, .9], [Math.PI / 2, 0, 0]);
     for (let lace = 0; lace < 6; lace++) {
       const y = .40 - lace * .031, z = .064 + lace * .015;
       parts.tube(mats.cloth, [[ankle - .064, y + .012, z], [ankle, y, z + .009], [ankle + .064, y - .012, z]], .006, 5, 4);
@@ -127,7 +127,7 @@ function hands(parts, mats, grip) {
   if (grip.kind === 'vertical') {
     const rx = grip.radiusX, rz = grip.radiusZ;
     parts.add(loftGeometry([[-.09, .019, .035], [-.055, .027, .052], [.05, .026, .048], [.085, .018, .03]],
-      { radial: 18, rows: 14, superellipse: 2.3 }), mats.rubber, [x + side * (rx + .027), y - .012, z]);
+      { radial: 16, rows: 12, superellipse: 2.3 }), mats.rubber, [x + side * (rx + .027), y - .012, z]);
     for (let finger = 0; finger < 4; finger++) {
       const fy = y + .055 - finger * .032;
       parts.add(sweptLimb([[x + side * (rx + .043), fy, z + rz * .35, .015],
@@ -141,7 +141,7 @@ function hands(parts, mats, grip) {
   } else {
     const rx = grip.radiusX, ry = grip.radiusY;
     parts.add(loftGeometry([[-.085, .028, .018], [-.05, .05, .03], [.05, .05, .03], [.085, .028, .018]],
-      { axis: 'z', radial: 18, rows: 14, superellipse: 2.3 }), mats.rubber, [x - .08, y - ry - .025, z]);
+      { axis: 'z', radial: 16, rows: 12, superellipse: 2.3 }), mats.rubber, [x - .08, y - ry - .025, z]);
     for (let finger = 0; finger < 4; finger++) {
       const fz = z + (finger - 1.5) * .03;
       parts.add(sweptLimb([[x - .09, y - ry - .01, fz, .015],
@@ -178,9 +178,6 @@ function sleevesAndArms(parts, mats, pose, plates = true) {
     parts.add(shoulder, mats.armor, [side * .445, 0, -.012]);
     for (const z of [-.10, 0, .10]) parts.tube(mats.armor,
       [[side * .30, 2.64, z], [side * .34, 2.72, z], [side * .51, 2.72, z], [side * .59, 2.64, z]], .008, 10, 5);
-    // A second lame slides under the first and covers the deltoid.
-    parts.add(loftGeometry([[-.165, .05, .06, side * .615, 2.565], [-.12, .066, .115, side * .635, 2.545], [.10, .066, .115, side * .635, 2.545], [.155, .045, .055, side * .615, 2.565]],
-      { axis: 'z', radial: 16, rows: 10, superellipse: 3 }), mats.armor, [0, 0, -.008], [1, 1, 1], [0, 0, 0]);
     }
     parts.tube(mats.cloth, [[side * .56, 2.53, -.085], [side * .65, 2.42, .0], [side * .63, 2.32, .13]], .011, 12, 5);
     parts.tube(mats.rubber, [[wrist[0] - side * .06, wrist[1] + .01, wrist[2] - .005],
@@ -211,18 +208,6 @@ function fittedArmor(parts, mats) {
     parts.tube(mats.armor, [[side * .37, 2.58, .23], [side * .335, 2.28, .258], [side * .275, 2.02, .236]], .011, 16, 5);
     fitting(parts, mats.armor, [side * .15, 2.13, .277], [.17, .026, .018], true);
   }
-  // The back is read as often as the front: a spine channel, two shoulder-blade plates and a slim field pack.
-  parts.add(loftGeometry([[2.02, .045, .03], [2.12, .06, .04], [2.58, .06, .04], [2.66, .04, .024]], { radial: 14, rows: 10, superellipse: 3 }), mats.armor, [0, 0, -.275]);
-  for (const side of [-1, 1]) parts.add(loftGeometry([[2.24, .07, .022], [2.32, .125, .036], [2.52, .135, .036], [2.63, .08, .02]],
-    { radial: 16, rows: 10, superellipse: 3.2 }), mats.armor, [side * .2, 0, -.262]);
-  parts.add(loftGeometry([[1.985, .12, .05], [2.02, .17, .085], [2.17, .175, .09], [2.215, .12, .05]], { radial: 18, rows: 8, superellipse: 3.6 }), mats.cloth, [0, 0, -.29]);
-  parts.cylinder(mats.rubber, [0, 1.73, -.265], [.075, .075], .42, [0, 0, Math.PI / 2], 20);
-  for (const side of [-1, 1]) parts.cylinder(mats.cloth, [side * .13, 1.73, -.265], [.081, .081], .035, [0, 0, Math.PI / 2], 18);
-  // Neck guard, waist lame and a lamp on the shoulder.
-  parts.add(loftGeometry([[2.70, .285, .195], [2.755, .235, .178], [2.80, .205, .162], [2.812, .19, .15]], { radial: 30, rows: 6, superellipse: 2.4 }), mats.armor);
-  parts.add(loftGeometry([[1.885, .272, .215], [1.92, .292, .234], [2.0, .305, .243], [2.03, .295, .236]], { radial: 32, rows: 6, superellipse: 2.7 }), mats.armor);
-  parts.cylinder(mats.dark, [.335, 2.79, .10], [.042, .036], .11, [Math.PI / 2, 0, 0], 18);
-  parts.cylinder(mats.steel, [.335, 2.79, .158], [.034, .034], .012, [Math.PI / 2, 0, 0], 18);
   // Ribbed flexible abdomen and a load-bearing belt remain distinct from the
   // ballistic chest. Pouches have a folded flap and closure, not luminous dots.
   for (let rib = 0; rib < 5; rib++) fitting(parts, mats.rubber, [0, 1.79 + rib * .034, .205], [.43, .018, .025], true);
@@ -340,4 +325,25 @@ export function addMarineAnatomy(parts, mats, weaponKind = 'marine') {
     weaponGrips: [pose.right, pose.left].map(grip => ({ kind: grip.kind, position: [...grip.center], side: grip.side })),
     facialLandmarks: landmarks, factionInsigniaAdded: false,
     visualFidelity1to1Verified: false, equipmentRoleChanged: false };
+}
+
+/** What a marine wears over the armour, whatever the trade: back plates, field pack, neck guard, shoulder lames, lamp. */
+export function addMarineKit(parts, mats) {
+  // The back is read as often as the front: a spine channel, two shoulder-blade plates and a slim field pack.
+  parts.add(loftGeometry([[2.02, .045, .03], [2.12, .06, .04], [2.58, .06, .04], [2.66, .04, .024]], { radial: 14, rows: 10, superellipse: 3 }), mats.armor, [0, 0, -.275]);
+  for (const side of [-1, 1]) parts.add(loftGeometry([[2.24, .07, .022], [2.32, .125, .036], [2.52, .135, .036], [2.63, .08, .02]],
+    { radial: 16, rows: 10, superellipse: 3.2 }), mats.armor, [side * .2, 0, -.262]);
+  parts.add(loftGeometry([[1.985, .12, .05], [2.02, .17, .085], [2.17, .175, .09], [2.215, .12, .05]], { radial: 18, rows: 8, superellipse: 3.6 }), mats.cloth, [0, 0, -.29]);
+  parts.cylinder(mats.rubber, [0, 1.73, -.265], [.075, .075], .42, [0, 0, Math.PI / 2], 20);
+  for (const side of [-1, 1]) parts.cylinder(mats.cloth, [side * .13, 1.73, -.265], [.081, .081], .035, [0, 0, Math.PI / 2], 18);
+  // Neck guard, waist lame and a lamp on the shoulder.
+  parts.add(loftGeometry([[2.70, .285, .195], [2.755, .235, .178], [2.80, .205, .162], [2.812, .19, .15]], { radial: 30, rows: 6, superellipse: 2.4 }), mats.armor);
+  parts.add(loftGeometry([[1.885, .272, .215], [1.92, .292, .234], [2.0, .305, .243], [2.03, .295, .236]], { radial: 32, rows: 6, superellipse: 2.7 }), mats.armor);
+  parts.cylinder(mats.dark, [.335, 2.79, .10], [.042, .036], .11, [Math.PI / 2, 0, 0], 18);
+  parts.cylinder(mats.steel, [.335, 2.79, .158], [.034, .034], .012, [Math.PI / 2, 0, 0], 18);
+  for (const side of [-1, 1]) {
+    // A second lame slides under the first and covers the deltoid.
+    parts.add(loftGeometry([[-.165, .05, .06, side * .615, 2.565], [-.12, .066, .115, side * .635, 2.545], [.10, .066, .115, side * .635, 2.545], [.155, .045, .055, side * .615, 2.565]],
+      { axis: 'z', radial: 16, rows: 10, superellipse: 3 }), mats.armor, [0, 0, -.008], [1, 1, 1], [0, 0, 0]);
+  }
 }
