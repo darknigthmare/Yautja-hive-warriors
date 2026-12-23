@@ -32,11 +32,11 @@ const ROLE_CUES = {
 };
 const GEAR_CUES = { smartgunner: 'smartgunner', support: 'machinegunner', machinegunner: 'machinegunner', medic: 'medic', radio: 'commtech', liaison: 'commtech', counter_surveillance: 'commtech',
   observer: 'sniper', shield_guard: 'shield_guard', sapper: 'sapper', breacher: 'sapper', technician: 'sapper' };
-/** The model plus the cue of its trade, kept out of the near level, which is the detailed body itself. */
+/** The model plus the cue of its trade, drawn at the far level only: closer, the real equipment is enough. */
 function withCue(model, role) {
   const cue = ROLE_CUES[role]; if (!cue) return model;
   const parts = cue.parts(), mesh = new THREE.Mesh(mergeGeometries(parts.map(part => part.toNonIndexed())), new THREE.MeshStandardMaterial({ color: cue.color, roughness: .8 }));
-  parts.forEach(part => part.dispose()); mesh.userData.crowdKeep = true; mesh.userData.crowdLevels = ['mid', 'far']; mesh.name = `role-cue-${role}`;
+  parts.forEach(part => part.dispose()); mesh.userData.crowdKeep = true; mesh.userData.crowdLevels = ['far']; mesh.name = `role-cue-${role}`;
   model.add(mesh); return model;
 }
 const clanOfficer = () => { const model = createHonorGuardModel(0); decorateClanOfficer(model); return model; };
@@ -49,7 +49,7 @@ function gearedMarine(role, presentDay) {
 }
 
 /** base: silhouette drawn beyond the middle distance, for roles that differ only by small details.
- * cue: equipment enlarged from the middle distance on, so that the trade is still read far away.
+ * cue: equipment enlarged beyond the middle distance, so that the trade is still read far away.
  * build: source model; swing: arm amplitude; hip: leg pivot height; lunge: reach of the attack pose. */
 export const CROWD_SILHOUETTES = Object.freeze({
   warrior: { species: 'xenomorph', build: () => createCreatureModel('warrior'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },

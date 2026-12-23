@@ -146,6 +146,15 @@ export class SkirmishCrowd {
     return this.environment?.navigation?.canStand && !this.environment.navigation.canStand(point, .45) ? null : point;
   }
 
+  /** A sidestep asked for by a neighbour. Where a wide circle was found free, the next steps inside it need no new probe. */
+  makeRoom(x, z, y, fighter) {
+    const known = fighter.openGround;
+    if (known && Math.abs(known.y - y) < .02 && (known.x - x) ** 2 + (known.z - z) ** 2 < .8) return this.scratch.set(x, y, z);
+    const place = this._stand(x, z, y); if (!place) return null;
+    fighter.openGround = this.environment?.navigation?.canStand?.(place, 1.4) ? { x, y: place.y, z } : null;
+    return place;
+  }
+
   /** Same identity, same place: at most a three metre correction around a real obstacle. */
   _entryPoint(unit, level) {
     const [x, z] = unit.position;

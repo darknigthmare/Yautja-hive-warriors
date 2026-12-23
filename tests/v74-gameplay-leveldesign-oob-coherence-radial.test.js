@@ -100,13 +100,14 @@ test('v74 Landscape & Hors-Zone: outer horizon landscape covers all biome types 
     const horizon = env.root.getObjectByName('detail-battlefield-horizon-landscape');
     assert.ok(horizon, `${id} must build outer horizon landscape`);
     assert.ok(horizon.getObjectByName('detail-battlefield-outer-skirt'), `${id} must build outer terrain skirt`);
-    const silhouettes = horizon.getObjectByName('detail-battlefield-horizon-silhouettes');
-    assert.ok(silhouettes?.isInstancedMesh && silhouettes.count >= 40, `${id} must place instanced perimeter silhouettes`);
+    const outlines = horizon.children.filter(child => child.name.startsWith('detail-battlefield-horizon-silhouettes'));
+    assert.ok(outlines.length >= 3 && outlines.every(mesh => mesh.isInstancedMesh) && outlines.reduce((sum, mesh) => sum + mesh.count, 0) >= 40, `${id} must place instanced perimeter silhouettes`);
+    assert.equal(new Set(outlines.map(mesh => mesh.geometry)).size, outlines.length, `${id} varies its skyline`);
 
     const bounds = env.battlefieldOuterBounds;
     const playable = [...env.battlefieldLayout.sectors, ...env.battlefieldLayout.corridors].map(area => area.bounds);
     assert.ok(bounds && Number.isFinite(bounds.minX) && bounds.maxX > bounds.minX);
-    for (let i = 0; i < silhouettes.count; i++) {
+    for (const silhouettes of outlines) for (let i = 0; i < silhouettes.count; i++) {
       silhouettes.getMatrixAt(i, matrix);
       pos.setFromMatrixPosition(matrix);
       // v91 also fills the wild pockets between rooms: every room and corridor stays clear by 28 units.

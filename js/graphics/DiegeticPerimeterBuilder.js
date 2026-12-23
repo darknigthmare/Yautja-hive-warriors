@@ -2,6 +2,7 @@
  * Natural outdoor biomes replace prototype room walls with low mossy root-banks,
  * dense multi-depth living treelines, coastal ocean vistas, and boulder groves
  * while preserving watertight physical union colliders and single disposal. */
+import { HORIZON_VARIANTS, horizonGeometry, lightWindows } from './HorizonLandscape.js';
 import * as THREE from 'three';
 import { createWaterMaterial, waterPlaneGeometry } from './WaterSurface.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -148,6 +149,10 @@ function buildSculptedWallSegment(length, height, bottomHalf, topHalf, crestWave
   return geo.index ? geo.toNonIndexed() : geo;
 }
 
+/** The first outline keeps the batch name; the others share its material. */
+function createVariedBatch(env, name, kind, material, entries) {
+  for (let variant = 0; variant < HORIZON_VARIANTS; variant++) createInstancedBatch(env, variant ? `${name}-${variant}` : name, env.geometry(`horizon-${kind}-${variant}`, () => horizonGeometry(kind, variant)), material, entries.filter((_, index) => index % HORIZON_VARIANTS === variant), false);
+}
 function createInstancedBatch(env, name, geometry, material, entries, castShadow = false) {
   if (!entries.length) return null;
   const mesh = new THREE.InstancedMesh(geometry, material, entries.length);
@@ -404,8 +409,8 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
         const h = 11 + ((edgeIdx * 3 + k * 7) % 6) * 2.8;
         propEntries.push({ position: [basePx, h * 0.5, basePz], scale: [alongX ? 12 : 4.2, h, alongX ? 4.2 : 12], yaw: 0 });
         secondaryPropEntries.push({
-          position: [basePx, h * 0.62, basePz],
-          scale: [alongX ? 9.6 : 4.35, 0.65, alongX ? 4.35 : 9.6],
+          position: [basePx, 3.5, basePz], // Street level: shop fronts and signs, the storeys above light their own windows.
+          scale: [alongX ? 8.4 : 4.6, 0.34, alongX ? 4.6 : 8.4],
           yaw: 0
         });
       } else if (isStation) {
@@ -509,7 +514,8 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
       const pos = g.attributes.position;
       const colors = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
-        const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+        const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i), length = Math.hypot(vx, vy, vz);
+        g.attributes.normal.setXYZ(i, vx / length, vy / length, vz / length); // Rounded light, same twenty faces.
         const ripple = 0.88 + 0.16 * Math.sin(vx * 1.25 + vz * 1.1);
         const y = vy * ripple * 0.76 + 9.2;
         pos.setXYZ(i, vx * ripple * 1.26, y, vz * ripple * 1.26);
@@ -520,7 +526,6 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
         colors[i * 3 + 2] = shade * 0.78;
       }
       g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-      g.computeVertexNormals();
       return g;
     });
     const barkMat = env.materials.get('bark') ?? boundaryMaterial;
@@ -533,8 +538,7 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
       createInstancedBatch(env, 'detail-perimeter-boulders', rockGeo, rockMat, secondaryPropEntries, false);
     }
   } else if (isDesert && propEntries.length) {
-    const spireGeo = env.geometry('perimeter-canyon-spire', () => new THREE.CylinderGeometry(0.55, 1.0, 1, 7));
-    createInstancedBatch(env, 'detail-perimeter-canyon-spires', spireGeo, boundaryMaterial, propEntries, false);
+    createVariedBatch(env, 'detail-perimeter-canyon-spires', 'crag', boundaryMaterial, propEntries);
   } else if (isHive && propEntries.length) {
     const ribGeo = env.geometry('perimeter-hive-rib', () => new THREE.TorusGeometry(2.6, 0.34, 6, 12, Math.PI));
     createInstancedBatch(env, 'detail-perimeter-hive-ribs', ribGeo, boundaryMaterial, propEntries, false);
@@ -543,19 +547,17 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
       createInstancedBatch(env, 'detail-perimeter-hive-spores', sporeGeo, env.trimMat, secondaryPropEntries, false);
     }
   } else if (isUrban && propEntries.length) {
-    const facadeMat = env.material('perimeter-urban-facade', { color: new THREE.Color(env.wallMat.color.getHex()).multiplyScalar(0.85).getHex(), roughness: 0.68, metalness: 0.25, surface: 'stone' });
+    const facadeMat = env.material('perimeter-urban-facade', { color: new THREE.Color(env.wallMat.color.getHex()).multiplyScalar(1.7).getHex(), roughness: 0.68, metalness: 0.25, surface: 'stone' });
     const winMat = env.material('perimeter-urban-windows', { color: 0xfde68a, emissive: levelConfig.accentColor ?? 0xf59e0b, emissiveIntensity: 0.65, roughness: 0.3 });
-    createInstancedBatch(env, 'detail-perimeter-urban-facades', block, facadeMat, propEntries, false);
+    if (!facadeMat.userData.windows) { facadeMat.userData.windows = true; lightWindows(facadeMat, levelConfig.accentColor ?? 0xf59e0b, { storey: 2.9, bay: 1.7, lit: 0.34 }); }
+    createVariedBatch(env, 'detail-perimeter-urban-facades', 'tower', facadeMat, propEntries);
     if (secondaryPropEntries.length) createInstancedBatch(env, 'detail-perimeter-urban-windows', block, winMat, secondaryPropEntries, false);
   } else if (isStation && propEntries.length) {
     const ribMat = env.material('perimeter-hull-ribs', { color: 0x3b4852, roughness: 0.45, metalness: 0.72, surface: 'metal' });
     createInstancedBatch(env, 'detail-perimeter-hull-ribs', block, ribMat, propEntries, false);
     if (secondaryPropEntries.length) createInstancedBatch(env, 'detail-perimeter-hull-viewports', block, env.trimMat, secondaryPropEntries, false);
   } else if (propEntries.length) {
-    const monoGeo = isSnow || isVolcanic
-      ? env.geometry('perimeter-crag-spire', () => new THREE.ConeGeometry(0.75, 1, 6))
-      : env.geometry('perimeter-temple-pilaster', () => new THREE.CylinderGeometry(0.55, 0.82, 1, 4));
-    createInstancedBatch(env, 'detail-perimeter-monoliths', monoGeo, boundaryMaterial, propEntries, false);
+    createVariedBatch(env, 'detail-perimeter-monoliths', isSnow || isVolcanic ? 'crag' : 'pilaster', boundaryMaterial, propEntries);
   }
 
   return diegeticStyle;

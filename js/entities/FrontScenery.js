@@ -1,4 +1,4 @@
-/* High ground, low cover and a landmark on the fronts of four giant battles.
+/* High ground, low cover, a landmark and a named place on every front of the giant battles.
  *
  * Everything is physical: ramps are walked by hunters and pursuers alike, low shelters stop
  * bolts and are the ones riflemen already look for. A place is only used where no existing
@@ -7,15 +7,36 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { frontSectorIndices } from '../battlefield/BattlefieldOperation.js';
+import { receiveBakedLight } from '../graphics/HorizonLandscape.js';
 import { walkRampGeometry } from './ReferenceWalkSurfaces.js';
+import { buildCover, buildSetPiece, dressHighGround, SET_PIECES } from './FrontSetPieces.js';
 
 export const FRONT_SCENERY = Object.freeze({
-  maps: Object.freeze({ 'LD-23': ['hive', 3], 'LD-11': ['station', 4], 'LD-24': ['temple', 4], 'LD-33': ['jungle', 3] }) /* style and number of fronts of the battles fought there */,
+  /* Style of the shelters, what settles on them, then one place per front (A, B, C, D), read in the map's own brief. */
+  maps: Object.freeze({
+    'LD-11': ['station', null, ['control', 'containers', 'reactor', 'shuttle']], 'LD-12': ['temple', 'snow', ['gate', 'foundry', 'scout', 'antenna']],
+    'LD-14': ['station', null, ['datacentre', 'antenna', 'shuttle']], 'LD-15': ['jungle', 'moss', ['containers', 'arch', 'train']],
+    'LD-16': ['temple', 'snow', ['twinBeacons', 'bunker', 'cairn']], 'LD-17': ['temple', 'moss', ['arch', 'containers', 'twinBeacons']],
+    'LD-18': ['city', null, ['foundry', 'antenna', 'containers']], 'LD-19': ['industrial', 'dust', ['foundry', 'train', 'silo']],
+    'LD-20': ['station', null, ['control', 'generator', 'vault', 'shuttle']], 'LD-21': ['city', 'dust', ['clinic', 'antenna', 'convoy', 'tents']],
+    'LD-22': ['station', null, ['airlock', 'control', 'train']], 'LD-23': ['hive', null, ['gate', 'antenna', 'hiveMouth']],
+    'LD-24': ['temple', 'snow', ['scout', 'containers', 'hiveMouth', 'antenna']], 'LD-25': ['industrial', 'dust', ['antenna', 'airlock', 'arch', 'shuttle']],
+    'LD-26': ['city', 'dust', ['clinic', 'wreck', 'antenna', 'scout']], 'LD-27': ['industrial', 'dust', ['habitat', 'filter', 'elevator']],
+    'LD-28': ['station', null, ['containers', 'airlock', 'shuttle']], 'LD-29': ['city', null, ['foundry', 'datacentre', 'train', 'generator']],
+    'LD-30': ['jungle', 'moss', ['watchtower', 'twinBeacons', 'tents']], 'LD-31': ['jungle', 'moss', ['cages', 'tents', 'antenna']],
+    'LD-32': ['tundra', 'snow', ['wreck', 'tents', 'antenna']], 'LD-33': ['jungle', 'moss', ['habitat', 'silo', 'hiveMouth']],
+    'LD-34': ['hive', 'dust', ['atmosphere', 'wreck', 'hiveMouth', 'twinBeacons']]
+  }),
   deck: 9, height: 4.4, rampRun: 15, rampWidth: 5, covers: 9, coverHeight: 1.35, routeClearance: 5.5, landmark: 15,
   // Standing on the high ground reports the hostile groups in sight range, not their exact headcount.
   sight: 230, reportSeconds: 5, reportDuration: 14
 });
-const SURFACES = { hive: { color: 0x57434f, roughness: .55, surface: 'chitin' }, station: { color: 0x59666b, roughness: .6, metalness: .35, surface: 'metal' }, temple: { color: 0x858874, roughness: .92, surface: 'stone' }, jungle: { color: 0x5b5138, roughness: .95, surface: 'bark' } };
+const SURFACES = { hive: { color: 0x57434f, roughness: .55, surface: 'chitin' }, station: { color: 0x59666b, roughness: .6, metalness: .35, surface: 'metal' }, temple: { color: 0x858874, roughness: .92, surface: 'stone' }, jungle: { color: 0x5b5138, roughness: .95, surface: 'bark' },
+  city: { color: 0x7d7d76, roughness: .9, surface: 'stone' }, industrial: { color: 0x6b655c, roughness: .7, metalness: .3, surface: 'metal' }, tundra: { color: 0x9fb0b6, roughness: .85, surface: 'stone' } };
+/** Painted parts share one material per surface; their own colours live in the geometry. */
+const PAINTED = { armor: { finish: 'painted', roughness: .7, metalness: .12 }, metal: { finish: 'painted', roughness: .7, metalness: .15 }, stone: { roughness: .92 }, chitin: { roughness: .5 }, bark: { roughness: .95 }, wood: { roughness: .9 }, fabric: { roughness: .95 } };
+const painted = (env, surface) => env.materials.get(`front-painted-${surface}`) ?? receiveBakedLight(env.material(`front-painted-${surface}`, { ...PAINTED[surface], color: 0xffffff, vertexColors: true, surface }));
+const lampMaterial = env => { if (!env.materials.has('front-lamps')) env.materials.set('front-lamps', new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, toneMapped: false })); return env.materials.get('front-lamps'); };
 
 const segmentDistance = (x, z, a, b) => {
   const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
@@ -92,13 +113,22 @@ function buildLandmark(sector, index, x, z, parent, trim) {
   head.position.set(x + edge, top + 1.1, z + edge); head.name = `front-landmark-${sector.id}`; parent.add(head); return head;
 }
 
-function coverGeometry(style) {
-  const h = FRONT_SCENERY.coverHeight, piece = (geometry, x, y, z, turn = 0) => { geometry.rotateY(turn); geometry.translate(x, y, z); return geometry; };
-  const parts = style === 'jungle' ? [piece(new THREE.CylinderGeometry(.68, .74, 4.8, 12).rotateZ(Math.PI / 2), 0, .67, 0), piece(new THREE.CylinderGeometry(.2, .26, 1.6, 8).rotateX(.9), -1.4, .95, .3)]
-    : style === 'hive' ? [-1.7, -.55, .6, 1.75].map((x, i) => piece(new THREE.SphereGeometry(1, 12, 8).scale(.95, h * (i % 2 ? .86 : 1), .7), x, 0, i % 2 ? .12 : -.08))
-    : style === 'temple' ? [piece(new THREE.BoxGeometry(2.7, h, 1), -1, h / 2, 0), piece(new THREE.BoxGeometry(1.8, h * .78, 1.05), 1.4, h * .39, .1, .12)]
-    : [piece(new THREE.BoxGeometry(4.6, h * .72, .8), 0, h * .36, 0), piece(new THREE.BoxGeometry(4.3, h * .3, .45), 0, h * .86, 0)];
-  const merged = mergeGeometries(parts); parts.forEach(part => part.dispose()); return merged;
+/** The place this front is named after, facing the middle of the field, on the nearest free ground. */
+function placeSetPiece(env, sector, kind) {
+  const { size: [along, across] } = SET_PIECES[kind], [cx, cz] = sector.center, limit = Math.max(sector.bounds.maxX - cx, sector.bounds.maxZ - cz) - 6;
+  for (const margin of [2.4, 1.2]) for (let radius = 30; radius < limit; radius += 3) for (let step = 0; step < 24; step++) {
+    const angle = sector.index * 1.1 + (step % 2 ? 1 : -1) * Math.ceil(step / 2) * Math.PI / 12, x = cx + Math.sin(angle) * radius, z = cz + Math.cos(angle) * radius;
+    for (const turn of [angle + Math.PI, Math.round(angle / (Math.PI / 2)) * Math.PI / 2 + Math.PI]) if (freeRectangle(env, sector, x, z, along, across, turn, { margin })) return { x, z, turn };
+  }
+  return null;
+}
+function buildPlace(env, sector, kind, site, parent, cap) {
+  const { surface, label } = SET_PIECES[kind], { x, z, turn } = site, { body, lamps, blocks } = buildSetPiece(kind, cap), c = Math.cos(turn), s = Math.sin(turn);
+  for (const [geometry, material, name] of [[body, painted(env, surface), 'body'], [lamps, lampMaterial(env), 'lamps']]) if (geometry) {
+    const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, 0, z); mesh.rotation.y = turn; mesh.name = `front-place-${sector.id}-${name}`; mesh.castShadow = mesh.receiveShadow = name === 'body'; parent.add(mesh);
+  }
+  for (const b of blocks) { env.addBoxCollider(x + b.x * c + b.z * s, z - b.x * s + b.z * c, b.halfWidth, b.halfDepth, b.height, turn); env.colliders.at(-1).owner = `front-place-${sector.id}`; }
+  return { kind, label, x, z, turn };
 }
 
 /** Broken arcs around the middle of the front, always leaving gaps wider than a squad between two shelters. */
@@ -113,18 +143,24 @@ function placeCovers(env, sector, highGround) {
 }
 
 export function buildFrontScenery(env) {
-  const layout = env.battlefieldLayout, [style, count] = layout?.strategicMode ? FRONT_SCENERY.maps[layout.mapId] ?? [] : [];
+  const layout = env.battlefieldLayout, [style, cap, places] = layout?.strategicMode ? FRONT_SCENERY.maps[layout.mapId] ?? [] : [];
   if (!style) return null;
   const material = env.material(`front-scenery-${style}`, SURFACES[style]), trim = env.material(`front-scenery-trim-${style}`, { ...SURFACES[style], color: new THREE.Color(SURFACES[style].color).multiplyScalar(1.45).getHex() });
-  const fronts = frontSectorIndices(layout, count).map((at, index) => {
+  const fronts = frontSectorIndices(layout, places.length).map((at, index) => {
     const sector = layout.sectors[at], sectorId = sector.id, parent = env.sectorVisuals.get(sectorId) ?? env.root, site = placeHighGround(env, sector);
-    const highGround = site ? buildHighGround(env, sector, site, parent, material, trim, index) : null, covers = placeCovers(env, sector, highGround);
-    if (covers.length) {
-      const mesh = new THREE.InstancedMesh(env.geometry(`front-cover-${style}`, () => coverGeometry(style)), material, covers.length), pose = new THREE.Object3D();
-      covers.forEach((cover, i) => { pose.position.set(cover.x, 0, cover.z); pose.rotation.y = cover.angle; pose.updateMatrix(); mesh.setMatrixAt(i, pose.matrix); env.addBoxCollider(cover.x, cover.z, 2.4, .75, FRONT_SCENERY.coverHeight, cover.angle); env.colliders.at(-1).owner = `front-cover-${sectorId}`; });
-      mesh.name = `front-covers-${sectorId}`; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); parent.add(mesh);
+    const highGround = site ? buildHighGround(env, sector, site, parent, material, trim, index) : null;
+    if (site) {
+      const { body, lamps } = dressHighGround(style, cap, FRONT_SCENERY), group = new THREE.Group(); group.position.set(site.x, 0, site.z); group.rotation.y = site.turn; group.name = `front-high-ground-dress-${sectorId}`; parent.add(group);
+      for (const [geometry, look] of [[body, painted(env, SURFACES[style].surface)], [lamps, lampMaterial(env)]]) if (geometry) { const mesh = new THREE.Mesh(geometry, look); mesh.castShadow = mesh.receiveShadow = look !== lampMaterial(env); group.add(mesh); }
     }
-    return { sectorId, index, highGround, covers };
+    const spot = placeSetPiece(env, sector, places[index]), place = spot && buildPlace(env, sector, places[index], spot, parent, cap), covers = placeCovers(env, sector, highGround);
+    for (const variant of [0, 1]) {
+      const own = covers.filter((_, i) => i % 2 === variant); if (!own.length) continue;
+      const mesh = new THREE.InstancedMesh(env.geometry(`front-cover-${style}-${cap}-${variant}`, () => buildCover(style, variant, cap).body), painted(env, SURFACES[style].surface), own.length), pose = new THREE.Object3D();
+      own.forEach((cover, i) => { pose.position.set(cover.x, 0, cover.z); pose.rotation.y = cover.angle; pose.updateMatrix(); mesh.setMatrixAt(i, pose.matrix); env.addBoxCollider(cover.x, cover.z, 2.4, .75, FRONT_SCENERY.coverHeight, cover.angle); env.colliders.at(-1).owner = `front-cover-${sectorId}`; });
+      mesh.name = `front-covers-${sectorId}-${variant}`; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); parent.add(mesh);
+    }
+    return { sectorId, index, highGround, covers, place };
   });
   return { style, fronts, reports: new Map() };
 }

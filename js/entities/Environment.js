@@ -20,6 +20,7 @@ import { beveledBlockGeometry, buildDetailedForest, buildBiomeDetails, projectGr
 import { wornTrailGeometry, weatherGroundRing, naturalBoundaryGeometry, resinColumnGeometry, erodedObeliskGeometry } from '../graphics/EnvironmentSculpt.js';
 import { buildBattlefieldRelay } from '../graphics/BattlefieldRelay.js';
 import { buildBattlefieldSectorDetails, buildBattlefieldCorridorDetails } from '../graphics/BattlefieldSectorDetails.js';
+import { HORIZON_VARIANTS, horizonGeometry, lightWindows } from '../graphics/HorizonLandscape.js';
 import { buildFrontScenery } from './FrontScenery.js';
 import { buildBattlefieldWayfinding } from '../graphics/BattlefieldWayfinding.js';
 import { buildPolygonalSectorFloorGeometry, buildDiegeticBattlefieldWalls } from '../graphics/DiegeticPerimeterBuilder.js';
@@ -860,13 +861,11 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       addPerimeterRing(12, 38, 108, [22, 58], [22, 48], [22, 46]);
     }
 
-    const massGeo = isUrban || isStation
-      ? this.geometry('horizon-tower-geo', beveledBlockGeometry)
-      : isDesert
-        ? this.geometry('horizon-mesa-geo', () => new THREE.CylinderGeometry(0.62, 1.0, 1, 7))
-        : isHive
-          ? this.geometry('horizon-spire-geo', () => new THREE.ConeGeometry(0.6, 1, 6))
-          : this.geometry('horizon-ridge-geo', () => new THREE.ConeGeometry(0.75, 1, 6));
+    const massKind = isUrban || isStation ? 'tower' : isDesert ? 'mesa' : isHive ? 'spire' : this.organic ? 'hill' : 'ridge';
+    if (massKind === 'tower' && !silhouetteMat.userData.windows) {
+      silhouetteMat.userData.windows = true;
+      lightWindows(silhouetteMat, accentHex, isStation ? { storey: 4.6, bay: 5.2, lit: 0.22, strength: 0.7 } : { storey: 2.9, bay: 1.7, lit: 0.3 });
+    }
 
     const buildInstanced = (name, geo, mat, list) => {
       if (!list.length) return null;
@@ -887,7 +886,8 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       return inst;
     };
 
-    buildInstanced('detail-battlefield-horizon-silhouettes', massGeo, silhouetteMat, silhouettes);
+    for (let variant = 0; variant < HORIZON_VARIANTS; variant++) buildInstanced(variant ? `detail-battlefield-horizon-silhouettes-${variant}` : 'detail-battlefield-horizon-silhouettes',
+      this.geometry(`horizon-${massKind}-${variant}`, () => horizonGeometry(massKind, variant)), silhouetteMat, silhouettes.filter((_, index) => index % HORIZON_VARIANTS === variant));
     if (accents.length) {
       buildInstanced('detail-battlefield-horizon-accents', this.geometry('horizon-accent-geo', () => new THREE.BoxGeometry(1, 1, 1)), accentMat, accents);
     }

@@ -50,7 +50,7 @@ const free = actor => actor.isLatched || actor.isLeaping || actor.isAirborne || 
 /**
  * One step for everything standing on the battlefield. Walls stay the last word: detailed actors go through the
  * environment's resolver right after, light fighters are only moved to a place where one can stand.
- * @param stand (x, z, y) => {x, y, z} | null for light fighters
+ * @param stand (x, z, y, body) => {x, y, z} | null for light fighters
  */
 export function separateBodies(delta, { actors = [], fighters = [], players = [], stand = null } = {}) {
   if (!(delta > 0)) return 0;
@@ -63,14 +63,14 @@ export function separateBodies(delta, { actors = [], fighters = [], players = []
   for (const actor of actors) if (actor?.mesh && actor.hp > 0 && !free(actor)) add(actor, actor.mesh.position, false);
   for (const fighter of fighters) if (fighter.hp > 0 && !free(fighter)) add(fighter, fighter.mesh.position, true);
   const crossed = relaxBodies(bodies), step = BODY_SEPARATION.maxSpeed * delta;
-  if (crossed) for (const { x, z, position, light, give } of bodies) {
+  if (crossed) for (const { x, z, position, light, give, body } of bodies) {
     if (!position) continue;
     const limit = step * give;
     let dx = x - position.x, dz = z - position.z; const length = Math.hypot(dx, dz);
-    if (length < 1e-4) continue;
+    if (length < .012) continue; // Resting contact: not worth a step.
     if (length > limit) { dx *= limit / length; dz *= limit / length; }
     if (!light) { position.x += dx; position.z += dz; }
-    else { const place = stand ? stand(position.x + dx, position.z + dz, position.y) : { x: position.x + dx, y: position.y, z: position.z + dz }; if (place) position.copy ? position.copy(place) : Object.assign(position, place); }
+    else { const place = stand ? stand(position.x + dx, position.z + dz, position.y, body) : { x: position.x + dx, y: position.y, z: position.z + dz }; if (place) position.copy ? position.copy(place) : Object.assign(position, place); }
   }
   return crossed;
 }

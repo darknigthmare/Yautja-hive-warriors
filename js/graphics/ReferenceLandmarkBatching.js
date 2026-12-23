@@ -119,6 +119,8 @@ export function batchReferenceLandmarks(environment) {
     const template = templates.get(kind);
     material.map = template.map; material.normalMap = template.normalMap;
     material.roughnessMap = template.roughnessMap; material.normalScale.copy(template.normalScale);
+    if (kind === 'metal') material.metalness = Math.min(.5, material.metalness); // Full metal with little around to mirror turns black.
+    if (kind !== 'chitin') { const light = Math.max(material.color.r, material.color.g, material.color.b); if (light < .16) material.color.addScalar(.16 - light); }
     material.needsUpdate = true;
   }
   const batches = new Map(), normalized = new Map();
