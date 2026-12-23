@@ -69,3 +69,17 @@ test('agent steering through the broadphase equals the full scan', () => {
     }
   }
 });
+
+test('a walked segment and a standing spot get the same answer as the full scan', async () => {
+  const { clearSegment } = await import('../js/engine/BattlefieldNavigation.js');
+  for (const id of ['xenomorph_prime', 'romulus_station', 'la_rooftops']) {
+    const env = new EnvironmentManager(new THREE.Scene()); env.buildLevelEnvironment({ ...LEVELS_DATA.find(item => item.id === id), battlefield: true });
+    const bounds = env.battlefieldLayout.bounds, full = { colliders: env.colliders, acidTrenches: env.acidTrenches }; let blocked = 0;
+    for (let i = 0; i < 1200; i++) {
+      const from = new THREE.Vector3(bounds.minX + random() * (bounds.maxX - bounds.minX), random() < .8 ? 0 : random() * 5, bounds.minZ + random() * (bounds.maxZ - bounds.minZ));
+      const to = i % 5 ? from.clone().add(new THREE.Vector3((random() - .5) * 40, 0, (random() - .5) * 40)) : from, radius = .4 + random() * 3;
+      const reference = clearSegment(full, from, to, radius); assert.equal(clearSegment(env, from, to, radius), reference, `${id} segment ${i}`); if (!reference) blocked++;
+    }
+    assert.ok(blocked > 20, `${id}: ${blocked}`);
+  }
+});

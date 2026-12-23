@@ -22,11 +22,12 @@ function extentOf(collider) {
 }
 
 export class ColliderBroadphase {
-  constructor(cell = CELL) { this.cell = cell; this.snapshot = new Float64Array(0); this.source = null; this.length = -1; this.cells = new Map(); this.dynamic = []; this.extent = []; this.stamp = null; }
+  constructor(cell = CELL) { this.cell = cell; this.snapshot = new Float64Array(0); this.source = null; this.length = -1; this.cells = new Map(); this.dynamic = []; this.extent = []; this.stamp = null; this.seen = new Uint32Array(0); this.visit = 0; }
 
   /** Rebuild from the current collider list; `stamp` identifies the frame it was built for. */
   rebuild(colliders, stamp = null) {
     this.source = colliders; this.length = colliders.length; this.stamp = stamp;
+    if (this.seen.length < colliders.length) { this.seen = new Uint32Array(colliders.length + 64); this.visit = 0; }
     this.cells.clear(); this.dynamic = []; this.extent = new Array(colliders.length); this.snapshot = new Float64Array(colliders.length * 3).fill(NaN);
     for (let index = 0; index < colliders.length; index++) {
       const collider = colliders[index];
@@ -56,33 +57,25 @@ export class ColliderBroadphase {
     this.stamp = stamp; return false;
   }
 
-  /** Indices, ascending, of colliders whose outline may overlap the box [minX, maxX] x [minZ, maxZ]. */
-  queryBox(minX, maxX, minZ, maxZ) {
-    const found = new Set(this.dynamic);
-    for (let cx = Math.floor(minX / this.cell); cx <= Math.floor(maxX / this.cell); cx++) for (let cz = Math.floor(minZ / this.cell); cz <= Math.floor(maxZ / this.cell); cz++) {
+  /** A crowd asks thousands of times a second: marks in one array instead of a new Set per question. */
+  _collect(minX, maxX, minZ, maxZ, after) {
+    const found = [], { cell, seen, source, extent: extents } = this, mark = this.visit = this.visit === 0xffffffff ? (seen.fill(0), 1) : this.visit + 1;
+    for (const index of this.dynamic) if (index > after) found.push(index);
+    const lastX = Math.floor(maxX / cell), lastZ = Math.floor(maxZ / cell);
+    for (let cx = Math.floor(minX / cell); cx <= lastX; cx++) for (let cz = Math.floor(minZ / cell); cz <= lastZ; cz++) {
       const bucket = this.cells.get(cellKey(cx, cz)); if (!bucket) continue;
-      for (const index of bucket) {
-        if (found.has(index)) continue;
-        const collider = this.source[index], extent = this.extent[index];
-        if (collider.x + extent >= minX && collider.x - extent <= maxX && collider.z + extent >= minZ && collider.z - extent <= maxZ) found.add(index);
+      for (let i = 0; i < bucket.length; i++) {
+        const index = bucket[i]; if (index <= after || seen[index] === mark) continue; seen[index] = mark;
+        const collider = source[index], extent = extents[index];
+        if (collider.x + extent >= minX && collider.x - extent <= maxX && collider.z + extent >= minZ && collider.z - extent <= maxZ) found.push(index);
       }
     }
-    return [...found].sort((a, b) => a - b);
+    return found.length > 1 ? found.sort((a, b) => a - b) : found;
   }
 
+  /** Indices, ascending, of colliders whose outline may overlap the box [minX, maxX] x [minZ, maxZ]. */
+  queryBox(minX, maxX, minZ, maxZ) { return this._collect(minX, maxX, minZ, maxZ, -1); }
+
   /** Indices, ascending, of colliders whose outline may lie within `reach` of (x, z). */
-  query(x, z, reach, after = -1) {
-    const found = new Set(this.dynamic.filter(index => index > after));
-    const minX = Math.floor((x - reach) / this.cell), maxX = Math.floor((x + reach) / this.cell);
-    const minZ = Math.floor((z - reach) / this.cell), maxZ = Math.floor((z + reach) / this.cell);
-    for (let cx = minX; cx <= maxX; cx++) for (let cz = minZ; cz <= maxZ; cz++) {
-      const bucket = this.cells.get(cellKey(cx, cz)); if (!bucket) continue;
-      for (const index of bucket) {
-        if (index <= after || found.has(index)) continue;
-        const collider = this.source[index], extent = this.extent[index];
-        if (Math.abs(collider.x - x) <= extent + reach && Math.abs(collider.z - z) <= extent + reach) found.add(index);
-      }
-    }
-    return [...found].sort((a, b) => a - b);
-  }
+  query(x, z, reach, after = -1) { return this._collect(x - reach, x + reach, z - reach, z + reach, after); }
 }

@@ -18,15 +18,17 @@ function segmentRectangle(from, to, minX, maxX, minZ, maxZ) {
 }
 function active(c, point) { return c.blocksNavigation !== false && c.enabled !== false && c.solid !== false && (!c.isCollisionActive || c.isCollisionActive()) && (!point || !c.isNavigationActive || c.isNavigationActive(point)); }
 function intersects(point, collider, radius) {
-  if (!active(collider, point) || point.y > (collider.baseY ?? 0) + collider.height + .2 || point.y + 1.4 < (collider.baseY ?? 0)) return false;
+  const dx = point.x - collider.x, dz = point.z - collider.z, box = collider.halfWidth != null;
+  // Most outlines nearby are still out of reach: say so before asking anything else of them.
+  if (!collider.navigationTest) { const reach = radius + (box ? collider.halfWidth + collider.halfDepth : collider.radius); if (dx > reach || dx < -reach || dz > reach || dz < -reach) return false; }
+  if (point.y > (collider.baseY ?? 0) + collider.height + .2 || point.y + 1.4 < (collider.baseY ?? 0) || !active(collider, point)) return false;
   if (collider.navigationTest) return collider.navigationTest(point, radius);
-  const dx = point.x - collider.x, dz = point.z - collider.z;
-  if (collider.halfWidth == null) return Math.hypot(dx, dz) < collider.radius + radius;
+  if (!box) return Math.hypot(dx, dz) < collider.radius + radius;
   const cos = Math.cos(collider.rotation ?? 0), sin = Math.sin(collider.rotation ?? 0);
-  const x = dx * cos - dz * sin, z = dx * sin + dz * cos;
-  return Math.hypot(x - THREE.MathUtils.clamp(x, -collider.halfWidth, collider.halfWidth), z - THREE.MathUtils.clamp(z, -collider.halfDepth, collider.halfDepth)) < radius;
+  const x = Math.abs(dx * cos - dz * sin) - collider.halfWidth, z = Math.abs(dx * sin + dz * cos) - collider.halfDepth;
+  return Math.hypot(Math.max(0, x), Math.max(0, z)) < radius;
 }
-function clearSegment(environment, from, to, radius) {
+export function clearSegment(environment, from, to, radius) {
   for (const trench of environment.acidTrenches ?? []) {
     if (from.y > .65 || trenchAt(from, trench)) continue;
     if (trench.maxX + radius < Math.min(from.x, to.x) || trench.minX - radius > Math.max(from.x, to.x) || trench.maxZ + radius < Math.min(from.z, to.z) || trench.minZ - radius > Math.max(from.z, to.z)) continue;
@@ -37,7 +39,8 @@ function clearSegment(environment, from, to, radius) {
     }
     if (segmentRectangle(from, to, cursor, trench.maxX + radius, trench.minZ - radius, trench.maxZ + radius)) return false;
   }
-  for (const c of environment.colliders) {
+  // The outlines along this segment only, in the order of the full list.
+  for (const c of environment._segmentColliders?.(from, to, { radius: radius + .5 }) ?? environment.colliders) {
     if (!active(c, from) || from.y > (c.baseY ?? 0) + c.height + .2 || from.y + 1.4 < (c.baseY ?? 0)) continue;
     const extent = (c.radius ?? Math.hypot(c.halfWidth, c.halfDepth)) + radius;
     if (c.x + extent < Math.min(from.x, to.x) || c.x - extent > Math.max(from.x, to.x) || c.z + extent < Math.min(from.z, to.z) || c.z - extent > Math.max(from.z, to.z)) continue;
