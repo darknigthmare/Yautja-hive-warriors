@@ -1,4 +1,4 @@
-# Assaut allié, duels de capitaines, relief — 23 décembre 2026
+# Assaut allié, duels de capitaines, relief, modèles — 23 décembre 2026
 
 Départ : `897722d`. Aucun appel Meshy, aucun soldat ajouté. Bélier, charges, attaques et relief sont un travail original dans le thème de la franchise ; aucune fidélité 1:1 n'est revendiquée.
 
@@ -39,7 +39,29 @@ En vraie bataille (AFF-10, chasseur immobile), la porte est tombée en 31 s sous
 - Les tireurs prennent la banquette d'une tranchée : corps caché, fusil au-dessus du parapet.
 - Aucune route stratégique, chaussée ou objectif n'est touché. Les autres cartes restent plates.
 
+## Modèles et niveaux de détail
+
+- `BodySurface.js` : peau, tissu, cuir, armure et chitine sont dessinés par un shader (plis, arêtes usées, grain). Les textures de mur et de sol ne servent plus aux corps. Aucune nouvelle image.
+- Xénomorphes : articulations fermées, plaques, épines dorsales, vertèbres de queue. Marines : dos équipé, col, épaulières. Synthétique de combat : coque claire, bande optique, arme tenue. Molosse et chasseur de clan repris.
+- `ModelDetail.js`, `MeshDecimate.js` : trois niveaux pour toutes ces familles, à 14 m et 32 m, avec une marge de 6 % contre les allers-retours. Humains, synthétiques, chasseurs et molosses n'en avaient aucun.
+- Foule : plus de trous ni de têtes manquantes au loin.
+
+| Triangles | Avant | Après, près / moyen / loin | Foule avant | Foule après |
+| --- | --- | --- | --- | --- |
+| Guerrier | 42 500 | 43 800 / 14 300 / 4 700 | 3966 / 1538 / 580 | 3400 / 1300 / 480 |
+| Marine | 40 900 | 43 500 / 14 000 / 6 000 | 4203 / 1492 / 558 | 3399 / 1299 / 480 |
+| Chasseur | 46 600 | 52 000 / 17 300 / 5 100 | 6255 / 2609 / 818 | 3399 / 1300 / 480 |
+
+Vu à l'écran : visions thermique, électromagnétique et démasquée, camouflage, écran partagé.
+
+**Plantage corrigé** : se camoufler pendant qu'un combattant de foule préparait son coup arrêtait la boucle de jeu. Le défaut était antérieur à ce lot. Test : `skirmish-crowd`.
+
 ## Limites
+
+- Visages humains encore simples ; à moyenne distance, ils sont lisses.
+- Couture visible à l'épaule du chasseur de clan. Au loin, il perd ses dreadlocks.
+- Facehugger et chasseurs importés en GLB : pas de nouveau niveau réduit.
+- Boss, crachat, porteur et ravageur : nouveau revêtement non relu à l'œil. Changements de niveau contrôlés sur images fixes et par test, pas en mouvement.
 
 - Les porteurs entourent le bélier, leurs mains ne le saisissent pas.
 - Les synthétiques capitaines n'existent aujourd'hui que dans AFF-13.
