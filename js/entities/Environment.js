@@ -1,3 +1,4 @@
+import { leafClusters } from '../graphics/LeafClusters.js';
 import { ColliderBroadphase } from '../engine/ColliderBroadphase.js';
 import { moveMeasuredStairTraversal } from '../graphics/ValVerdeFieldStructures.js';
 import { WorldGeometryStreaming } from '../graphics/WorldGeometryStreaming.js';
@@ -778,6 +779,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       metalness: isStation ? 0.55 : isUrban ? 0.28 : 0.04,
       surface: isStation || isUrban ? 'metal' : isHive ? 'chitin' : 'stone'
     });
+    if (this.organic && !isSnow && !silhouetteMat.userData.leaves) { leafClusters(silhouetteMat, { size: 5.5, ragged: .4 }); silhouetteMat.userData.leaves = true; }
     const accentHex = isVolcanic ? 0xff5a22
       : isSnow ? 0x8ad4ff
       : isUrban ? (levelConfig.accentColor ?? 0xf5b856)

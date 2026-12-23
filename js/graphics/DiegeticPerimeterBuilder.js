@@ -2,6 +2,7 @@
  * Natural outdoor biomes replace prototype room walls with low mossy root-banks,
  * dense multi-depth living treelines, coastal ocean vistas, and boulder groves
  * while preserving watertight physical union colliders and single disposal. */
+import { leafClusters } from './LeafClusters.js';
 import { HORIZON_VARIANTS, horizonGeometry, lightWindows } from './HorizonLandscape.js';
 import * as THREE from 'three';
 import { createWaterMaterial, waterPlaneGeometry } from './WaterSurface.js';
@@ -510,7 +511,7 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
       return g;
     });
     const canopyGeo = env.geometry('perimeter-canopy', () => {
-      const g = new THREE.IcosahedronGeometry(5.1, 0);
+      const g = new THREE.IcosahedronGeometry(5.6, 0);
       const pos = g.attributes.position;
       const colors = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
@@ -529,7 +530,7 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
       return g;
     });
     const barkMat = env.materials.get('bark') ?? boundaryMaterial;
-    const leafMat = env.materials.get('leaf') ?? env.material('perimeter-foliage', { color: 0x395133, roughness: 0.92, surface: 'leaf' });
+    const leafMat = env.materials.get('perimeter-foliage') ?? leafClusters(env.material('perimeter-foliage', { color: env.materials.get('leaf')?.color.getHex() ?? 0x55703f, roughness: 0.92, surface: 'leaf', alphaTest: 0, map: null, normalMap: null, vertexColors: true }));
     createInstancedBatch(env, 'detail-perimeter-trees', trunkGeo, barkMat, propEntries, false);
     createInstancedBatch(env, 'detail-perimeter-canopies', canopyGeo, leafMat, propEntries, false);
     if (secondaryPropEntries.length) {
