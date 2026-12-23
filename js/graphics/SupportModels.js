@@ -1,22 +1,24 @@
 /* Detailed support actors. Static pieces merge per surface; gameplay pivots stay separate. */
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Assembly } from './SupportAssembly.js';
 import { buildClanHunterModel } from './ClanHunterModel.js';
-import { addMarineAnatomy } from './MarineAnatomy.js';
+import { addGrippingArms, addMarineAnatomy, addMarineKit } from './MarineAnatomy.js';
 import { createSurfaceMaterial } from './SurfaceLibrary.js';
-import { loftGeometry, sweptLimb, sculptedFaceGeometry, tireGeometry } from './SupportSculpt.js';
+import { buildWithLevels } from './ModelDetail.js';
+import { finer, loftGeometry, sweptLimb, sculptedFaceGeometry, tireGeometry } from './SupportSculpt.js';
 import { buildInsertionPodModel } from './InsertionPodModel.js';
 import { buildAPCModel } from './APCModel.js';
 import { disposeObject } from '../engine/SceneResources.js';
 
 
-function surfaces(color = 0x52604b, { armorFinish = null, clothRepeat = [1, 1] } = {}) {
-  const armor = createSurfaceMaterial('armor', { color, ...(armorFinish ? { finish: armorFinish } : { roughness: 0.49, metalness: 0.65 }) });
-  const dark = createSurfaceMaterial('metal', { color: 0x293139, roughness: 0.48, metalness: 0.75 });
-  const cloth = createSurfaceMaterial('fabric', { color: 0x353c37, roughness: 0.9, metalness: 0, repeat: clothRepeat });
-  const skin = createSurfaceMaterial('humanSkin', { color: 0xc4a08a, roughness: 0.66, metalness: 0, normalScale: new THREE.Vector2(0.2, 0.2) });
-  const rubber = createSurfaceMaterial('leather', { color: 0x181b1c, roughness: 0.82, metalness: 0.05 });
-  const steel = createSurfaceMaterial('metal', { color: 0x929d9b, roughness: 0.29, metalness: 0.86 });
+function surfaces(color = 0x52604b, { armorFinish = null, clothRepeat = [1, 1], body = false } = {}) {
+  const armor = createSurfaceMaterial('armor', { body, color, ...(armorFinish ? { finish: armorFinish } : { roughness: 0.49, metalness: 0.65 }) });
+  const dark = createSurfaceMaterial('metal', { body, color: 0x293139, roughness: 0.48, metalness: 0.75 });
+  const cloth = createSurfaceMaterial('fabric', { body, color: 0x353c37, roughness: 0.9, metalness: 0, repeat: clothRepeat });
+  const skin = createSurfaceMaterial('humanSkin', { body, color: 0xc4a08a, roughness: 0.66, metalness: 0, normalScale: new THREE.Vector2(0.2, 0.2) });
+  const rubber = createSurfaceMaterial('leather', { body, color: 0x181b1c, roughness: 0.82, metalness: 0.05 });
+  const steel = createSurfaceMaterial('metal', { body, color: 0x929d9b, roughness: 0.29, metalness: 0.86 });
   for (const [name, material] of Object.entries({ armor, dark, cloth, skin, rubber, steel })) material.name = name;
   return { armor, dark, cloth, skin, rubber, steel };
 }
@@ -46,7 +48,7 @@ function addHumanLegs(parts, mats, armored = true) {
   for (const side of [-1, 1]) {
     const hip = side * 0.205, knee = side * 0.23, ankle = side * 0.25;
     parts.add(sweptLimb([
-      [hip, 1.58, -0.01, 0.165, 0.18], [hip, 1.31, -0.01, 0.185, 0.18],
+      [side * 0.16, 1.6, -0.01, 0.12, 0.15], [side * 0.19, 1.44, -0.01, 0.168, 0.185], [hip, 1.24, -0.01, 0.172, 0.176],
       [knee, 0.93, 0.07, 0.115, 0.125], [knee, 0.73, 0.02, 0.135, 0.15],
       [ankle, 0.44, -0.04, 0.105, 0.11], [ankle, 0.2, -0.04, 0.08, 0.09]
     ], 32, 32), mats.cloth);
@@ -82,8 +84,8 @@ function addArms(parts, mats, armored = true) {
 function addFace(parts, mats, position = [0, 3.18, 0.01]) {
   const [x, y, z] = position;
   parts.add(sculptedFaceGeometry(), mats.skin, position);
-  const crease = createSurfaceMaterial('humanSkin', { color: 0x947262, roughness: 0.85, normalScale: new THREE.Vector2(0.1, 0.1) });
-  const lips = createSurfaceMaterial('humanSkin', { color: 0xb58d80, roughness: 0.7, normalScale: new THREE.Vector2(0.1, 0.1) });
+  const crease = createSurfaceMaterial('humanSkin', { body: true, color: 0x947262, roughness: 0.85, normalScale: new THREE.Vector2(0.1, 0.1) });
+  const lips = createSurfaceMaterial('humanSkin', { body: true, color: 0xb58d80, roughness: 0.7, normalScale: new THREE.Vector2(0.1, 0.1) });
   const eyes = new THREE.MeshStandardMaterial({ color: 0x373b31, roughness: 0.42, metalness: 0 });
   const sclera = new THREE.MeshStandardMaterial({ color: 0x9b968a, roughness: 0.55, metalness: 0 });
   for (const side of [-1, 1]) {
@@ -106,25 +108,27 @@ function addFace(parts, mats, position = [0, 3.18, 0.01]) {
   parts.add(sweptLimb([[x - 0.035, y - 0.109, z + 0.141, 0.0015], [x, y - 0.115, z + 0.152, 0.005], [x + 0.035, y - 0.109, z + 0.141, 0.0015]], 8, 16), lips);
   parts.tube(crease, [[x - 0.03, y - 0.107, z + 0.145], [x, y - 0.108, z + 0.155], [x + 0.03, y - 0.107, z + 0.145]], 0.0015, 14, 5);
 }
+// Equipment boxes: two bevel rings are enough at the size of a hand.
+function gearBox(parts, material, position, size, rounded = false, rotation = [0, 0, 0]) { return parts.add(rounded ? new RoundedBoxGeometry(1, 1, 1, finer(2, 1), .14) : new THREE.BoxGeometry(1, 1, 1), material, position, size, rotation); }
 function addRifle(parts, mats, smartgun = false) {
   const x = 0.3, y = 2.1;
   parts.add(loftGeometry([[-0.12, 0.04, 0.04, 0, 0], [0.03, 0.075, 0.08, 0, 0], [0.52, 0.073, 0.082, 0, 0], [0.83, 0.045, 0.052, 0, 0]], { axis: 'z', radial: 24, rows: 24, superellipse: 4 }), mats.dark, [x, y, 0.47]);
-  parts.box(mats.armor, [x, y + 0.02, 0.84], [0.17, 0.13, 0.5], true);
-  parts.box(mats.rubber, [x, y - 0.08, 0.48], [0.1, 0.23, 0.17], true, [0.18, 0, 0]);
-  parts.box(mats.dark, [x, y - 0.05, 0.25], [0.13, 0.2, 0.25], true);
+  gearBox(parts, mats.armor, [x, y + 0.02, 0.84], [0.17, 0.13, 0.5], true);
+  gearBox(parts, mats.rubber, [x, y - 0.08, 0.48], [0.1, 0.23, 0.17], true, [0.18, 0, 0]);
+  gearBox(parts, mats.dark, [x, y - 0.05, 0.25], [0.13, 0.2, 0.25], true);
   parts.cylinder(mats.dark, [x, y, 1.49], [0.033, 0.04], 0.4, [Math.PI / 2, 0, 0], 32);
   parts.cylinder(mats.steel, [x, y, 1.7], [0.048, 0.048], 0.09, [Math.PI / 2, 0, 0], 32);
-  parts.box(mats.dark, [x, y + 0.12, 0.84], [0.085, 0.065, 0.36], true);
-  for (let slot = 0; slot < 6; slot++) parts.box(mats.steel, [x + 0.092, y + 0.02, 0.65 + slot * 0.08], [0.012, 0.035, 0.025]);
+  gearBox(parts, mats.dark, [x, y + 0.12, 0.84], [0.085, 0.065, 0.36], true);
+  for (let slot = 0; slot < 6; slot++) gearBox(parts, mats.steel, [x + 0.092, y + 0.02, 0.65 + slot * 0.08], [0.012, 0.035, 0.025]);
   if (smartgun) {
     parts.cylinder(mats.dark, [x, y - 0.16, 0.92], [0.15, 0.15], 0.19, [0, 0, Math.PI / 2], 32);
     parts.tube(mats.steel, [[0.02, 1.66, 0.01], [0.12, 1.76, 0.2], [x, 1.92, 0.8]], 0.027, 12, 8);
     // AUD-031: the heavy gunner reads without colour — back battery and harness, hip support
     // arm, bulky receiver and cooling shroud (game interpretation, not a measured prop).
-    parts.box(mats.armor, [0, 2.0, -0.5], [0.56, 0.72, 0.36], true);
-    parts.box(mats.dark, [0, 2.42, -0.42], [0.36, 0.14, 0.18], true);
+    gearBox(parts, mats.armor, [0, 2.0, -0.5], [0.56, 0.72, 0.36], true);
+    gearBox(parts, mats.dark, [0, 2.42, -0.42], [0.36, 0.14, 0.18], true);
     parts.tube(mats.steel, [[0.24, 1.32, 0.05], [0.5, 1.6, 0.22], [0.46, 1.86, 0.55], [x, y - 0.22, 0.78]], 0.05, 18, 10);
-    parts.box(mats.dark, [x, y + 0.05, 1.0], [0.3, 0.3, 0.8], true);
+    gearBox(parts, mats.dark, [x, y + 0.05, 1.0], [0.3, 0.3, 0.8], true);
     parts.cylinder(mats.steel, [x, y + 0.04, 1.52], [0.1, 0.1], 0.46, [Math.PI / 2, 0, 0], 24);
   } else parts.cylinder(mats.armor, [x, y - 0.14, 1.03], [0.08, 0.08], 0.4, [Math.PI / 2, 0, 0], 32);
 }
@@ -133,18 +137,18 @@ function addRifle(parts, mats, smartgun = false) {
 // in-game interpretations, not scans or proportion-verified film props.
 function addFlamethrower(parts, mats) {
   const x = 0.30, y = 2.10;
-  parts.box(mats.dark, [x, y, 0.70], [0.22, 0.21, 0.90], true);
-  parts.box(mats.armor, [x, y + 0.12, 0.88], [0.22, 0.09, 0.42], true);
+  gearBox(parts, mats.dark, [x, y, 0.70], [0.22, 0.21, 0.90], true);
+  gearBox(parts, mats.armor, [x, y + 0.12, 0.88], [0.22, 0.09, 0.42], true);
   parts.cylinder(mats.dark, [x, y + 0.01, 1.30], [0.095, 0.105], 0.57, [Math.PI / 2, 0, 0], 24);
   parts.cylinder(mats.steel, [x, y + 0.01, 1.63], [0.12, 0.12], 0.17, [Math.PI / 2, 0, 0], 24);
   parts.cylinder(mats.dark, [x, y + 0.01, 1.74], [0.065, 0.065], 0.025, [Math.PI / 2, 0, 0], 24);
-  parts.box(mats.rubber, [x, y - 0.17, 0.48], [0.10, 0.35, 0.15], true);
+  gearBox(parts, mats.rubber, [x, y - 0.17, 0.48], [0.10, 0.35, 0.15], true);
   for (const side of [-1, 1]) {
     parts.cylinder(mats.armor, [side * 0.21, 2.13, -0.45], [0.13, 0.13], 0.76, [0, 0, 0], 20);
     parts.cylinder(mats.steel, [side * 0.21, 2.53, -0.45], [0.14, 0.14], 0.075, [0, 0, 0], 20);
   }
   parts.tube(mats.rubber, [[0.22, 1.85, -0.51], [0.58, 1.84, -0.22], [0.57, 1.96, 0.42], [x, 2.04, 0.85]], 0.036, 26, 10);
-  parts.box(mats.armor, [0, 2.16, -0.65], [0.58, 0.87, 0.24], true);
+  gearBox(parts, mats.armor, [0, 2.16, -0.65], [0.58, 0.87, 0.24], true);
 }
 
 // Source-role silhouettes for AVP: Extinction squads. These are integrated
@@ -154,49 +158,49 @@ function addFlamethrower(parts, mats) {
 // not measured copies of the film/game meshes.
 function addMedicSidearm(parts, mats) {
   const x = .35, y = 2.06, z = .7;
-  parts.box(mats.dark, [x, y, z], [.19, .20, .43], true);
-  parts.box(mats.steel, [x, y + .10, z + .055], [.18, .06, .41], true);
-  parts.box(mats.rubber, [x, y - .21, z - .11], [.12, .34, .14], true, [-.17, 0, 0]);
+  gearBox(parts, mats.dark, [x, y, z], [.19, .20, .43], true);
+  gearBox(parts, mats.steel, [x, y + .10, z + .055], [.18, .06, .41], true);
+  gearBox(parts, mats.rubber, [x, y - .21, z - .11], [.12, .34, .14], true, [-.17, 0, 0]);
   parts.cylinder(mats.steel, [x, y + .01, z + .27], [.029, .029], .12, [Math.PI / 2, 0, 0], 16);
-  parts.box(mats.dark, [x, y + .14, z + .12], [.04, .06, .03], true);
+  gearBox(parts, mats.dark, [x, y + .14, z + .12], [.04, .06, .03], true);
 }
 function addCommtechMP9(parts, mats) {
   const x = .31, y = 2.07;
-  parts.box(mats.dark, [x, y, .72], [.20, .18, .55], true);
-  parts.box(mats.armor, [x, y + .10, .78], [.16, .07, .33], true);
-  parts.box(mats.rubber, [x, y - .21, .62], [.11, .31, .13], true, [.10, 0, 0]);
-  parts.box(mats.dark, [x, y - .15, .90], [.09, .29, .09], true, [-.12, 0, 0]);
+  gearBox(parts, mats.dark, [x, y, .72], [.20, .18, .55], true);
+  gearBox(parts, mats.armor, [x, y + .10, .78], [.16, .07, .33], true);
+  gearBox(parts, mats.rubber, [x, y - .21, .62], [.11, .31, .13], true, [.10, 0, 0]);
+  gearBox(parts, mats.dark, [x, y - .15, .90], [.09, .29, .09], true, [-.12, 0, 0]);
   parts.cylinder(mats.steel, [x, y, 1.1], [.035, .038], .33, [Math.PI / 2, 0, 0], 18);
-  parts.box(mats.dark, [x, y + .19, .72], [.15, .13, .08], true);
-  parts.box(mats.rubber, [x, y + .02, .25], [.17, .13, .23], true);
+  gearBox(parts, mats.dark, [x, y + .19, .72], [.15, .13, .08], true);
+  gearBox(parts, mats.rubber, [x, y + .02, .25], [.17, .13, .23], true);
 }
 function addMedicalPack(parts, mats) {
-  parts.box(mats.armor, [0, 2.25, -0.42], [0.64, 0.72, 0.31], true);
+  gearBox(parts, mats.armor, [0, 2.25, -0.42], [0.64, 0.72, 0.31], true);
   // AUD-031: a rolled stretcher across the top of the pack reads without colour.
   parts.cylinder(mats.rubber, [0, 2.74, -0.44], [0.14, 0.14], 0.86, [0, 0, Math.PI / 2], 20);
   for (const x of [-0.20, 0.20]) {
-    parts.box(mats.rubber, [x, 2.31, -0.60], [0.12, 0.46, 0.06], true);
+    gearBox(parts, mats.rubber, [x, 2.31, -0.60], [0.12, 0.46, 0.06], true);
     parts.cylinder(mats.steel, [x, 2.02, -0.62], [0.055, 0.055], 0.14, [0, 0, 0], 12);
   }
   const cross = glow(0x9bd3ac); cross.emissiveIntensity = 0.6;
-  parts.box(cross, [0, 2.39, -0.589], [0.08, 0.32, 0.023]);
-  parts.box(cross, [0, 2.39, -0.602], [0.31, 0.08, 0.023]);
+  gearBox(parts, cross, [0, 2.39, -0.589], [0.08, 0.32, 0.023]);
+  gearBox(parts, cross, [0, 2.39, -0.602], [0.31, 0.08, 0.023]);
   for (const side of [-1, 1]) {
-    parts.box(mats.armor, [side * 0.40, 1.74, 0.12], [0.16, 0.33, 0.25], true);
-    parts.box(mats.steel, [side * 0.40, 1.9, 0.255], [0.14, 0.04, 0.05]);
+    gearBox(parts, mats.armor, [side * 0.40, 1.74, 0.12], [0.16, 0.33, 0.25], true);
+    gearBox(parts, mats.steel, [side * 0.40, 1.9, 0.255], [0.14, 0.04, 0.05]);
   }
 }
 function addCommtechPack(parts, mats) {
-  parts.box(mats.dark, [0, 2.27, -0.43], [0.58, 0.75, 0.28], true);
-  parts.box(mats.armor, [0.28, 2.46, -0.56], [0.17, 0.24, 0.06], true);
+  gearBox(parts, mats.dark, [0, 2.27, -0.43], [0.58, 0.75, 0.28], true);
+  gearBox(parts, mats.armor, [0.28, 2.46, -0.56], [0.17, 0.24, 0.06], true);
   parts.bone(mats.steel, [0.32, 2.56, -0.45], [0.35, 3.65, -0.42], 0.018, 0.01, 10);
   // AUD-031: a mast thick enough to read at a distance, topped by a small relay dish.
   parts.cylinder(mats.dark, [-0.2, 2.95, -0.5], [0.045, 0.05], 0.9, [0, 0, 0], 12);
   parts.cylinder(mats.steel, [-0.2, 3.42, -0.5], [0.22, 0.05], 0.1, [0.5, 0, 0], 20);
   const signal = glow(0x76cbb5); signal.emissiveIntensity = 0.55;
-  parts.box(signal, [0, 2.31, -0.595], [0.34, 0.09, 0.02]);
-  parts.box(mats.dark, [-0.43, 1.99, 0.46], [0.34, 0.20, 0.08], true);
-  parts.box(signal, [-0.43, 2.0, 0.512], [0.25, 0.12, 0.016]);
+  gearBox(parts, signal, [0, 2.31, -0.595], [0.34, 0.09, 0.02]);
+  gearBox(parts, mats.dark, [-0.43, 1.99, 0.46], [0.34, 0.20, 0.08], true);
+  gearBox(parts, signal, [-0.43, 2.0, 0.512], [0.25, 0.12, 0.016]);
 }
 function addSniperEquipment(parts, mats) {
   addRifle(parts, mats, false);
@@ -213,32 +217,34 @@ function addSadarLauncher(parts, mats) {
   parts.cylinder(mats.armor, [-0.54, 2.56, 0.68], [0.18, 0.21], 1.88, [Math.PI / 2, 0, 0], 32);
   parts.cylinder(mats.dark, [-0.54, 2.56, 1.68], [0.14, 0.14], 0.11, [Math.PI / 2, 0, 0], 24);
   parts.cylinder(mats.steel, [-0.54, 2.56, -0.34], [0.23, 0.23], 0.12, [Math.PI / 2, 0, 0], 24);
-  parts.box(mats.rubber, [-0.53, 2.23, 0.65], [0.15, 0.45, 0.18], true);
-  parts.box(mats.dark, [-0.37, 2.84, 0.65], [0.23, 0.11, 0.45], true);
+  gearBox(parts, mats.rubber, [-0.53, 2.23, 0.65], [0.15, 0.45, 0.18], true);
+  gearBox(parts, mats.dark, [-0.37, 2.84, 0.65], [0.23, 0.11, 0.45], true);
 }
 function addExosuitFrame(parts, mats) {
   // Mechanical braces retain the same pilot identity; no separate soldier is created.
-  parts.box(mats.armor, [0, 2.48, -0.46], [0.94, 1.15, 0.41], true);
-  parts.box(mats.dark, [0, 1.58, -0.35], [0.82, 0.29, 0.51], true);
+  gearBox(parts, mats.armor, [0, 2.48, -0.46], [0.94, 1.15, 0.41], true);
+  gearBox(parts, mats.dark, [0, 1.58, -0.35], [0.82, 0.29, 0.51], true);
   for (const side of [-1, 1]) {
     const x = side * 0.55;
-    parts.box(mats.steel, [x, 2.49, 0.02], [0.26, 0.63, 0.39], true);
+    gearBox(parts, mats.steel, [x, 2.49, 0.02], [0.26, 0.63, 0.39], true);
     parts.bone(mats.dark, [x, 2.49, 0.05], [side * 0.77, 1.65, 0.18], 0.095, 0.073, 12);
-    parts.box(mats.armor, [side * 0.77, 1.56, 0.18], [0.33, 0.39, 0.34], true);
+    gearBox(parts, mats.armor, [side * 0.77, 1.56, 0.18], [0.33, 0.39, 0.34], true);
     parts.bone(mats.steel, [side * 0.43, 1.55, -0.25], [side * 0.47, 0.55, -0.13], 0.11, 0.085, 12);
-    parts.box(mats.armor, [side * 0.48, 0.65, -0.16], [0.30, 0.76, 0.28], true);
-    parts.box(mats.dark, [side * 0.48, 0.17, 0.11], [0.37, 0.26, 0.65], true);
+    gearBox(parts, mats.armor, [side * 0.48, 0.65, -0.16], [0.30, 0.76, 0.28], true);
+    gearBox(parts, mats.dark, [side * 0.48, 0.17, 0.11], [0.37, 0.26, 0.65], true);
   }
-  parts.box(mats.dark, [0.3, 2.14, 0.87], [0.25, 0.29, 0.84], true);
+  gearBox(parts, mats.dark, [0.3, 2.14, 0.87], [0.25, 0.29, 0.84], true);
   parts.cylinder(mats.steel, [0.3, 2.14, 1.47], [0.10, 0.12], 0.75, [Math.PI / 2, 0, 0], 24);
 }
 
-export function createMarineModel(smartgunner = true) {
+export function createMarineModel(smartgunner = true) { return buildWithLevels(() => marineLevel(smartgunner)); }
+function marineLevel(smartgunner) {
   const weaponKind = typeof smartgunner === 'string' ? smartgunner : smartgunner ? 'smartgunner' : 'flametrooper';
   if (!['marine', 'smartgunner', 'flametrooper', 'medic', 'commtech', 'sniper', 'sadar', 'exosuit'].includes(weaponKind)) throw new RangeError('Unknown Marine weapon silhouette');
-  const mats = surfaces(weaponKind === 'smartgunner' ? 0x65715f : 0x766d54, { armorFinish: 'painted', clothRepeat: [3, 3] }), parts = new Assembly('colonial-marine');
+  const mats = surfaces(weaponKind === 'smartgunner' ? 0x65715f : 0x766d54, { armorFinish: 'painted', clothRepeat: [3, 3], body: true }), parts = new Assembly('colonial-marine');
   // Painted ballistic plates and original role equipment share a fitted adult body.
   const marineAnatomy = addMarineAnatomy(parts, mats, weaponKind);
+  addMarineKit(parts, mats);
   if (weaponKind === 'flametrooper') addFlamethrower(parts, mats);
   else if (weaponKind === 'medic') { addMedicSidearm(parts, mats); addMedicalPack(parts, mats); }
   else if (weaponKind === 'commtech') { addCommtechMP9(parts, mats); addCommtechPack(parts, mats); }
@@ -281,26 +287,54 @@ export function prewarmActorTemplates() {
   disposeObject(buildClanHunterModel(0)); // keeps its CPU template; the actor copy is released
 }
 
+let syntheticTemplate = null;
+/** Built once like the marines; the legs own separate copies of their materials, so a cut body shares nothing. */
 export function createSyntheticModel() {
-  const mats = surfaces(0xb9c4c0), group = new THREE.Group(); group.name = 'combat-synthetic';
-  mats.skin.color.set(0xc3b5a2);
+  if (!syntheticTemplate) { syntheticTemplate = buildWithLevels(syntheticLevel); syntheticTemplate.traverse(node => { if (node.geometry) node.geometry.userData.sharedTemplate = true; }); }
+  const copy = syntheticTemplate.clone(true);
+  copy.children.forEach(part => {
+    const owned = new Map(); if (part.name !== 'legs' && copy._bodyMaterials) copy._bodyMaterials.forEach((value, key) => owned.set(key, value));
+    part.traverse(node => { if (!node.isMesh) return; if (!owned.has(node.material)) owned.set(node.material, node.material.clone()); node.material = owned.get(node.material); });
+    if (part.name !== 'legs') copy._bodyMaterials = owned;
+  });
+  delete copy._bodyMaterials; return copy;
+}
+function syntheticLevel() {
+  const mats = surfaces(0xb9c4c0, { clothRepeat: [3, 3], body: true }), group = new THREE.Group(); group.name = 'combat-synthetic';
+  mats.skin.color.set(0xc3b5a2); mats.cloth.color.set(0x2b3033);
+  const trim = { ...mats, dark: mats.rubber, steel: mats.rubber }; // One dark trim over the body: a surface less is a draw less.
   const torso = new Assembly('torso');
-  addHumanTorso(torso, mats); addArms(torso, mats);
-  torso.add(loftGeometry([[1.76, 0.31, 0.23], [2.05, 0.33, 0.27], [2.42, 0.43, 0.285], [2.62, 0.445, 0.26], [2.72, 0.39, 0.22]], { radial: 36, rows: 28, superellipse: 2.3 }), mats.armor);
-  for (let rib = 0; rib < 5; rib++) torso.box(mats.dark, [0, 2.1 + rib * 0.075, 0.273], [0.34, 0.02, 0.012], true);
+  addHumanTorso(torso, trim); addGrippingArms(torso, trim, 'commtech', false);
+  for (const side of [-1, 1]) {
+    torso.add(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), trim.armor, [side * 0.475, 2.56, -0.015], [0.175, 0.17, 0.2], [0, 0, side * -0.32]);
+  }
+  // White service shell of the maker: collar ring, sternum spine, flank plates and a back power pack.
+  torso.add(loftGeometry([[2.68, 0.3, 0.2], [2.78, 0.235, 0.165], [2.85, 0.17, 0.14], [2.87, 0.15, 0.125]], { radial: 28, rows: 8 }), trim.armor);
+  for (const side of [-1, 1]) torso.add(loftGeometry([[1.84, 0.035, 0.1, side * 0.29, 0.03], [2.0, 0.045, 0.15, side * 0.325, 0.03], [2.3, 0.045, 0.14, side * 0.395, 0.02], [2.4, 0.03, 0.08, side * 0.42, 0.02]], { radial: 16, rows: 10, superellipse: 3 }), trim.dark);
+  torso.add(loftGeometry([[1.95, 0.13, 0.05, 0, -0.27], [2.05, 0.19, 0.08, 0, -0.28], [2.45, 0.2, 0.08, 0, -0.28], [2.56, 0.12, 0.05, 0, -0.26]], { radial: 20, rows: 10, superellipse: 3.2 }), trim.dark);
+  for (let fin = 0; fin < 4; fin++) torso.box(trim.steel, [0, 2.1 + fin * 0.1, -0.362], [0.24, 0.026, 0.02], true);
+  torso.add(loftGeometry([[1.76, 0.31, 0.23], [2.05, 0.33, 0.27], [2.42, 0.43, 0.285], [2.62, 0.445, 0.26], [2.72, 0.39, 0.22]], { radial: 36, rows: 28, superellipse: 2.3 }), trim.armor);
+  for (let rib = 0; rib < 5; rib++) torso.box(trim.dark, [0, 2.1 + rib * 0.075, 0.273], [0.34, 0.02, 0.012], true);
   const body = torso.finish();
   body.traverse(mesh => { if (mesh.isMesh) mesh.geometry.translate(0, -1.8, 0); });
   body.position.y = 1.8; group.add(body);
   const head = new Assembly('head'); addFace(head, mats, [0, 0, 0]);
+  // A dark optic band wraps the brow from ear to ear, with one thin lit line in it.
+  head.add(loftGeometry([[-0.026, 0.158, 0.158], [-0.014, 0.17, 0.175], [0.02, 0.17, 0.176], [0.034, 0.158, 0.16]], { radial: 32, rows: 6, superellipse: 2.3 }), mats.dark, [0, 0.043, 0.004]);
   const headGroup = head.finish(); headGroup.position.set(0, 3.18, 0.01); group.add(headGroup);
-  const visor = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.15, 4, 12), glow(0x93bfc2));
-  visor.name = 'visor'; visor.rotation.z = Math.PI / 2; visor.position.set(0, 3.22, 0.16); group.add(visor);
-  const legs = new Assembly('legs'); addHumanLegs(legs, mats);
+  const visor = new THREE.Mesh(new THREE.TorusGeometry(0.176, 0.006, 5, finer(28, 8), Math.PI * 0.62), glow(0x93bfc2)); visor.material.emissiveIntensity = 1.1;
+  visor.name = 'visor'; visor.rotation.set(Math.PI / 2, 0, Math.PI * 0.19); visor.position.set(0, 3.226, 0.014); group.add(visor);
+  const legs = new Assembly('legs'); addHumanLegs(legs, trim);
   const detachableLegs = legs.finish();
   detachableLegs.traverse(mesh => { if (mesh.isMesh) mesh.material = mesh.material.clone(); }); group.add(detachableLegs);
-  const gunParts = new Assembly('gun');
-  gunParts.box(mats.dark, [0, 0, 0], [0.095, 0.13, 0.42], true);
-  gunParts.cylinder(mats.steel, [0, 0.035, 0.25], [0.027, 0.027], 0.1, [Math.PI / 2, 0, 0], 32);
+  const gunParts = new Assembly('gun'); // Same places as the two grips the hands close on.
+  gunParts.add(loftGeometry([[-0.24, 0.05, 0.06], [-0.18, 0.062, 0.08], [0.24, 0.06, 0.078], [0.32, 0.036, 0.045]], { axis: 'z', radial: 16, rows: 10, superellipse: 4 }), mats.dark);
+  gunParts.box(mats.dark, [0, 0.07, 0.02], [0.085, 0.05, 0.36], true);
+  gunParts.box(mats.dark, [0.01, -0.19, -0.03], [0.09, 0.28, 0.12], true, [0.12, 0, 0]);
+  gunParts.box(mats.dark, [0.01, -0.17, 0.25], [0.07, 0.27, 0.08], true, [-0.12, 0, 0]);
+  gunParts.cylinder(mats.steel, [0, 0.012, 0.42], [0.026, 0.03], 0.24, [Math.PI / 2, 0, 0], 18);
+  gunParts.cylinder(mats.dark, [0, 0.012, 0.56], [0.036, 0.036], 0.07, [Math.PI / 2, 0, 0], 18);
+  gunParts.box(mats.dark, [0, 0.125, 0.03], [0.05, 0.06, 0.13], true);
   const gun = gunParts.finish(); gun.position.set(0.3, 2.1, 0.65); group.add(gun);
   group.userData.anatomy = { headHeight: 0.46, standingHeight: 3.41, headsTall: 7.41 };
   return group;
@@ -311,12 +345,13 @@ export function createSyntheticModel() {
  * orange eyes, a ringed neck and mitten-like hands. No rifle and no visor: it is not a
  * Weyland-Yutani combat synthetic. Pivots match createSyntheticModel ('torso', 'head', 'legs') so
  * bisection and crawling behave the same; the template is built once and cloned per actor. */
-export function createWorkingJoeModel() {
-  const mats = surfaces(0x6c7275, { clothRepeat: [3, 3] }), group = new THREE.Group(); group.name = 'working-joe';
-  const rubberSkin = createSurfaceMaterial('humanSkin', { color: 0x8e918c, roughness: 0.5, metalness: 0, normalScale: new THREE.Vector2(0.08, 0.08) });
+export function createWorkingJoeModel() { return buildWithLevels(workingJoeLevel); }
+function workingJoeLevel() {
+  const mats = surfaces(0x6c7275, { clothRepeat: [3, 3], body: true }), group = new THREE.Group(); group.name = 'working-joe';
+  const rubberSkin = createSurfaceMaterial('humanSkin', { body: true, color: 0x8e918c, roughness: 0.5, metalness: 0, normalScale: new THREE.Vector2(0.08, 0.08) });
   rubberSkin.name = 'skin'; mats.skin = rubberSkin;
-  mats.cloth.color.set(0x5d6468); mats.armor.color.set(0x6c7275); mats.armor.roughness = 0.62; mats.armor.metalness = 0.1;
-  const seam = createSurfaceMaterial('leather', { color: 0x2a2d2e, roughness: 0.75 }); seam.name = 'dark';
+  mats.cloth.color.set(0x4a5256); mats.armor.color.set(0x6c7275); mats.armor.roughness = 0.62; mats.armor.metalness = 0.1;
+  const seam = createSurfaceMaterial('leather', { body: true, color: 0x2a2d2e, roughness: 0.75 }); seam.name = 'dark';
   const eyes = glow(0xff8a2a); eyes.name = 'working-joe-eye'; eyes.emissiveIntensity = 2.4;
   const torso = new Assembly('torso');
   addHumanTorso(torso, mats); addArms(torso, { ...mats, armor: mats.cloth }, false);
@@ -356,26 +391,43 @@ export function createHonorGuardModel(index = 0) {
   return buildClanHunterModel(index);
 }
 
+let houndTemplate = null;
+/** Hide and quills keep the colours of the caller, drawn as living coverings. */
 export function createHoundModel(skin, spike) {
-  const parts = new Assembly('hunting-hound'), jaw = createSurfaceMaterial('bone', { color: 0xc4b28c, roughness: 0.5 });
+  if (!houndTemplate) { houndTemplate = buildWithLevels(houndLevel); houndTemplate.traverse(node => { if (node.geometry) node.geometry.userData.sharedTemplate = true; }); }
+  const copy = houndTemplate.clone(true);
+  copy.traverse(node => { if (!node.isMesh) return; const { name } = node.material; node.material = node.material.clone();
+    if (name === 'hide' && skin?.color) node.material.color.copy(skin.color); if (name === 'quill' && spike?.color) node.material.color.copy(spike.color); });
+  return copy;
+}
+function houndLevel() {
+  const parts = new Assembly('hunting-hound'), jaw = createSurfaceMaterial('bone', { body: true, color: 0xc4b28c, roughness: 0.5 });
+  const skin = createSurfaceMaterial('skin', { body: true, color: 0x4a3a2a, roughness: 0.62, metalness: 0, repeat: [2, 2] }), spike = createSurfaceMaterial('bone', { body: true, color: 0x221810, roughness: 0.42, metalness: 0.05 });
+  skin.name = 'hide'; spike.name = 'quill';
   parts.add(loftGeometry([[-1.22, 0.12, 0.16, 0, 1.1], [-0.91, 0.43, 0.49, 0, 1.08], [-0.45, 0.44, 0.45, 0, 1.12], [0, 0.39, 0.39, 0, 1.13], [0.56, 0.58, 0.62, 0, 1.25], [0.92, 0.46, 0.54, 0, 1.32], [1.12, 0.24, 0.3, 0, 1.4]], { axis: 'z', radial: 48, rows: 44, muscle: 0.03 }), skin);
-  parts.add(loftGeometry([[0.86, 0.25, 0.27, 0, 1.45], [1.16, 0.38, 0.32, 0, 1.58], [1.48, 0.35, 0.24, 0, 1.52], [1.86, 0.23, 0.14, 0, 1.42], [2.12, 0.16, 0.12, 0, 1.38]], { axis: 'z', radial: 40, rows: 32 }), skin);
-  parts.add(loftGeometry([[1.0, 0.17, 0.09, 0, 1.2], [1.38, 0.26, 0.08, 0, 1.14], [1.81, 0.23, 0.065, 0, 1.19], [2.1, 0.13, 0.055, 0, 1.23]], { axis: 'z', radial: 28, rows: 24 }), skin);
-  const mouth = createSurfaceMaterial('leather', { color: 0x221b19, roughness: 0.9 });
+  parts.add(loftGeometry([[0.86, 0.25, 0.27, 0, 1.45], [1.16, 0.38, 0.32, 0, 1.58], [1.48, 0.35, 0.24, 0, 1.52], [1.86, 0.215, 0.14, 0, 1.42], [2.06, 0.165, 0.12, 0, 1.385], [2.16, 0.11, 0.085, 0, 1.375], [2.19, 0.03, 0.03, 0, 1.37]], { axis: 'z', radial: 40, rows: 32 }), skin);
+  parts.add(loftGeometry([[1.0, 0.17, 0.09, 0, 1.2], [1.38, 0.26, 0.08, 0, 1.14], [1.81, 0.21, 0.065, 0, 1.19], [2.04, 0.13, 0.055, 0, 1.23], [2.12, 0.04, 0.02, 0, 1.24]], { axis: 'z', radial: 28, rows: 24 }), skin);
+  const mouth = createSurfaceMaterial('leather', { body: true, color: 0x221b19, roughness: 0.9 });
   parts.add(loftGeometry([[1.22, 0.19, 0.025, 0, 1.29], [1.7, 0.24, 0.035, 0, 1.3], [2.1, 0.14, 0.025, 0, 1.3]], { axis: 'z', radial: 20, rows: 16 }), mouth);
   for (const side of [-1, 1]) {
     parts.sphere(spike, [side * 0.29, 1.66, 1.44], [0.035, 0.025, 0.05]);
-    parts.tube(skin, [[side * 0.24, 1.73, 1.26], [side * 0.31, 1.73, 1.43], [side * 0.29, 1.67, 1.58]], 0.045, 16, 8);
     for (let tooth = 0; tooth < 7; tooth++) {
       const z = 1.33 + tooth * 0.1;
       parts.add(sweptLimb([[side * (0.23 - tooth * 0.008), 1.36, z, 0.035], [side * (0.2 - tooth * 0.007), 1.21, z + 0.03, 0.003]], 8, 6), jaw);
     }
     for (const front of [-1, 1]) {
       const z = front * 0.73, hipY = front > 0 ? 1.3 : 1.15;
-      parts.add(sweptLimb([[side * 0.45, hipY, z, 0.25, 0.23], [side * 0.53, 0.86, z - front * 0.18, 0.2, 0.18], [side * 0.61, 0.55, z + front * 0.08, 0.115, 0.13], [side * 0.6, 0.17, z + 0.18, 0.08, 0.1]], 28, 28), skin);
+      parts.add(sweptLimb([[side * 0.36, hipY + 0.06, z, 0.2, 0.2], [side * 0.46, hipY - 0.12, z - front * 0.03, 0.25, 0.27], [side * 0.55, 0.82, z - front * 0.17, 0.165, 0.19], [side * 0.61, 0.56, z + front * 0.06, 0.098, 0.12], [side * 0.61, 0.34, z + 0.07, 0.078, 0.09], [side * 0.6, 0.14, z + 0.16, 0.1, 0.1]], 28, 28), skin);
       parts.add(loftGeometry([[z - 0.02, 0.08, 0.08, 0, 0.11], [z + 0.16, 0.18, 0.12, 0, 0.12], [z + 0.44, 0.16, 0.08, 0, 0.08], [z + 0.54, 0.05, 0.04, 0, 0.06]], { axis: 'z', radial: 24, rows: 16 }), skin, [side * 0.6, 0, 0]);
       for (let claw = 0; claw < 3; claw++) parts.add(sweptLimb([[side * 0.6 + (claw - 1) * 0.1, 0.11, z + 0.4, 0.033], [side * 0.6 + (claw - 1) * 0.1, 0.075, z + 0.58, 0.018], [side * 0.6 + (claw - 1) * 0.1, 0.025, z + 0.66, 0.002]], 8, 8), jaw);
     }
+  }
+  for (const side of [-1, 1]) {
+    // Jaw muscles, brow ridge, nostrils; shoulder and rib relief under the hide.
+    parts.add(sweptLimb([[side * 0.27, 1.5, 1.12, 0.12, 0.15], [side * 0.3, 1.36, 1.34, 0.1, 0.13], [side * 0.23, 1.24, 1.56, 0.05, 0.06]], 14, 12), skin);
+    parts.add(sweptLimb([[side * 0.14, 1.7, 1.12, 0.05, 0.06], [side * 0.22, 1.71, 1.42, 0.055, 0.05], [side * 0.12, 1.53, 1.82, 0.03, 0.03]], 12, 14), skin);
+    parts.sphere(mouth, [side * 0.075, 1.415, 2.135], [0.03, 0.022, 0.03]);
+    for (let rib = 0; rib < 5; rib++) parts.add(sweptLimb([[side * 0.2, 1.46, 0.3 - rib * 0.2, 0.035], [side * (0.42 - rib * 0.008), 1.25, 0.26 - rib * 0.2, 0.045], [side * (0.4 - rib * 0.006), 0.98, 0.2 - rib * 0.2, 0.03]], 8, 10), skin);
   }
   for (let row = -3; row <= 3; row++) {
     const z = row * 0.29;

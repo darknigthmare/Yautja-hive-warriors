@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Assembly } from './SupportAssembly.js';
-import { loftGeometry, sweptLimb } from './SupportSculpt.js';
+import { atFineness, finer, getFineness, loftGeometry, sweptLimb } from './SupportSculpt.js';
+import { buildWithLevels, registerLevels } from './ModelDetail.js';
 import { createSurfaceMaterial } from './SurfaceLibrary.js';
 
 const visuals = new WeakMap();
@@ -33,14 +34,14 @@ class ClanAssembly extends Assembly {
   }
   box(material, position, size, rounded = false, rotation = [0, 0, 0]) {
     // Tiny mechanical bevels need fewer rings than a cranial or muscle contour.
-    return this.add(rounded ? new RoundedBoxGeometry(1, 1, 1, 2, .14) : new THREE.BoxGeometry(1, 1, 1), material, position, size, rotation);
+    return this.add(rounded ? new RoundedBoxGeometry(1, 1, 1, finer(2, 1), .14) : new THREE.BoxGeometry(1, 1, 1), material, position, size, rotation);
   }
 }
 
 function markSkin(mesh) {
   if (mesh.material.userData.surfaceType !== 'skin') return;
   const p = mesh.geometry.attributes.position, colors = mesh.geometry.attributes.color;
-  const pale = new THREE.Color(0xd9bd7d), dark = new THREE.Color(0x534b33), ochre = new THREE.Color(0xa18b53);
+  const pale = new THREE.Color(0xc9b288), dark = new THREE.Color(0x4a4431), ochre = new THREE.Color(0x8d7a50);
   const color = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -165,14 +166,14 @@ function addArmor(assembly, m) {
   assembly.box(m.dark, [-.48, 2.88, -.08], [.15, .22, .18], true);
   assembly.bone(m.armor, [-.48, 2.98, -.23], [-.48, 2.98, .28], .085, .073, 24);
   assembly.cylinder(m.dark, [-.48, 2.98, .292], [.052, .052], .012, [Math.PI / 2, 0, 0], 24);
-  assembly.add(new THREE.TorusGeometry(.062, .012, 6, 24), m.steel, [-.48, 2.98, .298]);
+  assembly.add(new THREE.TorusGeometry(.062, .012, finer(6, 4), finer(24, 8)), m.steel, [-.48, 2.98, .298]);
   assembly.sphere(m.optic, [-.48, 2.98, .305], [.024, .024, .006]);
 }
 
 function addLimbs(assembly, m) {
   for (const side of [-1, 1]) {
     assembly.region = side < 0 ? 1 : 2;
-    assembly.add(sweptLimb([[side * .44, 2.65, -.015, .13, .14], [side * .59, 2.50, 0, .18, .16], [side * .66, 2.30, .015, .135, .13], [side * .68, 2.14, .035, .12, .12], [side * .72, 1.91, .09, .14, .12], [side * .73, 1.74, .14, .095, .085]], 36, 26), m.skin);
+    assembly.add(sweptLimb([[side * .44, 2.65, -.015, .13, .14], [side * .575, 2.50, 0, .155, .15], [side * .65, 2.30, .015, .142, .135], [side * .68, 2.14, .035, .12, .12], [side * .72, 1.91, .09, .14, .12], [side * .73, 1.74, .14, .095, .085]], 36, 26), m.skin);
     assembly.sphere(m.skin, [side * .73, 1.65, .17], [.105, .155, .105], 24);
     // Four distinct long fingers and a hooked opposing thumb, not mitten hands.
     for (let digit = 0; digit < 4; digit++) {
@@ -194,16 +195,16 @@ function addLimbs(assembly, m) {
       }
     }
     assembly.region = side < 0 ? 3 : 4;
-    const leg = sweptLimb([[side * .18, 1.60, 0, .14, .14], [side * .27, 1.39, .015, .235, .23], [side * .285, 1.10, .045, .17, .17], [side * .28, .96, .065, .135, .14], [side * .28, .72, -.005, .17, .14], [side * .27, .35, -.025, .105, .105], [side * .27, .18, 0, .10, .10]], 36, 28);
-    for (const direction of [-1, 1]) for (let line = 0; line < 6; line++) {
+    const thigh = () => sweptLimb([[side * .18, 1.60, 0, .14, .14], [side * .27, 1.39, .015, .235, .23], [side * .285, 1.10, .045, .17, .17], [side * .28, .96, .065, .135, .14], [side * .28, .72, -.005, .17, .14], [side * .27, .35, -.025, .105, .105], [side * .27, .18, 0, .10, .10]], 36, 28), leg = thigh(), netting = atFineness(1, thigh);
+    if (getFineness() > .3) for (const direction of [-1, 1]) for (let line = 0; line < 6; line++) {
       const points = [];
       for (let row = 0; row <= 8; row++) {
         const t = row / 8, angle = line / 6 * Math.PI * 2 + direction * t * 1.2;
-        points.push(surfacePoint(leg, 36, (.065 + t * .265) * 28, angle));
+        points.push(surfacePoint(netting, 36, (.065 + t * .265) * 28, angle));
       }
       assembly.tube(m.leather, points, .006, 8, 3);
     }
-    assembly.add(leg, m.skin);
+    netting.dispose(); assembly.add(leg, m.skin);
     assembly.add(loftGeometry([[.84, .075, .014, side * .285, .19], [.93, .145, .027, side * .285, .205], [1.02, .16, .036, side * .285, .205], [1.10, .10, .018, side * .285, .21]], { radial: 28, rows: 14, superellipse: 3.4 }), m.armor);
     assembly.tube(m.steel, [[side * .285 - .11, 1.025, .24], [side * .285, 1.043, .25], [side * .285 + .11, 1.025, .24]], .007, 8, 4);
     assembly.add(loftGeometry([[.22, .085, .025, side * .27, .11], [.48, .14, .06, side * .275, .115], [.75, .16, .065, side * .28, .12], [.88, .12, .03, side * .28, .14]], { radial: 28, rows: 14, superellipse: 3 }), m.armor);
@@ -220,6 +221,11 @@ function addLimbs(assembly, m) {
 }
 
 function addHead(assembly, m) {
+  // Swollen roots: the locks grow out of the scalp instead of hanging from a line.
+  for (let strand = 0; strand < DREAD_COUNT; strand++) {
+    const angle = .13 + strand / (DREAD_COUNT - 1) * (Math.PI - .26), lift = .05 + (strand % 2) * .035;
+    assembly.sphere(m.leather, [Math.cos(angle) * .228, 3.25 - Math.sin(angle) * .045 + lift, -Math.sin(angle) * .205 - .028], [.05, .07, .05], 10);
+  }
   assembly.sphere(m.skin, [0, 2.91, -.015], [.175, .19, .16], 32);
   assembly.sphere(m.skin, [0, 3.15, -.02], [.255, .2667, .245], 40);
   // Broad cranial brow, cheek flare and long tapered jaw; no human nose/mouth.
@@ -237,26 +243,28 @@ function addHead(assembly, m) {
 function createDreadGeometries() {
   if (dreadTemplates) return dreadTemplates; // shared by every hunter; SceneResources never disposes sharedTemplate geometry
   const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(0, -.23, -.04), new THREE.Vector3(.025, -.60, -.10), new THREE.Vector3(.055, -.94, -.045)]);
-  const strandGeometry = new THREE.TubeGeometry(curve, 18, .038, 7, false);
-  // Taper the last third of each lock while retaining the rounded cable body.
-  const positions = strandGeometry.attributes.position;
-  for (let row = 0; row <= 18; row++) {
-    const t = row / 18, center = curve.getPointAt(t), taper = 1 - .65 * THREE.MathUtils.smoothstep(t, .65, 1);
-    for (let radial = 0; radial <= 7; radial++) {
-      const p = row * 8 + radial;
-      positions.setXYZ(p, center.x + (positions.getX(p) - center.x) * taper, center.y + (positions.getY(p) - center.y) * taper, center.z + (positions.getZ(p) - center.z) * taper);
+  const built = [[18, 7, 10], [9, 5, 6], [5, 3, 4]].map(([rows, radial, sides]) => {
+    const strand = new THREE.TubeGeometry(curve, rows, .038, radial, false), positions = strand.attributes.position;
+    // Taper the last third of each lock while retaining the rounded cable body.
+    for (let row = 0; row <= rows; row++) {
+      const t = row / rows, center = curve.getPointAt(t), taper = 1 - .65 * THREE.MathUtils.smoothstep(t, .65, 1);
+      for (let k = 0; k <= radial; k++) {
+        const p = row * (radial + 1) + k;
+        positions.setXYZ(p, center.x + (positions.getX(p) - center.x) * taper, center.y + (positions.getY(p) - center.y) * taper, center.z + (positions.getZ(p) - center.z) * taper);
+      }
     }
-  }
-  strandGeometry.computeVertexNormals();
-  const ringParts = [];
-  for (const t of [.25, .53, .76]) {
-    const ring = new THREE.CylinderGeometry(.043, .043, .043, 10, 1, true), point = curve.getPointAt(t);
-    ring.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, curve.getTangentAt(t)));
-    ring.translate(point.x, point.y, point.z); ringParts.push(ring);
-  }
-  const ringGeometry = mergeGeometries(ringParts, false); ringParts.forEach(part => part.dispose());
-  dreadTemplates = [strandGeometry, ringGeometry];
-  dreadTemplates.forEach(geometry => { geometry.userData.sharedTemplate = true; });
+    strand.computeVertexNormals();
+    const rings = [.25, .53, .76].map(t => {
+      const ring = new THREE.CylinderGeometry(.043, .043, .043, sides, 1, true), point = curve.getPointAt(t);
+      ring.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, curve.getTangentAt(t)));
+      return ring.translate(point.x, point.y, point.z);
+    });
+    const bands = mergeGeometries(rings, false); rings.forEach(part => part.dispose());
+    strand.userData.sharedTemplate = bands.userData.sharedTemplate = true;
+    return [strand, bands];
+  });
+  registerLevels(built.map(level => level[0])); registerLevels(built.map(level => level[1]));
+  dreadTemplates = built[0];
   return dreadTemplates;
 }
 
@@ -307,33 +315,34 @@ function createBody(m) {
     }
     return root;
   }
-  const assembly = new ClanAssembly();
-  const torso = hunterTorsoGeometry(), netReference = torso.clone();
-  assembly.add(torso, m.skin);
-  for (const side of [-1, 1]) {
-    assembly.sphere(m.skin, [side * .47, 2.65, -.015], [.185, .185, .185], 28);
-  }
-  addNet(assembly, m.leather, netReference); netReference.dispose();
-  addArmor(assembly, m); addLimbs(assembly, m); addHead(assembly, m);
-  const root = assembly.finish();
-  root.children.forEach(mesh => { markSkin(mesh); makeStrideTargets(mesh); });
+  const levels = buildWithLevels(() => {
+    const assembly = new ClanAssembly();
+    assembly.add(hunterTorsoGeometry(), m.skin);
+    for (const side of [-1, 1]) assembly.sphere(m.skin, [side * .515, 2.60, -.01], [.205, .225, .19], 28);
+    addArmor(assembly, m); addLimbs(assembly, m); addHead(assembly, m);
+    // The net is laid on the finest body; from afar it is thinner than a pixel.
+    if (getFineness() > .3) { const reference = atFineness(1, hunterTorsoGeometry); addNet(assembly, m.leather, reference); reference.dispose(); }
+    const root = assembly.finish();
+    root.children.forEach(mesh => { markSkin(mesh); makeStrideTargets(mesh); });
+    return root;
+  });
   const keys = new Map(Object.entries(m).map(([key, material]) => [material, key]));
   // Morph influences live on each mesh, so every hunter can share the template geometry.
-  bodyTemplates = root.children.map(mesh => { const geometry = mesh.geometry.clone(); geometry.userData.sharedTemplate = true; return { geometry, name: mesh.name, materialKey: keys.get(mesh.material) }; });
+  bodyTemplates = levels.children.map(mesh => { mesh.geometry.userData.sharedTemplate = true; return { geometry: mesh.geometry, name: mesh.name, materialKey: keys.get(mesh.material) }; });
   return createBody(m);
 }
 
 export function buildClanHunterModel(index = 0) {
   const m = {
-    skin: createSurfaceMaterial('skin', { color: 0xffffff, vertexColors: true, roughness: .65, metalness: 0, normalScale: new THREE.Vector2(.28, .28), repeat: [2, 3] }),
-    armor: createSurfaceMaterial('armor', { color: index % 2 ? 0x7e817a : 0x8c9695, roughness: .45, metalness: .69 }),
-    dark: createSurfaceMaterial('metal', { color: 0x222c2d, roughness: .52, metalness: .63 }),
-    leather: createSurfaceMaterial('leather', { color: 0x252522, roughness: .87, metalness: .02 }),
-    steel: createSurfaceMaterial('metal', { color: 0xb1b9b6, roughness: .31, metalness: .82 }),
-    bone: createSurfaceMaterial('bone', { color: 0xb6a274, roughness: .56, metalness: .12 }),
+    skin: createSurfaceMaterial('skin', { body: true, color: 0xffffff, vertexColors: true, roughness: .65, metalness: 0, normalScale: new THREE.Vector2(.28, .28), repeat: [2, 3] }),
+    armor: createSurfaceMaterial('armor', { body: true, color: index % 2 ? 0x7e817a : 0x8c9695, roughness: .45, metalness: .69 }),
+    dark: createSurfaceMaterial('metal', { body: true, color: 0x222c2d, roughness: .52, metalness: .63 }),
+    leather: createSurfaceMaterial('leather', { body: true, color: 0x252522, roughness: .87, metalness: .02 }),
+    steel: createSurfaceMaterial('metal', { body: true, color: 0xb1b9b6, roughness: .31, metalness: .82 }),
+    bone: createSurfaceMaterial('bone', { body: true, color: 0xb6a274, roughness: .56, metalness: .12 }),
     optic: new THREE.MeshStandardMaterial({ name: 'clan-amber-equipment', color: 0x744b26, emissive: 0xb83e11, emissiveIntensity: .52, roughness: .35, metalness: .15 })
   };
-  const root = createBody(m); root.name = 'honor-guard'; root.scale.setScalar(SCALE);
+  const root = createBody(m); root.name = 'honor-guard'; root.userData.modelDetail = true; root.userData.detailLevel = 0; root.scale.setScalar(SCALE);
   const bodyMeshes = [...root.children];
   const dreads = addDreads(root, m, index);
   const state = { bodyMeshes, dreads, time: 0, phase: 0, stride: 0, lastPosition: new THREE.Vector3(), positioned: false };

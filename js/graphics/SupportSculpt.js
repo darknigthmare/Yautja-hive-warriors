@@ -5,7 +5,15 @@ import * as THREE from 'three';
 const lerp = THREE.MathUtils.lerp;
 const gaussian = (x, center, spread) => Math.exp(-(((x - center) / spread) ** 2));
 
+/* Fineness of the model being built: 1 near, less for the lighter levels of detail (see ModelDetail.js).
+ * Every curve keeps its own stations, so a lighter body keeps the same outline. */
+let fineness = 1;
+export const getFineness = () => fineness;
+export const finer = (count, minimum = 3) => fineness === 1 ? count : Math.min(count, Math.max(minimum, Math.round(count * fineness)));
+export function atFineness(value, build) { const previous = fineness; fineness = value; try { return build(); } finally { fineness = previous; } }
+
 export function loftGeometry(profile, { axis = 'y', radial = 48, rows = 40, superellipse = 2, muscle = 0 } = {}) {
+  radial = finer(radial, superellipse > 2.4 && fineness > .3 ? 8 : 6); rows = finer(rows, profile.length - 1);
   // Each station is [axis coordinate, horizontal radius, depth/height radius,
   // horizontal center, depth/height center]. Catmull interpolation preserves curves.
   const curves = [0, 1, 2, 3, 4].map(component => new THREE.CatmullRomCurve3(profile.map((p, i) => new THREE.Vector3(i / (profile.length - 1), p[component] || 0, 0)), false, 'catmullrom', 0.28));
@@ -52,6 +60,7 @@ export function loftGeometry(profile, { axis = 'y', radial = 48, rows = 40, supe
 }
 
 export function sweptLimb(stations, radial = 32, rows = 28) {
+  radial = finer(radial, 5); rows = finer(rows, stations.length - 1);
   const curve = new THREE.CatmullRomCurve3(stations.map(p => new THREE.Vector3(...p.slice(0, 3))), false, 'catmullrom', 0.25);
   const frames = curve.computeFrenetFrames(rows, false);
   const radii = [3, 4].map(component => new THREE.CatmullRomCurve3(stations.map((p, i) => new THREE.Vector3(i / (stations.length - 1), p[component] ?? p[3], 0)), false, 'catmullrom', 0.25));
@@ -68,6 +77,7 @@ export function sweptLimb(stations, radial = 32, rows = 28) {
       }
     }
   }
+  roundEnds(positions, uvs, indices, radial, rows);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
@@ -75,8 +85,31 @@ export function sweptLimb(stations, radial = 32, rows = 28) {
   return geometry;
 }
 
+/** Closes both ends of a swept tube with a low dome, so no limb shows its hollow inside. Added after the tube's own
+ * vertices: their numbering stays (row, column). */
+export function roundEnds(positions, uvs, indices, radial, rows, domed = true, bulge = .5) {
+  const width = radial + 1, ring = (row, k) => { const i = (row * width + k) * 3; return [positions[i], positions[i + 1], positions[i + 2]]; };
+  const middle = row => { const m = [0, 0, 0]; for (let k = 0; k < radial; k++) ring(row, k).forEach((v, c) => { m[c] += v / radial; }); return m; };
+  for (const [row, next, flip] of [[0, 1, true], [rows, rows - 1, false]]) {
+    const center = middle(row), inner = middle(next), out = center.map((v, c) => v - inner[c]), long = Math.hypot(...out) || 1;
+    let radius = 0; for (let k = 0; k < radial; k++) radius += Math.hypot(...ring(row, k).map((v, c) => v - center[c])) / radial;
+    if (radius < .012) continue;
+    const rings = !domed || radius < .04 ? [] : [[.8, .55], [.42, .9]]; // A finger tip only needs closing.
+    const point = (k, shrink, rise) => ring(row, k).map((v, c) => center[c] + (v - center[c]) * shrink + out[c] / long * radius * bulge * rise);
+    let previous = row * width;
+    for (const [shrink, rise] of rings) {
+      const start = positions.length / 3;
+      for (let k = 0; k <= radial; k++) { positions.push(...point(k, shrink, rise)); uvs.push(k / radial, flip ? 0 : 1); }
+      for (let k = 0; k < radial; k++) { const a = previous + k, b = start + k; if (flip) indices.push(a, b, a + 1, b, b + 1, a + 1); else indices.push(a, a + 1, b, b, a + 1, b + 1); }
+      previous = start;
+    }
+    const tip = positions.length / 3; positions.push(...center.map((v, c) => v + out[c] / long * radius * bulge)); uvs.push(.5, flip ? 0 : 1);
+    for (let k = 0; k < radial; k++) if (flip) indices.push(previous + k, tip, previous + k + 1); else indices.push(previous + k, previous + k + 1, tip);
+  }
+}
+
 export function sculptedFaceGeometry({ width = 0.15, height = 0.23, depth = 0.15, mask = false, radial = 48, rows = 36 } = {}) {
-  const geometry = new THREE.SphereGeometry(1, radial, rows), p = geometry.attributes.position;
+  const geometry = new THREE.SphereGeometry(1, finer(radial, 8), finer(rows, 7)), p = geometry.attributes.position;
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i) * width, y = p.getY(i) * height, z = p.getZ(i) * depth;
     const normalizedY = y / height;

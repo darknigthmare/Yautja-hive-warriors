@@ -5,6 +5,8 @@
  */
 import * as THREE from 'three';
 import { GAIT_PROFILES, gaitChunk } from './Gait.js';
+import { levelsOf } from './ModelDetail.js';
+import { decimate, weld } from './MeshDecimate.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCreatureModel } from './CreatureModels.js';
 import { createFieldGear, isPresentDayOperation } from './OriginalMusouFieldGear.js';
@@ -51,7 +53,7 @@ function gearedMarine(role, presentDay) {
 
 /** base: silhouette drawn beyond the middle distance, for roles that differ only by small details.
  * cue: equipment enlarged beyond the middle distance, so that the trade is still read far away.
- * build: source model; swing: arm amplitude; hip: leg pivot height; lunge: reach of the attack pose. */
+ * share: part of the usual triangles, for a small creature. build: source model; swing: arm amplitude; hip: leg pivot height; lunge: reach of the attack pose. */
 export const CROWD_SILHOUETTES = Object.freeze({
   warrior: { species: 'xenomorph', build: () => createCreatureModel('warrior'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
   xeno_officer: { species: 'xenomorph', build: () => createCreatureModel('officer'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
@@ -59,7 +61,7 @@ export const CROWD_SILHOUETTES = Object.freeze({
   spitter: { species: 'xenomorph', cue: 'spitter', build: () => createCreatureModel('spitter'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
   runner: { species: 'xenomorph', build: () => createCreatureModel('runner'), hip: 1.2, swing: .7, lunge: 1, lean: .3 },
   praetorian: { species: 'xenomorph', build: () => createCreatureModel('praetorian'), hip: 2, swing: .5, lunge: 1.2, lean: .5 },
-  facehugger: { species: 'xenomorph', build: () => createCreatureModel('facehugger'), hip: .3, swing: .1, lunge: .4, lean: 0 },
+  facehugger: { species: 'xenomorph', share: .35, build: () => createCreatureModel('facehugger'), hip: .3, swing: .1, lunge: .4, lean: 0 },
   marine: { species: 'human', build: () => createSharedMarineModel('marine'), hip: 1.7, swing: 0, lunge: .12, lean: .25 },
   smartgunner: marine('smartgunner'),
   flametrooper: marine('flametrooper'), medic: marine('medic'), commtech: marine('commtech'),
@@ -69,8 +71,8 @@ export const CROWD_SILHOUETTES = Object.freeze({
   yautja: { species: 'yautja', build: () => createHonorGuardModel(0), hip: 2, swing: .45, lunge: 1, lean: .4 },
   yautja_officer: { species: 'yautja', build: clanOfficer, hip: 2, swing: .45, lunge: 1, lean: .4 }
 });
-// Cluster size in metres: near bodies keep limbs, gear and head shape, far ones the outline.
-export const CROWD_DETAIL_CELLS = Object.freeze({ near: .1, mid: .165, far: .28 });
+// Triangles of the body, and the smallest separate piece still drawn, in metres. Equipment baked whole comes on top.
+export const CROWD_DETAIL_CELLS = Object.freeze({ near: Object.freeze({ triangles: 3400, piece: .05 }), mid: Object.freeze({ triangles: 1300, piece: .14 }), far: Object.freeze({ triangles: 480, piece: .26 }) });
 
 const BY_TYPE = { runner: 'runner', facehugger: 'facehugger', praetorian: 'praetorian', queen: 'praetorian', crusher: 'praetorian', smartgunner: 'smartgunner', flametrooper: 'flametrooper', spitter: 'spitter', drone: 'drone', working_joe: 'working_joe' };
 const BY_SPECIES = { xenomorph: 'warrior', xeno: 'warrior', human: 'marine', synthetic: 'synthetic', yautja: 'yautja' };
@@ -114,59 +116,56 @@ function averageMapColor(map) {
   return map.colorSpace === THREE.SRGBColorSpace ? average.convertSRGBToLinear() : average;
 }
 
-/** Vertex clustering per material: bounded, deterministic, keeps separate colours apart. */
+const instance = new THREE.Matrix4();
+/** One light body per level, all collapsed from the same middle-detail model: closed surfaces, colours kept apart. */
 export function bakeCrowdModel(root, cells) {
   root.updateMatrixWorld(true);
   const painted = new Map(); // part number -> material and the average colour baked for its texture
   let surface = { roughness: .7, metalness: .05, triangles: 0 };
-  const builders = Object.entries(cells).map(([level, cell]) => ({ level, cell, ids: new Map(), sums: [], parts: [], triangles: [], seen: new Set() }));
+  const names = Object.keys(cells), soup = () => ({ positions: [], colors: [], parts: [], triangles: [] }), body = soup(), whole = names.map(soup);
   const point = new THREE.Vector3(), tint = new THREE.Color(); let part = 0;
   root.traverse(mesh => {
-    if (!mesh.isMesh || !mesh.visible || mesh.isInstancedMesh) return;
-    const original = mesh.geometry, lighter = mesh.userData.detailGeometries?.[1];
-    if (lighter) mesh.geometry = lighter;
-    const geometry = mesh.geometry, { position, color } = geometry.attributes, index = geometry.index;
+    if (!mesh.isMesh || !mesh.visible) return;
+    const original = mesh.geometry, copies = mesh.isInstancedMesh ? mesh.count : 1;
+    mesh.geometry = (copies > 1 ? levelsOf(original)?.[2] : mesh.userData.detailGeometries?.[1] ?? levelsOf(original)?.[1]) ?? original;
+    const geometry = mesh.geometry, { position, color, aCue } = geometry.attributes, index = geometry.index;
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
     const base = (material.color?.clone() ?? new THREE.Color(1, 1, 1)).multiply(averageMapColor(material.map)), glowing = material.emissive && material.emissiveIntensity > 0 && material.emissive.getHex() !== 0;
     if (material.emissive && material.emissiveIntensity > 0) base.add(material.emissive.clone().multiplyScalar(Math.min(1, material.emissiveIntensity)));
-    const levels = builders.map(builder => !mesh.userData.crowdLevels || mesh.userData.crowdLevels.includes(builder.level));
+    base.multiplyScalar(1 - .5 * (material.metalness ?? 0)); // One material draws the whole body: bare metal has to be darker paint.
     part++; if (material.map && !glowing) painted.set(part, { material, map: mapReady(material.map) ? material.map : null, average: averageMapColor(material.map) });
     const size = (index?.count ?? position.count) / 3;
     if (size > surface.triangles) surface = { roughness: material.roughness ?? .7, metalness: material.metalness ?? .05, triangles: size };
-    const mapped = builders.map(() => new Int32Array(position.count));
-    for (let i = 0; i < position.count; i++) {
-      mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld);
-      tint.copy(base); if (material.vertexColors && color) { tint.r *= color.getX(i); tint.g *= color.getY(i); tint.b *= color.getZ(i); }
-      builders.forEach((builder, level) => {
-        if (!levels[level]) return;
-        const id = mesh.userData.crowdKeep ? `${part}:${i}` : `${part}:${Math.round(point.x / builder.cell)}:${Math.round(point.y / builder.cell)}:${Math.round(point.z / builder.cell)}`;
-        let at = builder.ids.get(id);
-        if (at === undefined) { at = builder.sums.length; builder.ids.set(id, at); builder.sums.push([0, 0, 0, 0, 0, 0, 0]); builder.parts.push(part); }
-        const sum = builder.sums[at];
-        sum[0] += point.x; sum[1] += point.y; sum[2] += point.z; sum[3] += tint.r; sum[4] += tint.g; sum[5] += tint.b; sum[6]++;
-        mapped[level][i] = at;
-      });
+    const keep = mesh.userData.crowdKeep, wanted = mesh.userData.crowdLevels, targets = keep ? whole.filter((_, at) => !wanted || wanted.includes(names[at])) : [body];
+    for (let copy = 0; copy < copies; copy++) {
+      if (mesh.isInstancedMesh) mesh.getMatrixAt(copy, instance);
+      for (const out of targets) {
+        const start = out.parts.length;
+        for (let i = 0; i < position.count; i++) {
+          mesh.getVertexPosition(i, point); if (mesh.isInstancedMesh) point.applyMatrix4(instance); point.applyMatrix4(mesh.matrixWorld);
+          tint.copy(base); if (material.vertexColors && color) { tint.r *= color.getX(i); tint.g *= color.getY(i); tint.b *= color.getZ(i); }
+          if (aCue) { const dark = aCue.getX(i); tint.multiplyScalar(1 - .62 * dark * dark); } // The creases of the detailed body.
+          out.positions.push(point.x, point.y, point.z); out.colors.push(tint.r, tint.g, tint.b); out.parts.push(part);
+        }
+        const count = index?.count ?? position.count; for (let i = 0; i < count; i++) out.triangles.push(start + (index ? index.getX(i) : i));
+      }
     }
-    const count = index?.count ?? position.count;
-    for (let i = 0; i + 2 < count; i += 3) builders.forEach((builder, level) => {
-      if (!levels[level]) return;
-      const [a, b, c] = [0, 1, 2].map(k => mapped[level][index ? index.getX(i + k) : i + k]);
-      if (a === b || b === c || a === c) return;
-      const id = [a, b, c].sort((m, n) => m - n).join();
-      if (builder.seen.has(id)) return;
-      builder.seen.add(id); builder.triangles.push(a, b, c);
-    });
     mesh.geometry = original;
   });
-  const levels = Object.fromEntries(Object.keys(cells).map((level, at) => {
-    const { sums, triangles } = builders[at], geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(sums.flatMap(s => [s[0] / s[6], s[1] / s[6], s[2] / s[6]]), 3));
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(sums.flatMap(s => [s[3] / s[6], s[4] / s[6], s[5] / s[6]]), 3));
+  const light = decimate(weld(body), names.map(name => cells[name]));
+  const built = light.map((mesh, at) => {
+    const extra = weld(whole[at]), start = mesh.parts.length;
+    return { positions: mesh.positions.concat(extra.positions), colors: mesh.colors.concat(extra.colors), parts: mesh.parts.concat(extra.parts), triangles: mesh.triangles.concat(extra.triangles.map(i => i + start)) };
+  });
+  const levels = Object.fromEntries(names.map((level, at) => {
+    const { positions, colors, triangles } = built[at], geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     geometry.setIndex(triangles); geometry.computeVertexNormals(); geometry.computeBoundingBox();
     geometry.name = `crowd-${level}`;
     return [level, geometry];
   }));
-  const parts = Object.fromEntries(Object.keys(cells).map((level, at) => [level, builders[at].parts]));
+  const parts = Object.fromEntries(names.map((level, at) => [level, built[at].parts]));
   /**
    * Materials start on a small procedural texture and swap it for the real image once downloaded:
    * the bodies follow. Returns true when a colour changed.
@@ -193,8 +192,9 @@ const baked = new Map();
 /** Baked once per page and shared by every battle: callers never dispose these geometries. */
 export function crowdGeometries(kind) {
   if (!baked.has(kind)) {
-    const profile = crowdProfile(kind), { far, ...close } = CROWD_DETAIL_CELLS;
-    baked.set(kind, bakeCrowdModel(withCue(profile.build(), profile.cue), profile.base ? close : CROWD_DETAIL_CELLS));
+    const profile = crowdProfile(kind), { share = 1 } = profile;
+    const cells = Object.fromEntries(Object.entries(CROWD_DETAIL_CELLS).filter(([level]) => level !== 'far' || !profile.base).map(([level, { triangles, piece }]) => [level, { triangles: Math.round(triangles * share), piece: piece * share }]));
+    baked.set(kind, bakeCrowdModel(withCue(profile.build(), profile.cue), cells));
   }
   return baked.get(kind);
 }
@@ -212,25 +212,36 @@ export function createCrowdMaterial(kind) {
   const profile = crowdProfile(kind), { roughness, metalness } = crowdGeometries(kind).surface;
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide });
   material.name = `crowd-${kind}`;
+  const spots = profile.species === 'yautja' ? .42 : 0; // The dark blotches of a hunter's hide are finer than these triangles.
   const gait = crowdGait(kind), rifle = profile.species === 'human' || kind === 'synthetic' ? 1 : 0;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, { uHunters: crowdHunters, uCrowdTime: crowdTime });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute vec2 aDrop;\nuniform vec4 uHunters[2];\nuniform float uCrowdTime;\nvarying float vScreen;\n' + gaitChunk(gait))
+      .replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute vec2 aDrop;\nuniform vec4 uHunters[2];\nuniform float uCrowdTime;\nvarying float vScreen;\nvarying vec3 vRest;\n' + gaitChunk(gait))
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         vec3 gaitAt = position;
         gaitPose(gaitAt, objectNormal, vec4(aCrowd.xyz, uCrowdTime + instanceMatrix[3].x * 1.7 + instanceMatrix[3].z), aPose, aLegs, aFeet, aDrop.x, ${rifle}., aDrop.y);`)
       .replace('#include <color_vertex>', '#include <color_vertex>\n  vColor.rgb = mix(vColor.rgb, vec3(1.0, .55, .32), aCrowd.w * .65);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         transformed = gaitAt;
-        vScreen = 0.;
+        vScreen = 0.; vRest = position;
         vec3 chest = (modelMatrix * instanceMatrix * vec4(0., ${(gait.hip[0] * 1.2).toFixed(2)}, 0., 1.)).xyz;
         for (int i = 0; i < 2; i++) if (uHunters[i].w > .5) {
           vec3 sight = uHunters[i].xyz - cameraPosition; float reach = length(sight), along = dot(chest - cameraPosition, sight) / max(.01, reach * reach);
           if (reach < 32. && along > 0. && along < .97) vScreen = max(vScreen, 1. - smoothstep(1.3, 2.3, distance(chest, cameraPosition + sight * along)));
         }`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vScreen;')
+      .replace('#include <common>', `#include <common>
+        varying float vScreen; varying vec3 vRest;
+        float crowdHash(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+        float crowdNoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+          return mix(mix(mix(crowdHash(i), crowdHash(i + vec3(1, 0, 0)), f.x), mix(crowdHash(i + vec3(0, 1, 0)), crowdHash(i + vec3(1, 1, 0)), f.x), f.y),
+            mix(mix(crowdHash(i + vec3(0, 0, 1)), crowdHash(i + vec3(1, 0, 1)), f.x), mix(crowdHash(i + vec3(0, 1, 1)), crowdHash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        if (vViewPosition.z < 45.) { // The mottling of the detailed bodies, one grain only.
+          float mottle = (crowdNoise(vRest * vec3(9., 6., 9.)) - .5) * (1. - smoothstep(28., 45., vViewPosition.z));
+          diffuseColor.rgb *= 1. + mottle * .5;${spots ? ` diffuseColor.rgb *= 1. - ${spots} * smoothstep(-.1, .16, mottle);` : ''} roughnessFactor = clamp(roughnessFactor + mottle * .35, .1, 1.);
+        }`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         if (vScreen > .02) { vec2 cell = mod(floor(gl_FragCoord.xy), 4.); float grain = mod(cell.x * 5. + cell.y * 7. + cell.x * cell.y * 2., 16.) / 16.; if (grain < vScreen * .8) discard; }`);
   };
@@ -244,6 +255,6 @@ export function createCrowdMaterial(kind) {
   };
   depth.customProgramCacheKey = () => `${material.customProgramCacheKey()}-depth`;
   material.addEventListener('dispose', () => depth.dispose());
-  material.customProgramCacheKey = () => `musou-crowd-v5-${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}`;
+  material.customProgramCacheKey = () => `musou-crowd-v6-${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}-${spots}`;
   return material;
 }
