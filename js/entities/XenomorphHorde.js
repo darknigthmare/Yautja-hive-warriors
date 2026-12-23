@@ -1,5 +1,6 @@
 /* Xenomorph Swarm Engine 3.0 - Crusher, Praetorian, Ovimorph Eggs & Gore */
 
+import { ACID_POOL, acidPoolBurns, acidPoolRadius, createAcidPoolMesh, updateAcidPoolMesh } from '../graphics/AcidPoolVisual.js';
 import { createFaunaModel } from '../graphics/FaunaModels.js';
 import * as THREE from 'three';
 import { applyBattleUnit, despawnBattleActor, selectBattleTarget, listBattleTargets, battleHostile, moveBattleOrder, requestNPCStrike, applyBattleFormationHit, maintainBattleFormation } from '../engine/BattleActorSupport.js';
@@ -915,14 +916,15 @@ export class XenomorphHorde {
   }
 
   spawnAcidPool(pos) {
+    const ground = this.environment?.getElevationAt?.(pos.x, pos.z, pos.y), y = (Number.isFinite(ground) ? ground : 0) + .03;
+    // Blood falling on burning ground widens that pool instead of hiding a second one under it.
+    const near = this.acidPools.find(pool => pool.radius && Math.abs(pool.mesh.position.y - y) < 1 && Math.hypot(pool.mesh.position.x - pos.x, pool.mesh.position.z - pos.z) < ACID_POOL.mergeDistance);
+    if (near) { near.life = ACID_POOL.life; near.radius = Math.min(ACID_POOL.maxRadius, near.radius + ACID_POOL.growth); return; }
     this.limitHazards(this.acidPools, 80);
-    const geo = new THREE.CylinderGeometry(1.8, 1.8, 0.05, 12);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x39ff14, transparent: true, opacity: 0.7 });
-    const pool = new THREE.Mesh(geo, mat);
-    pool.position.set(pos.x, 0.02, pos.z);
-    this.scene.add(pool);
-
-    this.acidPools.push({ mesh: pool, life: 10 });
+    const pool = { mesh: createAcidPoolMesh(), life: ACID_POOL.life, age: 0, radius: ACID_POOL.radius };
+    pool.mesh.position.set(pos.x, y, pos.z); updateAcidPoolMesh(pool);
+    this.scene.add(pool.mesh);
+    this.acidPools.push(pool);
   }
 
   removeAcidPool(pool) {
@@ -1056,13 +1058,16 @@ export class XenomorphHorde {
       }
     }
 
-    // 3. Acid pools
+    // 3. Acid pools: one burn at a time, exactly inside the drawn rim; a jump or a step outside ends it.
+    for (const targetPlayer of livingPlayers) targetPlayer.isInAcid = false;
     for (let i = this.acidPools.length - 1; i >= 0; i--) {
       const pool = this.acidPools[i];
-      pool.life -= delta;
-      for (const targetPlayer of livingPlayers) if (pool.mesh.position.distanceTo(targetPlayer.position) < 1.8) {
+      pool.life -= delta; if (pool.age !== undefined) pool.age += delta;
+      if (acidPoolBurns(pool)) for (const targetPlayer of livingPlayers) if (!targetPlayer.isInAcid && pool.mesh.position.distanceTo(targetPlayer.position) < acidPoolRadius(pool)) {
+        targetPlayer.isInAcid = true;
         this._hazardDamage(pool, targetPlayer, 15 * delta);
       }
+      updateAcidPoolMesh(pool);
       if (pool.life <= 0) {
         this.removeAcidPool(pool);
       }

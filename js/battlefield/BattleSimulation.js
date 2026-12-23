@@ -62,6 +62,14 @@ const REMOTE_DEATHS_PER_FRONT_TICK = 1;
 // A distant war obeys the same crowding as a close one: three attackers fit around a target (as in CombatDirector)
 // and take about eight seconds to close in, strike and make room, however many wait behind them. Same rule for every camp.
 const REMOTE_PLACES_PER_TARGET = 3, REMOTE_PLACE_SECONDS = 8;
+/* Reserves and rallied survivors do not walk a six-kilometre route for seventeen minutes: between
+ * fronts a leg lasts about this long. Around a front everybody marches at the ordinary pace. */
+const FORCED_MARCH_SECONDS = 150, FORCED_MARCH_UNSEEN = 130;
+/** Allied survivors: how often they decide, when a stand is hopeless, and the smallest band that strikes back. */
+export const ALLIED_RALLY = Object.freeze({ seconds: 30, hopeless: 3, counterattackSeconds: 90, openingSeconds: 300, minimum: 6, odds: .2, issuer: 'rally' });
+/** Where no hunter can see it, a front where a crowd stands at three against one or worse fights by assaults separated by lulls, for every
+ * camp alike: its last defenders are not gone in five minutes. The first assault opens the battle; the saved clock sets the rest. */
+export const FRONT_ASSAULT = Object.freeze({ cycle: 75, length: 25, sight: 60, odds: 3, crowd: 40 });
 const BROOD_CHAMBER_RADIUS = 15;
 
 function focusedRemoteTarget(targets, pending) {
@@ -444,6 +452,61 @@ export class BattleSimulation {
     }
   }
 
+  /** Undelegated allies the hunter gave no order to: a broken post falls back on its comrades, then they strike back
+   * together. Only living, already deployed soldiers move; the due times come from the saved clock. */
+  _alliedRally() {
+    const due = seconds => Math.floor((this.time + EPSILON) / seconds) > Math.floor((this.time - this.step + EPSILON) / seconds);
+    if (this.config.ai?.enabled === false || !due(ALLIED_RALLY.seconds)) return;
+    const player = this.config.playerFaction, present = new Map([...this.fronts.keys()].map(frontId => [frontId, { allies: 0, hostiles: 0, groups: [] }]));
+    for (const group of this.groups.values()) {
+      if (group.path.length) continue;
+      const count = group.units.filter(unitId => combatReady(this.units.get(unitId)) && this.units.get(unitId).state !== 'reserve').length;
+      if (!count) continue;
+      const here = present.get(group.frontId);
+      if (this.areHostile(player, group.factionId)) here.hostiles += count;
+      else if (group.factionId === player) {
+        here.allies += count;
+        // Squads still on their opening post, arrived from the reserve or already rallied: any other order has its reason.
+        const free = group.order.issuer === ALLIED_RALLY.issuer || group.order.issuer === 'scenario' && (group.order.issuedAt === undefined || group.lastReinforcementArrival !== null);
+        if (free && !group.delegated && !group.brood && !group.apcCarrierId && !group.reconstitution?.required && !group.supportsReconstitutionOf) here.groups.push({ group, count });
+      }
+    }
+    const beside = front => this.players.some(hunter => hunter.hp > 0 && dist(hunter.position, front.position) <= front.radius);
+    const move = (entries, type, front, event, priority) => {
+      const sent = entries.filter(({ group }) => this.issueOrder(group.id, { type, frontId: front.id, issuer: ALLIED_RALLY.issuer }).accepted);
+      if (sent.length) this._emit(event, { frontId: front.id, groupIds: sent.map(({ group }) => group.id), count: sent.reduce((sum, { count }) => sum + count, 0), newUnitsCreated: 0 }, priority);
+    };
+    for (const [frontId, here] of present) {
+      const front = this.fronts.get(frontId);
+      // The hunter's own battle and the fronts whose loss ends the war are never abandoned.
+      if (!here.groups.length || beside(front) || (front.criticalFor ?? []).includes(player) || here.hostiles < here.allies * ALLIED_RALLY.hopeless) continue;
+      const refuge = [...this.fronts.values()].filter(other => other.id !== frontId && this.relationship(other.owner, player) === 'allied' && this._path(frontId, other.id) !== null)
+        .sort((a, b) => present.get(b.id).allies - present.get(a.id).allies || a.id.localeCompare(b.id))[0];
+      if (refuge) move(here.groups, 'defend', refuge, 'allied_survivors_rallying', 2);
+    }
+    // The opening belongs to the operation's own plan; the allies relaunch the war once it has settled.
+    if (this.time + EPSILON < ALLIED_RALLY.openingSeconds || !due(ALLIED_RALLY.counterattackSeconds)) return;
+    for (const [frontId, here] of present) {
+      const front = this.fronts.get(frontId);
+      if (this.relationship(front.owner, player) !== 'allied' || here.hostiles) continue;
+      // The first squad keeps the ground; the others leave together or not at all.
+      const band = here.groups.sort((a, b) => b.count - a.count || a.group.id.localeCompare(b.group.id)).slice(1), force = band.reduce((sum, { count }) => sum + count, 0);
+      if (force < ALLIED_RALLY.minimum) continue;
+      const target = [...this.routes.values()].filter(route => this._routeTraversable(route) && [route.from, route.to].includes(frontId))
+        .map(route => this.fronts.get(route.from === frontId ? route.to : route.from))
+        .filter(other => (other.owner === null || this.areHostile(player, other.owner)) && force >= present.get(other.id).hostiles * ALLIED_RALLY.odds)
+        .sort((a, b) => present.get(a.id).hostiles - present.get(b.id).hostiles || a.id.localeCompare(b.id))[0];
+      if (target) { move(band, 'attack', target, 'allied_counterattack', 3); return; }
+    }
+  }
+
+  /** How much faster than on foot this group covers its leg. Ordinary pace around both fronts, where hunters fight;
+   * the place of a hunter never changes the date at which a remote front receives its soldiers. */
+  _marchPace(group, route) {
+    if (route.travelSeconds <= FORCED_MARCH_SECONDS || group.materialized || !group.reinforcementDestination && group.order.issuer !== ALLIED_RALLY.issuer) return 1;
+    return [route.from, route.to].some(frontId => dist(this.fronts.get(frontId).position, group.position) < this.fronts.get(frontId).radius + FORCED_MARCH_UNSEEN) ? 1 : route.travelSeconds / FORCED_MARCH_SECONDS;
+  }
+
   _moveGroups(dt) {
     for (const group of this.groups.values()) {
       if (group.rootUntil > this.time) continue;
@@ -461,7 +524,8 @@ export class BattleSimulation {
         if (group.waypointIndex < waypoints.length - 1) { group.waypointIndex++; continue; }
       } else {
         let routeLength = 0; for (let index = 1; index < waypoints.length; index++) routeLength += dist(waypoints[index - 1], waypoints[index]);
-        let distanceBudget = routeLength / route.travelSeconds * dt;
+        const pace = this._marchPace(group, route);
+        let distanceBudget = routeLength / route.travelSeconds * dt * pace;
         while (distanceBudget > EPSILON && group.waypointIndex < waypoints.length) {
           const waypoint = waypoints[group.waypointIndex], remaining = dist(group.position, waypoint), amount = Math.min(1, distanceBudget / Math.max(remaining, EPSILON));
           const next = [group.position[0] + (waypoint[0] - group.position[0]) * amount, group.position[1] + (waypoint[1] - group.position[1]) * amount];
@@ -471,7 +535,7 @@ export class BattleSimulation {
           if (remaining <= EPSILON || amount >= 1) group.waypointIndex++;
           else break;
         }
-        group.travelProgress = Math.min(1, group.travelProgress + dt / route.travelSeconds);
+        group.travelProgress = Math.min(1, group.travelProgress + dt * pace / route.travelSeconds);
         if (dist(group.position, target.position) > EPSILON) continue;
       }
       group.frontId = segment.to; group.path.shift(); group.travelProgress = 0; group.waypointIndex = 1;
@@ -924,12 +988,18 @@ export class BattleSimulation {
   }
   _ravagerRegenesisStep(){return advanceRavagerRegenesis(this);}
 
+  /** A crowd presses a handful of defenders by assaults. A hunter in sight of the front never meets a lull. */
+  _assaultLull(front) {
+    return (this.time + EPSILON) % FRONT_ASSAULT.cycle >= FRONT_ASSAULT.length &&
+      !this.players.some(hunter => dist(hunter.position, front.position) <= front.radius + FRONT_ASSAULT.sight);
+  }
+
   _remoteCombat() {
     const pending = new Map(), pendingNodes = new Map(), frontGroups = this._groupsByFront();
     const coordination = new Map([...this.factions.values()].map(faction => [faction.id, faction.moraleModel === 'hive' && !this._sourcesFor(faction.id).length ? .65 : 1]));
     this.targetingCounters = { groupVisits: this.groups.size, attackerVisits: 0, targetCandidateEntries: 0, attacksResolved: 0 };
     for (const front of this.fronts.values()) {
-      const byFaction = new Map();
+      const byFaction = new Map(), lull = this._assaultLull(front);
       for (const group of frontGroups.get(front.id)) {
         if (group.path.length || dist(group.position, front.position) > front.radius || group.order.type === 'retreat') continue;
         for (const unitId of group.units) {
@@ -954,6 +1024,7 @@ export class BattleSimulation {
           dist(node.position, front.position) <= front.radius) : [];
         this.targetingCounters.targetCandidateEntries += targets.length + nodes.length;
         if (!targets.length && !nodes.length) continue;
+        if (lull && targets.length && Math.max(attackers.length, targets.length) >= Math.max(FRONT_ASSAULT.crowd, FRONT_ASSAULT.odds * Math.min(attackers.length, targets.length))) continue;
         // Places open one after another on the saved clock: nothing more to store in a checkpoint.
         const flow = targets.length * REMOTE_PLACES_PER_TARGET * this.step / REMOTE_PLACE_SECONDS, opened = tick => Math.ceil(flow * tick - EPSILON);
         // At one against one or better, each has a duel of their own and nobody waits.
@@ -1302,7 +1373,7 @@ export class BattleSimulation {
       // so groups detailed at save time do not take one extra distant step (REC-016).
       this._broodStep();
       if (this._detailBeforeFirstMove) { this._detailBeforeFirstMove = false; this._detailStep(); }
-      this._moveGroups(this.step); this._detailStep(); this._remoteCombat(); this._ravagerRegenesisStep(); this._hostInfestationStep(); this._hiveNodeStep(this.step); this._captureStep(this.step); this._reinforcements(); this._reconstitutionStep(this.step); this._moraleStep(this.step); this._strategicOrders(); this._objectives(); this.intel.update();
+      this._moveGroups(this.step); this._detailStep(); this._remoteCombat(); this._ravagerRegenesisStep(); this._hostInfestationStep(); this._hiveNodeStep(this.step); this._captureStep(this.step); this._reinforcements(); this._reconstitutionStep(this.step); this._moraleStep(this.step); this._strategicOrders(); this._alliedRally(); this._objectives(); this.intel.update();
     }
     return true;
   }

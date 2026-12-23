@@ -6044,3 +6044,25 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
 .hud-second-hunter.hidden{display:none;}
 .hud-second-hunter #hud-p2-front{color:#8fe3ff;}
 .hud-second-hunter .is-impaired{border-left:3px solid currentColor;padding-left:5px;font-weight:bold;}
+
+/* Combat owns the screen. In a fight (and always in split screen) each panel keeps one glance of information;
+ * the full texts return a few seconds after the last blow, in the open details and on the command map. */
+.operation-panel [data-brief]{display:none;white-space:pre-line;color:#f5ce86;}
+#in-game-hud:is(.is-fighting,.is-coop) .operation-panel:not(:has(details[open])){max-width:min(290px,30vw);padding:7px 10px;background:rgba(5,18,16,.62);border-color:#447e7099;font-size:12px;}
+#in-game-hud:is(.is-fighting,.is-coop) .operation-panel:not(:has(details[open])) :is([data-musou],[data-subtitle],[data-tasks],[data-report-age],[data-feedback]:empty){display:none;}
+#in-game-hud:is(.is-fighting,.is-coop) .operation-panel:not(:has(details[open])) [data-brief]{display:block;}
+#in-game-hud:is(.is-fighting,.is-coop) .operation-panel:not(:has(details[open])) strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#in-game-hud:is(.is-fighting,.is-coop) .operation-panel:not(:has(details[open])) summary{margin:3px 0 0;font-size:10px;opacity:.75;}
+#in-game-hud:is(.is-fighting,.is-coop) :is(.hud-support-status,.minimap-legend){display:none;}
+#in-game-hud:is(.is-fighting,.is-coop) .target-info-tag{top:74px;padding:2px 7px;gap:0;background:rgba(8,2,2,.6);box-shadow:none;letter-spacing:.3px;}
+#in-game-hud:is(.is-fighting,.is-coop) .target-info-tag .telemetry-stats{display:none;}
+#in-game-hud:is(.is-fighting,.is-coop) .target-info-tag :is(.telemetry-genus,.telemetry-weakpoint){font-size:.6rem;letter-spacing:.3px;border:0;padding:0;}
+#in-game-hud:is(.is-fighting,.is-coop) .grapple-box{top:auto;bottom:62px;padding:4px 10px;gap:8px;box-shadow:none;opacity:.85;}
+#in-game-hud:is(.is-fighting,.is-coop) :is(.grapple-key,.grapple-text){font-size:.68rem;letter-spacing:.4px;padding:1px 6px;}
+#in-game-hud.is-coop .combat-reticle-overlay{left:25%;}
+#in-game-hud.is-coop .minimap-card canvas{width:128px;height:128px;}
+#in-game-hud.is-coop .hud-top-right{width:168px;max-width:168px;}
+/* Standing in acid: the health bar itself says so, by a striped green frame as well as by the written state. */
+.hud-bar-container.is-in-acid{outline:3px dashed #b8ff3a;outline-offset:1px;}
+#in-game-hud:is(.is-fighting,.is-coop) #execution-prompt{top:auto;bottom:104px;flex-direction:row;transform:translateX(-50%);padding:4px 10px;background:#071b13cc;border:1px solid var(--alien-acid);border-radius:6px;font-size:13px;}
+#in-game-hud:is(.is-fighting,.is-coop) #execution-prompt .pulse-key{font-size:1rem;padding:2px 9px;border-width:2px;}

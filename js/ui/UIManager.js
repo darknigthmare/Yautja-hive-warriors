@@ -879,6 +879,7 @@ export class UIManager {
     const readability=combatReadabilityState(combat,weapon),costs=document.getElementById('hud-combat-costs'),status=document.getElementById('hud-combat-state');
     if(costs&&costs.textContent!==readability.costs)costs.textContent=readability.costs;
     if(status){if(status.textContent!==readability.status)status.textContent=readability.status;status.classList.toggle('is-impaired',readability.impaired);}
+    this.hudHpFill?.parentElement?.classList.toggle('is-in-acid',!!readability.inAcid);
     updateSecondHunterPanel(factions.secondaryPlayer, { front: factions.secondaryFront });
     document.getElementById('wrist-ecg-holoscan')?.classList.toggle('is-critical',Boolean(player.isChestbursterImplanted||player.isFacehuggerLatched));
     const rankBadge = document.getElementById('wrist-blooded-badge');
@@ -1453,7 +1454,10 @@ export class UIManager {
     }
   }
 
+  /** @param {boolean|string} show a text names a particular execution; true keeps the usual one. */
   showExecutionPrompt(show) {
+    const label = this.executionPrompt.querySelector?.('.execution-text'), text = typeof show === 'string' ? show : 'ARRACHEZ LA COLONNE VERTÉBRALE (SPINE RIP) !';
+    if (show && label && label.textContent !== text) label.textContent = text;
     if (show) {
       this.executionPrompt.classList.remove('hidden');
     } else {

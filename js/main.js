@@ -622,6 +622,7 @@ class GameApp {
     // Light tier: allocated units near a hunter get a strikeable body; everyone else is drawn by the crowd.
     this.battleSkirmish = new SkirmishCrowd(this.renderer.scene,this.env,this.battleSimulation,{combatDirector:this.combatDirector,combatEvents:this.combatEvents,audio:this.audio,arrivals:this.reinforcementEntries,
       detailedActors:()=>[...bridge.actors.values()].map(entry=>entry.actor)});
+    this.battleSkirmish.onChain = count => this.showChainTag(`RÉACTION EN CHAÎNE ×${count}`);
     this._strikeHorde = createStrikeHorde(this.horde,this.battleSkirmish);
     this.battleCrowd = new BattleCrowdProjection(this.renderer.scene,this.env,this.battleSimulation,{skirmish:this.battleSkirmish,arrivals:this.reinforcementEntries,quality:this.renderer.qualityProfile?.effectiveQuality});
     if (config.id === 'AFF-27') {
@@ -638,7 +639,7 @@ class GameApp {
     this.companionLoadouts=new CompanionLoadouts({simulation:this.battleSimulation,actors:bridge.actors,players:()=>[this.player,this.player2].filter(Boolean),environment:this.env});
     if(saved?.companions)this.companionLoadouts.restore(saved.companions);
     this.operationTransport=new OperationTransport(this.env,this.skimmer,this.battleSimulation,{hostilesProvider:()=>[...bridge.actors.values()].map(entry=>entry.actor),feedback:message=>this.operationPanel.feedback(message)});
-    this._seenStrategicAlerts=new Set();
+    this._fightingUntil=-1;this._seenStrategicAlerts=new Set();
     for(const route of this.battleSimulation.getHUDState().routes)this.syncOperationRoute(route.id,route.open,route);
     if(config.operationObjectives) {
       this.operationObjectives=new OperationObjectives(config,this.battleSimulation,{onFeedback:message=>this.operationPanel.feedback(message),onEvent:event=>{this.operationPanel.feedback(event.label??'Objectif mis à jour.');if(event.type==='route_opened')this.syncOperationRoute(event.routeId,true,event);},resolvePosition:(point,navigation)=>this.resolveOperationMovement(point,navigation)});
@@ -683,6 +684,10 @@ class GameApp {
     const rescuePrompts=[this.player,this.player2].map((player,index)=>{const prompt=player&&this.allyRescue?.getPrompt(player);return prompt?`${this.isCoOp?`J${index+1} : `:''}${prompt.label.replace('[E]',this.gamepadBridge.inputMode==='gamepad'?'[X]':index?'[ENTRÉE]':'[E]')}`:null;}).filter(Boolean),rescueNode=document.getElementById('ally-rescue-prompt');
     if(rescueNode){rescueNode.classList.toggle('hidden',!rescuePrompts.length);rescueNode.textContent=rescuePrompts.join(' · ');}
     for(const alert of state.alerts??[])if(alert.priority>=3&&!this._seenStrategicAlerts.has(alert.id)){this._seenStrategicAlerts.add(alert.id);this.ui.showAnnouncement(operationAlertState(state,objectives,players).text);break;}
+    // Combat owns the screen: the long mission texts come back a few seconds after the last blow, or on pause.
+    if(this.comboTimer>0||this.battleSkirmish?.chasers.size&&[...this.battleSkirmish.chasers.values()].some(count=>count>0))this._fightingUntil=this.battleSimulation.time+5;
+    const hud=document.getElementById('in-game-hud');
+    hud?.classList.toggle('is-fighting',this.battleSimulation.time<(this._fightingUntil??-1));hud?.classList.toggle('is-coop',!!this.isCoOp);
     this.operationWorld?.update(objectives);this.operationPanel.update(state,objectives,players);this.ui.updateOperationHUD(state,this.env.battlefieldLayout,players,objectives);
     if(state.result){this.endGame(state.result.outcome==='victory');return;}
   }
@@ -1906,6 +1911,20 @@ class GameApp {
     return true;
   }
 
+  executeCrowdGroup(player) {
+    if (!this.battleSkirmish?.executable(player).length || !player.executeSpineRip(this.battleSkirmish.executable(player)[0].species)) return false;
+    const hits = this.battleSkirmish.executeGroup(player);
+    this.registerHits(hits); this.triggerCameraShake(.5, .25);
+    this.showChainTag(`EXÉCUTION DE GROUPE ×${hits.filter(hit => hit.killed).length}`);
+    return true;
+  }
+
+  showChainTag(text) {
+    this.comboTimer = 2.5; this.ui.showCombo(Math.max(1, this.comboHits));
+    const tag = document.getElementById('combo-chain-indicator');
+    if (tag) { tag.innerText = text; tag.style.color = '#ffb347'; }
+  }
+
   handlePlayerInteraction(player = this.player) {
     if(!this.isPlaying||this.isPaused||this.dropPod.isActive||this.photoMode.isActive||!player||player.hp<=0)return false;
     if (player.isFacehuggerLatched) {
@@ -1926,6 +1945,8 @@ class GameApp {
       // An objective channel is authoritative and uses simulation time.
     } else if (this.battlefield?.interact(player)) {
       // Sector objective has priority over optional nearby props.
+    } else if (this.executeCrowdGroup(player)) {
+      // Several weakened soldiers of the crowd finished in one gesture.
     } else if (this.env && this.env.checkPlasmaTerminalInteraction && this.env.checkPlasmaTerminalInteraction(player.position, player, this.audio, this.ui, this.particles)) {
       // Handled Weyland-Yutani Plasma Capacitor Recharge Terminal (v54.0)!
     } else if (this.env && this.env.checkHydraulicLiftInteraction && this.env.checkHydraulicLiftInteraction(player.position, player, this.ui, this.audio)) {
@@ -5262,7 +5283,10 @@ class GameApp {
         }
       });
     }
-    this.ui.showExecutionPrompt((boss && boss.isStunned && boss.hp <= boss.maxHp * .3 && boss.mesh.position.distanceTo(this.player.position) <= 8) || subBossStunnedNearby || syntheticHarvestNearby);
+    // One prompt for two hunters: whoever stands beside enough weakened soldiers may use it.
+    const crowdVictims = Math.max(0, ...[this.player, this.player2].map(hunter => hunter ? this.battleSkirmish?.executable(hunter).length ?? 0 : 0));
+    this.ui.showExecutionPrompt((boss && boss.isStunned && boss.hp <= boss.maxHp * .3 && boss.mesh.position.distanceTo(this.player.position) <= 8) || subBossStunnedNearby || syntheticHarvestNearby ||
+      (crowdVictims ? `EXÉCUTION DE GROUPE · ${crowdVictims} ENNEMIS AFFAIBLIS` : false));
 
     // v46.0, v47.0, v48.0 & v49.0 Proximity Prompts & Diegetic Telemetry
     if (this.env && this.player) {

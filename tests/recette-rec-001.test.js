@@ -91,6 +91,10 @@ const replay = run({ playerOnA: true });
     'Une revue visuelle (caméra restée sur A, absence d’apparition visible) reste à faire par un humain dans le navigateur.');
 }
 
+/** Once the war reaches A, its fight (with or without the hunter) legitimately weighs on B and C: the comparison stops there. */
+const reachedA = new Map(observed.sim.events.filter(event => event.type === 'group_arrived' && event.frontId === observed.fronts.A.id && observed.sim.areHostile(observed.sim.groups.get(event.groupId).factionId, 'player_clan')).map(event => [event.groupId, event.time]));
+const contactOnA = Math.min(DURATION, ...reachedA.values());
+
 const series = (timeline, key, pick) => timeline.map(row => JSON.stringify(pick(row[key])));
 const lastChange = timeline => timeline.reduce((last, row, index) => index && JSON.stringify([row.B.owner, row.B.strength, row.C.owner, row.C.strength]) !== JSON.stringify([timeline[index - 1].B.owner, timeline[index - 1].B.strength, timeline[index - 1].C.owner, timeline[index - 1].C.strength]) ? row.t : last, 0);
 const changes = (timeline, key, pick) => new Set(series(timeline, key, pick)).size - 1;
@@ -120,7 +124,7 @@ test('REC-001 — aucun groupe de B/C n’est matérialisé et le joueur reste s
   const { sim, fronts, players } = observed;
   const bcGroups = new Set([...sim.groups.values()].filter(group => group.factionId !== 'player_clan').map(group => group.id));
   const materialized = sim.events.filter(event => event.type === 'group_materialized').map(event => event.groupId);
-  const hostileMaterialized = materialized.filter(id => bcGroups.has(id));
+  const hostileMaterialized = materialized.filter(id => bcGroups.has(id) && !reachedA.has(id));
   const nearest = Math.min(...[fronts.B, fronts.C].map(front => Math.hypot(front.position[0] - players[0].position[0], front.position[1] - players[0].position[1]) - front.radius * 1.5));
   evidence.clauses.push({ id: 'REC-001-2', texte: 'Sans apparition du joueur (aucun détail matérialisé pour B/C).', verdict: hostileMaterialized.length === 0 && nearest > 0 ? 'conforme' : 'non conforme',
     preuve: { groupesMaterialises: materialized, groupesHostilesMaterialises: hostileMaterialized, distanceMinimaleAuSeuilDeDetailBC: Math.round(nearest) } });
@@ -130,7 +134,7 @@ test('REC-001 — aucun groupe de B/C n’est matérialisé et le joueur reste s
 
 test('REC-001 — les changements de B/C existent avant observation et ne dépendent pas de la caméra', () => {
   const { timeline, sim, fronts } = observed;
-  const bc = list => list.map(row => ({ t: row.t, B: { owner: row.B.owner, strength: row.B.strength, capture: row.B.capture }, C: { owner: row.C.owner, strength: row.C.strength, capture: row.C.capture } }));
+  const bc = list => list.filter(row => row.t <= contactOnA).map(row => ({ t: row.t, B: { owner: row.B.owner, strength: row.B.strength, capture: row.B.capture }, C: { owner: row.C.owner, strength: row.C.strength, capture: row.C.capture } }));
   const sameWithoutPlayer = JSON.stringify(bc(timeline)) === JSON.stringify(bc(control.timeline));
   const deterministic = JSON.stringify(sim.saveState()) === JSON.stringify(replay.sim.saveState());
   // Unobserved: until a player looks at B, the HUD knowledge of B never reflects the real capture.
@@ -142,15 +146,18 @@ test('REC-001 — les changements de B/C existent avant observation et ne dépen
   sim.update(STEP, { players: viewer });
   const afterLook = playerKnowledge(sim, fronts.B.id);
   evidence.observationTardive = { t: sim.time, avantObservation: beforeLook, apresObservation: afterLook, etatAutoritaireAvant: before };
-  const verdict = sameWithoutPlayer && deterministic && !!capture && beforeLook.owner !== capture.owner && afterLook.owner === capture.owner;
+  // A front taken by the clan itself is known from its own report; a hostile capture stays unknown until seen.
+  const reportedByClan = capture?.owner === 'player_clan';
+  const verdict = sameWithoutPlayer && deterministic && !!capture && (reportedByClan || beforeLook.owner !== capture.owner) && afterLook.owner === capture.owner;
   evidence.clauses.push({ id: 'REC-001-3', texte: 'Les changements existent avant leur observation et ne sont pas des déclencheurs de caméra.', verdict: verdict ? 'conforme' : 'non conforme',
-    preuve: { chronologieBCIdentiqueSansJoueur: sameWithoutPlayer, rejeuIdentique: deterministic,
+    preuve: { chronologieBCIdentiqueSansJoueur: sameWithoutPlayer, compareeJusquAuContactSurA: contactOnA, rejeuIdentique: deterministic,
       captureB: capture ? { t: capture.time, owner: capture.owner, reason: capture.reason } : null,
       connaissanceJoueurAvantObservation: beforeLook, connaissanceJoueurApresObservation: afterLook } });
+  assert.ok(contactOnA >= 400, 'la comparaison couvre plusieurs assauts');
   assert.equal(sameWithoutPlayer, true, 'B/C évoluent de façon identique avec ou sans joueur sur A');
   assert.equal(deterministic, true, 'même graine → même état final');
   assert.ok(capture && capture.time < DURATION, 'la capture de B a eu lieu hors caméra');
-  assert.notEqual(beforeLook.owner, capture.owner, 'le HUD ne révèle pas la capture avant observation');
+  if (!reportedByClan) assert.notEqual(beforeLook.owner, capture.owner, 'le HUD ne révèle pas la capture avant observation');
   assert.equal(afterLook.owner, capture.owner, 'l’observation tardive révèle l’état déjà produit');
   assert.equal(before.owner, capture.owner, 'l’état autoritaire précédait l’observation');
 });

@@ -301,7 +301,7 @@ test('chestbursters can be killed rather than remaining invulnerable hazards', (
 test('repeated acid splashback and kill effects keep bounded hazard counts', () => {
   const horde = new XenomorphHorde(new THREE.Scene(), audio);
   for (let i = 0; i < 200; i++) {
-    horde.spawnAcidPool(origin());
+    horde.spawnAcidPool(new THREE.Vector3(i * 3, 0, 0));
     horde.spawnZeroGAcidGlobule(origin());
     horde.spawnAcidSplash(origin(), new THREE.Vector3(1, 0, 0));
   }

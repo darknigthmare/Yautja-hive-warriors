@@ -29,6 +29,12 @@ export const SKIRMISH_POLICY = Object.freeze({
   honorValue: 25, scoreValue: 100
 });
 
+/* A strong blow turns its victim into a projectile: it knocks down those behind it, who may knock down others.
+ * Bounded per swing, delayed body after body, and paid by the blow itself: no global pause, no invented kill. */
+export const CROWD_IMPACT = Object.freeze({ version: 'crowd-impact-v1', minForce: 26, reach: 2.8, delay: .12, depth: 3, perBody: 2, perSwing: 14,
+  damageShare: .3, maxDamage: 45, forceShare: .72, slamRadius: 2.6, chainShown: 5,
+  executionReach: 5, executionHealth: .4, executionMinimum: 3, executionMaximum: 6, executionCooldown: 9 });
+
 const MELEE = { range: 2.3, stop: 1.8, ranged: false, windup: .7, recovery: 1.4 };
 const TRAITS = Object.freeze({
   runner: { ...MELEE, speed: 12 }, facehugger: { ...MELEE, speed: 10, damageScale: .5 },
@@ -92,7 +98,7 @@ export class SkirmishCrowd {
     this.root = new THREE.Group(); this.root.name = 'light-fighters'; scene.add(this.root);
     this.fighters = new Map(); this.fallen = []; this.tracers = []; this.cells = new Map(); this.squads = [];
     this.flows = new Map(); this.chasers = new Map(); this.refused = new Map(); this.elapsed = SKIRMISH_POLICY.membershipSeconds; this.time = 0; this.shotAt = 0;
-    this.kills = 0; this.revision = 0; this.disposed = false; this.scratch = new THREE.Vector3();
+    this.impacts = []; this.executionReadyAt = new Map(); this.onChain = null; this.kills = 0; this.revision = 0; this.disposed = false; this.scratch = new THREE.Vector3();
   }
 
   /** Live bodies other combat systems may aim at. */
@@ -158,7 +164,7 @@ export class SkirmishCrowd {
   }
 
   _fall(fighter) {
-    this.fallen.push({ unit: fighter.unit, position: fighter.view.clone(), yaw: fighter.viewYaw, age: 0, seed: fighter.seed });
+    this.fallen.push({ unit: fighter.unit, position: fighter.view.clone(), yaw: fighter.viewYaw, age: 0, seed: fighter.seed, lift: fighter.lift, fling: fighter.fling ?? null });
     if (this.fallen.length > SKIRMISH_POLICY.maxFallen) this.fallen.shift();
     this._drop(fighter);
   }
@@ -498,7 +504,10 @@ export class SkirmishCrowd {
       if (fighter.wait >= SKIRMISH_POLICY.thinkSeconds) { const dt = Math.min(.25, fighter.wait); fighter.wait = 0; this._think(fighter, dt, living, detailed); }
       if (fighter.lift > 0 || fighter.liftVelocity > 0) {
         fighter.liftVelocity -= 34 * delta; fighter.lift = Math.max(0, fighter.lift + fighter.liftVelocity * delta);
-        if (!fighter.lift) fighter.liftVelocity = 0;
+        if (!fighter.lift) {
+          fighter.liftVelocity = 0;
+          if (fighter.slam) { this._impact(fighter.mesh.position, 0, 0, fighter.slam, 0, fighter); fighter.slam = null; }
+        }
       }
       fighter.view.lerp(fighter.mesh.position, ease);
       fighter.viewYaw += Math.atan2(Math.sin(fighter.yaw - fighter.viewYaw), Math.cos(fighter.yaw - fighter.viewYaw)) * ease;
@@ -508,7 +517,17 @@ export class SkirmishCrowd {
       if (fighter.wish) for (let i = 0; i < 4; i++) fighter.pose[i] += (fighter.wish[i] - fighter.pose[i]) * ease * .6;
       fighter.action = Math.max(0, fighter.action - delta * 2.6); fighter.flash = Math.max(0, fighter.flash - delta * 6);
     }
-    for (const body of this.fallen) body.age += delta;
+    this._impactStep();
+    for (const body of this.fallen) {
+      body.age += delta;
+      if (!body.fling) continue;
+      // The dead fly too, but never through a wall nor off the floor they fell on.
+      const { fling } = body; fling[2] -= 34 * delta; body.lift = Math.max(0, body.lift + fling[2] * delta);
+      const point = this._stand(body.position.x + fling[0] * delta, body.position.z + fling[1] * delta, body.position.y);
+      if (point) body.position.copy(point); else fling[0] = fling[1] = 0;
+      const drag = Math.exp(-delta * (body.lift ? .6 : 7)); fling[0] *= drag; fling[1] *= drag;
+      if (!body.lift && Math.hypot(fling[0], fling[1]) < .5) body.fling = null;
+    }
     while (this.fallen[0]?.age > SKIRMISH_POLICY.fallenSeconds) this.fallen.shift();
     for (const tracer of this.tracers) tracer.age += delta;
     while (this.tracers[0]?.age > .12) this.tracers.shift();
@@ -538,11 +557,72 @@ export class SkirmishCrowd {
     return event;
   }
 
+  /** Queue what a flying, or landing, body does to its neighbours a moment later. */
+  _impact(from, dx, dz, swing, depth, source) {
+    if (swing.left > 0) { swing.pending++; this.impacts.push({ at: this.time + CROWD_IMPACT.delay, x: from.x, y: from.y, z: from.z, dx, dz, swing, depth, source }); }
+  }
+
+  _impactStep() {
+    while (this.impacts[0]?.at <= this.time) {
+      const { x, y, z, dx, dz, swing, depth, source } = this.impacts.shift(), radial = !dx && !dz, found = []; swing.pending--;
+      if (swing.left > 0) for (const other of this.fighters.values()) {
+        const at = other.mesh.position, ox = at.x - x, oz = at.z - z, distance = Math.hypot(ox, oz);
+        if (other === source || swing.struck.has(other) || !(other.hp > 0) || other.lift > 1 || Math.abs(at.y - y) > 2 || distance > (radial ? CROWD_IMPACT.slamRadius : CROWD_IMPACT.reach)) continue;
+        if (!radial && ox * dx + oz * dz < .35 * distance || !this.battleSimulation.areHostile(swing.faction, other.factionId)) continue;
+        found.push({ other, distance, ox, oz });
+      }
+      found.sort((a, b) => a.distance - b.distance);
+      for (const { other, distance, ox, oz } of found.slice(0, CROWD_IMPACT.perBody)) {
+        if (swing.left <= 0) break;
+        swing.left--; swing.count++; swing.struck.add(other);
+        const nx = radial ? ox / (distance || 1) : dx, nz = radial ? oz / (distance || 1) : dz, force = swing.force * CROWD_IMPACT.forceShare ** (CROWD_IMPACT.depth - depth + 1), from = other.mesh.position.clone();
+        other.fling = [nx * force * .5, nz * force * .5, 5];
+        const result = this.applyDamage(other, swing.damage, { cause: 'body-impact', killerFaction: swing.faction });
+        if (!result.killed) { other.fling = null; other.stagger = Math.max(other.stagger, .55); other.push = [nx * force, nz * force]; releaseHostileAttack(this, other); }
+        if (depth > 0) this._impact(from, nx, nz, swing, depth - 1, other);
+      }
+      if (!swing.pending && swing.count >= CROWD_IMPACT.chainShown) this.onChain?.(swing.count);
+    }
+  }
+
+  /** Hostile bodies around this hunter weak or helpless enough to be finished in one gesture, or none. */
+  executable(player) {
+    if (this.disposed || !(player?.hp > 0) || (this.executionReadyAt.get(player) ?? 0) > this.time) return [];
+    const found = [], from = eye(player.position);
+    for (const fighter of this.hostiles()) {
+      const distance = fighter.mesh.position.distanceTo(player.position);
+      if (distance > CROWD_IMPACT.executionReach || !(fighter.hp > 0) || fighter.lift > 1 || fighter.hp > fighter.maxHp * CROWD_IMPACT.executionHealth && !fighter.isStunned && !fighter.isNetEntangled) continue;
+      if (this.environment?.hasLineOfSight?.(from, eye(fighter.mesh.position)) === false) continue;
+      found.push({ fighter, distance });
+    }
+    return found.length < CROWD_IMPACT.executionMinimum ? [] : found.sort((a, b) => a.distance - b.distance).slice(0, CROWD_IMPACT.executionMaximum).map(({ fighter }) => fighter);
+  }
+
+  /** Finish them all: each death is an ordinary ledger entry; those who saw it stagger back. */
+  executeGroup(player) {
+    const victims = this.executable(player), faction = this.battleSimulation?.config.playerFaction, hits = [];
+    if (!victims.length) return hits;
+    this.executionReadyAt.set(player, this.time + CROWD_IMPACT.executionCooldown);
+    const away = position => { const dx = position.x - player.position.x, dz = position.z - player.position.z, d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; };
+    for (const fighter of victims) {
+      const pos = fighter.mesh.position.clone(), [nx, nz] = away(pos), { isOfficer, profileName, species } = fighter;
+      fighter.fling = [nx * 13, nz * 13, 9 + fighter.seed * 4];
+      const result = this.applyDamage(fighter, fighter.hp, { cause: 'group-execution', killerFaction: faction });
+      hits.push({ alien: fighter, pos, damage: result.damage, killed: result.killed, event: result.event, faction: species === 'xeno' ? 'xenomorph' : species, isOfficer, officerTitle: isOfficer ? profileName ?? null : null });
+    }
+    for (const fighter of this.hostiles()) if (fighter.mesh.position.distanceTo(player.position) < 7) {
+      const [nx, nz] = away(fighter.mesh.position); fighter.push = [nx * 22, nz * 22]; fighter.stagger = Math.max(fighter.stagger, .9); releaseHostileAttack(this, fighter);
+    }
+    return hits;
+  }
+
   /** Every hostile body inside the blow is struck: that is the point of a musou swing. */
   hit(attack) {
     if (this.disposed || !attack?.origin?.isVector3 || !(attack.damage > 0) || !(attack.radius >= 0)) return [];
     const simulation = this.battleSimulation, faction = attack.killerFaction ?? simulation.config.playerFaction, hits = [];
     if (attack.targetOnly && !attack.targetOnly.isLightFighter) return hits;
+    const force = Math.min(12, attack.knockback ?? (attack.isLauncher ? 5 : 0)) * 4.5;
+    const swing = { faction, force, left: CROWD_IMPACT.perSwing, count: 0, pending: 0, damage: 0, struck: new Set() };
     const from = eye(attack.origin), thermal = /plasma|flame|fire|incendiary/.test(attack.type ?? '');
     for (const fighter of [...this.fighters.values()]) {
       if (attack.targetOnly && fighter !== attack.targetOnly || fighter.unit.state !== 'distant' || !(fighter.hp > 0) || this.arrivals?.pose(fighter.battleUnitId)?.lift > 2) continue;
@@ -553,13 +633,17 @@ export class SkirmishCrowd {
       if (!Number.isFinite(requested) || requested <= 0) continue;
       const raw = applyBattleFormationHit(this, fighter, attack, requested);
       const dealt = simulation.absorbExosuitDamage?.(fighter.battleUnitId, raw) ?? raw;
+      swing.struck.add(fighter); swing.damage = Math.min(CROWD_IMPACT.maxDamage, Math.max(swing.damage, dealt * CROWD_IMPACT.damageShare));
+      const nx = dx / (distance || 1), nz = dz / (distance || 1), strong = force >= CROWD_IMPACT.minForce;
+      fighter.fling = strong ? [nx * force * .45, nz * force * .45, attack.isLauncher ? 12 : 6] : null;
       const pos = position.clone(), result = this.applyDamage(fighter, dealt, { cause: attack.type ?? 'melee', damageType: thermal ? 'fire' : 'kinetic', killerFaction: faction });
       if (!result.killed) {
-        const force = Math.min(12, attack.knockback ?? (attack.isLauncher ? 5 : 0)) * 4.5;
-        if (force) fighter.push = [dx / (distance || 1) * force, dz / (distance || 1) * force];
-        if (attack.isLauncher) { fighter.lift = .05; fighter.liftVelocity = Math.min(16, attack.launchVelY || 13); }
+        fighter.fling = null;
+        if (force) fighter.push = [nx * force, nz * force];
+        if (attack.isLauncher) { fighter.lift = .05; fighter.liftVelocity = Math.min(16, attack.launchVelY || 13); fighter.slam = swing; }
         if (requested >= 20) { fighter.stagger = .35; releaseHostileAttack(this, fighter); }
       }
+      if (strong && !(attack.isLauncher && !result.killed)) this._impact(pos, nx, nz, swing, CROWD_IMPACT.depth, fighter);
       hits.push({ alien: fighter, pos, damage: result.damage, killed: result.killed, event: result.event,
         faction: fighter.species === 'xeno' ? 'xenomorph' : fighter.species, isOfficer: fighter.isOfficer, officerTitle: fighter.isOfficer ? fighter.profileName ?? null : null });
     }
@@ -576,7 +660,7 @@ export class SkirmishCrowd {
     if (this.disposed) return;
     for (const fighter of [...this.fighters.values()]) this._drop(fighter);
     this.disposed = true; this.root.removeFromParent();
-    this.fallen.length = this.tracers.length = 0; this.cells.clear(); this.chasers.clear(); this.flows.clear(); this.squads = [];
+    this.fallen.length = this.tracers.length = this.impacts.length = 0; this.executionReadyAt.clear(); this.onChain = null; this.cells.clear(); this.chasers.clear(); this.flows.clear(); this.squads = [];
     this.detailedActors = () => []; this.battleSimulation = this.environment = this.combatDirector = this.combatEvents = this.audio = this.arrivals = null;
   }
 }

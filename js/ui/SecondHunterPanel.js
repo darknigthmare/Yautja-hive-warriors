@@ -15,5 +15,6 @@ export function updateSecondHunterPanel(player, { front = null, doc = globalThis
   bar('hud-p2-health', player.hp / player.maxHp); bar('hud-p2-energy', (player.plasmaEnergy ?? 0) / maxEnergy);
   text('hud-p2-state', `${state.costs} · ${state.status}`);
   doc.getElementById('hud-p2-state')?.classList.toggle('is-impaired', state.impaired);
+  doc.getElementById('hud-p2-health')?.parentElement?.classList.toggle('is-in-acid', !!state.inAcid);
   if (front !== null) text('hud-p2-front', front);
 }

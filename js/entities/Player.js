@@ -2438,7 +2438,8 @@ export class Player {
         revealedFor: this.stealthRevealTimer, ambushMultiplier: 2.5, definition: 'original_gameplay_adaptation' },
       impairments: this.isRoyalFacehuggerLatched ? [{ kind: 'royal_facehugger', remaining: Math.max(0, this.royalFacehuggerHoldTimer ?? 5), exit: 'E × 8 : arracher' }] :
         this.isFacehuggerLatched ? [{ kind: 'facehugger', remaining: this.facehuggerHoldTimer, exit: 'E × 5 : arracher' }] :
-        this.isSyntheticAnkleGrabbed ? [{ kind: 'ankle_grab', remaining: Math.max(0, this.ankleGrabTimer), exit: 'Déplacement ralenti temporairement' }] : [],
+        this.isSyntheticAnkleGrabbed ? [{ kind: 'ankle_grab', remaining: Math.max(0, this.ankleGrabTimer), exit: 'Déplacement ralenti temporairement' }] :
+        this.isInAcid && this.hp > 0 ? [{ kind: 'acid', exit: 'sortez du cercle vert' }] : [],
       executionProtection: this.executionProtectionTimer,
       definition: 'original_gameplay_adaptation', fidelity1to1Verified: false };
   }

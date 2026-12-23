@@ -243,7 +243,7 @@ export class BattleCrowdProjection {
       for (const body of this.skirmish.fallen) {
         const fall = Math.min(1, body.age / .45);
         this._write(body.unit, body.position.x, body.position.y, body.position.z, body.yaw,
-          { pitch: -fall * fall * 1.5, lift: .18 * fall, seed: body.seed, sink: Math.max(0, body.age - 7.5) * .5 }, observers, false);
+          { pitch: -fall * fall * 1.5, lift: .18 * fall + (body.lift ?? 0), seed: body.seed, sink: Math.max(0, body.age - 7.5) * .5 }, observers, false);
       }
       this._drawTracers(); this._drawMarks(observers);
     }

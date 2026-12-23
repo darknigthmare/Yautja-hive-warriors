@@ -97,11 +97,11 @@ export function combatReadabilityState(combat, weapon = {}) {
   if (combat.stealth?.concealed) status.push('◇ CAMOUFLÉ · embuscade possible');
   else if (combat.stealth?.revealedFor > 0) status.push(`! REPÉRÉ ${amount(combat.stealth.revealedFor)} s`);
   else status.push('○ VISIBLE');
-  const names = { facehugger: 'PARASITE AGRIPPÉ', ankle_grab: 'CHEVILLE SAISIE' };
+  const names = { facehugger: 'PARASITE AGRIPPÉ', ankle_grab: 'CHEVILLE SAISIE', acid: 'ACIDE' };
   const impairments = (combat.impairments ?? []).slice(0, 2);
   for (const effect of impairments) status.push(`! ${names[effect.kind] ?? 'ENTRAVE'}${finite(effect.remaining) ? ` · ${amount(effect.remaining)} s` : ''}${typeof effect.exit === 'string' ? ` · ${effect.exit}` : ''}`);
   if (combat.executionProtection > 0) status.push(`○ SORTIE D’EXÉCUTION · protection ${amount(combat.executionProtection)} s`);
   if (weapon.actionResource === 'arrows') status.unshift(`Action : ${amount(weapon.actionCost)} flèche`);
   else if (weapon.actionResource === 'axe_charges') status.unshift(`Action : ${amount(weapon.actionCost)} charge de hache`);
-  return { costs, status: status.join(' · '), impaired: impairments.length > 0 };
+  return { costs, status: status.join(' · '), impaired: impairments.length > 0, inAcid: impairments.some(effect => effect.kind === 'acid') };
 }
