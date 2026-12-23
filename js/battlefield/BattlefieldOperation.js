@@ -17,6 +17,9 @@ function physicalWaypoints(layout, from, to, gateIds = []) {
   return points;
 }
 
+/** Built sectors that carry the fronts of an operation, in the order of its fronts. */
+export const frontSectorIndices = (layout, count) => layout.frontAnchorIds?.length === count ? layout.frontAnchorIds.map(id => layout.sectors.findIndex(sector => sector.id === id)) : Array.from({ length: count }, (_, index) => Math.round(index * (layout.sectors.length - 1) / Math.max(1, count - 1)));
+
 /** Bind a proposed catalogue scenario to actual built rooms and passages.
  * The original map proposal is retained as provenance; this adaptation does
  * not pretend that reusing a level constructs its proposed geographic layout.
@@ -24,7 +27,7 @@ function physicalWaypoints(layout, from, to, gateIds = []) {
 export function bindBattleOperationToLayout(configuration, layout, { legacyRouteGates = false } = {}) {
   if (!configuration?.fronts?.length || configuration.fronts.length > layout?.sectors?.length) throw new Error('BattlefieldOperation: the built scene cannot represent all operation fronts');
   const result = copy(configuration), sectorToFront = new Map(), oldFronts = new Map();
-  const indices = layout.frontAnchorIds?.length === result.fronts.length ? layout.frontAnchorIds.map(id => layout.sectors.findIndex(sector => sector.id === id)) : result.fronts.map((_, index) => Math.round(index * (layout.sectors.length - 1) / Math.max(1, result.fronts.length - 1)));
+  const indices = frontSectorIndices(layout, result.fronts.length);
   if (indices.some(index => index < 0)) throw new Error('BattlefieldOperation: declared front anchor is absent from the built scene');
   result.fronts.forEach((front, index) => {
     oldFronts.set(front.id, { position: [...front.position] });

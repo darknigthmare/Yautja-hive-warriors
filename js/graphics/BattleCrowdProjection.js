@@ -5,6 +5,7 @@
  * Nothing here spawns, moves or reveals a soldier.
  */
 import * as THREE from 'three';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { distantCrowdAppearance } from './DistantCrowdRoleAppearance.js';
 import { MUSOU_CROWD_FRONT_POLICY, selectMusouFrontCandidates } from './MusouFrontVisibility.js';
 import { CROWD_DETAIL_CELLS, crowdHunters, createCrowdMaterial, crowdGeometries, crowdProfile, crowdSilhouetteOf } from './CrowdSilhouettes.js';
@@ -20,6 +21,17 @@ export const CROWD_VISUAL_POLICY = Object.freeze({
   officerMarkDistance: 30, maxOfficerMarks: 10,
   refreshSeconds: .4, visualFidelity1to1Verified: false
 });
+/* Claw of the hive, rank chevrons of soldiers, frame of machines, three points of a rival clan (original signs). */
+export const OFFICER_MARKS = Object.freeze({ xenomorph: { color: 0xff6a3c }, human: { color: 0xffc940 }, synthetic: { color: 0xbfefff }, yautja: { color: 0xff3d4f } });
+export function officerMarkGeometry(species) {
+  const bar = (w, h, x, y, turn) => { const g = new THREE.BoxGeometry(w, h, .1); g.rotateZ(turn); g.translate(x, y, 0); return g; };
+  const spike = (r, h, x, y, turn) => { const g = new THREE.ConeGeometry(r, h, 4); g.rotateX(Math.PI); g.rotateZ(turn); g.translate(x, y, 0); return g; };
+  const parts = species === 'human' ? [-1, 1].flatMap(side => [0, .26].map(y => bar(.44, .13, side * .17, y, side * .62)))
+    : species === 'synthetic' ? [bar(.62, .11, 0, .28, 0), bar(.62, .11, 0, -.28, 0), bar(.11, .62, .28, 0, 0), bar(.11, .62, -.28, 0, 0)]
+    : species === 'yautja' ? [[0, .24], [-.24, -.16], [.24, -.16]].map(([x, y]) => { const g = new THREE.OctahedronGeometry(.17); g.translate(x, y, 0); return g.index ? g : mergeVertices(g); })
+    : [spike(.13, .62, 0, -.04, 0), spike(.11, .5, -.27, .08, -.45), spike(.11, .5, .27, .08, .45)];
+  const merged = mergeGeometries(parts); parts.forEach(part => part.dispose()); return merged;
+}
 const STANDING = Object.freeze([0, 0, 0, 0]), CARRIED = Object.freeze({ pitch: Math.PI / 2, lift: 2.75 });
 const LEVELS = Object.keys(CROWD_DETAIL_CELLS);
 const validPoint = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
@@ -92,34 +104,42 @@ export class BattleCrowdProjection {
 
   _headHeight(unitId) { return this.pools.get(this.kinds.get(unitId))?.meshes.near?.geometry.boundingBox.max.y ?? 4; }
 
+  /** One instanced mark per hostile people: its shape names the camp before its colour does. */
   _createMarks() {
-    const geometry = new THREE.ConeGeometry(.2, .45, 4); geometry.rotateX(Math.PI);
-    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({ color: 0xff7a3c, toneMapped: false }), CROWD_VISUAL_POLICY.maxOfficerMarks * 2);
-    mesh.name = 'musou-officer-marks'; mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.raycast = () => {};
-    mesh.userData = { purelyVisual: true, notACombatant: true };
-    this.scene.add(mesh); return mesh;
+    const marks = new Map(), { config } = this.simulation;
+    for (const unit of this.simulation.units.values()) {
+      const species = speciesOf(unit); if (unit.factionId === config.playerFaction || marks.has(species)) continue;
+      const mesh = new THREE.InstancedMesh(officerMarkGeometry(species), new THREE.MeshBasicMaterial({ color: OFFICER_MARKS[species]?.color ?? 0xff7a3c, toneMapped: false, side: THREE.DoubleSide }), CROWD_VISUAL_POLICY.maxOfficerMarks * 2);
+      mesh.name = `musou-officer-marks-${species}`; mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.raycast = () => {};
+      mesh.userData = { purelyVisual: true, notACombatant: true };
+      this.scene.add(mesh); marks.set(species, mesh);
+    }
+    return marks;
   }
 
   /** Whom to cut down first: the nearest hostile officers. Walls hide the mark like they hide the body. */
   _drawMarks(observers) {
-    const mesh = this.marks, faction = this.simulation.config.playerFaction, reach = CROWD_VISUAL_POLICY.officerMarkDistance ** 2, near = [];
+    const faction = this.simulation.config.playerFaction, reach = CROWD_VISUAL_POLICY.officerMarkDistance ** 2, near = [];
     const consider = (officer, place, lift) => {
       if (!(officer.hp > 0) || !this.simulation.areHostile(faction, officer.factionId)) return;
       let distSq = Infinity, owner = 0;
       observers.forEach(([x, z], i) => { const own = (x - place.x) ** 2 + (z - place.z) ** 2; if (own < distSq) { distSq = own; owner = i; } });
-      if (distSq < reach) near.push({ distSq, owner, place, y: place.y + lift + this._headHeight(officer.battleUnitId) });
+      if (distSq < reach) near.push({ distSq, owner, species: speciesOf(this.simulation.units.get(officer.battleUnitId) ?? officer), place, y: place.y + lift + this._headHeight(officer.battleUnitId) });
     };
     for (const fighter of this.skirmish.fighters.values()) if (fighter.isOfficer && fighter.unit.state === 'distant' && !this.arrivals?.pose(fighter.battleUnitId)) consider(fighter, fighter.view, fighter.lift);
     for (const actor of this.skirmish.detailedActors()) if (actor.isOfficer && actor.mesh && !actor.isBoss) consider(actor, actor.mesh.position, 0);
     near.sort((a, b) => a.distSq - b.distSq);
     const seats = observers.map(() => CROWD_VISUAL_POLICY.maxOfficerMarks), shown = near.filter(({ owner }) => seats[owner]-- > 0);
-    mesh.count = Math.min(shown.length, mesh.instanceMatrix.count);
-    this.rotation.setFromEuler(this.euler.set(0, this.time * 2, 0)); this.scale.set(1, 1, 1);
-    for (let i = 0; i < mesh.count; i++) {
-      const { place, y } = shown[i];
-      mesh.setMatrixAt(i, this.matrix.compose(this.place.set(place.x, y + .75 + Math.sin(this.time * 3) * .12, place.z), this.rotation, this.scale));
+    for (const mesh of this.marks.values()) mesh.count = 0;
+    for (const { place, y, species, distSq, owner } of shown) {
+      const mesh = this.marks.get(species); if (!mesh || mesh.count >= mesh.instanceMatrix.count) continue;
+      // Turned to its hunter, and smaller at arm's length: it points at a leader without covering the fight.
+      this.rotation.setFromEuler(this.euler.set(0, Math.atan2(observers[owner][0] - place.x, observers[owner][1] - place.z), 0));
+      this.scale.setScalar(Math.min(1.15, .45 + Math.sqrt(distSq) / 24));
+      mesh.setMatrixAt(mesh.count++, this.matrix.compose(this.place.set(place.x, y + .7 + Math.sin(this.time * 3) * .1, place.z), this.rotation, this.scale));
     }
-    mesh.visible = mesh.count > 0; if (mesh.visible) mesh.instanceMatrix.needsUpdate = true;
+    this.scale.set(1, 1, 1);
+    for (const mesh of this.marks.values()) { mesh.visible = mesh.count > 0; if (mesh.visible) mesh.instanceMatrix.needsUpdate = true; }
   }
 
   _createTracers() {
@@ -276,8 +296,8 @@ export class BattleCrowdProjection {
 
   getStats() {
     const meshes = [...this._meshes()], used = meshes.filter(mesh => mesh.count > 0);
-    return { policy: CROWD_VISUAL_POLICY.version, drawCallsAtMost: meshes.length + (this.tracers ? 2 : 0), drawCalls: used.length + (this.tracers?.visible ? 1 : 0) + (this.marks?.visible ? 1 : 0),
-      officerMarks: this.marks?.count ?? 0,
+    return { policy: CROWD_VISUAL_POLICY.version, drawCallsAtMost: meshes.length + (this.tracers ? 1 + this.marks.size : 0), drawCalls: used.length + (this.tracers?.visible ? 1 : 0) + (this.marks?.visible ? 1 : 0),
+      officerMarks: [...this.marks?.values() ?? []].reduce((sum, mesh) => sum + mesh.count, 0),
       triangles: used.reduce((sum, mesh) => sum + mesh.count * mesh.geometry.index.count / 3, 0),
       maxVisible: this.maxVisible, visible: Object.values(this.visibleCounts).reduce((a, b) => a + b, 0),
       bySpecies: { ...this.visibleCounts }, byRole: { ...this.byRole }, byFront: { ...this.byFront }, floorProbes: this.floorProbes,
@@ -292,7 +312,7 @@ export class BattleCrowdProjection {
       material.dispose();
       for (const mesh of Object.values(meshes)) { this.scene.remove(mesh); mesh.dispose(); mesh.geometry.dispose(); }
     }
-    for (const mesh of [this.tracers, this.marks]) if (mesh) { this.scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
+    for (const mesh of [this.tracers, ...this.marks?.values() ?? []]) if (mesh) { this.scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
     this.pools.clear(); this.kinds.clear(); this.far.clear(); this.floors.clear();
     this.simulation = this.environment = this.scene = this.skirmish = this.tracers = this.marks = this.arrivals = null;
   }

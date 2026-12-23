@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { createCreatureModel } from './CreatureModels.js';
 import { createFieldGear, isPresentDayOperation } from './OriginalMusouFieldGear.js';
-import { decorateClanOfficer } from './PackMarks.js';
+import { decorateClanOfficer, decorateHumanOfficer } from './PackMarks.js';
 import { originalMusouSquadRole } from '../data/OriginalMusouSquadRoles.js';
 import { sourceUnitVisualKind } from '../data/SourceActorPresentation.js';
 import { createHonorGuardModel, createSharedMarineModel, createSyntheticModel, createWorkingJoeModel } from './SupportModels.js';
@@ -17,12 +17,7 @@ const clanOfficer = () => { const model = createHonorGuardModel(0); decorateClan
 /** Same body and same equipment as the detailed actor of that role. Gear is already low-poly: it is baked whole. */
 function gearedMarine(role, presentDay) {
   const model = createSharedMarineModel('marine'), gear = createFieldGear(role, presentDay);
-  if (role === 'commander') {
-    // A whip antenna over the shoulder reads as command from thirty metres; the shoulder boards do not.
-    const steel = new THREE.MeshStandardMaterial({ color: 0x8d928c, roughness: .5, metalness: .4 });
-    const whip = new THREE.Mesh(new THREE.CylinderGeometry(.025, .04, 1.5, 6), steel); whip.position.set(-.3, 3.35, -.3); gear.add(whip);
-    const pack = new THREE.Mesh(new THREE.BoxGeometry(.46, .6, .24), steel); pack.position.set(0, 2.25, -.42); gear.add(pack);
-  }
+  if (role === 'commander') decorateHumanOfficer(gear); // The shoulder boards alone are not seen at thirty metres.
   gear.traverse(part => { part.userData.crowdKeep = true; });
   model.add(gear); return model;
 }

@@ -20,6 +20,7 @@ import { beveledBlockGeometry, buildDetailedForest, buildBiomeDetails, projectGr
 import { wornTrailGeometry, weatherGroundRing, naturalBoundaryGeometry, resinColumnGeometry, erodedObeliskGeometry } from '../graphics/EnvironmentSculpt.js';
 import { buildBattlefieldRelay } from '../graphics/BattlefieldRelay.js';
 import { buildBattlefieldSectorDetails, buildBattlefieldCorridorDetails } from '../graphics/BattlefieldSectorDetails.js';
+import { buildFrontScenery } from './FrontScenery.js';
 import { buildBattlefieldWayfinding } from '../graphics/BattlefieldWayfinding.js';
 import { buildPolygonalSectorFloorGeometry, buildDiegeticBattlefieldWalls } from '../graphics/DiegeticPerimeterBuilder.js';
 
@@ -66,7 +67,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.clearReferenceState();
     for (const bridge of this.tacticalBridges?.values() ?? []) bridge.dispose();
     this.tacticalBridges?.clear();
-    this.referenceWalkSurfaces.length = 0;
+    this.referenceWalkSurfaces.length = 0; this.frontScenery = null;
     this.routeCues.length = 0;
     this.referenceTimers.length = 0; this.referenceTime = 0; this.referenceBatches = null; this.referenceContacts = []; this.referenceInterest = [];
     this.referenceOwnedRoots.clear(); this.referenceResourceRefs.clear();
@@ -282,6 +283,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.referenceRoot = new THREE.Group(); this.referenceRoot.name = `reference-landmarks-${levelConfig.id}`;
     (this.sectorVisuals.get('insertion') ?? this.root).add(this.referenceRoot);
     buildReferenceLevelMechanisms(this, levelConfig);
+    this.frontScenery = buildFrontScenery(this); // Last: it only takes the room everything else left.
     this.routeCues = buildBattlefieldWayfinding(this);
     for (const object of this.referenceOwnedRoots.keys()) this.trackReferenceObject(object);
     this.updateBattlefieldVisibility([{ x: 0, z: 0 }]);

@@ -38,3 +38,17 @@ export function decorateClanOfficer(mesh) {
   for (const side of [-1, 1]) { const horn = new THREE.Mesh(new THREE.ConeGeometry(.06, .45, 8), bone); horn.position.set(.42 + side * .2, 5.05, -.42); horn.rotation.z = -side * .6; group.add(horn); }
   mesh.add(group); return true;
 }
+
+/** A human squad leader is found by a guidon and a radio pack, near or far (original equipment, no unit's real colours). */
+export function decorateHumanOfficer(mesh) {
+  if (!mesh?.add || mesh.getObjectByName('human-officer-mark')) return false;
+  const scale = mesh.scale?.x || 1, group = new THREE.Group(); group.name = 'human-officer-mark'; group.scale.setScalar(1 / scale);
+  const steel = new THREE.MeshStandardMaterial({ color: 0x8d928c, roughness: .5, metalness: .4 }), cloth = new THREE.MeshStandardMaterial({ color: 0xb8892f, roughness: .95, side: THREE.DoubleSide });
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(.86, 1.05, .34), new THREE.MeshStandardMaterial({ color: 0x48503f, roughness: .85 })); pack.position.set(0, 2.3, -.5); group.add(pack);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, 2.7, 6), steel); pole.position.set(-.34, 3.85, -.5); group.add(pole);
+  const pennant = new THREE.BufferGeometry(); // Swallow-tailed, so its notch is seen against the sky.
+  pennant.setAttribute('position', new THREE.Float32BufferAttribute([0, .3, 0, 0, -.3, 0, .95, .3, 0, .62, 0, 0, .95, -.3, 0], 3)); pennant.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 1, .6, .5, 1, 0], 2));
+  pennant.setIndex([0, 3, 2, 0, 1, 3, 1, 4, 3]); pennant.computeVertexNormals();
+  const flag = new THREE.Mesh(pennant, cloth); flag.position.set(-.32, 4.85, -.5); group.add(flag);
+  mesh.add(group); return true;
+}

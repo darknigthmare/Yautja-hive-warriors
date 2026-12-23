@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { createCreatureModel } from '../js/graphics/CreatureModels.js';
 import { createMarineModel, createHonorGuardModel } from '../js/graphics/SupportModels.js';
 import { decorateClanOfficer } from '../js/graphics/PackMarks.js';
+import { crowdProfile } from '../js/graphics/CrowdSilhouettes.js';
+import { officerMarkGeometry } from '../js/graphics/BattleCrowdProjection.js';
 
 // AUD-031: leader, support, parasite and heavy roles read by silhouette alone. Each model's
 // triangles are rasterized in black and white (no material, no colour) from the front and the
@@ -37,10 +39,15 @@ const outline = model => ({ front: silhouette(model, 'front'), side: silhouette(
 // The most telling of the two views decides; 1 means identical outlines.
 const bestView = (a, b) => Math.min(overlap(a.front, b.front), overlap(a.side, b.side));
 
+/** A crowd leader is always drawn with the sign of its camp above it: the sign is part of what the player reads. */
+function marked(model, species) {
+  const root = new THREE.Group(), top = new THREE.Box3().setFromObject(model).max.y, sign = new THREE.Mesh(officerMarkGeometry(species));
+  sign.position.y = top + .7; root.add(model, sign); return root;
+}
 const FACTIONS = {
   xenomorph: { line: [createCreatureModel('warrior')], leader: [createCreatureModel('officer')], heavy: [createCreatureModel('crusher')], parasite: [createCreatureModel('facehugger')] },
   yautja: { line: [createHonorGuardModel(0)], leader: [(() => { const model = createHonorGuardModel(1); decorateClanOfficer(model); return model; })()] },
-  human: { line: [createMarineModel('marine')], support: [createMarineModel('medic'), createMarineModel('commtech')], heavy: [createMarineModel('smartgunner'), createMarineModel('exosuit')] }
+  human: { leader: [marked(crowdProfile('gear:commander:colonial').build(), 'human'), marked(crowdProfile('gear:commander:present').build(), 'human')], line: [createMarineModel('marine')], support: [createMarineModel('medic'), createMarineModel('commtech')], heavy: [createMarineModel('smartgunner'), createMarineModel('exosuit')] }
 };
 const outlines = Object.fromEntries(Object.entries(FACTIONS).map(([faction, roles]) =>
   [faction, Object.fromEntries(Object.entries(roles).map(([role, models]) => [role, models.map(outline)]))]));

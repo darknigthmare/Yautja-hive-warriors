@@ -1,3 +1,4 @@
+import { decorateHumanOfficer } from '../graphics/PackMarks.js';
 import * as THREE from 'three';
 import { applyBattleFormationHit } from '../engine/BattleActorSupport.js';
 import { recordCombatDeath } from '../engine/CombatEvents.js';
@@ -140,6 +141,7 @@ export class BattleActorBridge {
           if(actor.mesh.userData)actor.mesh.userData.originalMusouRole = sourceSlot.role;
           if(sourceSlot.species==='human')attachOriginalMusouFieldGear(actor.mesh,sourceSlot);
         }
+        if (species === 'human' && unit.officer === true) decorateHumanOfficer(actor.mesh);
         const entry = { actor, manager, groupId: group.id, unitId: unit.id };
         this.actors.set(unit.id, entry); added.push(entry);
         if (this.simulation.config.context?.frontAllocationProvenance === 'original-audit-front-v1; not canon' &&

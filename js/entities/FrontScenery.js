@@ -1,0 +1,150 @@
+/* High ground, low cover and a landmark on the fronts of four giant battles.
+ *
+ * Everything is physical: ramps are walked by hunters and pursuers alike, low shelters stop
+ * bolts and are the ones riflemen already look for. A place is only used where no existing
+ * prop, route, exit or objective stands, so each front keeps its passages. Original level
+ * design in game units: no measured film location. */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { frontSectorIndices } from '../battlefield/BattlefieldOperation.js';
+import { walkRampGeometry } from './ReferenceWalkSurfaces.js';
+
+export const FRONT_SCENERY = Object.freeze({
+  maps: Object.freeze({ 'LD-23': ['hive', 3], 'LD-11': ['station', 4], 'LD-24': ['temple', 4], 'LD-33': ['jungle', 3] }) /* style and number of fronts of the battles fought there */,
+  deck: 9, height: 4.4, rampRun: 15, rampWidth: 5, covers: 9, coverHeight: 1.35, routeClearance: 5.5, landmark: 15,
+  // Standing on the high ground reports the hostile groups in sight range, not their exact headcount.
+  sight: 230, reportSeconds: 5, reportDuration: 14
+});
+const SURFACES = { hive: { color: 0x57434f, roughness: .55, surface: 'chitin' }, station: { color: 0x59666b, roughness: .6, metalness: .35, surface: 'metal' }, temple: { color: 0x858874, roughness: .92, surface: 'stone' }, jungle: { color: 0x5b5138, roughness: .95, surface: 'bark' } };
+
+const segmentDistance = (x, z, a, b) => {
+  const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+};
+function clearance(x, z, shape) {
+  const dx = x - shape.x, dz = z - shape.z;
+  if (shape.halfWidth == null) return Math.hypot(dx, dz) - (shape.radius ?? 0);
+  const c = Math.cos(shape.rotation ?? 0), s = Math.sin(shape.rotation ?? 0), lx = Math.abs(dx * c - dz * s) - shape.halfWidth, lz = Math.abs(dx * s + dz * c) - shape.halfDepth;
+  return Math.hypot(Math.max(0, lx), Math.max(0, lz)) + Math.min(0, Math.max(lx, lz));
+}
+
+/** A rectangle [halfAlong, halfAcross] at angle `turn` that touches nothing already there. */
+function freeRectangle(env, sector, x, z, halfAlong, halfAcross, turn, { margin = 1.6, objective = 13, route = FRONT_SCENERY.routeClearance } = {}) {
+  const c = Math.cos(turn), s = Math.sin(turn), { bounds, cornerCut = 0, center } = sector, hw = (bounds.maxX - bounds.minX) / 2, hd = (bounds.maxZ - bounds.minZ) / 2;
+  const reach = Math.hypot(halfAlong, halfAcross) + 4, near = env.colliders.filter(shape => clearance(x, z, shape) < reach), corridors = env.battlefieldLayout.corridors.filter(item => item.from === sector.id || item.to === sector.id || item.bounds.maxX > bounds.minX && item.bounds.minX < bounds.maxX && item.bounds.maxZ > bounds.minZ && item.bounds.minZ < bounds.maxZ);
+  const lines = [...env.battlefieldLayout.strategicRoutes.flatMap(item => item.waypoints.slice(1).map((point, i) => [item.waypoints[i], point])), ...corridors.map(item => [center, item.center])];
+  const steps = half => { const n = Math.max(1, Math.ceil(half)); return Array.from({ length: 2 * n + 1 }, (_, i) => (i - n) / n * half); };
+  for (const along of steps(halfAlong)) for (const across of steps(halfAcross)) {
+    const px = x + along * c + across * s, pz = z - along * s + across * c;
+    if (px < bounds.minX + 4 || px > bounds.maxX - 4 || pz < bounds.minZ + 4 || pz > bounds.maxZ - 4 || Math.abs(px - center[0]) + Math.abs(pz - center[1]) > hw + hd - cornerCut - 5) return false;
+    if (Math.hypot(px - sector.objective.position[0], pz - sector.objective.position[1]) < objective) return false;
+    if (lines.some(([a, b]) => segmentDistance(px, pz, a, b) < route) || near.some(shape => clearance(px, pz, shape) < margin)) return false;
+  }
+  return true;
+}
+
+function placeHighGround(env, sector) {
+  const { deck, rampRun } = FRONT_SCENERY, half = deck / 2, [cx, cz] = sector.center, limit = Math.max(sector.bounds.maxX - cx, sector.bounds.maxZ - cz) - 8;
+  // Two ramps where there is room, so that nobody is trapped on top; one otherwise.
+  for (const ramps of [[1, -1], [1], [-1]]) for (let radius = 22; radius < limit; radius += 3) for (let side = 0; side < 4; side++) for (let shift = -30; shift <= 30; shift += 5) {
+    const across = side < 2, sign = side % 2 ? 1 : -1, x = cx + (across ? shift : sign * radius), z = cz + (across ? sign * radius : shift), turn = across ? 0 : Math.PI / 2;
+    const offset = ramps.length === 2 ? 0 : ramps[0] * rampRun / 2, run = half + rampRun * ramps.length / 2 + 1.5;
+    if (freeRectangle(env, sector, x + offset * Math.cos(turn), z - offset * Math.sin(turn), run, half + .3, turn)) return { x, z, turn, ramps };
+  }
+  return null;
+}
+
+function buildHighGround(env, sector, site, parent, material, trim, index) {
+  const { deck, height, rampRun, rampWidth } = FRONT_SCENERY, half = deck / 2, { x, z, turn, ramps } = site, alongX = Math.abs(Math.cos(turn)) > .5, id = `front-high-ground-${sector.id}`;
+  const world = (along, across = 0) => alongX ? [x + along, z + across] : [x + across, z - along];
+  const box = (from, to, side) => { const a = world(from, -side), b = world(to, side); return { minX: Math.min(a[0], b[0]), maxX: Math.max(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxZ: Math.max(a[1], b[1]) }; };
+  const body = new THREE.Mesh(new THREE.BoxGeometry(deck, height, deck), material); body.position.set(x, height / 2, z); body.castShadow = body.receiveShadow = true; body.name = id; parent.add(body);
+  const slopes = ramps.map(way => {
+    const foot = world(way * (half + rampRun)), top = world(way * half), middle = world(way * (half + rampRun / 2));
+    const mesh = new THREE.Mesh(walkRampGeometry(rampWidth, rampRun, height), material); mesh.position.set(middle[0], 0, middle[1]);
+    mesh.rotation.y = Math.atan2(top[0] - foot[0], top[1] - foot[1]); mesh.castShadow = mesh.receiveShadow = true; mesh.name = `${id}-ramp-${way > 0 ? 'a' : 'b'}`; parent.add(mesh);
+    const heightAt = (px, pz) => { const along = (alongX ? px - x : z - pz) * way; return height * Math.max(0, Math.min(1, (half + rampRun - along) / rampRun)); };
+    return { mesh, bounds: box(way * half, way * (half + rampRun), rampWidth / 2), heightAt, access: { bottom: [foot[0], 0, foot[1]], top: [top[0], height, top[1]] } };
+  });
+  const onSlope = p => slopes.some(({ bounds: b, heightAt }) => p.x >= b.minX - .3 && p.x <= b.maxX + .3 && p.z >= b.minZ - .3 && p.z <= b.maxZ + .3 && p.y >= heightAt(p.x, p.z) - .7);
+  const solid = (bounds, top) => (position, radius) => { // A mound: pushed back to its nearest face unless one stands on it or on a slope.
+    if (position.y >= top - .1 || onSlope(position)) return;
+    const gaps = [[position.x - bounds.minX + radius, 'x', bounds.minX - radius], [bounds.maxX + radius - position.x, 'x', bounds.maxX + radius], [position.z - bounds.minZ + radius, 'z', bounds.minZ - radius], [bounds.maxZ + radius - position.z, 'z', bounds.maxZ + radius]];
+    if (gaps.some(([gap]) => gap <= 0)) return;
+    gaps.sort((a, b) => a[0] - b[0]); position[gaps[0][1]] = gaps[0][2];
+  };
+  const bounds = box(-half, half, half);
+  env.registerReferenceWalkSurface(body, { id: `${id}-deck`, kind: 'solid-deck', bounds, heightAt: () => height, accesses: slopes.map(slope => slope.access), resolveMovement: () => {} });
+  for (const slope of slopes) env.registerReferenceWalkSurface(slope.mesh, { id: slope.mesh.name, kind: 'ramp', bounds: slope.bounds, heightAt: slope.heightAt, accesses: [slope.access] });
+  env.colliders.push({ x, z, halfWidth: half, halfDepth: half, rotation: 0, baseY: 0, height: height - .25, owner: `${id}-body`, resolveMovement: solid(bounds, height), isNavigationActive: position => !onSlope(position) });
+  // A waist-high lip on the sides without a ramp: seen from below, stepped over by a jump.
+  const lip = [-1, 1].map(side => { const at = world(0, side * (half - .2)), mesh = new THREE.Mesh(new THREE.BoxGeometry(alongX ? deck : .35, .7, alongX ? .35 : deck), trim); mesh.position.set(at[0], height + .35, at[1]); mesh.castShadow = true; parent.add(mesh); return mesh; });
+  return { id, position: new THREE.Vector3(x, height, z), bounds, ramps: slopes.length, mast: buildLandmark(sector, index, x, z, parent, trim), lip };
+}
+
+/** One head per front — ring, fork, disc, blade — recognised above the walls without reading the map. */
+function buildLandmark(sector, index, x, z, parent, trim) {
+  const top = FRONT_SCENERY.landmark, edge = FRONT_SCENERY.deck / 2 - .7, mast = new THREE.Mesh(new THREE.CylinderGeometry(.14, .3, top - FRONT_SCENERY.height, 8), trim);
+  mast.position.set(x + edge, (top + FRONT_SCENERY.height) / 2, z + edge); mast.castShadow = true; mast.name = `front-landmark-mast-${sector.id}`; parent.add(mast);
+  const prong = side => { const g = new THREE.BoxGeometry(.4, 2.6, .4); g.rotateZ(side * -.45); g.translate(side * .75, .9, 0); return g; };
+  const parts = [() => [new THREE.TorusGeometry(1.35, .24, 8, 24)], () => [-1, 1].map(prong), () => [new THREE.CylinderGeometry(1.4, 1.4, .3, 20).rotateX(Math.PI / 2)], () => [new THREE.ConeGeometry(.8, 3.4, 4)]][index % 4]();
+  const head = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshBasicMaterial({ color: 0xd8dcc8, toneMapped: false })); parts.forEach(part => part.dispose());
+  head.position.set(x + edge, top + 1.1, z + edge); head.name = `front-landmark-${sector.id}`; parent.add(head); return head;
+}
+
+function coverGeometry(style) {
+  const h = FRONT_SCENERY.coverHeight, piece = (geometry, x, y, z, turn = 0) => { geometry.rotateY(turn); geometry.translate(x, y, z); return geometry; };
+  const parts = style === 'jungle' ? [piece(new THREE.CylinderGeometry(.68, .74, 4.8, 12).rotateZ(Math.PI / 2), 0, .67, 0), piece(new THREE.CylinderGeometry(.2, .26, 1.6, 8).rotateX(.9), -1.4, .95, .3)]
+    : style === 'hive' ? [-1.7, -.55, .6, 1.75].map((x, i) => piece(new THREE.SphereGeometry(1, 12, 8).scale(.95, h * (i % 2 ? .86 : 1), .7), x, 0, i % 2 ? .12 : -.08))
+    : style === 'temple' ? [piece(new THREE.BoxGeometry(2.7, h, 1), -1, h / 2, 0), piece(new THREE.BoxGeometry(1.8, h * .78, 1.05), 1.4, h * .39, .1, .12)]
+    : [piece(new THREE.BoxGeometry(4.6, h * .72, .8), 0, h * .36, 0), piece(new THREE.BoxGeometry(4.3, h * .3, .45), 0, h * .86, 0)];
+  const merged = mergeGeometries(parts); parts.forEach(part => part.dispose()); return merged;
+}
+
+/** Broken arcs around the middle of the front, always leaving gaps wider than a squad between two shelters. */
+function placeCovers(env, sector, highGround) {
+  const placed = [], phase = (sector.index * 1.7) % (Math.PI * 2);
+  for (const radius of [19, 27, 35, 43]) for (let step = 0; step < 14 && placed.length < FRONT_SCENERY.covers; step++) {
+    const angle = phase + radius + step * Math.PI / 7, x = sector.center[0] + Math.sin(angle) * radius, z = sector.center[1] + Math.cos(angle) * radius;
+    if (placed.some(other => Math.hypot(other.x - x, other.z - z) < 11) || highGround?.ramps && Math.hypot(highGround.position.x - x, highGround.position.z - z) < 12) continue;
+    if (freeRectangle(env, sector, x, z, 2.5, .8, angle, { margin: 2.6, objective: 11, route: 4 })) placed.push({ x, z, angle });
+  }
+  return placed;
+}
+
+export function buildFrontScenery(env) {
+  const layout = env.battlefieldLayout, [style, count] = layout?.strategicMode ? FRONT_SCENERY.maps[layout.mapId] ?? [] : [];
+  if (!style) return null;
+  const material = env.material(`front-scenery-${style}`, SURFACES[style]), trim = env.material(`front-scenery-trim-${style}`, { ...SURFACES[style], color: new THREE.Color(SURFACES[style].color).multiplyScalar(1.45).getHex() });
+  const fronts = frontSectorIndices(layout, count).map((at, index) => {
+    const sector = layout.sectors[at], sectorId = sector.id, parent = env.sectorVisuals.get(sectorId) ?? env.root, site = placeHighGround(env, sector);
+    const highGround = site ? buildHighGround(env, sector, site, parent, material, trim, index) : null, covers = placeCovers(env, sector, highGround);
+    if (covers.length) {
+      const mesh = new THREE.InstancedMesh(env.geometry(`front-cover-${style}`, () => coverGeometry(style)), material, covers.length), pose = new THREE.Object3D();
+      covers.forEach((cover, i) => { pose.position.set(cover.x, 0, cover.z); pose.rotation.y = cover.angle; pose.updateMatrix(); mesh.setMatrixAt(i, pose.matrix); env.addBoxCollider(cover.x, cover.z, 2.4, .75, FRONT_SCENERY.coverHeight, cover.angle); env.colliders.at(-1).owner = `front-cover-${sectorId}`; });
+      mesh.name = `front-covers-${sectorId}`; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); parent.add(mesh);
+    }
+    return { sectorId, index, highGround, covers };
+  });
+  return { style, fronts, reports: new Map() };
+}
+
+/** Whoever holds the high ground reads the field. @returns {{frontIndex:number, groups:number}|null} on a new report. */
+export function watchFromHighGround(scenery, player, simulation) {
+  if (!scenery || !simulation || !(player?.hp > 0)) return null;
+  const post = scenery.fronts.find(({ highGround }) => highGround && player.position.y > FRONT_SCENERY.height - .4 && player.position.x >= highGround.bounds.minX && player.position.x <= highGround.bounds.maxX && player.position.z >= highGround.bounds.minZ && player.position.z <= highGround.bounds.maxZ);
+  if (!post || (scenery.reports.get(player) ?? -Infinity) > simulation.time) return null;
+  scenery.reports.set(player, simulation.time + FRONT_SCENERY.reportSeconds);
+  let groups = 0;
+  for (const group of simulation.groups.values()) {
+    if (group.state === 'reserve' || !simulation.areHostile(simulation.config.playerFaction, group.factionId) || Math.hypot(group.position[0] - player.position.x, group.position[1] - player.position.z) > FRONT_SCENERY.sight) continue;
+    if (!group.units.some(id => simulation.units.get(id)?.hp > 0)) continue;
+    groups++; if ((group.revealedUntil ?? 0) < simulation.time + FRONT_SCENERY.reportSeconds + 1) simulation.revealGroup(group.id, { source: 'high_ground', duration: FRONT_SCENERY.reportDuration });
+  }
+  return { frontIndex: post.index, groups };
+}
+
+/** The landmark takes the colour of whoever is known to hold the front. */
+export function paintLandmarks(scenery, fronts, playerFaction) {
+  for (const { index, highGround } of scenery?.fronts ?? []) if (highGround && fronts[index]) highGround.mast.material.color.setHex(fronts[index].contested ? 0xffc940 : fronts[index].owner === playerFaction ? 0x59e6a0 : fronts[index].owner ? 0xff5a4a : 0xd8dcc8);
+}

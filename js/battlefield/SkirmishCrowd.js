@@ -35,6 +35,15 @@ export const CROWD_IMPACT = Object.freeze({ version: 'crowd-impact-v1', minForce
   damageShare: .3, maxDamage: 45, forceShare: .72, slamRadius: 2.6, chainShown: 5,
   executionReach: 5, executionHealth: .4, executionMinimum: 3, executionMaximum: 6, executionCooldown: 9 });
 
+/* How each people fights once it has seen its prey, so that a camp is recognised by its movement:
+ * the hive pours in from both flanks by pulses, soldiers cover one another while half of them advance,
+ * machines walk straight and in step, a clan circles wide and leaps in alone. Pace stays close to one on average. */
+export const CROWD_DOCTRINE = Object.freeze({
+  swarm: { flank: .95, flankFrom: 8, rush: 1.25, prowl: .85, pulse: 3 },
+  line: { bound: 3.2, from: 9, until: 34 },
+  machine: { cadence: 6.2 },
+  duel: { ring: 4.6, circle: 2.1, leap: 1.35, leapFrom: 3.5, leapUntil: 11 }
+});
 const MELEE = { range: 2.3, stop: 1.8, ranged: false, windup: .7, recovery: 1.4 };
 const TRAITS = Object.freeze({
   runner: { ...MELEE, speed: 12 }, facehugger: { ...MELEE, speed: 10, damageScale: .5 },
@@ -45,6 +54,7 @@ const TRAITS = Object.freeze({
   synthetic: { speed: 5.5, range: 20, stop: 6, ranged: true, windup: .9, recovery: 1.9, tracer: 0xbfe6ff },
   working_joe: { ...MELEE, speed: 4 }
 });
+const doctrineOf = unit => unit.species === 'synthetic' ? 'machine' : unit.species === 'yautja' ? 'duel' : unit.species === 'human' ? 'line' : 'swarm';
 const traitsOf = unit => TRAITS[unit.actorType] ?? TRAITS[unit.species] ?? TRAITS.xenomorph;
 const CELL = 8, key = (x, z) => Math.floor(x / CELL) * 73856093 ^ Math.floor(z / CELL) * 19349663;
 const seedOf = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
@@ -61,7 +71,7 @@ export function canSkirmish(unit) {
 
 class LightFighter {
   constructor(crowd, unit, position) {
-    this.unit = unit; this.combatManager = crowd; this.traits = traitsOf(unit);
+    this.unit = unit; this.combatManager = crowd; this.traits = traitsOf(unit); this.doctrine = doctrineOf(unit); this.pace = 1; this.beat = seedOf(unit.groupId ?? unit.id);
     this.battleUnitId = unit.id; this.battleGroupId = unit.groupId; this.factionId = unit.factionId; this.profileId = unit.profileId;
     this.profileName = unit.profileName; this.species = unit.species; this.type = unit.actorType; this.role = unit.role;
     this.isOfficer = this.officer = unit.officer === true; this.isLightFighter = true; this.canBeFacehugged = false;
@@ -222,6 +232,23 @@ export class SkirmishCrowd {
     return null;
   }
 
+  /** The manner of its people, laid over the way it was already going. */
+  _maneuver(fighter, dx, dz, distance, engaged) {
+    const { swarm, line, duel } = CROWD_DOCTRINE;
+    if (fighter.doctrine === 'swarm') {
+      fighter.pace = distance < 5 ? 1 : (this.time / swarm.pulse + fighter.beat * 2) % 2 < 1 ? swarm.rush : swarm.prowl;
+      const turn = (fighter.seed - .5) * 2 * swarm.flank * Math.min(1, Math.max(0, (distance - swarm.flankFrom) / 12)), cos = Math.cos(turn), sin = Math.sin(turn);
+      return [dx * cos + dz * sin, dz * cos - dx * sin];
+    }
+    if (fighter.doctrine === 'line' && fighter.traits.ranged && distance > line.from && distance < line.until) {
+      // Two halves of a squad: one kneels and covers, the other runs, then they change over.
+      fighter.bounding = (Math.floor(this.time / line.bound + fighter.beat * 2) + (fighter.seed < .5 ? 0 : 1)) % 2 === 0;
+      if (fighter.bounding) return [0, 0];
+      fighter.pace = 1.3;
+    } else if (fighter.doctrine === 'duel' && engaged && distance > duel.leapFrom && distance < duel.leapUntil) fighter.pace = duel.leap;
+    return [dx, dz];
+  }
+
   /** What the body shows: [crouch, aim, bend, limp]. Read from its real situation, never the other way round. */
   _posture(fighter, broken) {
     const { traits, seed } = fighter, human = traits.ranged === true, hurt = fighter.unit.hp < fighter.maxHp * SKIRMISH_POLICY.woundedRatio;
@@ -231,9 +258,10 @@ export class SkirmishCrowd {
     else if (human) {
       pose[1] = target ? 1 : 0;
       if (still && fighter.cover) pose[0] = fighter.action > .2 ? .35 : 1;
-      else if (still && target) pose[0] = seed < .35 ? 1 : seed < .5 ? .3 : 0;
-      else if (!target && still) pose[0] = seed > .82 ? 1 : 0;
-      else if (target) pose[2] = .25;
+      else if (fighter.bounding) pose[0] = 1;
+      else if (still && target && fighter.doctrine !== 'machine') pose[0] = seed < .35 ? 1 : seed < .5 ? .3 : 0;
+      else if (!target && still && fighter.doctrine !== 'machine') pose[0] = seed > .82 ? 1 : 0;
+      else if (target && fighter.doctrine !== 'machine') pose[2] = .25;
     } else if (fighter.species === 'yautja') {
       pose[0] = still && target ? .3 : 0; pose[2] = target ? .3 : seed < .3 ? -.25 : 0;
     } else {
@@ -390,7 +418,7 @@ export class SkirmishCrowd {
       this._stand(position.x + fighter.push[0] * dt, position.z + fighter.push[1] * dt, position.y) && position.copy(this.scratch);
       fighter.push = Math.hypot(fighter.push[0], fighter.push[1]) < 1 ? null : [fighter.push[0] * .55, fighter.push[1] * .55];
     }
-    fighter.moving = 0;
+    fighter.moving = 0; fighter.pace = 1; fighter.bounding = false;
     // Still climbing out of its hatch, burrow or aircraft.
     if (this.arrivals?.pose(fighter.battleUnitId)) { releaseHostileAttack(this, fighter); fighter.target = null; return; }
     if (fighter.carriedBy) {
@@ -432,7 +460,7 @@ export class SkirmishCrowd {
         const isPlayer = players.includes(target), reach = traits.range + (isPlayer ? .4 : target.radius ?? .8);
         // The director grants a few engagement places; everyone else holds a loose, shifting ring.
         const engaged = !isPlayer || !this.combatDirector || distance > 9 || this.combatDirector.canEngage(fighter, target);
-        const stop = traits.ranged ? traits.stop + fighter.seed * 9 : engaged ? traits.stop : 2.9 + fighter.seed * 5;
+        const stop = traits.ranged ? traits.stop + fighter.seed * 9 : engaged ? traits.stop : (fighter.doctrine === 'duel' ? CROWD_DOCTRINE.duel.ring : 2.9) + fighter.seed * 5;
         fighter.yaw = Math.atan2(tx, tz);
         // Reached or flanked, the shelter is worthless.
         if (fighter.cover && (distance < 6 || distance > reach)) fighter.cover = null;
@@ -443,7 +471,8 @@ export class SkirmishCrowd {
         else if (distance > stop) { const go = distance - stop; dx = tx / distance * go; dz = tz / distance * go; }
         else if (!detour && !engaged && distance < stop - 1) { dx = -tx / distance; dz = -tz / distance; }
         if (isPlayer && distance < 1.35) { dx = -tx / distance; dz = -tz / distance; }
-        if (!engaged && !detour && !shelter) { const turn = (fighter.seed < .5 ? 1 : -1) * 1.2; dx += -tz / distance * turn; dz += tx / distance * turn; }
+        if (!engaged && !detour && !shelter) { const turn = (fighter.seed < .5 ? 1 : -1) * (fighter.doctrine === 'duel' ? CROWD_DOCTRINE.duel.circle : fighter.doctrine === 'machine' ? 0 : 1.2); dx += -tz / distance * turn; dz += tx / distance * turn; }
+        if (!shelter) [dx, dz] = this._maneuver(fighter, dx, dz, distance, engaged);
         if (distance <= reach && engaged) this._strike(fighter, target, players, dt, distance);
         else if (this.combatDirector?.getAttackState(fighter)?.phase === 'windup' && distance > reach * 1.5) releaseHostileAttack(this, fighter);
         // Past its leash a pursuer gives up and walks back to its post, unless the prey is within arm's reach.
@@ -469,7 +498,7 @@ export class SkirmishCrowd {
       const wish = Math.hypot(dx, dz), crush = Math.hypot(sx, sz), will = wish > .3 ? Math.min(1, wish) / wish / (1 + crush * 12) : 0;
       if (will && !fighter.target) fighter.yaw = Math.atan2(dx, dz);
       if (will || crush > .08) {
-        const mx = dx * will + sx * 4, mz = dz * will + sz * 4, pace = Math.min(1, Math.hypot(mx, mz)) * fighter.speed * (fighter.carrying ? .7 : 1) * dt / (Math.hypot(mx, mz) || 1);
+        const mx = dx * will + sx * 4, mz = dz * will + sz * 4, pace = Math.min(1, Math.hypot(mx, mz)) * fighter.speed * fighter.pace * (fighter.carrying ? .7 : 1) * dt / (Math.hypot(mx, mz) || 1);
         if (this._step(fighter, mx * pace, mz * pace, dt)) fighter.moving = Math.min(1, Math.hypot(mx, mz));
       }
     }
@@ -513,7 +542,8 @@ export class SkirmishCrowd {
       fighter.viewYaw += Math.atan2(Math.sin(fighter.yaw - fighter.viewYaw), Math.cos(fighter.yaw - fighter.viewYaw)) * ease;
       fighter.mesh.rotation.y = fighter.viewYaw;
       fighter.stride += (fighter.moving - fighter.stride) * ease;
-      fighter.phase += delta * (1.4 + fighter.stride * fighter.traits.speed * 1.05);
+      if (fighter.doctrine === 'machine' && fighter.stride > .3) fighter.phase = this.time * CROWD_DOCTRINE.machine.cadence; // One step for the whole file.
+      else fighter.phase += delta * (1.4 + fighter.stride * fighter.traits.speed * 1.05);
       if (fighter.wish) for (let i = 0; i < 4; i++) fighter.pose[i] += (fighter.wish[i] - fighter.pose[i]) * ease * .6;
       fighter.action = Math.max(0, fighter.action - delta * 2.6); fighter.flash = Math.max(0, fighter.flash - delta * 6);
     }

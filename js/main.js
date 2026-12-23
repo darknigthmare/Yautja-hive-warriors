@@ -22,6 +22,7 @@ import { BattleActorBridge } from './battlefield/BattleActorBridge.js';
 import { prepareBossEncounter } from './data/BossEncounterValidation.js';
 import { sectorSupportPlan, hunterEncounterProvenance } from './data/LevelEncounterPolicy.js';
 import { AllyRescueSystem } from './battlefield/AllyRescueSystem.js';
+import { paintLandmarks, watchFromHighGround } from './entities/FrontScenery.js';
 import { BossPhasePressure } from './battlefield/BossPhasePressure.js';
 import { CompanionLoadouts, COMPANION_KITS } from './battlefield/CompanionLoadouts.js';
 import { HIVE_CONFLICT_ID } from './battlefield/HiveConflictScenario.js';
@@ -678,6 +679,9 @@ class GameApp {
     this.operationObjectives?.update(delta,players);
     const state=this.battleSimulation.getHUDState(), objectives=this.operationObjectives?.getHUDState();
     state.relationships=Object.fromEntries(this.battleSimulation.config.factions.map(faction=>[faction.id,this.battleSimulation.relationship(state.playerFaction,faction.id)]));
+    paintLandmarks(this.env.frontScenery,state.fronts??[],state.playerFaction);
+    for(const player of [this.player,this.player2]){const report=watchFromHighGround(this.env.frontScenery,player,this.battleSimulation);
+      if(report)this.operationPanel.feedback(`Point haut du front ${report.frontIndex+1} : ${report.groups} groupe${report.groups>1?'s':''} hostile${report.groups>1?'s':''} repéré${report.groups>1?'s':''} sur le front et ses approches.`);}
     state.apcTransport=this.apcMarineService?.getHUDState()??null;
     state.phaseThreats=this.bossPhasePressure?.getHUDState().threats??[];
     state.rescue=this.allyRescue?.getState();
