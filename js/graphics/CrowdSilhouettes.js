@@ -4,6 +4,7 @@
  * skeleton. These are economical LODs of adapted models, not certified 1:1 assets.
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCreatureModel } from './CreatureModels.js';
 import { createFieldGear, isPresentDayOperation } from './OriginalMusouFieldGear.js';
 import { decorateClanOfficer, decorateHumanOfficer } from './PackMarks.js';
@@ -12,7 +13,32 @@ import { sourceUnitVisualKind } from '../data/SourceActorPresentation.js';
 import { createHonorGuardModel, createSharedMarineModel, createSyntheticModel, createWorkingJoeModel } from './SupportModels.js';
 
 const HUMAN = { species: 'human', hip: 1.7, swing: 0, lunge: .12, lean: .25 };
-const marine = kind => ({ ...HUMAN, base: 'marine', build: () => createSharedMarineModel(kind) });
+const marine = kind => ({ ...HUMAN, cue: kind, build: () => createSharedMarineModel(kind) });
+const solid = (geometry, x, y, z, rx = 0, rz = 0) => { geometry.rotateX(rx); geometry.rotateZ(rz); return geometry.translate(x, y, z); };
+const bar = (w, h, d, ...at) => solid(new THREE.BoxGeometry(w, h, d), ...at), tube = (radius, length, ...at) => solid(new THREE.CylinderGeometry(radius, radius, length, 8), ...at);
+/* Past the middle distance a body is some thirty pixels tall and its equipment vanishes. The one object that
+ * tells its trade is then drawn a little larger than life, at the place where the detailed model carries it. */
+const ROLE_CUES = {
+  smartgunner: { color: 0x3c4246, parts: () => [bar(.34, .4, 3, .55, 1.95, 1.15), bar(.95, .3, .3, .2, 2.15, .3), bar(.5, .95, .5, 0, 2.5, -.55)] },
+  machinegunner: { color: 0x3c4246, parts: () => [bar(.3, .34, 2.9, .5, 2, 1.1), bar(1.1, .75, .5, 0, 2.2, -.6)] },
+  flametrooper: { color: 0x8d4a26, parts: () => [tube(.3, 1.9, -.36, 2.75, -.62), tube(.3, 1.9, .36, 2.75, -.62), tube(.12, 2.1, .5, 1.95, 1.2, Math.PI / 2)] },
+  medic: { color: 0xe6e4dc, parts: () => [tube(.3, 2.5, 0, 3.05, -.6, 0, Math.PI / 2), bar(1.05, 1.15, .6, 0, 2.2, -.6)] },
+  commtech: { color: 0x6f8f86, parts: () => [bar(.9, 1.2, .6, 0, 2.3, -.6), tube(.07, 2.6, .35, 4.1, -.7), tube(.55, .12, .35, 4.6, -.6, Math.PI / 2)] },
+  sniper: { color: 0x33383a, parts: () => [tube(.1, 3.9, -.25, 3.05, -.45, 0, .5), bar(.3, .3, .8, .75, 3.95, -.45)] },
+  sadar: { color: 0x59633f, parts: () => [tube(.26, 3.3, .62, 3.1, .1, Math.PI / 2), bar(.75, .8, .5, 0, 2.2, -.6)] },
+  shield_guard: { color: 0x4b5559, parts: () => [bar(1.7, 2.7, .14, 0, 1.75, 1.1), bar(1.2, .3, .1, 0, 2.55, 1.2)] },
+  sapper: { color: 0x9a7b3a, parts: () => [bar(1.25, 1.5, .8, 0, 2.3, -.75), tube(.11, 2.6, -.62, 2.9, -.5)] },
+  spitter: { color: 0x7fae35, parts: () => [solid(new THREE.SphereGeometry(.62, 10, 8).scale(1, 1.15, 1), 0, 2.75, .75), solid(new THREE.ConeGeometry(.3, 1.6, 6), -.5, 4, -.5, -.5, .45), solid(new THREE.ConeGeometry(.3, 1.6, 6), .5, 4, -.5, -.5, -.45)] }
+};
+const GEAR_CUES = { smartgunner: 'smartgunner', support: 'machinegunner', machinegunner: 'machinegunner', medic: 'medic', radio: 'commtech', liaison: 'commtech', counter_surveillance: 'commtech',
+  observer: 'sniper', shield_guard: 'shield_guard', sapper: 'sapper', breacher: 'sapper', technician: 'sapper' };
+/** The model plus the cue of its trade, kept out of the near level, which is the detailed body itself. */
+function withCue(model, role) {
+  const cue = ROLE_CUES[role]; if (!cue) return model;
+  const parts = cue.parts(), mesh = new THREE.Mesh(mergeGeometries(parts.map(part => part.toNonIndexed())), new THREE.MeshStandardMaterial({ color: cue.color, roughness: .8 }));
+  parts.forEach(part => part.dispose()); mesh.userData.crowdKeep = true; mesh.userData.crowdLevels = ['mid', 'far']; mesh.name = `role-cue-${role}`;
+  model.add(mesh); return model;
+}
 const clanOfficer = () => { const model = createHonorGuardModel(0); decorateClanOfficer(model); return model; };
 /** Same body and same equipment as the detailed actor of that role. Gear is already low-poly: it is baked whole. */
 function gearedMarine(role, presentDay) {
@@ -22,24 +48,25 @@ function gearedMarine(role, presentDay) {
   model.add(gear); return model;
 }
 
-/** base: silhouette drawn beyond the middle distance, where the difference is no longer visible.
+/** base: silhouette drawn beyond the middle distance, for roles that differ only by small details.
+ * cue: equipment enlarged from the middle distance on, so that the trade is still read far away.
  * build: source model; swing: arm amplitude; hip: leg pivot height; lunge: reach of the attack pose. */
 export const CROWD_SILHOUETTES = Object.freeze({
   warrior: { species: 'xenomorph', build: () => createCreatureModel('warrior'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
-  xeno_officer: { species: 'xenomorph', base: 'warrior', build: () => createCreatureModel('officer'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
+  xeno_officer: { species: 'xenomorph', build: () => createCreatureModel('officer'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
   drone: { species: 'xenomorph', base: 'warrior', build: () => createCreatureModel('drone'), hip: 1.7, swing: .5, lunge: 1, lean: .4 },
-  spitter: { species: 'xenomorph', base: 'warrior', build: () => createCreatureModel('spitter'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
+  spitter: { species: 'xenomorph', cue: 'spitter', build: () => createCreatureModel('spitter'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
   runner: { species: 'xenomorph', build: () => createCreatureModel('runner'), hip: 1.2, swing: .7, lunge: 1, lean: .3 },
   praetorian: { species: 'xenomorph', build: () => createCreatureModel('praetorian'), hip: 2, swing: .5, lunge: 1.2, lean: .5 },
   facehugger: { species: 'xenomorph', build: () => createCreatureModel('facehugger'), hip: .3, swing: .1, lunge: .4, lean: 0 },
   marine: { species: 'human', build: () => createSharedMarineModel('marine'), hip: 1.7, swing: 0, lunge: .12, lean: .25 },
-  smartgunner: { species: 'human', build: () => createSharedMarineModel('smartgunner'), hip: 1.7, swing: 0, lunge: .12, lean: .25 },
+  smartgunner: marine('smartgunner'),
   flametrooper: marine('flametrooper'), medic: marine('medic'), commtech: marine('commtech'),
   sniper: marine('sniper'), sadar: marine('sadar'), exosuit: marine('exosuit'),
   synthetic: { species: 'synthetic', build: createSyntheticModel, hip: 1.7, swing: 0, lunge: .12, lean: .2 },
   working_joe: { species: 'synthetic', build: createWorkingJoeModel, hip: 1.7, swing: .35, lunge: .8, lean: .1 },
   yautja: { species: 'yautja', build: () => createHonorGuardModel(0), hip: 2, swing: .45, lunge: 1, lean: .4 },
-  yautja_officer: { species: 'yautja', base: 'yautja', build: clanOfficer, hip: 2, swing: .45, lunge: 1, lean: .4 }
+  yautja_officer: { species: 'yautja', build: clanOfficer, hip: 2, swing: .45, lunge: 1, lean: .4 }
 });
 // Cluster size in metres: near bodies keep limbs, gear and head shape, far ones the outline.
 export const CROWD_DETAIL_CELLS = Object.freeze({ near: .1, mid: .165, far: .28 });
@@ -50,7 +77,7 @@ const BY_SPECIES = { xenomorph: 'warrior', xeno: 'warrior', human: 'marine', syn
 export function crowdProfile(kind) {
   if (CROWD_SILHOUETTES[kind]) return CROWD_SILHOUETTES[kind];
   const [family, role, era] = kind.split(':');
-  return family === 'gear' ? { ...HUMAN, base: 'marine', build: () => gearedMarine(role, era === 'present') } : null;
+  return family === 'gear' ? { ...HUMAN, ...(GEAR_CUES[role] ? { cue: GEAR_CUES[role] } : role === 'commander' ? {} : { base: 'marine' }), build: () => gearedMarine(role, era === 'present') } : null;
 }
 export function crowdSilhouetteOf(unit, config = null, group = null) {
   if (!unit) return null;
@@ -91,7 +118,7 @@ export function bakeCrowdModel(root, cells) {
   root.updateMatrixWorld(true);
   const painted = new Map(); // part number -> material and the average colour baked for its texture
   let surface = { roughness: .7, metalness: .05, triangles: 0 };
-  const builders = Object.values(cells).map(cell => ({ cell, ids: new Map(), sums: [], parts: [], triangles: [], seen: new Set() }));
+  const builders = Object.entries(cells).map(([level, cell]) => ({ level, cell, ids: new Map(), sums: [], parts: [], triangles: [], seen: new Set() }));
   const point = new THREE.Vector3(), tint = new THREE.Color(); let part = 0;
   root.traverse(mesh => {
     if (!mesh.isMesh || !mesh.visible || mesh.isInstancedMesh) return;
@@ -101,6 +128,7 @@ export function bakeCrowdModel(root, cells) {
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
     const base = (material.color?.clone() ?? new THREE.Color(1, 1, 1)).multiply(averageMapColor(material.map)), glowing = material.emissive && material.emissiveIntensity > 0 && material.emissive.getHex() !== 0;
     if (material.emissive && material.emissiveIntensity > 0) base.add(material.emissive.clone().multiplyScalar(Math.min(1, material.emissiveIntensity)));
+    const levels = builders.map(builder => !mesh.userData.crowdLevels || mesh.userData.crowdLevels.includes(builder.level));
     part++; if (material.map && !glowing) painted.set(part, { material, map: mapReady(material.map) ? material.map : null, average: averageMapColor(material.map) });
     const size = (index?.count ?? position.count) / 3;
     if (size > surface.triangles) surface = { roughness: material.roughness ?? .7, metalness: material.metalness ?? .05, triangles: size };
@@ -109,6 +137,7 @@ export function bakeCrowdModel(root, cells) {
       mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld);
       tint.copy(base); if (material.vertexColors && color) { tint.r *= color.getX(i); tint.g *= color.getY(i); tint.b *= color.getZ(i); }
       builders.forEach((builder, level) => {
+        if (!levels[level]) return;
         const id = mesh.userData.crowdKeep ? `${part}:${i}` : `${part}:${Math.round(point.x / builder.cell)}:${Math.round(point.y / builder.cell)}:${Math.round(point.z / builder.cell)}`;
         let at = builder.ids.get(id);
         if (at === undefined) { at = builder.sums.length; builder.ids.set(id, at); builder.sums.push([0, 0, 0, 0, 0, 0, 0]); builder.parts.push(part); }
@@ -119,6 +148,7 @@ export function bakeCrowdModel(root, cells) {
     }
     const count = index?.count ?? position.count;
     for (let i = 0; i + 2 < count; i += 3) builders.forEach((builder, level) => {
+      if (!levels[level]) return;
       const [a, b, c] = [0, 1, 2].map(k => mapped[level][index ? index.getX(i + k) : i + k]);
       if (a === b || b === c || a === c) return;
       const id = [a, b, c].sort((m, n) => m - n).join();
@@ -163,7 +193,7 @@ const baked = new Map();
 export function crowdGeometries(kind) {
   if (!baked.has(kind)) {
     const profile = crowdProfile(kind), { far, ...close } = CROWD_DETAIL_CELLS;
-    baked.set(kind, bakeCrowdModel(profile.build(), profile.base ? close : CROWD_DETAIL_CELLS));
+    baked.set(kind, bakeCrowdModel(withCue(profile.build(), profile.cue), profile.base ? close : CROWD_DETAIL_CELLS));
   }
   return baked.get(kind);
 }

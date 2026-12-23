@@ -37,6 +37,7 @@ import { OperationBriefing } from './ui/OperationBriefing.js';
 import { OperationWorld } from './battlefield/OperationWorld.js';
 import { HiveNodeWorld } from './battlefield/HiveNodeWorld.js';
 import { LV742_OPERATIONS } from './battlefield/HiveNodeEcology.js';
+import { separateBodies } from './engine/BodySeparation.js';
 import { BattleCrowdProjection } from './graphics/BattleCrowdProjection.js';
 import { ReinforcementEntries } from './graphics/ReinforcementEntries.js';
 import { squadBreak } from './battlefield/SquadBreak.js';
@@ -5130,7 +5131,10 @@ class GameApp {
     this.horde.update(delta, this.player, this.player2);
     this.bosses.update(delta, livingTarget, this.horde);
     this.battleBridge?.sync();
-    for (const actor of [...this.horde.aliens, ...this.synthetics.androids, ...this.marines.marines, ...this.allies.allies, ...this.hellHounds.hounds, this.badBlood.badBlood, this.bosses.activeBoss].filter(Boolean)) {
+    const standing = [...this.horde.aliens, ...this.synthetics.androids, ...this.marines.marines, ...this.allies.allies, ...this.hellHounds.hounds, this.badBlood.badBlood, this.bosses.activeBoss].filter(Boolean);
+    // Shoulder to shoulder, never one inside another; walls, capsule and vehicle keep the last word just below.
+    this.crowdedPairs = separateBodies(delta, { actors: standing, fighters: this.battleSkirmish?.fighters.values(), players: [this.player, this.player2], stand: this.battleSkirmish ? (x, z, y) => this.battleSkirmish._stand(x, z, y) : null });
+    for (const actor of standing) {
       if (actor.mesh) {
         this.env.resolveMovement(actor.mesh.position, actor.radius ?? 1);
         this.dropPod.resolveMovement?.(actor.mesh.position, actor.radius ?? 1);

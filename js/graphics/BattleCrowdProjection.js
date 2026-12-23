@@ -4,6 +4,7 @@
  * light fighters (SkirmishCrowd) share the same meshes but own a real body.
  * Nothing here spawns, moves or reveals a soldier.
  */
+import { bodyRoom, relaxBodies } from '../engine/BodySeparation.js';
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { distantCrowdAppearance } from './DistantCrowdRoleAppearance.js';
@@ -187,6 +188,19 @@ export class BattleCrowdProjection {
       if (frontId) { const label = `${speciesOf(unit)}:${frontId}`; this.byFront[label] = (this.byFront[label] ?? 0) + 1; }
     }
     this.far = kept;
+    this._spread();
+  }
+
+  /** Squads sharing one post are drawn beside each other: only their picture shifts, never their strategic place. */
+  _spread() {
+    const bodies = [], hold = (position, type, species) => bodies.push({ x: position.x, z: position.z, y: position.y, room: bodyRoom(type, species), give: 0 });
+    for (const entry of this.far.values()) bodies.push({ x: entry.unit.position[0], z: entry.unit.position[1], y: entry.floor, room: bodyRoom(entry.unit.actorType, entry.unit.species), give: 1, entry });
+    if (this.skirmish) { for (const f of this.skirmish.fighters.values()) hold(f.view, f.type, f.species); for (const a of this.skirmish.detailedActors()) if (a.mesh) hold(a.mesh.position, a.type, a.species); }
+    relaxBodies(bodies, { iterations: 5 });
+    for (const { entry, x, z } of bodies) if (entry) {
+      const dx = x - entry.unit.position[0], dz = z - entry.unit.position[1], shrink = Math.min(1, 3 / (Math.hypot(dx, dz) || 1));
+      entry.ox = dx * shrink; entry.oz = dz * shrink;
+    }
   }
 
   /** Each hunter's horizon is served in turn: a dense army around one never empties the other's battlefield. */
@@ -242,10 +256,11 @@ export class BattleCrowdProjection {
       const { unit } = entry;
       // Promoted, embodied or dead since the last selection: its picture must not linger beside its body.
       if (unit.state !== 'distant' || !(unit.hp > 0) || this.skirmish?.fighters.has(id)) { this.far.delete(id); continue; }
-      const dx = unit.position[0] - entry.x, dz = unit.position[1] - entry.z, gap = Math.hypot(dx, dz);
-      if (gap > 12) { entry.x = unit.position[0]; entry.z = unit.position[1]; } else { entry.x += dx * ease; entry.z += dz * ease; }
+      const dx = unit.position[0] + (entry.ox ?? 0) - entry.x, dz = unit.position[1] + (entry.oz ?? 0) - entry.z, gap = Math.hypot(dx, dz);
+      if (gap > 12) { entry.x += dx; entry.z += dz; } else { entry.x += dx * ease; entry.z += dz * ease; }
       entry.y += (entry.floor - entry.y) * ease;
-      const marching = gap > .15, facing = marching ? Math.atan2(dx, dz) : entry.facing;
+      const marching = gap > .6 || (unit.position[0] - (entry.px ?? unit.position[0])) ** 2 + (unit.position[1] - (entry.pz ?? unit.position[1])) ** 2 > 1e-6, facing = marching ? Math.atan2(dx, dz) : entry.facing;
+      entry.px = unit.position[0]; entry.pz = unit.position[1];
       entry.yaw += Math.atan2(Math.sin(facing - entry.yaw), Math.cos(facing - entry.yaw)) * ease;
       entry.stride += ((marching ? 1 : 0) - entry.stride) * ease; entry.phase += delta * (1.4 + entry.stride * 8);
       const engaged = this.simulation.fronts?.get(this.simulation.groups?.get(unit.groupId)?.frontId)?.contested;

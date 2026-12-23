@@ -1,3 +1,4 @@
+import { bodyRoom, relaxBodies } from '../engine/BodySeparation.js';
 import { decorateHumanOfficer } from '../graphics/PackMarks.js';
 import * as THREE from 'three';
 import { applyBattleFormationHit } from '../engine/BattleActorSupport.js';
@@ -185,15 +186,18 @@ export class BattleActorBridge {
 
   sync() {
     if (this.disposed || !this.simulation) return;
+    // Squads holding one post are given the same slots: each body gets its own place beside the others.
+    const places = [];
     for (const directive of this.simulation.getActorDirectives()) {
       const entry = this.actors.get(directive.id);
-      if (entry) {
-        entry.actor.battleOrderTarget = [...directive.targetPosition];
-        entry.actor.battleFormationTarget=[...directive.targetPosition];
-        entry.actor.battleOrder = directive.order;
-        entry.actor.coordinationStrength=directive.coordinationStrength??1;
-      }
+      if (!entry) continue;
+      entry.actor.battleOrder = directive.order;
+      entry.actor.coordinationStrength=directive.coordinationStrength??1;
+      const [x, z] = directive.targetPosition;
+      places.push({ actor: entry.actor, x, z, y: 0, room: bodyRoom(entry.actor.type, entry.actor.species) + .1, give: 1 });
     }
+    relaxBodies(places, { iterations: 8 });
+    for (const { actor, x, z } of places) { actor.battleOrderTarget = [x, z]; actor.battleFormationTarget = [x, z]; }
     const unavailableGroups = new Set();
     for (const [unitId, { actor, manager, groupId }] of this.actors) {
       manager.syncBattleRavager?.(actor, {

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createCreatureModel } from '../js/graphics/CreatureModels.js';
 import { createMarineModel, createHonorGuardModel } from '../js/graphics/SupportModels.js';
 import { decorateClanOfficer } from '../js/graphics/PackMarks.js';
-import { crowdProfile } from '../js/graphics/CrowdSilhouettes.js';
+import { crowdGeometries, crowdProfile } from '../js/graphics/CrowdSilhouettes.js';
 import { officerMarkGeometry } from '../js/graphics/BattleCrowdProjection.js';
 
 // AUD-031: leader, support, parasite and heavy roles read by silhouette alone. Each model's
@@ -74,4 +74,14 @@ test('the silhouette never reads a material: the same geometry in any colour has
   model.traverse(mesh => { if (mesh.isMesh) mesh.material = new THREE.MeshBasicMaterial({ color: 0xff00ff }); });
   const after = outline(model);
   assert.equal(overlap(before.front, after.front), 1); assert.equal(overlap(before.side, after.side), 1);
+});
+
+test('beyond the middle distance leaders, heavies and support keep an outline of their own, at thirty pixels tall', () => {
+  const far = kind => { const profile = crowdProfile(kind); return outline(new THREE.Mesh(crowdGeometries(profile.base ?? kind).far, new THREE.MeshBasicMaterial())); };
+  const lines = { human: 'marine', xenomorph: 'warrior', yautja: 'yautja' };
+  for (const kind of ['gear:commander:colonial', 'smartgunner', 'sadar', 'exosuit', 'flametrooper', 'medic', 'commtech', 'sniper', 'gear:shield_guard:present', 'gear:radio:present', 'spitter', 'xeno_officer', 'yautja_officer', 'runner', 'praetorian', 'facehugger']) {
+    const value = bestView(far(kind), far(lines[crowdProfile(kind).species])); assert.ok(value < .8, `${kind} shares ${value.toFixed(2)} of the ordinary outline`);
+  }
+  // The near level is the detailed model itself: the enlarged equipment never appears at arm's length.
+  const near = crowdGeometries('medic').near.boundingBox, distant = crowdGeometries('medic').far.boundingBox; assert.ok(distant.max.x - distant.min.x > near.max.x - near.min.x + .5);
 });
