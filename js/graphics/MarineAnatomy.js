@@ -3,7 +3,7 @@
  * is inferred here. The role-specific weapon remains in SupportModels. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { loftGeometry, sweptLimb, sculptedFaceGeometry } from './SupportSculpt.js';
+import { finer, loftGeometry, sweptLimb, sculptedFaceGeometry } from './SupportSculpt.js';
 
 const ROLES = new Set(['marine', 'smartgunner', 'flametrooper', 'medic', 'commtech', 'sniper', 'sadar', 'exosuit']);
 const BODY = Object.freeze({ standingHeight: 3.445, headHeight: .46, headCenter: Object.freeze([0, 3.18, .01]),
@@ -22,7 +22,7 @@ function uniformTorso(parts, mats) {
   const geometry = loftGeometry([
     [1.24, .045, .10], [1.34, .27, .205], [1.55, .315, .225],
     [1.76, .265, .19], [2.02, .285, .205], [2.31, .36, .235],
-    [2.56, .405, .225], [2.68, .35, .18], [2.77, .16, .11], [2.85, .12, .10], [2.91, .108, .09]
+    [2.56, .405, .225], [2.68, .35, .18], [2.77, .215, .13], [2.85, .142, .115], [2.91, .124, .103]
   ], { radial: 28, rows: 24 });
   const p = geometry.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -33,11 +33,11 @@ function uniformTorso(parts, mats) {
   }
   geometry.computeVertexNormals();
   parts.add(geometry, mats.cloth);
-  parts.add(loftGeometry([[2.8, .105, .09], [2.93, .106, .088], [3.025, .09, .08]],
+  parts.add(loftGeometry([[2.8, .112, .097], [2.93, .114, .097], [3.025, .104, .092]],
     { radial: 28, rows: 16 }), mats.skin);
   // The textile collar has a rolled edge and two short seams. It does not
   // create an opaque disc underneath the jaw.
-  parts.add(new THREE.TorusGeometry(.119, .016, 7, 28), mats.cloth, [0, 2.906, 0], [1, 1, .83], [Math.PI / 2, 0, 0]);
+  parts.add(new THREE.TorusGeometry(.13, .019, finer(7, 4), finer(28, 9)), mats.cloth, [0, 2.906, 0], [1, 1, .83], [Math.PI / 2, 0, 0]);
   for (const side of [-1, 1]) {
     parts.tube(mats.cloth, [[side * .13, 2.78, .105], [side * .25, 2.69, .15], [side * .35, 2.61, .16]], .009, 12, 5);
   }
@@ -47,7 +47,7 @@ function bootsAndLegs(parts, mats) {
   for (const side of [-1, 1]) {
     const hip = side * .205, knee = side * .23, ankle = side * .25;
     const trouser = sweptLimb([
-      [hip, 1.61, -.015, .165, .18], [hip, 1.35, -.02, .18, .18],
+      [side * .165, 1.60, -.015, .12, .15], [side * .19, 1.46, -.015, .166, .185], [hip, 1.29, -.02, .172, .178],
       [knee, 1.08, .035, .135, .14], [knee, .91, .06, .113, .12],
       [ankle, .70, .005, .132, .145], [ankle, .47, -.035, .1, .11],
       [ankle, .30, -.04, .082, .09]
@@ -78,7 +78,7 @@ function bootsAndLegs(parts, mats) {
       [.12, .151, .031, 0, .033], [.32, .14, .027, 0, .031], [.405, .062, .02, 0, .029]],
     { axis: 'z', radial: 18, rows: 14, superellipse: 3 }), mats.dark, [ankle, 0, 0]);
     fitting(parts, mats.dark, [ankle, .03, -.145], [.17, .06, .16], true);
-    parts.add(new THREE.TorusGeometry(.11, .012, 6, 24), mats.rubber, [ankle, .47, -.035], [1, 1, .9], [Math.PI / 2, 0, 0]);
+    parts.add(new THREE.TorusGeometry(.11, .012, finer(6, 4), finer(24, 8)), mats.rubber, [ankle, .47, -.035], [1, 1, .9], [Math.PI / 2, 0, 0]);
     for (let lace = 0; lace < 6; lace++) {
       const y = .40 - lace * .031, z = .064 + lace * .015;
       parts.tube(mats.cloth, [[ankle - .064, y + .012, z], [ankle, y, z + .009], [ankle + .064, y - .012, z]], .006, 5, 4);
@@ -127,7 +127,7 @@ function hands(parts, mats, grip) {
   if (grip.kind === 'vertical') {
     const rx = grip.radiusX, rz = grip.radiusZ;
     parts.add(loftGeometry([[-.09, .019, .035], [-.055, .027, .052], [.05, .026, .048], [.085, .018, .03]],
-      { radial: 18, rows: 14, superellipse: 2.3 }), mats.skin, [x + side * (rx + .027), y - .012, z]);
+      { radial: 18, rows: 14, superellipse: 2.3 }), mats.rubber, [x + side * (rx + .027), y - .012, z]);
     for (let finger = 0; finger < 4; finger++) {
       const fy = y + .055 - finger * .032;
       parts.add(sweptLimb([[x + side * (rx + .043), fy, z + rz * .35, .015],
@@ -141,7 +141,7 @@ function hands(parts, mats, grip) {
   } else {
     const rx = grip.radiusX, ry = grip.radiusY;
     parts.add(loftGeometry([[-.085, .028, .018], [-.05, .05, .03], [.05, .05, .03], [.085, .028, .018]],
-      { axis: 'z', radial: 18, rows: 14, superellipse: 2.3 }), mats.skin, [x - .08, y - ry - .025, z]);
+      { axis: 'z', radial: 18, rows: 14, superellipse: 2.3 }), mats.rubber, [x - .08, y - ry - .025, z]);
     for (let finger = 0; finger < 4; finger++) {
       const fz = z + (finger - 1.5) * .03;
       parts.add(sweptLimb([[x - .09, y - ry - .01, fz, .015],
@@ -154,7 +154,7 @@ function hands(parts, mats, grip) {
   }
 }
 
-function sleevesAndArms(parts, mats, pose) {
+function sleevesAndArms(parts, mats, pose, plates = true) {
   for (const side of [-1, 1]) {
     const grip = side > 0 ? pose.right : pose.left, wrist = grip.wrist;
     const elbow = [side * .57, 2.25, side < 0 ? .33 : .14];
@@ -171,12 +171,17 @@ function sleevesAndArms(parts, mats, pose) {
     geometry.computeVertexNormals(); parts.add(geometry, mats.cloth);
     // Broad shallow M3-inspired plates have a flat crown and chamfered sides;
     // a spherical pauldron made the shoulders read as smooth inflated shells.
+    if (plates) {
     const shoulder = loftGeometry([[-.205, .09, .035, 0, 2.635], [-.15, .18, .07, 0, 2.655],
       [.10, .18, .075, 0, 2.655], [.205, .11, .045, 0, 2.63]],
     { axis: 'z', radial: 20, rows: 14, superellipse: 3.6 });
     parts.add(shoulder, mats.armor, [side * .445, 0, -.012]);
     for (const z of [-.10, 0, .10]) parts.tube(mats.armor,
       [[side * .30, 2.64, z], [side * .34, 2.72, z], [side * .51, 2.72, z], [side * .59, 2.64, z]], .008, 10, 5);
+    // A second lame slides under the first and covers the deltoid.
+    parts.add(loftGeometry([[-.165, .05, .06, side * .615, 2.565], [-.12, .066, .115, side * .635, 2.545], [.10, .066, .115, side * .635, 2.545], [.155, .045, .055, side * .615, 2.565]],
+      { axis: 'z', radial: 16, rows: 10, superellipse: 3 }), mats.armor, [0, 0, -.008], [1, 1, 1], [0, 0, 0]);
+    }
     parts.tube(mats.cloth, [[side * .56, 2.53, -.085], [side * .65, 2.42, .0], [side * .63, 2.32, .13]], .011, 12, 5);
     parts.tube(mats.rubber, [[wrist[0] - side * .06, wrist[1] + .01, wrist[2] - .005],
       [wrist[0], wrist[1] - .025, wrist[2] + .056], [wrist[0] + side * .065, wrist[1] + .008, wrist[2] + .005]], .015, 12, 6);
@@ -206,6 +211,18 @@ function fittedArmor(parts, mats) {
     parts.tube(mats.armor, [[side * .37, 2.58, .23], [side * .335, 2.28, .258], [side * .275, 2.02, .236]], .011, 16, 5);
     fitting(parts, mats.armor, [side * .15, 2.13, .277], [.17, .026, .018], true);
   }
+  // The back is read as often as the front: a spine channel, two shoulder-blade plates and a slim field pack.
+  parts.add(loftGeometry([[2.02, .045, .03], [2.12, .06, .04], [2.58, .06, .04], [2.66, .04, .024]], { radial: 14, rows: 10, superellipse: 3 }), mats.armor, [0, 0, -.275]);
+  for (const side of [-1, 1]) parts.add(loftGeometry([[2.24, .07, .022], [2.32, .125, .036], [2.52, .135, .036], [2.63, .08, .02]],
+    { radial: 16, rows: 10, superellipse: 3.2 }), mats.armor, [side * .2, 0, -.262]);
+  parts.add(loftGeometry([[1.985, .12, .05], [2.02, .17, .085], [2.17, .175, .09], [2.215, .12, .05]], { radial: 18, rows: 8, superellipse: 3.6 }), mats.cloth, [0, 0, -.29]);
+  parts.cylinder(mats.rubber, [0, 1.73, -.265], [.075, .075], .42, [0, 0, Math.PI / 2], 20);
+  for (const side of [-1, 1]) parts.cylinder(mats.cloth, [side * .13, 1.73, -.265], [.081, .081], .035, [0, 0, Math.PI / 2], 18);
+  // Neck guard, waist lame and a lamp on the shoulder.
+  parts.add(loftGeometry([[2.70, .285, .195], [2.755, .235, .178], [2.80, .205, .162], [2.812, .19, .15]], { radial: 30, rows: 6, superellipse: 2.4 }), mats.armor);
+  parts.add(loftGeometry([[1.885, .272, .215], [1.92, .292, .234], [2.0, .305, .243], [2.03, .295, .236]], { radial: 32, rows: 6, superellipse: 2.7 }), mats.armor);
+  parts.cylinder(mats.dark, [.335, 2.79, .10], [.042, .036], .11, [Math.PI / 2, 0, 0], 18);
+  parts.cylinder(mats.steel, [.335, 2.79, .158], [.034, .034], .012, [Math.PI / 2, 0, 0], 18);
   // Ribbed flexible abdomen and a load-bearing belt remain distinct from the
   // ballistic chest. Pouches have a folded flap and closure, not luminous dots.
   for (let rib = 0; rib < 5; rib++) fitting(parts, mats.rubber, [0, 1.79 + rib * .034, .205], [.43, .018, .025], true);
@@ -301,6 +318,9 @@ function helmet(parts, mats) {
   parts.tube(mats.rubber, [[-.2, 3.213, .025], [-.22, 3.116, .104], [-.107, 3.105, .156]], .0055, 18, 5);
   fitting(parts, mats.dark, [-.105, 3.105, .159], [.025, .014, .015], true);
 }
+
+/** Arms and hands closed on the weapon of a role, for another body than the marine's. */
+export function addGrippingArms(parts, mats, role, plates = false) { sleevesAndArms(parts, mats, weaponPose(role), plates); }
 
 /** Add only the body to a material-batched Assembly. Existing role equipment
  * is deliberately added afterwards by the original support-model factory. */

@@ -2,6 +2,7 @@
  * All maps work in Node and the browser; no canvas, CDN or runtime download.
  */
 import * as THREE from 'three';
+import { BODY_COVERINGS, BodyMaterial } from './BodySurface.js';
 
 const SURFACES = {
   soil: { size: 1024, color: 0x766b54, roughness: 0.98, metalness: 0, relief: 1.3 },
@@ -241,6 +242,7 @@ export const PBR_SURFACE_TEXTURES = Object.freeze({
 });
 
 const rasterPbrCache = new Map();
+const rasterWaiting = new Map(); // One download and one upload, however many materials ask before it arrives.
 let rasterLoader = null;
 
 function enhanceMaterialWithRasterPbr(material, type, tiles) {
@@ -256,16 +258,18 @@ function enhanceMaterialWithRasterPbr(material, type, tiles) {
       material.needsUpdate = true;
       continue;
     }
+    if (rasterWaiting.has(cacheKey)) { rasterWaiting.get(cacheKey).push([material, channel]); continue; }
+    const waiting = [[material, channel]]; rasterWaiting.set(cacheKey, waiting);
     rasterLoader.load(url, tex => {
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(tiles[0], tiles[1]);
       tex.anisotropy = anisotropy;
       tex.colorSpace = channel === 'map' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       tex.needsUpdate = true;
-      rasterPbrCache.set(cacheKey, tex);
-      material[channel] = tex;
-      material.needsUpdate = true;
+      rasterPbrCache.set(cacheKey, tex); rasterWaiting.delete(cacheKey);
+      for (const [owner, slot] of waiting) { owner[slot] = tex; owner.needsUpdate = true; }
     }, undefined, () => {
+      rasterWaiting.delete(cacheKey);
       // Keep deterministic procedural DataTexture fallback on offline/error load.
     });
   }
@@ -273,7 +277,7 @@ function enhanceMaterialWithRasterPbr(material, type, tiles) {
 
 export function createSurfaceMaterial(type, options = {}) {
   if (!Object.hasOwn(SURFACES, type)) throw new Error(`Unknown surface: ${type}`);
-  const { repeat = [1, 1], finish, ...parameters } = options;
+  const { repeat = [1, 1], finish, body = false, ...parameters } = options;
   const tiles = typeof repeat === 'number' ? [repeat, repeat] : repeat;
   if ((!Array.isArray(tiles) && !ArrayBuffer.isView(tiles)) || tiles.length !== 2 || !tiles.every(n => Number.isFinite(n) && n > 0)) throw new Error('Surface repeat must contain two positive numbers.');
   if (finish !== undefined && (!Object.hasOwn(FINISHES, finish) || (type !== 'armor' && type !== 'metal'))) throw new Error(`Unsupported ${type} finish: ${finish}`);
@@ -282,7 +286,7 @@ export function createSurfaceMaterial(type, options = {}) {
   const cutout = type === 'leaf' || type === 'net';
   const normalStrength = { skin: 0.28, humanSkin: 0.18, chitin: 0.32, armor: 0.3, metal: 0.28, wood: 0.28, fabric: 0.52, bone: 0.35, leather: 0.4 }[type] ?? 0.7;
   const reflectionStrength = { skin: 0.32, humanSkin: 0.28, chitin: 0.48, armor: 0.8, metal: 0.9, wood: 0.3, bone: 0.4, leather: 0.35 }[type] ?? 0.6;
-  const material = new THREE.MeshStandardMaterial({
+  const material = new (body ? BodyMaterial : THREE.MeshStandardMaterial)({
     color: definition.color, roughness: definition.roughness, metalness: definition.metalness,
     ...maps, normalScale: new THREE.Vector2(normalStrength, normalStrength), envMapIntensity: reflectionStrength,
     ...(cutout ? { alphaTest: 0.45, side: THREE.DoubleSide } : {}), ...(finish ? FINISHES[finish] : {}), ...parameters
@@ -290,7 +294,11 @@ export function createSurfaceMaterial(type, options = {}) {
   material.name = `${type}-pbr`;
   material.userData.surfaceType = type;
   if (finish) material.userData.surfaceFinish = finish;
-  enhanceMaterialWithRasterPbr(material, type, tiles);
+  if (body) { // Characters: the covering is drawn at the scale of the body, the photographs are made for walls and floors.
+    const covering = finish === 'painted' ? 'painted' : type;
+    if (!BODY_COVERINGS.includes(covering)) throw new Error(`No body covering for ${covering}`);
+    material.userData.bodySurface = covering;
+  } else enhanceMaterialWithRasterPbr(material, type, tiles);
   return material;
 }
 

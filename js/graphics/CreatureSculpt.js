@@ -1,6 +1,7 @@
 /* Continuous lofted anatomy. The radial profiles define muscle, bone and shell
    instead of piling spheres and cylinders into a toy-like silhouette. */
 import * as THREE from 'three';
+import { roundEnds } from './SupportSculpt.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const V = point => new THREE.Vector3(...point);
@@ -34,12 +35,20 @@ function sweep(sections, rows = 56, radial = 24, sculpt = null) {
       }
     }
   }
+  roundEnds(positions, uvs, indices, radial, rows);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices); geometry.computeVertexNormals();
   return geometry;
 }
+
+/** Bundled fibres under the shell: a limb is never a plain tube. `joints` are the places, along it, of its knuckles. */
+const fibres = (count, depth, joints = []) => (p, c, t, a) => {
+  let f = 1 + Math.sin(a * count + t * 4) * depth * Math.sin(t * Math.PI);
+  for (const joint of joints) f += .16 * Math.exp(-(((t - joint) / .035) ** 2)) - .10 * Math.exp(-(((t - joint - .07) / .03) ** 2));
+  p.sub(c).multiplyScalar(f).add(c);
+};
 
 function tendon(points, radius = 0.025, rows = 20, radial = 8, groove = 0) {
   return sweep(points.map((p, i) => [...p, radius * (i === 0 || i === points.length - 1 ? 0.42 : 1), radius * (i === 0 || i === points.length - 1 ? 0.42 : 1)]), rows, radial,
@@ -64,13 +73,14 @@ function fanCrown(y, width, length, queen) {
       const v = row / rows;
       for (let col = 0; col <= cols; col++) {
         const u = col / cols * 2 - 1;
-        const lateral = 0.18 * (1 - v) + Math.pow(Math.sin(v * Math.PI), 0.72) * width;
+        // A guard's crest is a shield that grows out of the skull; only the queen's fan closes behind.
+        const lateral = queen ? 0.18 * (1 - v) + Math.pow(Math.sin(v * Math.PI), 0.72) * width : 0.2 + Math.pow(Math.sin(v * Math.PI * 0.62), 0.85) * (width - 0.12);
         const x = u * lateral;
         const outline = Math.pow(Math.abs(u), 8) * Math.sin(v * Math.PI * 12) * 0.015;
         const ridges = Math.pow(Math.max(0, Math.cos(u * Math.PI * 9)), 6) * Math.sin(v * Math.PI) * 0.07;
-        const z = -0.35 - v * length;
-        const arch = Math.sin(v * Math.PI) * (queen ? 0.75 : 0.4) + v * 0.3 - u * u * 0.24 + outline;
-        const thickness = 0.11 + Math.sin(v * Math.PI) * (1 - u * u) * 0.1;
+        const z = queen ? -0.35 - v * length : 0.12 - v * length * 1.08 - Math.cos(u * Math.PI * 9) * 0.045 * v * v + u * u * v * 0.24;
+        const arch = queen ? Math.sin(v * Math.PI) * 0.75 + v * 0.3 - u * u * 0.24 + outline : v * v * 0.42 + Math.sin(v * Math.PI) * 0.1 - u * u * (0.14 + v * 0.16) + outline;
+        const thickness = queen ? 0.11 + Math.sin(v * Math.PI) * (1 - u * u) * 0.1 : 0.022 + (1 - v) * 0.07 + Math.sin(v * Math.PI) * (1 - u * u) * 0.05;
         positions.push(x, y + arch + (surface ? -thickness : thickness + ridges), z);
         uvs.push(col / cols, v);
         if (row < rows && col < cols) {
@@ -122,7 +132,7 @@ function buildCreatureSculpt(kind) {
   const quadruped = ['runner', 'crusher', 'carrier'].includes(kind);
   const crusher = kind === 'crusher';
   const parts = [], core = [], ridges = [], jaw = [], head = [], tail = [], dark = [];
-  const rows = boss ? 100 : 72, radial = boss ? 44 : 32;
+  const rows = boss ? 100 : 58, radial = boss ? 44 : 32;
   const add = (name, inputs, material, pivot = [0, 0, 0]) => {
     if (!inputs.length) return;
     const geometry = merged(inputs);
@@ -174,7 +184,7 @@ function buildCreatureSculpt(kind) {
     const chestW = crusher ? 0.86 : carrier ? 0.68 : ravager ? 0.6 :
       queen ? 0.59 : offspring ? 0.4 : drone ? 0.33 : 0.38;
     const chestD = crusher ? 0.55 : carrier ? 0.52 : queen ? 0.43 : 0.31;
-    const sections = quadruped ? [[0, hipY - 0.16, -0.95, 0.12, 0.12], [0, hipY, -0.72, 0.42, 0.34], [0, chestY - 0.12, -0.2, chestW, chestD], [0, chestY, 0.38, chestW * 0.95, chestD], [0, headY - 0.18, 0.72, 0.2, 0.2]]
+    const sections = quadruped ? [[0, hipY - 0.16, -0.95, 0.12, 0.12], [0, hipY, -0.72, crusher ? 0.6 : 0.36, crusher ? 0.42 : 0.34], [0, chestY - 0.12, -0.2, chestW, chestD], [0, chestY, 0.38, chestW * 0.95, chestD], [0, headY - 0.1, 0.74, crusher ? 0.36 : 0.2, crusher ? 0.27 : 0.2]]
       : [[0, hipY - 0.27, -0.1, 0.05, 0.07], [0, hipY, -0.06, offspring ? 0.27 : 0.31, 0.24], [0, hipY + 0.22, -0.06, 0.24, 0.2], [0, hipY + 0.48, -0.11, offspring ? 0.19 : 0.21, 0.18],
         [0, chestY - 0.3, -0.04, chestW * 0.83, chestD * 0.88], [0, chestY, -0.01, chestW, chestD], [0, chestY + 0.19, -0.035, chestW * 1.01, chestD * 0.91],
         [0, chestY + 0.3, -0.045, chestW * 0.72, 0.225], [0, headY - 0.27, 0.045, offspring ? 0.11 : 0.135, 0.145], [0, headY - 0.07, 0.11, 0.14, 0.145]];
@@ -199,8 +209,12 @@ function buildCreatureSculpt(kind) {
       const rearZ = quadruped ? -0.5 : drone ? -1.14 : -0.85;
       head.push(sweep([[0, headY - 0.04, rearZ - 0.18, 0.002, 0.002], [0, headY + 0.02, rearZ, 0.17, 0.12], [0, headY + 0.09, rearZ + 0.35, drone ? 0.245 : 0.27, drone ? 0.17 : 0.19],
         [0, headY + 0.08, frontZ - 0.65, crusher ? 0.48 : queen ? 0.33 : drone ? 0.285 : 0.295, crusher ? 0.27 : drone ? 0.19 : 0.21], [0, headY, frontZ - 0.25, queen ? 0.32 : 0.265, 0.17],
-        [0, headY - 0.12, frontZ, 0.16, 0.1], [0, headY - 0.18, frontZ + 0.05, 0.005, 0.005]], boss ? 110 : 88, boss ? 52 : 36,
-        (p, c, t, a) => { const groove = Math.sin(t * Math.PI * 12 + a * 6) * (drone ? 0.0005 : 0.003); p.sub(c).multiplyScalar(1 + groove).add(c); }));
+        [0, headY - 0.12, frontZ, 0.16, 0.1], [0, headY - 0.18, frontZ + 0.05, 0.005, 0.005]], boss ? 110 : 66, boss ? 52 : 34,
+        (p, c, t, a) => { // Smooth dome above, ribbed vault below, a shallow furrow along each temple.
+          const under = clamp((c.y - p.y) / 0.1, 0, 1), inside = Math.sin(t * Math.PI), temple = Math.exp(-(((p.y - c.y) / 0.045) ** 2));
+          const f = 1 + Math.sin(t * Math.PI * 12 + a * 6) * (drone ? 0.0005 : 0.003) + Math.cos(t * Math.PI * 30) * 0.045 * under * inside - temple * (drone ? 0.02 : 0.05) * inside;
+          p.sub(c).multiplyScalar(f).add(c);
+        }));
       const mouthZ = frontZ - 0.01, mouthY = headY - 0.18;
       head.push(sweep([[-0.2, mouthY, mouthZ - 0.12, 0.012, 0.012], [-0.15, mouthY - 0.06, mouthZ + 0.08, 0.032, 0.032], [0, mouthY - 0.075, mouthZ + 0.14, 0.035, 0.032], [0.15, mouthY - 0.06, mouthZ + 0.08, 0.032, 0.032], [0.2, mouthY, mouthZ - 0.12, 0.012, 0.012]], 40, 12));
       dark.push(sweep([[-0.19, mouthY + 0.03, mouthZ, 0.006, 0.006], [-0.12, mouthY, mouthZ + 0.12, 0.035, 0.035], [0, mouthY + 0.005, mouthZ + 0.17, 0.04, 0.04], [0.12, mouthY, mouthZ + 0.12, 0.035, 0.035], [0.19, mouthY + 0.03, mouthZ, 0.006, 0.006]], 36, 10));
@@ -209,6 +223,9 @@ function buildCreatureSculpt(kind) {
         jaw.push(tooth([x, mouthY + 0.015 + recess, mouthZ + 0.16], [x * 0.97, mouthY - 0.027, mouthZ + 0.18], 0.01, boss ? 2 : 1));
         jaw.push(tooth([x, mouthY - 0.06 + recess, mouthZ + 0.14], [x, mouthY - 0.03, mouthZ + 0.17], 0.009, boss ? 2 : 1));
       }
+      // Lower jaw, tongue root and the strands that open them; the lip line stays free.
+      head.push(sweep([[0, mouthY + 0.02, mouthZ - 0.42, 0.13, 0.05], [0, mouthY - 0.045, mouthZ - 0.16, 0.135, 0.042], [0, mouthY - 0.075, mouthZ + 0.06, 0.1, 0.034], [0, mouthY - 0.07, mouthZ + 0.13, 0.03, 0.02]], 16, 14));
+      for (const side of [-1, 1]) for (let strand = 0; strand < 3; strand++) ridges.push(tendon([[side * 0.17, headY - 0.07 + strand * 0.01, mouthZ - 0.2 - strand * 0.09], [side * 0.185, mouthY + 0.01, mouthZ - 0.13 - strand * 0.085], [side * 0.14, mouthY - 0.045, mouthZ - 0.06 - strand * 0.09]], 0.017, 10, 6));
       // Neck tendons meet the skull tangentially and pull back into the shoulders.
       for (const side of [-1, 1]) ridges.push(tendon([[side * 0.31, chestY + 0.08, -0.19], [side * 0.18, headY - 0.36, -0.16], [side * 0.12, headY - 0.08, -0.08]], 0.034, boss ? 36 : 24, 8));
     }
@@ -221,22 +238,42 @@ function buildCreatureSculpt(kind) {
       return { z: THREE.MathUtils.lerp(lower[2], upper[2], t), w: THREE.MathUtils.lerp(lower[3], upper[3], t), d: THREE.MathUtils.lerp(lower[4], upper[4], t) };
     };
     const ribs = queen ? 9 : offspring ? 8 : 7;
-    for (let rib = 0; rib < ribs; rib++) for (const side of [-1, 1]) {
-      const y = chestY + 0.17 - rib * (queen ? 0.105 : 0.095);
-      const surface = sectionAt(y);
-      const points = [];
-      for (let n = 0; n <= 7; n++) {
-        const a = n / 7 * Math.PI;
-        points.push([side * Math.sin(a) * (surface.w + 0.025), y + Math.sin(a) * 0.035, Math.cos(a) * (surface.d + 0.035) + surface.z]);
+    if (quadruped) {
+      // A body carried level: the cage runs along it, each rib falls from the spine to the belly.
+      const along = z => {
+        let i = 1; while (i < sections.length - 1 && sections[i][2] < z) i++;
+        const [low, high] = [sections[i - 1], sections[i]], t = clamp((z - low[2]) / (high[2] - low[2]), 0, 1), mix = k => THREE.MathUtils.lerp(low[k], high[k], t);
+        return { y: mix(1), w: mix(3), d: mix(4) };
+      };
+      for (let rib = 0; rib < ribs; rib++) for (const side of [-1, 1]) {
+        const z = 0.34 - rib * 0.13, at = along(z), points = [];
+        for (let n = 0; n <= 6; n++) { const a = 0.12 + n / 6 * 2.5; points.push([side * Math.sin(a) * (at.w + 0.012), at.y + Math.cos(a) * (at.d + 0.012), z - Math.sin(a) * 0.08]); }
+        ridges.push(tendon(points, 0.03, 18, 7));
       }
-      ridges.push(tendon(points, offspring ? 0.02 : 0.027, boss ? 30 : 22, boss ? 10 : 8));
+      const back = [-0.86, -0.6, -0.2, 0.2, 0.5].map(z => { const at = along(z); return [0, at.y + at.d + 0.01, z]; });
+      ridges.push(tendon(back, 0.045, 44, 9, 0.2));
+      for (let spine = 0; spine < 7; spine++) { const z = 0.36 - spine * 0.18, at = along(z), top = at.y + at.d; ridges.push(sweep([[0, top - 0.02, z + 0.05, 0.03, 0.07], [0, top + 0.09, z - 0.04, 0.018, 0.045], [0, top + 0.2 - Math.abs(spine - 3) * 0.02, z - 0.17, 0.001, 0.001]], 7, 7)); }
+    } else {
+      for (let rib = 0; rib < ribs; rib++) for (const side of [-1, 1]) {
+        const y = chestY + 0.17 - rib * (queen ? 0.105 : 0.095), surface = sectionAt(y), points = [];
+        // Ribs fall toward the front and thin out as they reach the breastbone.
+        for (let n = 0; n <= 7; n++) { const a = n / 7 * Math.PI; points.push([side * Math.sin(a) * (surface.w + 0.014), y + Math.sin(a) * 0.03 - Math.cos(a) * 0.035, Math.cos(a) * (surface.d + 0.024) + surface.z]); }
+        ridges.push(tendon(points, offspring ? 0.018 : 0.026 - rib * 0.001, boss ? 30 : 20, boss ? 10 : 7));
+      }
+      const sternum = [chestY - 0.52, chestY - 0.27, chestY + 0.05, chestY + 0.22].map((y, i) => {
+        const surface = sectionAt(y);
+        return [0, y, surface.z + surface.d + 0.03, [0.01, 0.034, 0.042, 0.02][i], 0.02];
+      });
+      ridges.push(sweep(sternum, boss ? 48 : 30, boss ? 10 : 8, (p, c, t) => { const f = 1 + Math.cos(t * Math.PI * 14) * 0.16; p.sub(c).multiplyScalar(f).add(c); }));
+      ridges.push(tendon([[0, hipY, -0.28], [0, hipY + 0.55, -0.25], [0, chestY, -chestD], [0, chestY + 0.35, -0.19]], 0.045, boss ? 56 : 44, 9, 0.2));
+      if (!offspring) for (let spine = 0; spine < 7; spine++) {
+        const y = hipY + 0.16 + spine * (chestY + 0.16 - hipY) / 7, at = sectionAt(y), z = at.z - at.d;
+        ridges.push(sweep([[0, y, z + 0.02, 0.028, 0.06], [0, y + 0.035, z - 0.1, 0.018, 0.04], [0, y + 0.13, z - 0.19, 0.001, 0.001]], 6, 7));
+      }
+      // Hip bones carry the thighs, the belly hangs between them.
+      for (const side of [-1, 1]) core.push(sweep([[side * 0.05, hipY + 0.24, -0.2, 0.05, 0.05], [side * 0.22, hipY + 0.17, -0.1, 0.075, 0.07], [side * 0.27, hipY - 0.02, 0.04, 0.055, 0.06], [side * 0.1, hipY - 0.2, 0.05, 0.03, 0.03]], 16, 10));
+      for (const side of [-1, 1]) ridges.push(tendon([[side * 0.09, chestY - 0.42, 0.14], [side * 0.12, hipY + 0.42, 0.1], [side * 0.08, hipY + 0.08, 0.17]], 0.024, 12, 6, 0.1));
     }
-    const sternum = [chestY - 0.52, chestY - 0.27, chestY + 0.05, chestY + 0.22].map((y, i) => {
-      const surface = sectionAt(y);
-      return [0, y, surface.z + surface.d + 0.04, [0.01, 0.028, 0.026, 0.012][i], 0.018];
-    });
-    ridges.push(sweep(sternum, boss ? 48 : 36, boss ? 10 : 8));
-    ridges.push(tendon([[0, hipY, -0.28], [0, hipY + 0.55, -0.25], [0, chestY, -chestD], [0, chestY + 0.35, -0.19]], 0.037, boss ? 56 : 40, 10, 0.16));
     if (!pale) for (const side of [-1, 1]) for (let pipe = 0; pipe < (queen ? 3 : 2); pipe++) {
       const y = chestY - 0.12 + pipe * 0.22, x = side * (0.23 + pipe * 0.055);
       ridges.push(sweep([[x, y, -chestD * 0.8, 0.04, 0.04], [x * 1.6, y + 0.21, -0.52, 0.065, 0.06], [x * 1.7, y + 0.56, -0.79, 0.08, 0.07], [x * 1.3, y + 0.74, -0.83, 0.07, 0.06]], boss ? 36 : 28, 10,
@@ -244,32 +281,46 @@ function buildCreatureSculpt(kind) {
     }
 
     for (const side of [-1, 1]) {
-      const leg = [], arm = [];
+      const leg = [], arm = [], bulk = crusher ? 1.35 : 1;
       const hip = [side * (crusher ? 0.64 : 0.24), hipY, quadruped ? -0.65 : -0.08];
       const knee = [side * (crusher ? 0.93 : 0.37), quadruped ? hipY * 0.55 : hipY * 0.61, quadruped ? -0.38 : 0.17];
       const hock = [side * (crusher ? 0.9 : 0.36), 0.46, quadruped ? -0.86 : offspring ? 0.02 : -0.29];
       const ankle = [side * (crusher ? 0.98 : 0.36), 0.15, quadruped ? -0.75 : -0.1];
-      leg.push(sweep([[...hip, 0.14, 0.17], [side * (crusher ? 0.79 : 0.31), hipY - 0.27, quadruped ? -0.62 : -0.06, offspring ? 0.13 : 0.17, 0.17], [...knee, 0.11, 0.13],
-        [knee[0], knee[1] - 0.2, knee[2] - 0.1, 0.13, 0.12], [...hock, 0.075, 0.095], [...ankle, 0.065, 0.08]], boss ? 80 : 64, boss ? 28 : 22,
-        (p, c, t, a) => { p.z += Math.max(0, Math.cos(a)) * Math.sin(t * Math.PI * 6) * 0.009; }));
+      leg.push(sweep([[...hip, 0.15 * bulk, 0.19 * bulk], [side * (crusher ? 0.79 : 0.31), hipY - 0.27, quadruped ? -0.62 : -0.06, (offspring ? 0.14 : 0.18) * bulk, 0.2 * bulk], [...knee, 0.092 * bulk, 0.108 * bulk],
+        [knee[0], knee[1] - 0.2, knee[2] - 0.1, 0.122 * bulk, 0.128 * bulk], [...hock, 0.06 * bulk, 0.08 * bulk], [...ankle, 0.055 * bulk, 0.074 * bulk]], boss ? 80 : 46, boss ? 28 : 22, fibres(5, offspring ? 0.02 : 0.05)));
+      if (!offspring) {
+        // Shell over the joints: outer thigh, kneecap, shin and the spur of the raised heel.
+        leg.push(sweep([[hip[0] + side * 0.09 * bulk, hipY + 0.03, hip[2], 0.03, 0.06], [hip[0] + side * 0.2 * bulk, hipY - 0.26, hip[2] + 0.02, 0.045, 0.12], [knee[0] + side * 0.085 * bulk, knee[1] + 0.1, knee[2] - 0.02, 0.018, 0.04]], 12, 10));
+        leg.push(sweep([[knee[0], knee[1] + 0.18, knee[2] + 0.05 * bulk, 0.03, 0.02], [knee[0], knee[1] + 0.02, knee[2] + 0.115 * bulk, 0.078 * bulk, 0.042], [knee[0], knee[1] - 0.17, knee[2] + 0.03 * bulk, 0.04, 0.03], [hock[0], hock[1] + 0.12, hock[2] + 0.09 * bulk, 0.014, 0.014]], 14, 10));
+        leg.push(sweep([[hock[0], hock[1] - 0.05, hock[2], 0.045 * bulk, 0.05 * bulk], [hock[0], hock[1] + 0.09, hock[2] - 0.12 * bulk, 0.028, 0.032], [hock[0], hock[1] + 0.27, hock[2] - 0.17 * bulk, 0.001, 0.001]], 9, 8));
+      }
+      leg.push(sweep([[ankle[0], 0.16, ankle[2] - 0.07, 0.055 * bulk, 0.055], [ankle[0], 0.1, ankle[2] + 0.04, 0.105 * bulk, 0.062], [ankle[0], 0.075, ankle[2] + 0.17, 0.115 * bulk, 0.04]], 8, 12));
       for (let toe = 0; toe < 3; toe++) {
         const x = ankle[0] + (toe - 1) * 0.085;
-        leg.push(sweep([[x, 0.15, ankle[2], 0.045, 0.05], [x + side * 0.015, 0.075, ankle[2] + 0.19, 0.04, 0.035], [x, 0.055, ankle[2] + 0.39, 0.008, 0.008]], boss ? 24 : 16, 8));
+        const spread = (toe - 1) * 0.05;
+        leg.push(sweep([[x, 0.1, ankle[2] + 0.06, 0.042, 0.045], [x + spread * 0.5, 0.085, ankle[2] + 0.2, 0.043, 0.042], [x + spread, 0.05, ankle[2] + 0.3, 0.026, 0.026], [x + spread, 0.055, ankle[2] + 0.36, 0.024, 0.026], [x + spread * 1.1, 0.012, ankle[2] + 0.46, 0.001, 0.001]], boss ? 24 : 12, 8));
       }
       add(side < 0 ? 'leg-left' : 'leg-right', leg, 'body', hip);
       const shoulder = [side * (crusher ? 0.76 : chestW * 1.05), chestY + 0.12, quadruped ? 0.38 : 0];
       const elbow = [side * (crusher ? 1.01 : offspring ? 0.62 : 0.68), quadruped ? 0.92 : chestY - (queen ? 0.67 : 0.52), quadruped ? 0.54 : 0.07];
       const wrist = [side * (crusher ? 1.02 : offspring ? 0.7 : 0.72), quadruped ? 0.18 : hipY - 0.05, quadruped ? 0.92 : 0.22];
-      arm.push(sweep([[...shoulder, 0.13, 0.14], [side * (crusher ? 0.92 : chestW * 1.42), shoulder[1] - 0.22, shoulder[2] + 0.025, offspring ? 0.1 : 0.14, 0.13],
-        [...elbow, 0.075, 0.085], [elbow[0] * 1.03, elbow[1] - 0.17, elbow[2] + 0.04, 0.105, 0.09], [...wrist, 0.055, 0.075]], boss ? 76 : 56, boss ? 26 : 20));
+      arm.push(sweep([[...shoulder, 0.12 * bulk, 0.13 * bulk], [side * (crusher ? 0.92 : chestW * 1.42), shoulder[1] - 0.22, shoulder[2] + 0.025, (offspring ? 0.1 : 0.125) * bulk, 0.128 * bulk],
+        [...elbow, 0.062 * bulk, 0.072 * bulk], [elbow[0] * 1.03, elbow[1] - 0.17, elbow[2] + 0.04, 0.098 * bulk, 0.092 * bulk], [...wrist, 0.046 * bulk, 0.058 * bulk]], boss ? 76 : 40, boss ? 26 : 20, fibres(5, offspring ? 0.02 : 0.05)));
+      if (!offspring) {
+        // Shoulder shell, elbow spur and the blade of the forearm.
+        const lean = shoulder[0] + side * 0.02;
+        arm.push(sweep([[lean - side * 0.12, shoulder[1] + 0.1, shoulder[2] - 0.02, 0.05, 0.07], [lean + side * 0.05, shoulder[1] + 0.085, shoulder[2], 0.075 * bulk, 0.135 * bulk], [lean + side * 0.15 * bulk, shoulder[1] - 0.09, shoulder[2] + 0.01, 0.045, 0.11 * bulk], [lean + side * 0.17 * bulk, shoulder[1] - 0.25, shoulder[2] + 0.02, 0.012, 0.03]], 13, 12));
+        arm.push(sweep([[elbow[0], elbow[1] - 0.06, elbow[2] - 0.02, 0.045, 0.045], [elbow[0] + side * 0.02, elbow[1] + 0.05, elbow[2] - 0.12, 0.028, 0.03], [elbow[0] + side * 0.03, elbow[1] + 0.22, elbow[2] - 0.2, 0.001, 0.001]], 8, 8));
+        arm.push(sweep([[elbow[0] + side * 0.07, elbow[1] - 0.1, elbow[2], 0.02, 0.03], [elbow[0] * 1.03 + side * 0.09 * bulk, elbow[1] - 0.24, elbow[2] + 0.02, 0.028, 0.055], [wrist[0] + side * 0.045, wrist[1] + 0.09, wrist[2] - 0.02, 0.01, 0.02]], 9, 8));
+      }
       const hand = [wrist[0], wrist[1] - (quadruped ? 0.04 : 0.12), wrist[2] + 0.07];
-      arm.push(sweep([[...wrist, 0.06, 0.04], [...hand, 0.095, 0.045], [hand[0], hand[1] - 0.07, hand[2] + 0.045, 0.06, 0.03]], 24, 14));
+      arm.push(sweep([[...wrist, 0.05, 0.045], [...hand, 0.1, 0.05], [hand[0], hand[1] - 0.07, hand[2] + 0.045, 0.06, 0.03]], 24, 14));
       for (let finger = 0; finger < 4; finger++) {
         const x = hand[0] + (finger - 1.5) * 0.052;
         const length = 0.22 + Math.sin(finger / 3 * Math.PI) * 0.065;
         arm.push(sweep([[x, hand[1] - 0.035, hand[2], 0.022, 0.019], [x + side * 0.016, quadruped ? 0.08 : hand[1] - length * 0.6, hand[2] + 0.12, 0.02, 0.016],
-          [x + side * 0.012, quadruped ? 0.045 : hand[1] - length, hand[2] + 0.17, 0.013, 0.012], [x, quadruped ? 0.035 : hand[1] - length - 0.045, hand[2] + 0.24, 0.001, 0.001]], boss ? 26 : 18, 8,
-          (p, c, t) => { const f = 1 + Math.sin(t * Math.PI * 8) * 0.05; p.sub(c).multiplyScalar(f).add(c); }));
+          [x + side * 0.012, quadruped ? 0.045 : hand[1] - length, hand[2] + 0.17, 0.013, 0.012], [x, quadruped ? 0.035 : hand[1] - length - 0.045, hand[2] + 0.24, 0.001, 0.001]], boss ? 26 : 14, 8,
+          (p, c, t) => { const f = 1 + Math.cos(t * Math.PI * 6) * 0.17; p.sub(c).multiplyScalar(f).add(c); }));
       }
       if(ravager){
         // Extended armored scythe forearms: actual separate swept volumes,
@@ -283,11 +334,12 @@ function buildCreatureSculpt(kind) {
       add(side < 0 ? 'arm-left' : 'arm-right', arm, 'body', shoulder);
     }
     tail.push(sweep([[0, hipY - 0.08, -0.23, 0.105, 0.12], [0.08, hipY - 0.3, -0.76, 0.1, 0.105], [0.24, hipY - 0.65, -1.4, 0.075, 0.075], [0.7, 0.75, -2.1, 0.06, 0.06], [1.2, 1.06, -2.75, 0.04, 0.04], [1.1, 1.6, -3.15, 0.018, 0.018]], boss ? 144 : 104, boss ? 20 : 14,
-      (p, c, t) => { const f = 1 + Math.pow(Math.max(0, Math.cos(t * Math.PI * 72)), 4) * 0.12; p.sub(c).multiplyScalar(f).add(c); }));
-    tail.push(sweep([[1.1, 1.6, -3.15, 0.065, 0.025], [1.03, 1.79, -3.36, 0.07, 0.02], [0.92, 1.94, -3.57, 0.001, 0.001]], 24, 12));
+      (p, c, t) => { // Vertebrae, each with a short process on its back.
+        const link = 0.5 + 0.5 * Math.cos(t * Math.PI * (boss ? 72 : 52)), over = p.y > c.y ? (p.y - c.y) ** 2 * 26 : 0; p.sub(c).multiplyScalar(0.86 + link * (0.26 + over)).add(c); }));
+    tail.push(sweep([[1.115, 1.54, -3.09, 0.016, 0.018], [1.1, 1.61, -3.16, 0.06, 0.03], [1.04, 1.77, -3.34, 0.075, 0.018], [0.92, 1.94, -3.57, 0.001, 0.001]], 24, 12));
     if (crown) {
       const width = queen ? 1.9 : crusher ? 0.85 : 0.74;
-      ridges.push(fanCrown(headY + 0.12, width, queen ? 1.5 : 1.05, queen));
+      ridges.push(fanCrown(headY + (queen ? 0.12 : crusher ? 0.17 : 0.13), width, queen ? 1.5 : 1.05, queen));
       if (queen) core.push(sweep([[0, headY - 0.17, -0.26, 0.14, 0.14], [0, headY + 0.01, -0.4, 0.24, 0.19], [0, headY + 0.12, -0.53, 0.17, 0.14]], 24, 12));
     }
     if (queen) for (const side of [-1, 1]) {
