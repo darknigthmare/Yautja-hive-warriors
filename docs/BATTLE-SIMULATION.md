@@ -129,3 +129,7 @@ Tests : `great-battle`, `crowd-impact`, `faction-doctrine`, `role-silhouettes`, 
 ## Places fortes et lieux utiles — 23 décembre 2026
 
 Chaque front reçoit des portes sur ses routes et, selon son lieu, des soins, un relais d'observation ou une ouverture de ruche à sceller (`FrontPlaces.js`). Le scellement passe par `damageSource` : il retire une source existante et ne touche ni aux réserves ni aux unités. Règles et chiffres : [note du lot](qa/places-fortes-20261223/README.md).
+
+### Prise de base, dépôts et trains
+
+`Strongholds.js` ferme les portes d'un front tenu par un capitaine vivant, seulement près d'un chasseur ; les routes stratégiques n'en dépendent pas. `breachGate` retire du moral, sauf à la ruche. `transitCandidate` et l'émetteur d'ordre `transit` accélèrent un groupe existant sur sa route, à pied en vue des deux fronts. Règles : [note du lot](qa/prise-de-base-20261223/README.md).
