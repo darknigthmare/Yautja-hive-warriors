@@ -1,3 +1,4 @@
+import { enrichGround, GroundCover, groundLook } from '../graphics/GroundSurface.js';
 import { leafClusters } from '../graphics/LeafClusters.js';
 import { ColliderBroadphase } from '../engine/ColliderBroadphase.js';
 import { moveMeasuredStairTraversal } from '../graphics/ValVerdeFieldStructures.js';
@@ -22,7 +23,7 @@ import { wornTrailGeometry, weatherGroundRing, naturalBoundaryGeometry, resinCol
 import { buildBattlefieldRelay } from '../graphics/BattlefieldRelay.js';
 import { buildBattlefieldSectorDetails, buildBattlefieldCorridorDetails } from '../graphics/BattlefieldSectorDetails.js';
 import { HORIZON_VARIANTS, horizonGeometry, lightWindows } from '../graphics/HorizonLandscape.js';
-import { buildFrontScenery } from './FrontScenery.js';
+import { buildFrontScenery, FRONT_SCENERY } from './FrontScenery.js';
 import { buildBattlefieldWayfinding } from '../graphics/BattlefieldWayfinding.js';
 import { buildPolygonalSectorFloorGeometry, buildDiegeticBattlefieldWalls } from '../graphics/DiegeticPerimeterBuilder.js';
 
@@ -54,6 +55,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
   }
 
   clearEnvironment() {
+    for (const cover of this.groundCovers ?? []) cover.dispose(); this.groundCovers = [];
     this._referenceClearing = true;
     this.worldStreaming?.dispose(); this.worldStreaming = null;
     const roots = new Set([...this.envObjects, ...this.referenceOwnedRoots.keys()]);
@@ -107,6 +109,13 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     material.userData.dry ??= { roughness: material.roughness, color: material.color.clone() };
     const w = Math.max(0, Math.min(1, wetness)), dry = material.userData.dry;
     material.roughness = dry.roughness * (1 - .55 * w); material.color.copy(dry.color).multiplyScalar(1 - .28 * w);
+  }
+
+  /** Small things on the ground around each hunter, on the battle maps. */
+  updateGroundCover(hunters) {
+    if (!this.root || !this.battlefieldLayout?.strategicMode) return;
+    this.groundCovers = (this.groundCovers ?? []).filter(cover => cover.meshes[0].parent === this.root);
+    hunters.forEach((hunter, i) => { (this.groundCovers[i] ??= new GroundCover(this, this.groundLook, this.root)).update(hunter.position); });
   }
 
   update(delta, horde, audioEngine, player) {
@@ -275,6 +284,8 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.pathMat = this.material('path', { color: this.organic ? 0x50594b : isArid ? 0x86674a : levelConfig.wallColor, roughness: this.organic || isArid ? 0.96 : 0.85, metalness: this.organic || isArid ? 0 : 0.1, vertexColors: this.organic, repeat: [1, 1] });
     this.landingMat = this.material('landing-metal', { color: this.organic ? 0x5c6154 : levelConfig.wallColor, roughness: this.organic ? 0.82 : 0.64, metalness: this.organic ? 0.24 : 0.55, surface: 'metal', repeat: [1, 1] });
 
+    const look = groundLook(this.type, FRONT_SCENERY.maps[levelConfig.mapId]?.[1]); this.groundLook = look;
+    enrichGround(this.floorMat, look); enrichGround(this.pathMat, look);
     this.buildGround();
     this.buildRoutes();
     if (!levelConfig.battlefield) this.buildBoundary();

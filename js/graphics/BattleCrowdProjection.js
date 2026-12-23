@@ -98,7 +98,7 @@ export class BattleCrowdProjection {
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
       mesh.name = `musou-crowd-${kind}-${level}`; mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
-      mesh.castShadow = level === 'near'; mesh.receiveShadow = true;
+      mesh.castShadow = level === 'near'; mesh.customDepthMaterial = material.userData.depth; mesh.receiveShadow = true;
       mesh.userData = { purelyVisual: true, notACombatant: true, visualFidelity1to1Verified: false, source: 'already-allocated-battle-units' };
       mesh.raycast = () => {}; // Strikes go through SkirmishCrowd, never through a picture.
       meshes[level] = mesh; this.scene.add(mesh);

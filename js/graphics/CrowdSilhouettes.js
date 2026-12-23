@@ -234,6 +234,16 @@ export function createCrowdMaterial(kind) {
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         if (vScreen > .02) { vec2 cell = mod(floor(gl_FragCoord.xy), 4.); float grain = mod(cell.x * 5. + cell.y * 7. + cell.x * cell.y * 2., 16.) / 16.; if (grain < vScreen * .8) discard; }`);
   };
+  // The shadow walks, strikes and falls with its body.
+  const depth = material.userData.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  depth.onBeforeCompile = shader => {
+    shader.uniforms.uCrowdTime = crowdTime;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute vec2 aDrop;\nuniform float uCrowdTime;\n' + gaitChunk(gait))
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 gaitN = vec3(0., 1., 0.); gaitPose(transformed, gaitN, vec4(aCrowd.xyz, uCrowdTime + instanceMatrix[3].x * 1.7 + instanceMatrix[3].z), aPose, aLegs, aFeet, aDrop.x, ${rifle}., aDrop.y);`);
+  };
+  depth.customProgramCacheKey = () => `${material.customProgramCacheKey()}-depth`;
+  material.addEventListener('dispose', () => depth.dispose());
   material.customProgramCacheKey = () => `musou-crowd-v5-${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}`;
   return material;
 }

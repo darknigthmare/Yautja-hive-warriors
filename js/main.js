@@ -694,6 +694,7 @@ class GameApp {
       if(report)this.operationPanel.feedback(`Point haut du front ${report.frontIndex+1} : ${report.groups} groupe${report.groups>1?'s':''} hostile${report.groups>1?'s':''} repéré${report.groups>1?'s':''} sur le front et ses approches.`);}
     const hunters=[this.player,this.player2].filter(Boolean);
     for(const {text} of this.frontPlaces?.update(delta,hunters)??[]){this.operationPanel.feedback(text);this.ui.showAnnouncement(text);}
+    this.env.updateGroundCover?.(hunters);
     for(const text of this.strongholds?.update(delta,hunters)??[]){this.operationPanel.feedback(text);this.ui.showAnnouncement(text);}
     state.places=[...this.frontPlaces?.markers()??[],...this.strongholds?.markers()??[]];
     state.apcTransport=this.apcMarineService?.getHUDState()??null;
