@@ -11,7 +11,7 @@ export function hiveCoordinationFeedback(event, groups = [], fronts = []) {
   return `RUCHE DÉSORGANISÉE · ${group?.label ?? event.groupLabel ?? event.groupId ?? 'Groupe de ruche'} · ${front?.label ?? event.frontLabel ?? event.frontId ?? 'Front concerné'} : ${capacity} — attaques coordonnées et vitesse de capture réduites.`;
 }
 export function operationAlertState(state,objectives,players=[]) {
-  const locate=(frontId,text,remaining)=>{const front=state.fronts.find(item=>item.id===frontId),player=players.find(item=>item.hp>0);let direction='';if(front&&player){const dx=front.position[0]-player.position[0],dz=front.position[1]-player.position[1];direction=` · ${compass[(Math.round(Math.atan2(dx,-dz)/(Math.PI/4))+8)%8]} ${Math.round(Math.hypot(dx,dz))} u`; }return{frontId,text:`${text}${front?' · '+front.label:''}${remaining!==null&&remaining!==undefined?' · '+Math.max(0,Math.ceil(remaining))+' s':''}${direction}`};};
+  const locate=(frontId,text,remaining)=>{const front=state.fronts.find(item=>item.id===frontId),player=players.find(item=>item.hp>0);let direction='';if(front&&player){const dx=front.position[0]-player.position[0],dz=front.position[1]-player.position[1];direction=` · ${compass[(Math.round(Math.atan2(dx,-dz)/(Math.PI/4))+8)%8]} ${Math.round(Math.hypot(dx,dz))} u`; }return{frontId,text:`${text}${front?' · '+front.label.split(' : ')[0]:''}${remaining!==null&&remaining!==undefined?' · '+Math.max(0,Math.ceil(remaining))+' s':''}${direction}`};};
   if(state.criticalDeadline!==null&&state.criticalDeadline!==undefined){
     // Several fronts can have independent deadlines. The newest event may name
     // a later loss, or already be outside the player's filtered event feed.
@@ -59,8 +59,9 @@ export class OperationPanel {
     const frontEntries=operationMapFrontEntries(state.fronts);
     const header=pulse.fronts.map(f=>{const entry=frontEntries.find(row=>row.id===f.id);const label=entry?.compact?`${entry.key} · ${entry.title}`:f.label;return`${f.critical?'⚠ ':''}${label} : ${f.action}${f.distanceToHero!==null?' · '+f.distanceToHero+' u':''}`;}).join('  ·  ');
     // While fighting only this stays on screen: the most urgent front, then the next task.
-    const first=pulse.fronts[0],task=objectives?.tasks.find(item=>item.available&&item.status!=='done');
-    this.root.querySelector('[data-brief]').textContent=[first&&`${first.critical?'⚠ ':''}${frontEntries.find(row=>row.id===first.id)?.key??first.label} : ${first.action}${first.distanceToHero!==null?` · ${first.distanceToHero} u`:''}`,
+    const first=pulse.fronts[0],task=objectives?.tasks.find(item=>item.available&&item.status!=='done'&&!item.optional)??objectives?.tasks.find(item=>item.available&&item.status!=='done');
+    const act=objectives?.act;
+    this.root.querySelector('[data-brief]').textContent=[act&&`ACTE ${act.index} / ${act.count} · ${act.title}`,first&&`${first.critical?'⚠ ':''}${frontEntries.find(row=>row.id===first.id)?.key??first.label} : ${first.action}${first.distanceToHero!==null?` · ${first.distanceToHero} u`:''}`,
       task&&`${task.prompt} (${Math.floor(task.progress/task.duration*100)} %)`].filter(Boolean).join('\n');
     const reserve=pulse.playerCombatants;
     this.root.querySelector('[data-musou]').textContent =

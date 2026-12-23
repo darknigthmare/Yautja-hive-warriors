@@ -31,7 +31,7 @@ export class OperationBriefing {
   if(config.hiveConflict?.briefing)line(config.hiveConflict.briefing);
   if(scene.encounterProvenance?.note)line(scene.encounterProvenance.note);
   const variantBriefing=extinctionVariantBriefing(config);if(variantBriefing)line(variantBriefing);
-  const spec=config.operationObjectives;line('Objectifs : '+(spec?spec.tasks.map(task=>task.label).join(' → '):'Sécuriser les fronts hostiles ou épuiser leur population finie.'));
+  const spec=config.operationObjectives;if(spec?.acts)line('Déroulement : '+spec.acts.map((act,i)=>`acte ${i+1}, ${act.title}`).join(' → ')+'.');line('Objectifs : '+(spec?spec.tasks.map(task=>task.label).join(' → '):'Sécuriser les fronts hostiles ou épuiser leur population finie.'));
   line('Échecs : joueurs vaincus'+(spec?.failOnLoss?.length?' ; matériel ou groupe essentiel perdu ('+spec.failOnLoss.join(', ')+')':'')+(spec?.failOnEscape?.length?' ; convoi adverse parvenu à sa destination':'')+(config.objectives.loseFronts?.length?' ; front allié perdu durablement':'')+'.');
   line('Choisissez votre équipement et une première route. Les passages alternatifs autorisent une approche de flanc ; les noms de lieux désignent une adaptation.');
   const frontEntries=operationMapFrontEntries(config.fronts);

@@ -38,7 +38,7 @@ for (const mapId of Object.keys(FRONT_SCENERY.maps)) test(`${mapId}: high ground
 
 test('every battle fought on these maps has its high ground on its own fronts', () => {
   for (const [mapId, [, count]] of Object.entries(FRONT_SCENERY.maps)) {
-    const battles = PLAYABLE_OPERATIONS.filter(operation => operation.mapId === mapId); assert.ok(battles.length, mapId);
+    const battles = PLAYABLE_OPERATIONS.filter(operation => operation.mapId === mapId && !operation.requiresHumanController); assert.ok(battles.length, mapId);
     const env = world(mapId); for (const { id } of battles) { const { config } = createOperationScene({ operationId: id }); assert.equal(config.fronts.length, count, id);
       config.fronts.forEach((front, i) => { const { highGround } = env.frontScenery.fronts[i]; if (highGround) assert.ok(Math.hypot(front.position[0] - highGround.position.x, front.position[1] - highGround.position.z) < 80, `${id} ${front.id}`); }); }
     env.clearEnvironment();

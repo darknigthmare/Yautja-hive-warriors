@@ -276,6 +276,22 @@ test('coop: two players render at correct aspect and share pause/cleanup', { tim
   });
 });
 
+test('battle HUD: long texts leave the screen during a fight, come back after it, and never follow into a hunt', { timeout: 180000 }, async t => {
+  await withGame(t.signal, async page => {
+    const look = fight => page.evaluate(fight => {
+      const g = window.game; cancelAnimationFrame(g._raf ?? 0); g.comboTimer = 0; g.battleSkirmish.chasers.clear(); g._fightingUntil = fight ? 1e9 : -1; g.isPaused = false;
+      if (g.dropPod) g.dropPod.isActive = false; g.updateBattleOperation(1 / 30);
+      const shown = name => getComputedStyle(document.querySelector(`#operation-panel [${name}]`)).display !== 'none';
+      return { fighting: document.getElementById('in-game-hud').classList.contains('is-fighting'), brief: shown('data-brief'), long: shown('data-musou'), text: document.querySelector('#operation-panel [data-brief]').textContent };
+    }, fight);
+    await page.evaluate(async () => { const g = window.game; g.missionMode = 'fronts'; g.operationId = 'ADP-02'; g.operationMapSeed = 0; g.operationDifficulty = 'standard'; await g.startMission({}); g.isPaused = true; });
+    const during = await look(true); assert.equal(during.fighting, true); assert.equal(during.brief, true); assert.equal(during.long, false); assert.match(during.text, /ACTE 1 \/ 4/);
+    const calm = await look(false); assert.equal(calm.fighting, false); assert.equal(calm.long, true);
+    await look(true); await page.evaluate(async () => { const g = window.game; g.missionMode = 'hunt'; await g.startMission({}); });
+    assert.equal(await page.evaluate(() => /is-fighting|is-coop/.test(document.getElementById('in-game-hud').className)), false);
+  });
+});
+
 test('mobile: 390px menus have no horizontal overflow and remain navigable', { timeout: 60000 }, async t => {
   await withGame(t.signal, async page => {
     await screen(page, 'main-menu');

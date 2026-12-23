@@ -51,6 +51,7 @@ export class OperationObjectives {
     // Counted civilians beyond those the rescue tasks already carry (HW-DEC-90). A captive of the
     // player's own clan is not a civilian. Kept outside the spec digest so older saves still resume.
     const carried = [...this.entities.values()].filter(entity => entity.id !== 'captive').reduce((sum, entity) => sum + entity.members.length, 0);
+    this.act = null; // Announced act of a scripted battle; derived from the tasks, never saved.
     this.population = new CivilianPopulation(config.id, operationThirdParties(config.id), config.fronts, carried);
   }
 
@@ -178,6 +179,32 @@ export class OperationObjectives {
     this._emit(answer.accepted ? 'veteran_escort_assigned' : 'veteran_escort_unavailable', { entityId: entity.id, groupId: entity.veteranEscortGroupId, frontId: exit?.frontId ?? null, reason: answer.accepted ? null : answer.reason });
   }
 
+  /** First act with an unfinished required task; null when the operation has no acts. */
+  _currentAct() {
+    if (!this.spec.acts?.length) return null;
+    const open = [...this.tasks.values()].filter(task => task.act && !task.optional && task.status !== 'done').map(task => task.act);
+    return open.length ? Math.min(...open) : this.spec.acts.length;
+  }
+  _announceAct() {
+    const act = this._currentAct(); if (act === this.act) return;
+    this.act = act; const { title, line } = this.spec.acts[act - 1];
+    this._emit('act_started', { act, title, line, label: `ACTE ${act} / ${this.spec.acts.length} — ${title.toUpperCase()}. ${line}` });
+  }
+  /** Announced columns still able to reach the front. A column is spent once reduced to a quarter,
+   * turned away, or five minutes after leaving, so stragglers never lock the battle. */
+  _assaultColumns(task) {
+    const front = task.frontId;
+    return (this.spec.reactions ?? []).filter(reaction => reaction.targetFrontId === front && task.requires.includes(reaction.afterTaskId)).filter(reaction => {
+      const state = this.reactions.get(reaction.id);
+      if (state.status === 'cancelled') return false;
+      if (state.status !== 'deployed') return true;
+      const group = this.simulation.getGroup(state.groupId);
+      if (!group || this.time > state.due + 300 || group.alive <= group.units.length / 4) return false;
+      if (group.state === 'reserve') return this.simulation.pendingArrivals.some(arrival => arrival.groupId === group.id);
+      return group.frontId === front || group.order?.frontId === front || group.reinforcementDestination === front;
+    }).length;
+  }
+
   _advanceReactions() {
     for (const reaction of this.spec.reactions ?? []) {
       const state = this.reactions.get(reaction.id);
@@ -185,7 +212,8 @@ export class OperationObjectives {
       let reason = 'no_surviving_connected_group', deployed = false;
       if (this.simulation.relationship(this.playerFaction, reaction.factionId) !== 'hostile') reason = 'relationship_no_longer_hostile';
       else {
-        const groups = this.config.groups.filter(group => group.factionId === reaction.factionId).map(group => this.simulation.getGroup(group.id))
+        const marching = new Set([...this.reactions.values()].map(item => item.groupId));
+        const groups = this.config.groups.filter(group => group.factionId === reaction.factionId && !marching.has(group.id) && !(reaction.sparesCommanders && group.units.some(unit => unit.uniqueId))).map(group => this.simulation.getGroup(group.id))
           .filter(group => group?.alive > 0 && group.frontId !== reaction.targetFrontId && !['evacuated', 'captured', 'dead'].includes(group.state))
           .sort((a, b) => Number(a.state === 'reserve') - Number(b.state === 'reserve') || a.id.localeCompare(b.id));
         for (const group of groups) {
@@ -285,7 +313,7 @@ export class OperationObjectives {
       if (task.type === 'capture' && this._front(task.frontId)?.owner === this.playerFaction) this._complete(task);
       if (task.type === 'defend') {
         const front = this._front(task.frontId);
-        if (front?.owner === this.playerFaction && !front.contested) task.progress = Math.min(task.duration, task.progress + delta);
+        if (front?.owner === this.playerFaction && !front.contested && !(task.repelsAssault && this._assaultColumns(task))) task.progress = Math.min(task.duration, task.progress + delta);
         if (task.progress + EPSILON >= task.duration) this._complete(task);
       }
       if (task.type === 'eliminate') {
@@ -293,6 +321,7 @@ export class OperationObjectives {
         if (this.deadUnique.has(task.uniqueId) || unit?.state === 'dead') this._complete(task);
       }
     }
+    if (this.spec.acts) this._announceAct();
     for (const strategy of this.spec.strategies) if (strategy.tasks.every(id => this.tasks.get(id).status === 'done')) { this._finish('victory', strategy.id, strategy.label); break; }
     return true;
   }
@@ -327,9 +356,10 @@ export class OperationObjectives {
   getHUDState() {
     const noncombatants = [...this.entities.values()].flatMap(entity => entity.members), count = state => noncombatants.filter(member => member.state === state).length;
     return { operationId: this.spec.operationId, title: this.spec.title, time: this.time, result: this.result ? copy(this.result) : null,
-      tasks: [...this.tasks.values()].map(task => ({ id: task.id, type: task.type, label: task.label, frontId: task.frontId,
+      tasks: [...this.tasks.values()].map(task => ({ id: task.id, type: task.type, label: task.label, frontId: task.frontId, optional: task.optional === true,
         position: [...this._position(task)], radius: task.radius, status: task.status, available: this._ready(task),
-        progress: task.progress, duration: task.duration, interactive: INTERACTIVE.has(task.type), prompt: INTERACTIVE.has(task.type) ? '[E] ' + task.label : task.label })),
+        progress: task.progress, duration: task.duration, interactive: INTERACTIVE.has(task.type), prompt: (INTERACTIVE.has(task.type) ? '[E] ' : '') + task.label + (task.repelsAssault && this._ready(task) && task.status !== 'done' && this._assaultColumns(task) ? ` — ${this._assaultColumns(task)} colonne(s) en marche` : '') })),
+      act: this.spec.acts ? { index: this._currentAct(), count: this.spec.acts.length, ...copy(this.spec.acts[this._currentAct() - 1]) } : null,
       channels: [...this.channels].map(([id, channel]) => ({ actorId: id, ...channel })),
       strategies: this.spec.strategies.map(strategy => ({ ...copy(strategy), completed: strategy.tasks.filter(id => this.tasks.get(id).status === 'done').length })),
       reactions: (this.spec.reactions ?? []).map(reaction => ({ ...copy(reaction), ...copy(this.reactions.get(reaction.id)),
@@ -399,6 +429,7 @@ export class OperationObjectives {
     this.entities = new Map(saved.entities.map(entity => [entity.id, copy(entity)])); this.channels = new Map(copy(saved.channels ?? []));
     this.reactions = new Map(saved.reactions.map(state => [state.id, copy(state)]));
     this.deadUnique = new Set(saved.deadUnique ?? []); this.events = copy(saved.events ?? []); this.result = saved.result ? copy(saved.result) : null;
+    this.act = this._currentAct();
     return true;
   }
   dispose() { if (this.disposed) return; this.disposed = true; this.channels.clear(); this.players.clear(); }

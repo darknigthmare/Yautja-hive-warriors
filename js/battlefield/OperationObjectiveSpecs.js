@@ -65,6 +65,20 @@ const plans = {
   'AFF-25': { tasks: [cut('human_tunnel', 'Sceller l’accès de la ruche', 'B'), hold('human_line', 'Tenir la ligne des Colonial Marines', 'A', 60), kill('human_matriarch', 'Neutraliser le Prétorien du passage', 'C', 'BOS-32'), leave('human_lethe_exit', 'Extraire les survivants humains', 'A', ['human_tunnel', 'human_line'], { requiresAny: [['human_matriarch'], ['human_tunnel']] })], strategies: [win('human_lethe', ['human_lethe_exit'])] },
   'AFF-26': { tasks: [free('human_survivors', 'Rassembler le groupe de survivants', 'B', 8), hold('human_refuge', 'Défendre le refuge humain', 'A', 60), open('human_lift', 'Rétablir le dispositif de sortie', 'C'), leave('human_tobler_exit', 'Extraire le groupe vers la surface', 'C', ['human_survivors', 'human_refuge', 'human_lift'], { evacuates: ['human_survivors'] })], strategies: [win('human_tobler', ['human_tobler_exit'])], failOnLoss: ['human_survivors'] },
   'AFF-27': { tasks: [cut('hive_route', 'Neutraliser la logistique de la ruche', 'B'), cut('marine_route', 'Neutraliser l’appui des Marines', 'A'), kill('extinction_queen', 'Vaincre la reine des failles', 'C', 'BOS-39'), open('return_route', 'Assurer la route de retour du clan', 'D'), leave('lv742_exit', 'Extraire le contingent de LV-742', 'D', ['return_route'], { requiresAny: [['extinction_queen', 'hive_route'], ['hive_route', 'marine_route']] })], strategies: [win('lv742_queen', ['lv742_exit', 'extinction_queen']), win('lv742_logistics', ['lv742_exit', 'hive_route', 'marine_route'])] },
+  // The scripted great battle (ADP-02): acts, a turning point where both armies march on the
+  // sanctuary, an optional truce, then the Queen. Every column is an already allocated group.
+  'ADP-02': { acts: [
+    ['Le sanctuaire encerclé', 'Dégagez les abords du sanctuaire et tenez-le.'],
+    ['Couper les deux armées', 'Privez les Marines puis la ruche de leurs renforts.'],
+    ['Le retournement', 'Les deux armées marchent sur le sanctuaire : rentrez le défendre.'],
+    ['La Reine des failles', 'La ruche est découverte. Entrez dans les failles et tuez sa Reine.']],
+  tasks: [hold('sanctuary', 'Tenir le sanctuaire', 'D', 20, { act: 1 }), cut('marine_route', 'Neutraliser l’appui des Marines', 'A', { act: 2, requires: ['sanctuary'] }),
+    cut('hive_route', 'Neutraliser la logistique de la ruche', 'B', { act: 2, requires: ['sanctuary', 'marine_route'] }),
+    hold('turning_point', 'Briser l’assaut des deux armées sur le sanctuaire', 'D', 10, { act: 3, requires: ['hive_route'], repelsAssault: true }),
+    kill('extinction_queen', 'Vaincre la reine des failles', 'C', 'BOS-39', { act: 4, requires: ['turning_point'] }),
+    truce('marine_truce', 'Facultatif : proposer une trêve aux Marines contre la Reine', 'A', ['turning_point'], 'human_force', { act: 4, optional: true })],
+  assault: { afterTaskId: 'hive_route', front: 'D', columns: [['hive', 20], ['human_force', 20], ['hive', 30], ['hive', 45], ['human_force', 60], ['hive', 75]] },
+  strategies: [win('queen_of_the_rifts', ['turning_point', 'extinction_queen'], 'La Reine des failles est morte : la nuit des trois armées est finie')] },
 };
 
 // These are original tactical reactions to player actions, not unseen extra
@@ -79,7 +93,7 @@ export function createOperationObjectiveSpec(operation, config) {
   // The LV-742 brood (HW-DEC-90) adds an optional burn task; configurations rebuilt for older
   // checkpoints have no brood and keep their historical task list and digest.
   const brood = config.groups?.find(group => group.brood === true);
-  const planTasks = brood ? [...plan.tasks, cut('brood', 'Brûler le couvoir de la Reine', brood.frontId.replace('front_', '').toUpperCase(), { disableSource: false, burnsBroodGroupId: brood.id })] : plan.tasks;
+  const planTasks = brood ? [...plan.tasks, cut('brood', 'Brûler le couvoir de la Reine', brood.frontId.replace('front_', '').toUpperCase(), { disableSource: false, burnsBroodGroupId: brood.id, ...(plan.acts && { act: plan.acts.length, optional: true }) })] : plan.tasks;
   const tasks = planTasks.map((task, index) => {
     const frontId = `front_${task.front.toLowerCase()}`, front = config.fronts.find(front => front.id === frontId);
     if (!front) throw new Error(`Narrative ${operation.id}/${task.id} requires physical front ${frontId}`);
@@ -98,12 +112,15 @@ export function createOperationObjectiveSpec(operation, config) {
     noncombatants: task.noncombatants ?? 0, sourceTaskId: task.id, carry: task.carry === true });
   const afterTaskId = reactionTriggers[Number(operation.id.slice(-2)) - 1], trigger = tasks.find(task => task.id === afterTaskId);
   const faction = config.factions.find(faction => faction.id !== config.playerFaction && config.groups.some(group => group.factionId === faction.id));
-  const reactions = trigger && faction ? [{ id: `${operation.id}:counterattack`, afterTaskId, factionId: faction.id,
+  const reactions = plan.assault ? plan.assault.columns.map(([factionId, delay], index) => ({ id: `${operation.id}:assault:${index + 1}`, afterTaskId: plan.assault.afterTaskId,
+    factionId, targetFrontId: `front_${plan.assault.front.toLowerCase()}`, delay, sparesCommanders: true,
+    label: `${factionId === 'hive' ? 'Une colonne de la ruche' : 'Une colonne de Marines'} marche sur le sanctuaire — départ dans ${delay} s`,
+    designOrigin: 'original_gameplay_reaction', extraCombatants: 0 })) : trigger && faction ? [{ id: `${operation.id}:counterattack`, afterTaskId, factionId: faction.id,
     targetFrontId: trigger.frontId, delay: 12, label: `Contre-offensive annoncée vers ${trigger.frontId.slice(-1).toUpperCase()} — départ dans 12 s`,
     designOrigin: 'original_gameplay_reaction', extraCombatants: 0 }] : [];
   return { version: 1, id: `${operation.id}:narrative-v1`, operationId: operation.id, title: operation.title,
     designOrigin: 'original_audit_operation_adaptation', sourceVictory: operation.victory,
-    tasks, entities, reactions, strategies: structuredClone(plan.strategies), failOnLoss: [...(plan.failOnLoss ?? [])],
+    tasks, entities, reactions, strategies: structuredClone(plan.strategies), ...(plan.acts && { acts: plan.acts.map(([title, line]) => ({ title, line })) }), failOnLoss: [...(plan.failOnLoss ?? [])],
     failOnEscape: [...(plan.failOnEscape ?? [])], humanControllerRequired: operation.requiresHumanController,
     fidelity1to1Verified: false };
 }

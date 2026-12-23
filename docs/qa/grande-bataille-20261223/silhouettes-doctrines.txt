@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: the hive spreads to both flanks while it closes in
+ok 1 - the hive spreads to both flanks while it closes in
+  ---
+  duration_ms: 91.385736
+  type: 'test'
+  ...
+# Subtest: soldiers advance by halves, one covering the other, and still arrive
+ok 2 - soldiers advance by halves, one covering the other, and still arrive
+  ---
+  duration_ms: 74.69402
+  type: 'test'
+  ...
+# Subtest: machines keep one step, a rival clan circles wide
+ok 3 - machines keep one step, a rival clan circles wide
+  ---
+  duration_ms: 68.980476
+  type: 'test'
+  ...
+# Subtest: the sign above a leader names its camp without its colour
+ok 4 - the sign above a leader names its camp without its colour
+  ---
+  duration_ms: 22.633127
+  type: 'test'
+  ...
+# Subtest: every role of a faction differs from every other role of that faction without colour
+ok 5 - every role of a faction differs from every other role of that faction without colour
+  ---
+  duration_ms: 3.711928
+  type: 'test'
+  ...
+# Subtest: the parasite is unmistakable against every other combatant
+ok 6 - the parasite is unmistakable against every other combatant
+  ---
+  duration_ms: 0.369876
+  type: 'test'
+  ...
+# Subtest: the silhouette never reads a material: the same geometry in any colour has the same outline
+ok 7 - the silhouette never reads a material: the same geometry in any colour has the same outline
+  ---
+  duration_ms: 270.526234
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13233.135409

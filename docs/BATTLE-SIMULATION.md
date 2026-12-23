@@ -100,3 +100,26 @@ Une simulation de **20 minutes accélérées** de 952 PNJ vérifie la conservati
 - **Postures** : fusil levé sur une cible, genou à terre, tir derrière un obstacle bas réel (il cache les jambes, pas le canon), boiterie sous 40 % de PV. En déroute, un soldat valide porte un blessé de son escouade ; le blessé reste une unité et suit son porteur. Le calcul se fait dans le shader.
 - **Lisibilité** : un corps de foule placé entre la caméra et un chasseur est tramé. Il reste ciblable.
 - Tests : `tests/coop-crowd-postures.test.js`. Enregistrements : `docs/qa/coop-war-20261223/`.
+
+## Ralliement, impacts, camps et décors (23 décembre 2026)
+
+- **Fronts qui se relancent** : les alliés se rallient puis contre-attaquent (`ALLIED_RALLY`), les renforts rejoignent leur front en marche forcée, et un front alterne assauts et accalmies (`FRONT_ASSAULT`). Tout se déduit de l'horloge sauvegardée. Sans chasseur, les alliés finissent encore par perdre après 10 à 20 minutes.
+- **Impacts de foule** (`CROWD_IMPACT`) : un corps projeté peut en renverser d'autres ; la chaîne est bornée par coup porté. L'exécution de groupe (E) demande plusieurs ennemis affaiblis à portée. Aucun arrêt global de l'image.
+- **Doctrines** (`CROWD_DOCTRINE`) : la ruche déborde sur les flancs, les soldats avancent par moitiés, les machines gardent un même pas, les clans tournent large. Un signe par camp désigne le gradé.
+- **Décors de front** (`FrontScenery.js`) : points hauts accessibles à pied, abris bas qui arrêtent un tir bas, repère coloré selon le propriétaire connu. Quatre terrains : LD-11, LD-23, LD-24, LD-33. D'un point haut on voit son front et ses approches, pas le front voisin.
+- **Acide** (`AcidPoolVisual.js`) : le bord dessiné est exactement la limite de brûlure.
+
+### ADP-02, la grande bataille en quatre actes
+
+« LV-742 — la nuit des trois armées » reprend les effectifs, les fronts et les budgets exacts d'AFF-27 sous ses propres identités. Aucun combattant n'est ajouté. C'est une création du projet, pas une scène d'une œuvre.
+
+1. Dégager le sanctuaire et le tenir 20 s.
+2. Couper l'appui des Marines, puis la logistique de la ruche.
+3. Retournement : six colonnes déjà allouées (quatre de la ruche, deux de Marines) partent vers le sanctuaire entre 20 et 75 s après l'annonce. L'acte se termine quand elles sont brisées et que le front est tenu.
+4. Tuer la Reine des failles. Une trêve avec les Marines et la destruction du couvoir sont facultatives.
+
+Une colonne est tenue pour brisée au quart de son effectif, si elle est détournée, ou cinq minutes après son départ. La Reine ne quitte jamais ses failles pour une colonne. L'acte courant se déduit des objectifs sauvegardés.
+
+Mesure sans joueur : les premières colonnes de la ruche atteignent le sanctuaire environ 200 s après l'annonce. Le retour depuis le front B demande environ 184 s à 10 u/s en ligne droite.
+
+Tests : `great-battle`, `crowd-impact`, `faction-doctrine`, `role-silhouettes`, `front-scenery`, `acid-readability`, `allied-rally`, et « battle HUD » dans `browser.test.mjs`. Captures : `docs/qa/grande-bataille-20261223/`.

@@ -36,6 +36,7 @@ import { createOperationScene } from './battlefield/OperationScene.js';
 import { OperationBriefing } from './ui/OperationBriefing.js';
 import { OperationWorld } from './battlefield/OperationWorld.js';
 import { HiveNodeWorld } from './battlefield/HiveNodeWorld.js';
+import { LV742_OPERATIONS } from './battlefield/HiveNodeEcology.js';
 import { BattleCrowdProjection } from './graphics/BattleCrowdProjection.js';
 import { ReinforcementEntries } from './graphics/ReinforcementEntries.js';
 import { squadBreak } from './battlefield/SquadBreak.js';
@@ -523,7 +524,7 @@ class GameApp {
     const hiveOption=document.createElement('option');hiveOption.value=HIVE_CONFLICT_ID;hiveOption.textContent='Deux ruches rivales — scénario original';select.append(hiveOption);
     for (const operation of BATTLE_OPERATIONS) {
       const option = document.createElement('option'); option.value = operation.id;
-      option.textContent = `${operation.id} · ${operation.title}${operation.adaptedFrom ? ` — adaptation de ${operation.adaptedFrom}` : ''}${operation.requiresHumanController ? ' — contrôleur humain indisponible' : ''}`;
+      option.textContent = `${operation.id} · ${operation.title}${operation.id === 'ADP-02' ? ' — GRANDE BATAILLE EN 4 ACTES' : ''}${operation.adaptedFrom ? ` — adaptation de ${operation.adaptedFrom}` : ''}${operation.requiresHumanController ? ' — contrôleur humain indisponible' : ''}`;
       option.disabled = operation.requiresHumanController; select.append(option);
     }
     const update = () => {
@@ -626,7 +627,7 @@ class GameApp {
     this.battleSkirmish.onChain = count => this.showChainTag(`RÉACTION EN CHAÎNE ×${count}`);
     this._strikeHorde = createStrikeHorde(this.horde,this.battleSkirmish);
     this.battleCrowd = new BattleCrowdProjection(this.renderer.scene,this.env,this.battleSimulation,{skirmish:this.battleSkirmish,arrivals:this.reinforcementEntries,quality:this.renderer.qualityProfile?.effectiveQuality});
-    if (config.id === 'AFF-27') {
+    if (LV742_OPERATIONS.includes(config.id)) {
       this.hiveNodeWorld = new HiveNodeWorld(this.renderer.scene, this.env, this.battleSimulation);
       this.hiveNodeWorld.update();
     }
@@ -643,7 +644,7 @@ class GameApp {
     this._fightingUntil=-1;this._seenStrategicAlerts=new Set();
     for(const route of this.battleSimulation.getHUDState().routes)this.syncOperationRoute(route.id,route.open,route);
     if(config.operationObjectives) {
-      this.operationObjectives=new OperationObjectives(config,this.battleSimulation,{onFeedback:message=>this.operationPanel.feedback(message),onEvent:event=>{this.operationPanel.feedback(event.label??'Objectif mis à jour.');if(event.type==='route_opened')this.syncOperationRoute(event.routeId,true,event);},resolvePosition:(point,navigation)=>this.resolveOperationMovement(point,navigation)});
+      this.operationObjectives=new OperationObjectives(config,this.battleSimulation,{onFeedback:message=>this.operationPanel.feedback(message),onEvent:event=>{this.operationPanel.feedback(event.label??'Objectif mis à jour.');if(event.type==='act_started')this.ui.showAnnouncement(event.label);if(event.type==='route_opened')this.syncOperationRoute(event.routeId,true,event);},resolvePosition:(point,navigation)=>this.resolveOperationMovement(point,navigation)});
       if(saved?.objectives)this.operationObjectives.restore(saved.objectives);
       this.operationWorld=new OperationWorld(this.renderer.scene,this.env,this.operationObjectives,config.playerFaction,config.factions.find(faction=>faction.id!==config.playerFaction)?.id);
     }
@@ -2421,6 +2422,8 @@ class GameApp {
 
   startMission(options = {}) {
     { const killLabel = document.querySelector('.ko-label'); if (killLabel) killLabel.textContent = this.missionMode?.startsWith('ascension') ? 'PROIES ABATTUES' : 'ENNEMIS ÉLIMINÉS'; }
+    // The compact battle HUD belongs to the fronts: a hunt started after a battle gets its full HUD back.
+    document.getElementById('in-game-hud')?.classList.remove('is-fighting','is-coop');
     this.huntTally = { player: 0, pack: {} }; this.ascensionTally = null;
     this.allies.onAllyKill = ally => { if (ally.name) this.huntTally.pack[ally.name] = (this.huntTally.pack[ally.name] ?? 0) + 1; };
     const selectedLevel=this.ui.selectedLevel??LEVELS_DATA[0];

@@ -641,14 +641,21 @@
       "notes": "Un scénario original de96identités Ambre/Obsidienne, territoires, réserves et hostilité de ruches est implémenté ; infight par couleur supprimé. AccèsUI/compréhension/affrontement visuel noncertifiés par les4smokes sélectionnés."
     },
     "AUD-031": {
-      "status": "En cours",
+      "status": "Terminé",
       "priority": "P1",
       "domain": "Groupes et factions",
       "item": "Distinguer silhouettes, rangs et équipements",
       "acceptance": "Un test de silhouette identifie chef, appui, parasite et lourd sans dépendre uniquement de la couleur.",
-      "acceptanceVerified": false,
-      "evidence": [],
-      "notes": "Types/rangs équipés et chefs existent, mais test de silhouette sans couleur pour tous les rôles manque encore."
+      "acceptanceVerified": true,
+      "evidence": [
+        {
+          "kind": "test",
+          "path": "docs/qa/grande-bataille-20261223/silhouettes-doctrines.txt",
+          "sha256": "ec9bfef5dae8efa55898fd52286047c5e3d024f11726e62fa7514aa01ded314e",
+          "scope": "7/7 : silhouettes en noir et blanc, sans matériau ni couleur, de face et de profil ; chef, appui, parasite et lourd se distinguent dans leur faction. Couvre les modèles proches, pas la lisibilité au-delà de 48 m."
+        }
+      ],
+      "notes": "Chef, appui, parasite et lourd distingués par le contour seul (tests/role-silhouettes.test.js). Limite connue : au-delà de 48 m les rôles partagent la silhouette de leur espèce ; seul le signe du gradé reste."
     },
     "AUD-032": {
       "status": "À valider",

@@ -87,11 +87,14 @@ export const getBattleProfile = id => lookup(BATTLE_PROFILES, id, 'profile');
 export const getBattleMap = id => lookup(BATTLE_MAPS, id, 'map');
 /* Post-audit adaptations (HW-DEC-90/99). The 27 audited operations are unchanged; an adapted
  * operation reuses one of them and declares what it changes. Not a certified reconstruction. */
-export const ADAPTED_OPERATIONS = freeze(source.operations.filter(row => row.id === 'AFF-18').map(base => ({ ...clone(base),
+export const ADAPTED_OPERATIONS = freeze([...source.operations.filter(row => row.id === 'AFF-18').map(base => ({ ...clone(base),
   id: 'ADP-01', baseOperationId: base.id, budgetId: 'EFF-06', title: 'Tobler-9 — la trêve du refuge',
   playerSide: 'Un joueur Yautja, 12 chasseurs alliés PNJ originaux et, sous trêve, 108 survivants armés de Tobler-9 (GRP-52).',
   forceAllocation: null, adaptedFrom: base.id, adaptationDecision: 'HW-DEC-99',
-  adaptation: 'Variante d’AFF-18 au budget EFF-06 : même ruche et mêmes réserves ; la trêve avec les survivants est expliquée, révocable, et commence neutre.' })));
+  adaptation: 'Variante d’AFF-18 au budget EFF-06 : même ruche et mêmes réserves ; la trêve avec les survivants est expliquée, révocable, et commence neutre.' })),
+...source.operations.filter(row => row.id === 'AFF-27').map(base => ({ ...clone(base), id: 'ADP-02', baseOperationId: base.id, title: 'LV-742 — la nuit des trois armées',
+  adaptedFrom: base.id, adaptationDecision: 'Demande de l’auteur du 23 décembre 2026',
+  adaptation: 'Bataille scénarisée en quatre actes sur les forces exactes d’AFF-27 : siège du sanctuaire, coupure des deux armées, retournement, puis la Reine. Aucun combattant ajouté.' }))]);
 export const PLAYABLE_OPERATIONS = freeze([...BATTLE_OPERATIONS, ...ADAPTED_OPERATIONS]);
 export const getBattleOperation = id => lookup(PLAYABLE_OPERATIONS, id, 'operation');
 export const getBattleBudget = id => lookup(BATTLE_BUDGETS, id, 'budget');
@@ -304,10 +307,21 @@ function truceVariantConfig(adapted, options) {
   return config;
 }
 
+/** ADP-02: the exact AFF-27 forces, fronts and budgets under their own identity, with scripted acts. */
+function scriptedBattleConfig(adapted, options) {
+  const config = clone(getBattleOperationConfig(adapted.baseOperationId, options)), rename = id => id.replace(`${adapted.baseOperationId}:`, `${adapted.id}:`);
+  for (const group of config.groups) { group.id = rename(group.id); for (const unit of group.units) unit.id = rename(unit.id); }
+  Object.assign(config, { id: adapted.id, name: adapted.title, adaptedFrom: adapted.baseOperationId, adaptationDecision: adapted.adaptationDecision, adaptation: adapted.adaptation });
+  config.context = { ...config.context, designOrigin: 'post_audit_adaptation', adaptedFrom: adapted.baseOperationId };
+  config.operationObjectives = createOperationObjectiveSpec(getBattleOperation(adapted.id), config);
+  return config;
+}
+
 export function getBattleOperationConfig(operationId, { playerCount = 1, budgetId, frontPositions, allowHumanController = false,
   maxDetailedAgents = 32, experimentalDetailBudget = false, rosterDetail = 'source',
   deploymentPlan = 'authored', legacySourceLinks = false, legacyBrood = false } = {}) {
   const adapted = ADAPTED_OPERATIONS.find(row => row.id === operationId);
+  if (adapted?.id === 'ADP-02') return scriptedBattleConfig(adapted, { playerCount, budgetId, frontPositions, allowHumanController, maxDetailedAgents, experimentalDetailBudget, rosterDetail, deploymentPlan, legacySourceLinks, legacyBrood });
   if (adapted) return truceVariantConfig(adapted, { playerCount, budgetId: undefined, frontPositions, allowHumanController, maxDetailedAgents, experimentalDetailBudget, rosterDetail, deploymentPlan, legacySourceLinks, legacyBrood });
   if (!['source', 'legacy'].includes(rosterDetail)) fail('unknown roster detail policy');
   if (!['authored', 'historical-fallback'].includes(deploymentPlan)) fail('unknown front deployment plan');

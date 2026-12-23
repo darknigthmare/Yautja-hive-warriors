@@ -21,8 +21,11 @@ const isDrone = unit => unit && unit.species === 'xenomorph' &&
   unit.hp > 0 && !unit.incapacitated &&
   (unit.state === 'active' || unit.state === 'distant');
 
+/** LV-742 battles: the audited operation and its scripted adaptation share the same hive. */
+export const LV742_OPERATIONS = Object.freeze(['AFF-27', 'ADP-02']);
+
 export function createHiveEcology(operationId, factions = []) {
-  const banks = operationId === 'AFF-27' ? factions
+  const banks = LV742_OPERATIONS.includes(operationId) ? factions
     .filter(f => ['xeno','xenomorph'].includes(f.species))
     .map(f => ({ factionId: f.id, points: 0, earned: 0, spent: 0 })) : [];
   return { version: 1, sequence: 0, banks, nodes: [], buildersUsed: [], spores: [] };
