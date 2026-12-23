@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { distantCrowdAppearance } from './DistantCrowdRoleAppearance.js';
 import { MUSOU_CROWD_FRONT_POLICY, selectMusouFrontCandidates } from './MusouFrontVisibility.js';
-import { CROWD_DETAIL_CELLS, crowdHunters, createCrowdMaterial, crowdGeometries, crowdProfile, crowdSilhouetteOf } from './CrowdSilhouettes.js';
+import { CROWD_DETAIL_CELLS, crowdHunters, crowdTime, crowdGait, createCrowdMaterial, crowdGeometries, crowdProfile, crowdSilhouetteOf } from './CrowdSilhouettes.js';
+import { createGaitState, advanceGait } from './Gait.js';
 
 export const CROWD_VISUAL_POLICY = Object.freeze({
   version: 'musou-sculpted-crowd-v2',
@@ -34,6 +35,7 @@ export function officerMarkGeometry(species) {
   const merged = mergeGeometries(parts); parts.forEach(part => part.dispose()); return merged;
 }
 const STANDING = Object.freeze([0, 0, 0, 0]), CARRIED = Object.freeze({ pitch: Math.PI / 2, lift: 2.75 });
+const REST = createGaitState(0), MOTION = ['aCrowd', 'aPose', 'aLegs', 'aFeet', 'aDrop'];
 const LEVELS = Object.keys(CROWD_DETAIL_CELLS);
 const validPoint = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 const point = player => {
@@ -90,6 +92,7 @@ export class BattleCrowdProjection {
       geometry.setAttribute('aCrowd', crowd);
       const pose = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4); pose.setUsage(THREE.DynamicDrawUsage);
       geometry.setAttribute('aPose', pose);
+      for (const [name, size] of [['aLegs', 4], ['aFeet', 4], ['aDrop', 1]]) geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(count * size), size).setUsage(THREE.DynamicDrawUsage));
       const mesh = new THREE.InstancedMesh(geometry, material, count);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -217,7 +220,7 @@ export class BattleCrowdProjection {
     return front ? Math.atan2(front.position[0] - unit.position[0], front.position[1] - unit.position[1]) : 0;
   }
 
-  _write(unit, x, y, z, yaw, { pitch = 0, lift = 0, phase = 0, stride = 0, action = 0, flash = 0, seed = .5, sink = 0, pose = STANDING }, observers, counted = true) {
+  _write(unit, x, y, z, yaw, { pitch = 0, lift = 0, phase = 0, stride = 0, action = 0, flash = 0, seed = .5, sink = 0, pose = STANDING, gait = REST }, observers, counted = true) {
     const own = this.kinds.get(unit.id), entry = this.arrivals?.pose(unit.id);
     if (!own || entry?.hidden) return;
     if (entry) lift += entry.lift;
@@ -234,6 +237,7 @@ export class BattleCrowdProjection {
     this.matrix.compose(this.place.set(x, y + lift - sink, z), this.rotation, this.scale.set(width * size, height * size, width * size));
     mesh.setMatrixAt(index, this.matrix);
     mesh.geometry.attributes.aCrowd.setXYZW(index, phase, stride, action, flash); mesh.geometry.attributes.aPose.setXYZW(index, pose[0], pose[1], pose[2], pose[3]);
+    mesh.geometry.attributes.aLegs.array.set(gait.legs, index * 4); mesh.geometry.attributes.aFeet.array.set(gait.feet, index * 4); mesh.geometry.attributes.aDrop.array[index] = gait.drop;
     const tint = roleTint(species, appearance), shade = .84 + seed * .32;
     mesh.instanceColor.setXYZ(index, tint[0] * shade, tint[1] * shade, tint[2] * shade);
     if (!counted) return;
@@ -244,7 +248,7 @@ export class BattleCrowdProjection {
   /** Selection runs at 2.5 Hz; bodies move every frame. Returns true when the selection was refreshed. */
   update(delta, players, { force = false } = {}) {
     if (this.disposed || !Number.isFinite(delta) || delta < 0) return false;
-    this.time += delta; this.elapsed += delta;
+    this.time += delta; this.elapsed += delta; crowdTime.value = this.time;
     const observers = (players ?? []).map(point).filter(Boolean), refreshed = force || this.elapsed + 1e-9 >= CROWD_VISUAL_POLICY.refreshSeconds;
     if (refreshed) { this.elapsed = 0; this._refresh(observers); }
     crowdHunters.value.forEach((slot, i) => { const at = players?.[i]?.position; if (at?.isVector3) slot.set(at.x, at.y + 1.8, at.z, 1); else slot.w = 0; });
@@ -262,19 +266,21 @@ export class BattleCrowdProjection {
       const marching = gap > .6 || (unit.position[0] - (entry.px ?? unit.position[0])) ** 2 + (unit.position[1] - (entry.pz ?? unit.position[1])) ** 2 > 1e-6, facing = marching ? Math.atan2(dx, dz) : entry.facing;
       entry.px = unit.position[0]; entry.pz = unit.position[1];
       entry.yaw += Math.atan2(Math.sin(facing - entry.yaw), Math.cos(facing - entry.yaw)) * ease;
-      entry.stride += ((marching ? 1 : 0) - entry.stride) * ease; entry.phase += delta * (1.4 + entry.stride * 8);
       const engaged = this.simulation.fronts?.get(this.simulation.groups?.get(unit.groupId)?.frontId)?.contested;
       entry.action = engaged && !marching ? Math.max(0, Math.sin(this.time * (2.2 + entry.seed) + entry.seed * 40)) ** 6 : 0;
       // Far lines are not a parade: a third kneels, the rest stands; aliens crouch or rear up.
       const ranged = unit.species === 'human' || unit.species === 'synthetic', pose = entry.pose ??= [0, 0, 0, 0], low = marching ? 0 : entry.seed < .35 ? 1 : 0;
       pose[0] += ((ranged ? low : low * .7) - pose[0]) * ease; pose[1] = ranged && engaged ? 1 : 0; pose[2] = ranged ? 0 : entry.seed > .8 && !marching ? -.4 : .15;
+      const gait = entry.gait ??= createGaitState(entry.seed);
+      advanceGait(gait, crowdGait(this.kinds.get(id)), entry.x - (entry.gx ?? entry.x), entry.z - (entry.gz ?? entry.z), entry.yaw, delta, { crouch: pose[0] });
+      entry.gx = entry.x; entry.gz = entry.z; entry.phase = gait.phase; entry.stride = gait.stride;
       this._write(unit, entry.x, entry.y, entry.z, entry.yaw, entry, observers);
     }
     if (this.skirmish) {
       for (const f of this.skirmish.fighters.values()) if (f.hp > 0 && f.unit.state === 'distant')
         // A carried comrade lies across the shoulders of the one who runs.
         if (f.carriedBy) this._write(f.unit, f.view.x + Math.cos(f.viewYaw) * 1.5, f.view.y, f.view.z - Math.sin(f.viewYaw) * 1.5, f.viewYaw - Math.PI / 2, { ...CARRIED, flash: f.flash, seed: f.seed }, observers);
-        else this._write(f.unit, f.view.x, f.view.y, f.view.z, f.viewYaw, { lift: f.lift, pitch: f.stagger ? -f.stagger * .8 : 0, phase: f.phase, stride: f.stride, action: f.action, flash: f.flash, seed: f.seed, pose: f.pose }, observers);
+        else this._write(f.unit, f.view.x, f.view.y, f.view.z, f.viewYaw, { lift: f.lift, pitch: f.stagger ? -f.stagger * .8 : 0, phase: f.phase, stride: f.stride, action: f.action, flash: f.flash, seed: f.seed, pose: f.pose, gait: f.gait }, observers);
       for (const body of this.skirmish.fallen) {
         const fall = Math.min(1, body.age / .45);
         this._write(body.unit, body.position.x, body.position.y, body.position.z, body.yaw,
@@ -284,7 +290,7 @@ export class BattleCrowdProjection {
     }
     for (const mesh of this._meshes()) {
       mesh.visible = mesh.count > 0;
-      if (mesh.count) for (const attribute of [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.attributes.aCrowd, mesh.geometry.attributes.aPose]) {
+      if (mesh.count) for (const attribute of [mesh.instanceMatrix, mesh.instanceColor, ...MOTION.map(name => mesh.geometry.attributes[name])]) {
         attribute.clearUpdateRanges(); attribute.addUpdateRange(0, mesh.count * attribute.itemSize); attribute.needsUpdate = true;
       }
     }

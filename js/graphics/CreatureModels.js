@@ -165,14 +165,16 @@ export function updateCreatureDetail(scene, cameras) {
 export function animateCreatureModel(group, phase, moving = true) {
   const rig = group?._creatureRig;
   if (!rig) return;
+  const gait = group.userData.gait; // Steps already follow the ground covered: only the head, wings and imported body are left to pose.
+  if (gait) { phase = gait.phase; moving = moving && gait.speed > .3; }
   const drone = group.userData.visualProfile?.kind === 'drone';
-  const stride = moving ? Math.sin(phase) * (drone ? 0.18 : 0.24) : 0;
+  const stride = moving && !gait ? Math.sin(phase) * (drone ? 0.18 : 0.24) : 0;
   if (rig['leg-left']) rig['leg-left'].rotation.x = stride;
   if (rig['leg-right']) rig['leg-right'].rotation.x = -stride * 0.92;
-  if (rig['arm-left']) rig['arm-left'].rotation.x = -stride * 0.55 - (drone ? 0.19 : 0.07);
-  if (rig['arm-right']) rig['arm-right'].rotation.x = stride * 0.68 + (drone ? 0.19 : 0.1);
+  if (rig['arm-left'] && !gait) rig['arm-left'].rotation.x = -stride * 0.55 - (drone ? 0.19 : 0.07);
+  if (rig['arm-right'] && !gait) rig['arm-right'].rotation.x = stride * 0.68 + (drone ? 0.19 : 0.1);
   if (rig.cranium) rig.cranium.rotation.x = Math.sin(phase * (drone ? 0.22 : 0.35)) * (drone ? 0.013 : 0.008);
-  if (rig.tail) rig.tail.rotation.y = Math.sin(phase * 0.38) * 0.11;
+  if (rig.tail && !gait) rig.tail.rotation.y = Math.sin(phase * 0.38) * 0.11;
   if (rig['wing-left']) rig['wing-left'].rotation.y = Math.sin(phase * 0.55) * 0.12;
   if (rig['wing-right']) rig['wing-right'].rotation.y = -Math.sin(phase * 0.55) * 0.12;
   group._importedCreatureAdapter?.update(phase, moving);

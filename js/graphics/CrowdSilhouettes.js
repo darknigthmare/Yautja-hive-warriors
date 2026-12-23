@@ -4,6 +4,7 @@
  * skeleton. These are economical LODs of adapted models, not certified 1:1 assets.
  */
 import * as THREE from 'three';
+import { GAIT_PROFILES, gaitChunk } from './Gait.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCreatureModel } from './CreatureModels.js';
 import { createFieldGear, isPresentDayOperation } from './OriginalMusouFieldGear.js';
@@ -199,6 +200,10 @@ export function crowdGeometries(kind) {
 }
 
 /** The hunters, shared by every crowd material: a body standing between the camera and one of them is drawn as a screen. */
+/** Breathing and tails go on when nobody walks. */
+export const crowdTime = { value: 0 };
+const CROWD_GAITS = { runner: 'runner', praetorian: 'praetorian', facehugger: 'facehugger', working_joe: 'working_joe' };
+export const crowdGait = kind => GAIT_PROFILES[CROWD_GAITS[kind] ?? crowdProfile(kind).species] ?? GAIT_PROFILES.human;
 export const crowdHunters = { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] };
 
 /** Instanced attributes: aCrowd = (walk phase, stride 0-1, attack 0-1, hit flash 0-1),
@@ -207,44 +212,28 @@ export function createCrowdMaterial(kind) {
   const profile = crowdProfile(kind), { roughness, metalness } = crowdGeometries(kind).surface;
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide });
   material.name = `crowd-${kind}`;
-  const uniforms = { uHip: { value: profile.hip }, uPose: { value: new THREE.Vector4(profile.swing, profile.lunge, profile.lean, profile.species === 'human' || kind === 'synthetic' ? 1 : 0) } };
+  const gait = crowdGait(kind), rifle = profile.species === 'human' || kind === 'synthetic' ? 1 : 0;
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, uniforms, { uHunters: crowdHunters });
+    Object.assign(shader.uniforms, { uHunters: crowdHunters, uCrowdTime: crowdTime });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nuniform vec4 uHunters[2];\nvarying float vScreen;\nuniform float uHip;\nuniform vec4 uPose;')
+      .replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute float aDrop;\nuniform vec4 uHunters[2];\nuniform float uCrowdTime;\nvarying float vScreen;\n' + gaitChunk(gait))
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        vec3 gaitAt = position;
+        gaitPose(gaitAt, objectNormal, vec4(aCrowd.xyz, uCrowdTime + instanceMatrix[3].x * 1.7 + instanceMatrix[3].z), aPose, aLegs, aFeet, aDrop, ${rifle}.);`)
       .replace('#include <color_vertex>', '#include <color_vertex>\n  vColor.rgb = mix(vColor.rgb, vec3(1.0, .55, .32), aCrowd.w * .65);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed = gaitAt;
         vScreen = 0.;
-        vec3 chest = (modelMatrix * instanceMatrix * vec4(0., uHip * 1.2, 0., 1.)).xyz;
+        vec3 chest = (modelMatrix * instanceMatrix * vec4(0., ${(gait.hip[0] * 1.2).toFixed(2)}, 0., 1.)).xyz;
         for (int i = 0; i < 2; i++) if (uHunters[i].w > .5) {
           vec3 sight = uHunters[i].xyz - cameraPosition; float reach = length(sight), along = dot(chest - cameraPosition, sight) / max(.01, reach * reach);
           if (reach < 32. && along > 0. && along < .97) vScreen = max(vScreen, 1. - smoothstep(1.3, 2.3, distance(chest, cameraPosition + sight * along)));
-        }
-        float side = clamp(position.x / .2, -1., 1.), wave = sin(aCrowd.x), lift = cos(aCrowd.x);
-        float leg = clamp(1. - position.y / uHip, 0., 1.), upper = clamp(position.y / uHip - 1., 0., 1.);
-        float arm = smoothstep(.34, .62, abs(position.x)) * smoothstep(uHip * .55, uHip * .9, position.y);
-        float tail = max(0., -position.z - .7);
-        float gait = 1. - aPose.w * .55 * step(0., position.x);
-        transformed.z += side * wave * leg * aCrowd.y * uHip * .52 * gait;
-        transformed.y += max(0., side * lift) * leg * aCrowd.y * uHip * .2;
-        transformed.z -= side * wave * arm * uPose.x * (.12 + aCrowd.y);
-        transformed.z += arm * aCrowd.z * uPose.y + upper * aCrowd.z * uPose.y * .45 + upper * aCrowd.y * uPose.z;
-        transformed.y += arm * aCrowd.z * uPose.y * .35 + abs(wave) * aCrowd.y * .07 * step(.05, position.y);
-        transformed.x += sin(aCrowd.x * .5 + position.z) * tail * .16;
-        transformed.y += upper * sin(aCrowd.x * .5) * .02;
-        // Posture: bent legs with one knee forward, raised rifle, bent back, a dip on the hurt leg.
-        float below = clamp(position.y / uHip, 0., 1.), bent = sin(below * 3.1416) * aPose.x;
-        transformed.y -= below * aPose.x * uHip * .42;
-        transformed.z += bent * uHip * (position.x > 0. ? .42 : -.2);
-        transformed.y += smoothstep(.12, .5, position.z) * smoothstep(uHip * .75, uHip, position.y) * aPose.y * uPose.w * .5;
-        transformed.z += upper * aPose.z * uHip * .42;
-        transformed.y -= upper * upper * abs(aPose.z) * uHip * .14;
-        transformed.y -= max(0., wave) * aPose.w * aCrowd.y * upper * .16;`);
+        }`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vScreen;')
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         if (vScreen > .02) { vec2 cell = mod(floor(gl_FragCoord.xy), 4.); float grain = mod(cell.x * 5. + cell.y * 7. + cell.x * cell.y * 2., 16.) / 16.; if (grain < vScreen * .8) discard; }`);
   };
-  material.customProgramCacheKey = () => 'musou-crowd-v3';
+  material.customProgramCacheKey = () => `musou-crowd-v4-${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}`;
   return material;
 }

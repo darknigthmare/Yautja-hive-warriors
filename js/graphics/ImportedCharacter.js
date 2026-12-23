@@ -1,4 +1,5 @@
 /* GLB character adapter. This module does not load assets or replace Player's model. */
+import { advanceGait, createBoneGait, createGaitState } from './Gait.js';
 import * as THREE from 'three';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { createYautjaArticulation } from './YautjaArticulation.js';
@@ -313,6 +314,8 @@ export function createImportedCharacter(owner, gltf, options = {}) {
     if (options.footGrounding !== undefined) {
       footGrounding = createImportedFootGrounding(root, options.footGrounding, { sourceSha256: options.sourceSha256 });
     }
+    // Knees and planted feet, for bodies whose soles are not already held by a measured correction.
+    let ownGait = null; const boneGait = footGrounding ? null : createBoneGait(root, bones);
     const update = (delta = 0, moving = false, state = {}) => {
       if (disposed) return false;
       if (!Number.isFinite(delta) || delta < 0) fail('update delta must be finite and nonnegative');
@@ -342,6 +345,7 @@ export function createImportedCharacter(owner, gltf, options = {}) {
         }
         bone.updateMatrixWorld(true);
       }
+      if (boneGait && state.gait) boneGait.apply(advanceGait(ownGait ??= createGaitState(), boneGait.profile, ...state.gait));
       for (const [body, head] of morphPairs) head.morphTargetInfluences = body.morphTargetInfluences;
       syncHead(); root.updateMatrixWorld(true);
       skeletons.forEach(skeleton => skeleton.update());
@@ -359,6 +363,6 @@ export function createImportedCharacter(owner, gltf, options = {}) {
         missingControls: ROLES.filter(role => !controls[role]),
         footGrounding: footGrounding?.diagnostics ?? null,
         socketFallbacks, normalizationScale: scale, targetHeight: height, forwardAxis, sharedTextures: true },
-      articulation, footGrounding, get visualGroundOffsetY() { return footGrounding?.offsetY ?? 0; }, update, setHeadVisible, dispose };
+      articulation, footGrounding, boneGait, get visualGroundOffsetY() { return footGrounding?.offsetY ?? 0; }, update, setHeadVisible, dispose };
   } catch (error) { dispose(); throw error; }
 }

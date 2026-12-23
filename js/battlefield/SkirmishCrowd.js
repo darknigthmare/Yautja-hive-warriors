@@ -8,6 +8,7 @@
  * a crowd is a danger to manage, never one hit per soldier.
  */
 import * as THREE from 'three';
+import { GAIT_PROFILES, createGaitState, advanceGait } from '../graphics/Gait.js';
 import { applyBattleFormationHit, targetView } from '../engine/BattleActorSupport.js';
 import { recordCombatDeath } from '../engine/CombatEvents.js';
 import { canDetectConcealedTarget } from '../engine/HunterStealth.js';
@@ -84,7 +85,7 @@ class LightFighter {
     this.target = null; this.push = null; this.lift = 0; this.liftVelocity = 0; this.stagger = 0;
     this.speed = this.traits.speed; this.doomed = false; this.gone = false;
     this.pose = [0, 0, 0, 0]; this.cover = null; this.coverAt = 0; this.carrying = null; this.carriedBy = null;
-    this.phase = this.seed * 6.28; this.stride = 0; this.moving = 0; this.action = 0; this.flash = 0;
+    this.gait = createGaitState(this.seed); this.gaitProfile = GAIT_PROFILES[unit.actorType] ?? GAIT_PROFILES[unit.species] ?? GAIT_PROFILES.xenomorph; this.phase = this.gait.phase; this.stride = 0; this.moving = 0; this.action = 0; this.flash = 0;
   }
   /** A body whose unit left the light tier is inert for whoever still holds it (net, lock, delayed blow). */
   get hp() { return this.doomed || this.gone ? 0 : this.unit.hp; }
@@ -547,12 +548,15 @@ export class SkirmishCrowd {
           if (fighter.slam) { this._impact(fighter.mesh.position, 0, 0, fighter.slam, 0, fighter); fighter.slam = null; }
         }
       }
+      const wasX = fighter.view.x, wasZ = fighter.view.z;
       fighter.view.lerp(fighter.mesh.position, ease);
       fighter.viewYaw += Math.atan2(Math.sin(fighter.yaw - fighter.viewYaw), Math.cos(fighter.yaw - fighter.viewYaw)) * ease;
       fighter.mesh.rotation.y = fighter.viewYaw;
-      fighter.stride += (fighter.moving - fighter.stride) * ease;
-      if (fighter.doctrine === 'machine' && fighter.stride > .3) fighter.phase = this.time * CROWD_DOCTRINE.machine.cadence; // One step for the whole file.
-      else fighter.phase += delta * (1.4 + fighter.stride * fighter.traits.speed * 1.05);
+      const { gait } = fighter; // Steps follow the ground covered: planted feet stay put. Machines share one step for the whole file.
+      if (fighter.doctrine === 'machine' && gait.stride < .3) gait.phase = this.time * CROWD_DOCTRINE.machine.cadence % (Math.PI * 2);
+      advanceGait(gait, fighter.gaitProfile, fighter.lift > 0 ? 0 : fighter.view.x - wasX, fighter.lift > 0 ? 0 : fighter.view.z - wasZ, fighter.viewYaw, delta,
+        { crouch: fighter.pose[0], limp: fighter.pose[3], cadence: fighter.doctrine === 'machine' ? CROWD_DOCTRINE.machine.cadence : 0 });
+      fighter.phase = gait.phase; fighter.stride = gait.stride;
       if (fighter.wish) for (let i = 0; i < 4; i++) fighter.pose[i] += (fighter.wish[i] - fighter.pose[i]) * ease * .6;
       fighter.action = Math.max(0, fighter.action - delta * 2.6); fighter.flash = Math.max(0, fighter.flash - delta * 6);
     }

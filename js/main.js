@@ -37,6 +37,7 @@ import { OperationBriefing } from './ui/OperationBriefing.js';
 import { OperationWorld } from './battlefield/OperationWorld.js';
 import { HiveNodeWorld } from './battlefield/HiveNodeWorld.js';
 import { LV742_OPERATIONS } from './battlefield/HiveNodeEcology.js';
+import { ActorGaits } from './graphics/ActorGaits.js';
 import { separateBodies } from './engine/BodySeparation.js';
 import { BattleCrowdProjection } from './graphics/BattleCrowdProjection.js';
 import { ReinforcementEntries } from './graphics/ReinforcementEntries.js';
@@ -5143,6 +5144,7 @@ class GameApp {
     }
     // Pose after bridge reconciliation and all world, capsule and APC contacts.
     this.allies.updateVisuals(delta);
+    (this.actorGaits ??= new ActorGaits()).update(delta, [['xenomorph', this.horde.aliens], ['synthetic', this.synthetics.androids], ['human', this.marines.marines], ['yautja', this.allies.allies], ['hound', this.hellHounds.hounds], ['yautja', [this.badBlood.badBlood]], ['boss', [this.bosses.activeBoss]]], this.horde.combatDirector);
     this.battlefield?.update([this.player, this.player2].filter(Boolean));
     this.faunaEncounter?.update();
     this.shipHub?.update(this.player);

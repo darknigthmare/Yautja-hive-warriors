@@ -294,6 +294,7 @@ export class Player {
     this.laserGroup = this.buildLaserSight(this.laserColorHex);
     this.mesh.add(this.laserGroup);
     this.locomotion = new HunterLocomotion(this);
+    if (typeof window !== 'undefined' && typeof WebGL2RenderingContext !== 'undefined') this.locomotion.enableGait();
 
     this.radius = 1.2;
 
@@ -2993,7 +2994,7 @@ export class Player {
     this._gadgetEffects?.update(delta);
     if (this._importedCharacter) {
       this._syncImportedAccessories();
-      this._importedCharacter.adapter.update(delta, this.locomotion.state.moving);
+      this._importedCharacter.adapter.update(delta, this.locomotion.state.moving, this.locomotion.gait && delta > 0 && !this.isPerched && !this.isFacehuggerLatched ? { gait: this.locomotion.motion } : undefined);
       this._importedCharacter.mechanisms?.update(delta);
       this.laserGroup.position.y = this._importedCharacter.laserBaseY + (this._importedCharacter.adapter.visualGroundOffsetY ?? 0);
     }

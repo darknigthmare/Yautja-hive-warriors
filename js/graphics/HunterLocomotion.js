@@ -1,6 +1,7 @@
 /* Distance-driven player gait. The procedural fallback has rigid legs: its
  * measured sole hull can ground the rendered body, but this is not foot IK. */
 import * as THREE from 'three';
+import { ActorGait } from './Gait.js';
 
 const TAU = Math.PI * 2;
 const X_AXIS = new THREE.Vector3(1, 0, 0);
@@ -50,7 +51,14 @@ export class HunterLocomotion {
     this.arms = [owner.leftArm, owner.rightArm].filter(Boolean).map(node => ({ node, rest: node.quaternion.clone(), applied: null }));
     this.diagnostics = { supportVertices: this.legs.map(region => region.hull.length), maxObservedVisualOffset: 0, contactRefusals: 0, lastContactError: null };
     this._rotation = new THREE.Quaternion();
+    this.gait = null; this.motion = [0, 0, 0, 0]; // Set by enableGait: ground covered, heading and time of the last step.
     this._disposed = false;
+  }
+
+  /** Knees, ankles and planted feet. Without a renderer the plain swing above stays the reference. */
+  enableGait() {
+    const { owner } = this; if (this.gait) return;
+    this.gait = new ActorGait(owner, 'hunter', { root: this.visualRoot, scale: owner.mesh.scale.x });
   }
 
   resetVisualOffset() {
@@ -121,6 +129,7 @@ export class HunterLocomotion {
   update(delta) {
     if (this._disposed || !Number.isFinite(delta) || delta <= 0) return false;
     const owner = this.owner, state = this.state;
+    const dx = owner.position.x - this.lastPosition.x, dz = owner.position.z - this.lastPosition.z;
     const distance = Math.hypot(owner.position.x - this.lastPosition.x, owner.position.z - this.lastPosition.z);
     this.lastPosition.copy(owner.position);
     state.grounded = !owner.isLeaping && !owner.isPerched && Math.abs(owner.position.y) < 0.05;
@@ -141,13 +150,19 @@ export class HunterLocomotion {
     const swing = Math.sin(state.phase) * (0.22 + state.runBlend * 0.26) * state.strength;
     for (let index = 0; index < this.legs.length; index++) {
       const region = this.legs[index];
-      this._rotation.setFromAxisAngle(X_AXIS, swing * (index ? -1 : 1));
+      this._rotation.setFromAxisAngle(X_AXIS, this.gait ? 0 : swing * (index ? -1 : 1));
       region.leg.quaternion.copy(region.rest).multiply(this._rotation);
     }
     this._poseArms(swing);
     this._contact();
+    if (this.gait) {
+      const stance = owner.isBlocking ? .3 : owner.isAttacking ? .22 : 0, walks = allowed && !teleported;
+      this.crouch = damp(this.crouch ?? 0, stance, 10, delta);
+      this.motion = [walks ? dx : 0, walks ? dz : 0, owner.mesh.rotation.y, delta, { crouch: this.crouch, scale: owner.mesh.scale.x }];
+      if (!owner._importedCharacter) this.gait.update(delta, { grounded: walks, crouch: stance, still: Boolean(owner.isPerched || owner.isFacehuggerLatched || owner.hp <= 0) });
+    }
     return true;
   }
 
-  dispose() { if (this._disposed) return; this.reset(); this._disposed = true; }
+  dispose() { if (this._disposed) return; this.gait?.dispose(); this.gait = null; this.reset(); this._disposed = true; }
 }

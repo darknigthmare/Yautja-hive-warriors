@@ -75,10 +75,29 @@ export function markerAppearance({ role = 'neutral', factionId = '', label = '' 
     accessibleLabel: [descriptor.label, String(label || factionId || '')].filter(Boolean).join(' · ') };
 }
 
+/* A map repeats a few dozen looks for hundreds of groups: each look is drawn once, at twice its size, then stamped. */
+const STAMP_SCALE = 2, STAMP_LIMIT = 256, stamps = new Map();
+function markerStamp(appearance, size, filled) {
+  const key = `${appearance.shape}|${appearance.color}|${appearance.glyph}|${size}|${filled}`;
+  let stamp = stamps.get(key); if (stamp) return stamp;
+  const half = Math.ceil(Math.max(size * 1.4, 10) + 5), canvas = document.createElement('canvas'); canvas.width = canvas.height = half * 2 * STAMP_SCALE;
+  const ctx = canvas.getContext?.('2d'); if (!ctx) return null;
+  ctx.scale(STAMP_SCALE, STAMP_SCALE); paintMarker(ctx, half, half, size, filled, appearance);
+  if (stamps.size >= STAMP_LIMIT) stamps.clear();
+  stamp = { canvas, half }; stamps.set(key, stamp); return stamp;
+}
+
 export function drawAccessibleMarker(ctx, { x, y, size = 6, filled = true, ...marker } = {}, preferences = ACCESSIBILITY_DEFAULTS) {
   if (!ctx || !Number.isFinite(x) || !Number.isFinite(y)) return false;
   size = Math.min(28, Math.max(3, Number.isFinite(size) ? size : 6));
   const appearance = markerAppearance(marker, preferences);
+  const stamp = typeof document !== 'undefined' && document.createElement && ctx.drawImage ? markerStamp(appearance, size, filled) : null;
+  if (stamp) ctx.drawImage(stamp.canvas, x - stamp.half, y - stamp.half, stamp.half * 2, stamp.half * 2);
+  else paintMarker(ctx, x, y, size, filled, appearance);
+  return appearance;
+}
+
+function paintMarker(ctx, x, y, size, filled, appearance) {
   ctx.save(); ctx.beginPath();
   const polygon = points => { points.forEach(([px, py], index) => index ? ctx.lineTo(x + px * size, y + py * size) : ctx.moveTo(x + px * size, y + py * size)); ctx.closePath(); };
   switch (appearance.shape) {
@@ -97,7 +116,7 @@ export function drawAccessibleMarker(ctx, { x, y, size = 6, filled = true, ...ma
     ctx.lineWidth = 2.5; ctx.strokeStyle = '#071018'; ctx.strokeText(appearance.glyph, x, y + .5);
     ctx.fillStyle = '#ffffff'; ctx.fillText(appearance.glyph, x, y + .5);
   }
-  ctx.restore(); return appearance;
+  ctx.restore();
 }
 
 export function reducedFlashPolicy(preferences = ACCESSIBILITY_DEFAULTS) {
