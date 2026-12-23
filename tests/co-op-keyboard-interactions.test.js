@@ -14,7 +14,7 @@ const listenerStart = main.indexOf("    window.addEventListener('keydown', (e) =
 const listenerEnd = main.indexOf('\n    });', listenerStart);
 assert.notEqual(listenerStart, -1, 'production keyboard listener'); assert.notEqual(listenerEnd, -1);
 const listenerSource = main.slice(listenerStart, listenerEnd + '\n    });'.length);
-const methods = ['handlePlayerInteraction', 'checkTrophyExecution', 'performCoopAttack'].map(method).join('\n');
+const methods = ['handlePlayerInteraction', 'executeCrowdGroup', 'checkTrophyExecution', 'performCoopAttack'].map(method).join('\n');
 
 function fixture() {
   let keydown;

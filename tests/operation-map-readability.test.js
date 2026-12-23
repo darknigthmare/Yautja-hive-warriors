@@ -169,7 +169,7 @@ test('the actual Musou panel uses stable map keys for priority-sorted fronts wit
   const { config } = createOperationScene({ operationId: 'AFF-27' }), sim = new BattleSimulation(config);
   try {
     const state = sim.getHUDState(), nodes = new Map();
-    for (const key of ['title', 'musou', 'counts', 'fronts', 'alert', 'rescue', 'tasks', 'report-age', 'group', 'front', 'apc-board', 'apc-exit', 'apc-drive', 'apc-stop']) nodes.set(`[data-${key}]`, node());
+    for (const key of ['title', 'brief', 'musou', 'counts', 'fronts', 'alert', 'rescue', 'tasks', 'report-age', 'group', 'front', 'apc-board', 'apc-exit', 'apc-drive', 'apc-stop']) nodes.set(`[data-${key}]`, node());
     const root = { classList: { toggle() {} }, querySelector: key => nodes.get(key) };
     withDocument({ createElement: node }, () => {
       OperationPanel.prototype.update.call({ root, options() {} }, state, null, []);
