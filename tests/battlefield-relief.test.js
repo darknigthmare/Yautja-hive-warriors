@@ -51,7 +51,7 @@ test('riflemen also lie behind the crest of a heap or a drift, and never through
     const env = world(id), crowd = new SkirmishCrowd(new THREE.Scene(), env, new BattleSimulation(createOperationScene({ operationId }).config)); let found = 0;
     for (const piece of env.relief.pieces.filter(({ shape }) => !shape.dug)) for (let k = 0; k < 4; k++) {
       const a = k * Math.PI / 2, at = d => new THREE.Vector3(piece.x + Math.sin(a) * d, 0, piece.z + Math.cos(a) * d), fighter = { mesh: { position: at(-13) }, seed: .2, radius: .8 }, target = { position: at(22) }; crowd.probes = 12;
-      const cover = crowd._findCover(fighter, target); if (!cover || !env.relief.posts.some(post => Math.hypot(post.x - cover.x, post.z - cover.z) < .01)) continue; found++;
+      assert.equal(crowd._findCover({ ...fighter, traits: { range: 8 } }, target), null); crowd.probes = 12; const cover = crowd._findCover(fighter, target); if (!cover || !env.relief.posts.some(post => Math.hypot(post.x - cover.x, post.z - cover.z) < .01)) continue; found++;
       const aim = target.position.clone().setY(1.6); assert.ok(cover.y > .5); assert.equal(env.hasLineOfSight(cover.clone().setY(cover.y + .8), aim), false); assert.equal(env.hasLineOfSight(cover.clone().setY(cover.y + 2.7), aim), true);
     }
     assert.ok(found > 0, id);
