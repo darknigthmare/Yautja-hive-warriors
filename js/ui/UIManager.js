@@ -1859,7 +1859,7 @@ export class UIManager {
           <div class="slot-bracket-corner top-left"></div>
           <div class="slot-bracket-corner bottom-right"></div>
           <div class="slot-icon-container">${getDedicatedTacticalIcon(baseWeaponId(weaponId))}</div>
-          <span class="slot-label">${weaponId.toUpperCase()}</span>
+          <span class="slot-label">${hunterEquipmentLabel(weaponId).toUpperCase()}</span>
         </div>
         <div class="tactical-square-slot small tier-standard">
           <div class="slot-bracket-corner top-left"></div>

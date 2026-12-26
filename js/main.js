@@ -24,7 +24,8 @@ import { sectorSupportPlan, hunterEncounterProvenance } from './data/LevelEncoun
 import { AllyRescueSystem } from './battlefield/AllyRescueSystem.js';
 import { Strongholds } from './battlefield/Strongholds.js';
 import { COUNTERATTACK } from './battlefield/HostileCounterattack.js';
-import { CaptainDuels } from './battlefield/CaptainDuels.js';
+import { hunterEquipmentLabel } from './data/hunterArsenal.js';
+import { CaptainDuels, targetTitle } from './battlefield/CaptainDuels.js';
 import { FrontPlaces } from './battlefield/FrontPlaces.js';
 import { paintLandmarks, watchFromHighGround } from './entities/FrontScenery.js';
 import { BossPhasePressure } from './battlefield/BossPhasePressure.js';
@@ -242,7 +243,7 @@ class GameApp {
     this.weaponWheel = new WeaponWheel((weaponId) => {
       const owner = this.weaponWheel.inputOwner ?? this.player;
       if (owner?.selectWeapon?.(weaponId)) {
-        this.ui.showAnnouncement(`ARME SÉLECTIONNÉE : ${weaponId.toUpperCase()}`);
+        this.ui.showAnnouncement(`ARME SÉLECTIONNÉE : ${hunterEquipmentLabel(weaponId).toUpperCase()}`);
         this.armWeaponSwapFinisherIfCombo(owner);
       }
       else this.ui.showAnnouncement(owner?.getArsenalState?.().lastRefusal?.message ?? 'Cette arme ne fait pas partie de cet arsenal.');
@@ -2592,8 +2593,8 @@ class GameApp {
     this.player.position.y=this.env.getPlacementElevationAt?.(this.player.position.x,this.player.position.z)??this.env.getElevationAt?.(this.player.position.x,this.player.position.z)??0;
     this.env.resolveMovement(this.player.position,this.player.radius??.6,this.player.getCollisionHeight?.()??2.4);
     this.player.mesh.position.copy(this.player.position);
-    const primName = (this.activeLoadout.primary || 'WRISTBLADES').toUpperCase();
-    const secName = (this.activeLoadout.secondary || 'SMART_DISC').toUpperCase();
+    const primName = hunterEquipmentLabel(this.activeLoadout.primary || 'wristblades').toUpperCase();
+    const secName = hunterEquipmentLabel(this.activeLoadout.secondary || 'smart_disc').toUpperCase();
     this.ui.showAnnouncement(`🎒 LOADOUT ARMURERIE ACTIVÉ : [${primName}] + [${secName}]`);
 
     if (this.isCoOp) {
@@ -6298,7 +6299,7 @@ class GameApp {
     if (hardLock?.hp > 0 && hardLock.mesh) {
       const aimPos = this.player.getLockedTargetAimPosition?.(hardLock) ?? hardLock.mesh.position.clone().add(new THREE.Vector3(0, 1.6, 0));
       bestTarget = { pos: aimPos, dist: hardLock.mesh.position.distanceTo(this.player.position),
-        name: String(hardLock.profileName ?? hardLock.name ?? hardLock.type ?? 'CIBLE').toUpperCase(), weakpoint: 'VERROUILLAGE ACTIF — [Q] CIBLE SUIVANTE' };
+        name: targetTitle(hardLock).toUpperCase(), weakpoint: 'VERROUILLAGE ACTIF — [Q] CIBLE SUIVANTE' };
       minDistance = -1;
     }
 

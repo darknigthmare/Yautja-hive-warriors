@@ -59,3 +59,9 @@ test('in co-op one hunter is aimed at, the other is only struck outside his own 
 test('a truce ends the challenge', () => {
   const war = setup('BOS-26'); war.step(1); assert.equal(war.duels.duels.size, 1); war.simulation.areHostile = () => false; war.step(.1); assert.equal(war.duels.duels.size, 0); assert.equal(war.body.duel, null);
 });
+
+test('the target tag never shows an internal id', async () => {
+  const { targetTitle } = await import('../js/battlefield/CaptainDuels.js');
+  assert.equal(targetTitle({ profileName: 'original_yautja_soldier' }), 'Guerrier de clan'); assert.equal(targetTitle({ profileName: 'original_xeno_officer' }), 'Meneur de la ruche');
+  assert.equal(targetTitle({ profileName: 'Sniper (rifle proxy)' }), 'Sniper'); assert.equal(targetTitle({ profileName: 'Raan, commandante du siège' }), 'Raan, commandante du siège'); assert.equal(targetTitle({ type: 'warrior' }), 'warrior');
+});

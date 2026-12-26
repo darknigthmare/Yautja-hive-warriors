@@ -30,6 +30,12 @@ const PEOPLE = { yautja: ['Chef de clan rival', 'Clan rival'], human: ['Officier
 const isChief = unit => Object.hasOwn(CHIEF_SIGNATURES, unit.uniqueId ?? '');
 export const signatureOf = unit => (isChief(unit) ? CHIEF_SIGNATURES[unit.uniqueId] : null) ?? SIGNATURES[unit.actorType] ?? SIGNATURES[unit.species] ?? SIGNATURES.yautja;
 export const captainTitle = unit => /^original_/.test(unit.profileName ?? '') || !unit.profileName ? PEOPLE[unit.species]?.[0] ?? 'Officier' : unit.profileName;
+const TROOPS = { yautja: ['Guerrier de clan', 'Officier de clan'], human: ['Soldat', 'Officier'], xeno: ['Xénomorphe', 'Meneur de la ruche'], synthetic: ['Synthétique', 'Unité meneuse'] };
+/** What the hunter's mask reads on a locked body: never an internal id, never a note about the model used. */
+export const targetTitle = body => {
+  const [, species, role] = /^original_(yautja|human|xeno|synthetic)_(soldier|officer)$/.exec(body.profileName ?? '') ?? [];
+  return species ? TROOPS[species][Number(role === 'officer')] : (body.profileName ?? body.name)?.replace(/ \([^)]*proxy\)/, '') ?? body.type ?? 'Cible';
+};
 const at = body => body.mesh.position;
 
 export class CaptainDuels {
