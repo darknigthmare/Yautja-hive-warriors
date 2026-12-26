@@ -23,6 +23,7 @@ import { prepareBossEncounter } from './data/BossEncounterValidation.js';
 import { sectorSupportPlan, hunterEncounterProvenance } from './data/LevelEncounterPolicy.js';
 import { AllyRescueSystem } from './battlefield/AllyRescueSystem.js';
 import { Strongholds } from './battlefield/Strongholds.js';
+import { COUNTERATTACK } from './battlefield/HostileCounterattack.js';
 import { CaptainDuels } from './battlefield/CaptainDuels.js';
 import { FrontPlaces } from './battlefield/FrontPlaces.js';
 import { paintLandmarks, watchFromHighGround } from './entities/FrontScenery.js';
@@ -703,7 +704,8 @@ class GameApp {
     this.ui.updateDuelGauge?.(this.captainDuels?.getHUDState()??null);
     for(const {kind,position} of this.strongholds?.assault.takeEffects()??[]){
       if(kind==='charge'){this.particles?.emitExplosion?.(position,26);this.audio?.playDropPodImpact?.();}
-      else{this.particles?.emitSparks?.(position,kind==='ram'?16:5);if(kind==='ram')this.audio?.playPowerGloveSlam?.();}
+      else if(kind==='acid'||kind==='spit'){this.particles?.emitAcidSmoke?.(position,kind==='acid'?22:8);this.audio?.playXenoHiss?.();}
+      else{const heavy=kind==='ram'||kind==='heave';this.particles?.emitSparks?.(position,heavy?16:5);if(heavy)this.audio?.playPowerGloveSlam?.();}
     }
     state.places=[...this.frontPlaces?.markers()??[],...this.strongholds?.markers()??[]];
     state.apcTransport=this.apcMarineService?.getHUDState()??null;
@@ -747,11 +749,21 @@ class GameApp {
     if(event.type==='route_changed')this.syncOperationRoute(event.routeId,event.open);
     this.reinforcementEntries?.onEvent(event);
     if(event.type==='unit_died'){this.observeBattleCampaign();if(event.officer)this.announceSquadBreak(event);}
+    if(event.type==='counterattack_announced')this.audio?.playWarhorn?.();
+    if(event.type==='counterattack_repelled')this.rewardDefence(event.frontId);
     if(event.type==='hive_coordination_disrupted') {
       const message=hiveCoordinationFeedback(event,[...(this.battleSimulation?.groups.values()??[])],[...(this.battleSimulation?.fronts.values()??[])]);
       this.operationPanel.feedback(message);this.ui.showAnnouncement(message);
     }
 
+  }
+
+  /** One reward per assault beaten off, for the hunters who stood at the base. */
+  rewardDefence(frontId) {
+    const front=this.battleSimulation?.fronts.get(frontId);if(!front)return;
+    const near=[this.player,this.player2].filter(player=>player?.hp>0&&Math.hypot(player.position.x-front.position[0],player.position.z-front.position[1])<COUNTERATTACK.rewardReach);if(!near.length)return;
+    for(const player of near){player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.2);if(player.maxStamina>0)player.stamina=player.maxStamina;}
+    this.score+=COUNTERATTACK.rewardScore;this.operationPanel.feedback(`Base défendue : +${COUNTERATTACK.rewardScore}, forces en partie rendues.`);this.audio?.playTrophyClaim?.();
   }
 
   /** A captain's duel, told without ever stopping the battle. */
