@@ -20,6 +20,9 @@ export function usesOfficerModel(unit, profile) {
 }
 import { emitNPCShot, updateNPCShots, clearNPCShots } from '../graphics/NPCCombatFeedback.js';
 
+/** The same soldier keeps the same face, near or far, before and after a save. */
+const faceOf = id => [...String(id)].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 7) % 6;
+
 export class ColonialMarinesManager {
   constructor(scene, audioEngine) {
     this.scene = scene;
@@ -38,7 +41,7 @@ export class ColonialMarinesManager {
 
     for (let i = 0; i < count; i++) {
       const isSmartgunner = i % 2 === 0;
-      const marineMesh = this.createMarineMesh(isSmartgunner);
+      const marineMesh = this.createMarineMesh(isSmartgunner, i);
 
       const angle = (i / count) * Math.PI * 2;
       marineMesh.position.set(
@@ -65,7 +68,7 @@ export class ColonialMarinesManager {
   /** Colorado National Guard riflemen for the Gunnison hunt: no sentry, no USCM kit. */
   spawnNationalGuard(playerPos, count = 4) {
     for (let i = 0; i < count; i++) {
-      const mesh = this.createMarineMesh(false);
+      const mesh = this.createMarineMesh(false, i + 2);
       mesh.traverse(child => { if (child.isMesh && child.material?.color && !child.material.transparent) { child.material = child.material.clone(); child.material.color.setHex(0x55603f); } });
       mesh.name = 'national-guard-rifleman';
       const angle = (i / count) * Math.PI * 2 + 0.4;
@@ -76,8 +79,8 @@ export class ColonialMarinesManager {
     }
   }
 
-  createMarineMesh(isSmartgunner) {
-    return createSharedMarineModel(isSmartgunner);
+  createMarineMesh(isSmartgunner, face = null) {
+    return createSharedMarineModel(isSmartgunner, face);
   }
 
 
@@ -435,7 +438,7 @@ export class ColonialMarinesManager {
     // Visual role can change without mutating the persistent strategic
     // actorType or claiming that its specialist ability is implemented.
     const heavyFrame = sourceVisualKind === 'exosuit';
-    const actor = { mesh: this.createMarineMesh(sourceVisualKind ?? weaponKind), type: weaponKind,
+    const actor = { mesh: this.createMarineMesh(sourceVisualKind ?? weaponKind, faceOf(unit.id)), type: weaponKind,
       sourceVisualKind, squadRole: humanSquadRole(unit, group), visualFidelity1to1Verified: false,
       damage: heavyFrame ? SPECIALIST_ATTACKS.exosuit.damage : weaponKind === 'flametrooper' ? 35 : 20,
       speed: heavyFrame ? 5.0 : 8, radius: heavyFrame ? 1.12 : .8,
