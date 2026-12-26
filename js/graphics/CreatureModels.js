@@ -27,7 +27,7 @@ function createProfile(kind) {
     tooth: createSurfaceMaterial('bone', { body: true, color: pale ? 0xbdb3a0 : 0x939989, roughness: 0.4, metalness: 0.08, envMapIntensity: 0.5 }),
     dark: createSurfaceMaterial(pale ? 'skin' : 'chitin', { body: true, color: 0x101316, roughness: 0.58, metalness: 0.01 }),
     flesh: createSurfaceMaterial('skin', { body: true, color: 0x8c7563, roughness: 0.58, metalness: 0 }),
-    gland: createSurfaceMaterial('skin', { body: true, ...(kind.startsWith('predalien') ? { color: 0x8a6a45, emissive: 0x3a2008, emissiveIntensity: .22 } : { color: 0x7d9140, emissive: 0x46601c, emissiveIntensity: .5 }), roughness: 0.4, metalness: 0 })
+    gland: createSurfaceMaterial('skin', { body: true, ...(kind.startsWith('predalien') ? { color: 0x6f5238, emissive: 0x2c1606, emissiveIntensity: .2 } : { color: 0x6d7440, emissive: 0x3c4a18, emissiveIntensity: .35 }), roughness: 0.4, metalness: 0 })
   };
   const sculpt = sculptCreature(kind, CREATURE_VARIANTS[kind]?.detail);
   const mid = SINGLE_DETAIL.has(kind) ? sculpt : sculptCreature(kind, 0.55);

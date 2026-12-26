@@ -1,7 +1,8 @@
 /* Continuous lofted anatomy. The radial profiles define muscle, bone and shell
    instead of piling spheres and cylinders into a toy-like silhouette. */
 import * as THREE from 'three';
-import { roundEnds } from './SupportSculpt.js';
+import { atFineness, roundEnds } from './SupportSculpt.js';
+import { EYE, HUMAN_FACES, faceDepth, humanHeadGeometry } from './HumanHead.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const V = point => new THREE.Vector3(...point);
@@ -136,13 +137,10 @@ function individualise(own, { core, ridges, jaw, head, dark, add, headY, chestY,
     for (const side of [-1, 1]) { spikes([[[side * .40, chestY + .20, -.03], [side * .80, chestY + .56, -.14], .085]], jaw);
       for (let lock = 0; lock < 4; lock++) ridges.push(tendon([[side * (.17 + lock * .03), headY - .02, -.24 - lock * .16], [side * (.32 + lock * .02), headY - .34, -.42 - lock * .15], [side * (.35 + lock * .02), headY - .86, -.46 - lock * .12]], .036, 18, 7, .08)); }
   } else if (own === 'predalien_titan' || own === 'predalien_abomination') {
-    // The brood is carried in front, under a stretched skin.
-    const twin = own === 'predalien_titan', sacs = [];
-    for (const side of twin ? [-1, 1] : [0]) {
-      const x = side * .19, w = twin ? .24 : .32, y = hipY + .32;
-      sacs.push(sweep([[x * .6, y + .56, .10, .05, .05], [x, y + .38, .10, w * .7, w * .6], [x * 1.1, y + .08, .16, w, w * .85], [x * 1.05, y - .18, .15, w * .78, w * .7], [x * .9, y - .36, .08, .04, .04]], 30, 22, (p, c, t, a) => { const f = 1 + Math.sin(a * 5 + t * 6) * .035 + Math.sin(a * 2 - t * 9) * .03; p.sub(c).multiplyScalar(f).add(c); }));
-      for (let vein = 0; vein < 5; vein++) { const a = -1.1 + vein * .55; ridges.push(tendon([[x * .7 + Math.sin(a) * w * .4, y + .44, .08 + Math.cos(a) * w * .40], [x * 1.1 + Math.sin(a) * w * 1.0, y + .08, .16 + Math.cos(a) * w * .86], [x + Math.sin(a * .8) * w * .66, y - .25, .12 + Math.cos(a) * w * .5]], .020, 16, 5)); }
-    }
+    // The brood is carried in front: one broad belly, ringed by bands of shell, where shapes press from inside.
+    const wide = own === 'predalien_titan' ? .46 : .36, y = hipY + .34;
+    const sacs = [sweep([[0, y + .60, .02, .08, .05], [0, y + .42, .07, wide * .72, .20], [0, y + .12, .12, wide, .34], [0, y - .16, .10, wide * .86, .29], [0, y - .38, .02, .08, .05]], 44, 34, (p, c, t, a) => { const f = 1 + Math.sin(a * 3 + t * 9) * .035 + Math.sin(a * 5 - t * 13) * .025; p.sub(c).multiplyScalar(f).add(c); })];
+    for (let band = 0; band < 5; band++) { const h = y + .40 - band * .17, r = Math.sin(Math.PI * (.24 + band * .135)); ridges.push(tendon([[-wide * r * 1.02, h + .06, .04], [-wide * r * .62, h, .10 + .27 * r], [0, h - .035, .12 + .36 * r], [wide * r * .62, h, .10 + .27 * r], [wide * r * 1.02, h + .06, .04]], .026, 24, 6)); }
     add('brood-sacs', sacs, 'gland');
     for (const side of [-1, 1]) spikes([[[side * .55, chestY + .2, -.05], [side * 1.15, chestY + .62, -.3], .11], [[side * .32, chestY + .22, -.3], [side * .5, chestY + .9, -.95], .09]]);
   } else if (own === 'razor_claws') {
@@ -229,29 +227,39 @@ function buildCreatureSculpt(own) {
     visualFidelity1to1Verified: false };
 
   if (kind === 'egg') {
-    core.push(sweep([[0, 0, 0, 0.18, 0.18], [0, 0.2, 0, 0.62, 0.62], [0, 0.75, 0, 0.75, 0.75], [0, 1.3, 0, 0.66, 0.66], [0, 1.7, 0, 0.47, 0.47], [0, 1.92, 0, 0.12, 0.12]], 80, 48,
-      (p, c, t, a) => { const f = 1 + Math.sin(a * 8 + Math.sin(t * 7) * 0.4) * 0.026; p.x *= f; p.z *= f; }));
-    for (let fold = 0; fold < 12; fold++) {
-      const a = fold / 12 * Math.PI * 2;
-      ridges.push(tendon([[Math.cos(a) * 0.45, 0.08, Math.sin(a) * 0.45], [Math.cos(a) * 0.72, 0.65, Math.sin(a) * 0.72], [Math.cos(a) * 0.62, 1.3, Math.sin(a) * 0.62], [Math.cos(a) * 0.2, 1.86, Math.sin(a) * 0.2]], 0.018, 22, 6));
+    // One smooth curve from the roots to the lips; the shell sags in slow folds and swells where the lips part.
+    const outline = Array.from({ length: 13 }, (_, i) => { const t = i / 12, r = .75 * Math.sin(Math.PI * (.12 + t * .80)) ** .62 * (1 - .30 * t) + .16 * (1 - t) ** 6; return [0, t * 1.84, 0, i === 12 ? .13 : r, i === 12 ? .13 : r]; });
+    core.push(sweep(outline, 76, 48, (p, c, t, a) => {
+      const f = 1 + Math.sin(a * 4 + Math.sin(t * 5) * .5) * .030 * t + Math.sin(a * 11 + t * 7) * .010 + Math.sin(t * 23 + Math.sin(a * 3) * 2) * .008; p.x *= f; p.z *= f; }));
+    for (let root = 0; root < 9; root++) { // It is glued to the ground by its own roots.
+      const a = root / 9 * Math.PI * 2 + Math.sin(root * 5) * .2, long = .78 + (root % 3) * .13, turn = a + .25;
+      core.push(sweep([[Math.cos(a) * .42, .46, Math.sin(a) * .42, .05, .05], [Math.cos(a) * .66, .16, Math.sin(a) * .66, .075, .07], [Math.cos(turn) * long, .03, Math.sin(turn) * long, .035, .025], [Math.cos(turn) * (long + .18), .01, Math.sin(turn) * (long + .18), .001, .001]], 14, 8));
+    }
+    for (let fold = 0; fold < 10; fold++) { // Veins that fork on their way up.
+      const a = fold / 10 * Math.PI * 2 + Math.sin(fold * 3) * .15, on = (y, turn) => { const t = y / 1.84, r = .75 * Math.sin(Math.PI * (.12 + t * .80)) ** .62 * (1 - .30 * t) + .006; return [Math.cos(a + turn) * r, y, Math.sin(a + turn) * r]; };
+      ridges.push(tendon([on(.16, 0), on(.55, .10), on(.95, -.05), on(1.35, .06), on(1.62, .02)], .022, 20, 6)); ridges.push(tendon([on(.85, 0), on(1.15, .22), on(1.45, .26)], .014, 12, 5));
     }
     for (let petal = 0; petal < 4; petal++) {
       const a = petal / 4 * Math.PI * 2;
-      const samples = [[0.43, 1.53, 0.13], [0.38, 1.73, 0.17], [0.2, 1.94, 0.14], [0.07, 2.04, 0.001]].map(([r, y, w]) => [Math.cos(a) * r, y, Math.sin(a) * r, w, w * 0.5]);
+      const samples = [[0.40, 1.50, 0.10], [0.40, 1.68, 0.21], [0.27, 1.88, 0.20], [0.10, 1.99, 0.09], [0.05, 1.95, 0.03]].map(([r, y, w]) => [Math.cos(a) * r, y, Math.sin(a) * r, w, w * 0.42]);
       add(`petal-${petal}`, [sweep(samples, 28, 16)], 'flesh', [Math.cos(a) * 0.4, 1.53, Math.sin(a) * 0.4]);
     }
   } else if (kind === 'facehugger' || kind === 'chestburster') {
     const face = kind === 'facehugger';
-    core.push(sweep(face ? [[0, 0.17, -0.52, 0.03, 0.025], [0, 0.23, -0.3, 0.24, 0.1], [0, 0.22, 0.1, 0.29, 0.12], [0, 0.18, 0.4, 0.17, 0.08], [0, 0.17, 0.5, 0.01, 0.01]]
-      : [[0.3, 0.09, -0.9, 0.005, 0.005], [0.12, 0.13, -0.6, 0.09, 0.1], [0, 0.25, -0.1, 0.14, 0.14], [0, 0.34, 0.3, 0.18, 0.19], [0, 0.33, 0.65, 0.1, 0.1], [0, 0.32, 0.7, 0.01, 0.01]], 64, 28,
-      (p, c, t) => { const f = 1 + Math.sin(t * Math.PI * 42) * 0.015; p.sub(c).multiplyScalar(f).add(c); }));
+    core.push(sweep(face ? [[0, .21, -.56, .05, .045], [0, .25, -.40, .15, .085], [0, .27, -.16, .235, .115], [0, .26, .12, .25, .115], [0, .22, .36, .17, .085], [0, .19, .50, .05, .04]]
+      : [[0.3, 0.09, -0.9, 0.005, 0.005], [0.12, 0.13, -0.6, 0.09, 0.1], [0, 0.25, -0.1, 0.14, 0.14], [0, 0.34, 0.3, 0.18, 0.19], [0, 0.33, 0.65, 0.1, 0.1], [0, 0.32, 0.7, 0.01, 0.01]], 58, 26,
+      face ? (p, c, t, a) => { const back = Math.max(0, p.y - c.y); p.y += .10 * back * Math.sin(t * 34) + .035 * Math.exp(-((p.x / .035) ** 2)) * (back > 0 ? 1 : 0) - .022 * Math.exp(-(((Math.abs(p.x) - .085) / .03) ** 2)) * (back > 0 ? 1 : 0); p.x *= 1 + .05 * Math.cos(t * Math.PI * 14 + 2); }
+        : (p, c, t) => { const f = 1 + Math.sin(t * Math.PI * 42) * 0.015; p.sub(c).multiplyScalar(f).add(c); }));
     if (face) {
+      // Eight fingers of bone: root, two raised knuckles, a hooked nail. No two pairs bend alike.
       for (const side of [-1, 1]) for (let finger = 0; finger < 4; finger++) {
-        const z = -0.32 + finger * 0.2, length = 0.68 + Math.sin(finger * Math.PI / 3) * 0.1;
-        core.push(sweep([[side * 0.18, 0.2, z, 0.045, 0.04], [side * 0.46, 0.41, z - 0.04, 0.043, 0.034], [side * length, 0.2, z + 0.12, 0.027, 0.022], [side * (length - 0.04), 0.03, z + 0.34, 0.009, 0.007]], 24, 10,
-          (p, c, t) => { const f = 1 + Math.cos(t * Math.PI * 14) * 0.08; p.sub(c).multiplyScalar(f).add(c); }));
+        const z = -.30 + finger * .20, open = (finger - 1.4) * .13, long = .76 + Math.sin((finger + .6) * .9) * .10, high = .42 + (finger % 2) * .04;
+        core.push(sweep([[side * .13, .25, z, .055, .05], [side * .30, .34, z + open * .35, .046, .042], [side * .50, high, z + open * .8, .036, .034], [side * (long - .02), .30, z + open * 1.5 + .05, .030, .028], [side * (long + .02), .10, z + open * 1.8 + .12, .019, .018], [side * (long - .06), .012, z + open * 1.9 + .20, .004, .004]], 25, 8, fibres(3, .05, [.40, .62, .82])));
       }
-      tail.push(sweep([[0, 0.18, -0.4, 0.07, 0.055], [0.1, 0.23, -0.8, 0.055, 0.045], [0.38, 0.14, -1.3, 0.04, 0.035], [0.72, 0.14, -1.5, 0.025, 0.02], [0.88, 0.35, -1.24, 0.001, 0.001]], 64, 12));
+      // The two sacs it breathes with, behind the palm.
+      for (const side of [-1, 1]) core.push(sweep([[side * .13, .23, -.22, .04, .035], [side * .20, .22, -.40, .085, .07], [side * .19, .22, -.58, .075, .065], [side * .13, .21, -.70, .012, .012]], 12, 10, (p, c, t) => { const f = 1 + Math.sin(t * 40) * .04; p.sub(c).multiplyScalar(f).add(c); }));
+      tail.push(sweep([[0, .23, -.48, .075, .065], [.05, .25, -.86, .062, .055], [.24, .17, -1.24, .050, .045], [.56, .10, -1.42, .038, .034], [.84, .10, -1.22, .026, .024], [.82, .13, -.98, .012, .011], [.72, .15, -.94, .001, .001]], 58, 10,
+        (p, c, t) => { const f = 1 + .16 * Math.sin(t * Math.PI * 34); p.sub(c).multiplyScalar(f).add(c); }));
     } else {
       for (const side of [-1, 1]) core.push(tendon([[side * 0.07, 0.3, 0.11], [side * 0.25, 0.18, 0.22], [side * 0.28, 0.05, 0.41]], 0.023, 16, 8));
       for (let n = 0; n < 8; n++) jaw.push(tooth([(n - 3.5) * 0.022, 0.32, 0.66], [(n - 3.5) * 0.019, 0.27, 0.72], 0.013));
@@ -267,7 +275,7 @@ function buildCreatureSculpt(own) {
     const sections = quadruped ? [[0, hipY - 0.16, -0.95, 0.12, 0.12], [0, hipY, -0.72, crusher ? 0.6 : 0.36, crusher ? 0.42 : 0.34], [0, chestY - 0.12, -0.2, chestW, chestD], [0, chestY, 0.38, chestW * 0.95, chestD], [0, headY - 0.1, 0.74, crusher ? 0.36 : 0.2, crusher ? 0.27 : 0.2]]
       : [[0, hipY - 0.27, -0.1, 0.05, 0.07], [0, hipY, -0.06, offspring ? 0.27 : 0.31, 0.24], [0, hipY + 0.22, -0.06, 0.24, 0.2], [0, hipY + 0.48, -0.11, offspring ? 0.19 : 0.21, 0.18],
         [0, chestY - 0.3, -0.04, chestW * 0.83, chestD * 0.88], [0, chestY, -0.01, chestW, chestD], [0, chestY + 0.19, -0.035, chestW * 1.01, chestD * 0.91],
-        [0, chestY + 0.3, -0.045, chestW * 0.72, 0.225], [0, headY - 0.27, 0.045, offspring ? 0.11 : 0.135, 0.145], [0, headY - 0.07, 0.11, 0.14, 0.145]];
+        [0, chestY + 0.3, -0.045, chestW * (offspring ? .50 : 0.72), offspring ? .19 : 0.225], [0, headY - 0.27, 0.045, offspring ? 0.10 : 0.135, offspring ? .115 : 0.145], [0, headY - 0.07, 0.11, offspring ? .11 : 0.14, offspring ? .12 : 0.145]];
     core.push(sweep(sections, rows, radial, (p, c, t, a) => {
       const chestMask = Math.max(0, 1 - Math.abs(p.y - chestY) / 0.55);
       const front = Math.max(0, Math.cos(a));
@@ -276,12 +284,16 @@ function buildCreatureSculpt(own) {
       p.x *= 1 + Math.sin(a * 6 + p.y * 5) * 0.009;
     }));
     if (offspring) {
-      head.push(sweep([[0, 3.69, 0.17, 0.04, 0.05], [0, 3.76, 0.21, 0.12, 0.14], [0, 3.9, 0.17, 0.195, 0.21], [0, 4.08, 0.13, 0.215, 0.2], [0, 4.27, 0.09, 0.195, 0.17], [0, 4.43, 0.05, 0.11, 0.11], [0, 4.49, 0.04, 0.002, 0.002]], 96, 48,
-        (p, c, t, a) => { if (p.z > c.z) { p.z += Math.exp(-p.x * p.x * 650) * Math.exp(-Math.pow((p.y - 3.99) * 6, 2)) * 0.065; } }));
-      for (const side of [-1, 1]) {
-        dark.push(sweep([[side * 0.13, 4.025, 0.3, 0.001, 0.001], [side * 0.13, 4.05, 0.32, 0.065, 0.017], [side * 0.13, 4.075, 0.31, 0.001, 0.001]], 20, 16));
+      // Too human: the head of a man, stretched, with nothing behind the eyes.
+      const face = { ...HUMAN_FACES[0], jaw: .88, cheek: 1.5, nose: .55, brow: 1.3, lips: .7, wide: .94, age: .9, stubble: 0 }, grow = [1.18, 1.50, 1.22], at = [0, 4.11, .14];
+      const skull = atFineness(tessellation, () => humanHeadGeometry(face, { hair: 'none', ears: false, brows: false, paint: false })); skull.deleteAttribute('color');
+      head.push(skull.applyMatrix4(new THREE.Matrix4().compose(V(at), new THREE.Quaternion(), V(grow))));
+      for (const side of [-1, 1]) { // A throat of cords: from behind the jaw to the breastbone, and down to the shoulders.
+        core.push(tendon([[side * .105, 3.98, .05], [side * .115, 3.74, .085], [side * .075, chestY + .42, .15], [side * .025, chestY + .27, .19]], .026, 46, 12), tendon([[side * .085, 3.96, -.02], [side * .13, chestY + .55, -.03], [side * .23, chestY + .33, -.04], [side * .36, chestY + .25, -.03]], .034, 46, 12), tendon([[side * .03, 3.84, .13], [side * .028, 3.66, .15], [side * .03, chestY + .36, .18]], .013, 34, 8));
       }
-      dark.push(tendon([[-0.095, 3.82, 0.36], [0, 3.8, 0.38], [0.095, 3.82, 0.36]], 0.022, 24, 10));
+      const sight = faceDepth(EYE.x, EYE.y, face, false) + .019;
+      for (const side of [-1, 1]) dark.push(sweep([[side * EYE.x * grow[0], at[1] + EYE.y * grow[1] - .021, at[2] + sight * grow[2] - .006, .002, .002], [side * EYE.x * grow[0], at[1] + EYE.y * grow[1], at[2] + sight * grow[2] - .004, .022, .009], [side * EYE.x * grow[0], at[1] + EYE.y * grow[1] + .018, at[2] + sight * grow[2] - .006, .002, .002]], 8, 12));
+      dark.push(tendon([[-.036, at[1] - .158, at[2] + .205], [0, at[1] - .160, at[2] + .216], [.036, at[1] - .158, at[2] + .205]], .006, 12, 6));
     } else {
       // Narrow, low cranial roof, longer in profile than in section. The front
       // slopes down to the face rather than becoming a sphere perched on a neck.
@@ -418,7 +430,7 @@ function buildCreatureSculpt(own) {
         const link = 0.5 + 0.5 * Math.cos(t * Math.PI * (boss ? 72 : 52)), over = p.y > c.y ? (p.y - c.y) ** 2 * 26 : 0; p.sub(c).multiplyScalar(0.86 + link * (0.26 + over)).add(c); }));
     tail.push(sweep([[1.115, 1.54, -3.09, 0.016, 0.018], [1.1, 1.61, -3.16, 0.06, 0.03], [1.04, 1.77, -3.34, 0.075, 0.018], [0.92, 1.94, -3.57, 0.001, 0.001]], 24, 12));
     if (crown) {
-      const width = queen ? 1.18 : crusher ? 0.85 : 0.74;
+      const width = queen ? 1.97 : crusher ? 0.85 : 0.74;
       ridges.push(fanCrown(headY + (queen ? 0.12 : crusher ? 0.17 : 0.13), width, queen ? 2.35 : 1.05, queen));
       if (queen) core.push(sweep([[0, headY - 0.17, -0.26, 0.14, 0.14], [0, headY + 0.01, -0.4, 0.24, 0.19], [0, headY + 0.12, -0.53, 0.17, 0.14]], 24, 12));
     }
@@ -434,11 +446,11 @@ function buildCreatureSculpt(own) {
       // come from already allocated battle IDs in a separate mechanic.
       const rack=[];
       for(const side of [-1,1])for(let slot=0;slot<3;slot++){
-        const z=-0.48-slot*0.43, y=chestY+0.2+(slot===1?0.08:0);
-        rack.push(sweep([[side*0.32,y-0.23,z+0.18,.035,.028],
-          [side*0.47,y+0.05,z,.07,.045],
-          [side*0.39,y+0.32,z-0.16,.064,.036],
-          [side*0.26,y+0.50,z-0.31,.002,.002]],34,14));
+        const z=.02-slot*.34, y=[1.86,1.78,1.52][slot];
+        rack.push(sweep([[side*0.20,y-0.16,z+0.12,.06,.05],
+          [side*0.40,y+0.12,z,.08,.055],
+          [side*0.40,y+0.40,z-0.16,.064,.036],
+          [side*0.28,y+0.60,z-0.31,.002,.002]],34,14));
       }
       add('carrier-dorsal-transport',rack,'ridges');
     }
@@ -449,7 +461,7 @@ function buildCreatureSculpt(own) {
         ridges.push(tendon([[Math.cos(a) * 0.3, headY - 0.1, -0.5], [Math.cos(a) * 0.5, headY - 0.4, -0.88], [Math.cos(a) * 0.55, headY - 0.85, -1.04], [Math.cos(a) * 0.62, headY - 1.2, -0.93]], 0.043, 24, 8, 0.08));
       }
     }
-    if (own === 'grid') for (let scar = 0; scar < 8; scar++) jaw.push(tendon([[-0.27, headY + 0.06, -0.62 + scar * 0.105], [0, headY + 0.285 - Math.abs(scar - 3.5) * 0.004, -0.60 + scar * 0.105], [0.27, headY + 0.06, -0.62 + scar * 0.105]], 0.020, 14, 5));
+    if (own === 'grid') for (let scar = 0; scar < 8; scar++) jaw.push(tendon([[-0.285, headY + 0.07, -0.62 + scar * 0.105], [0, headY + 0.312 - Math.abs(scar - 3.5) * 0.004, -0.60 + scar * 0.105], [0.285, headY + 0.07, -0.62 + scar * 0.105]], 0.022, 14, 5));
     if (own !== kind) individualise(own, { core, ridges, jaw, head, dark, add, headY, chestY, hipY });
     if (kind === 'empress') for (const side of [-1, 1]) {
       const wing = [];
@@ -462,11 +474,9 @@ function buildCreatureSculpt(own) {
       add(side < 0 ? 'wing-left' : 'wing-right', wing, 'ridges', [side * 0.42, chestY + 0.2, -0.4]);
     }
     if (kind === 'spitter' || kind === 'boiler') {
-      const glands = [];
-      for (let gland = 0; gland < (kind === 'boiler' ? 7 : 4); gland++) {
-        const a = gland * Math.PI * 0.73, x = Math.cos(a) * 0.27, z = Math.sin(a) * 0.21;
-        glands.push(sweep([[x, chestY - 0.1, z, 0.001, 0.001], [x, chestY + 0.03, z, 0.1, 0.1], [x, chestY + 0.15, z, 0.001, 0.001]], 24, 16));
-      }
+      // Swollen sacs that show: at the throat and on the flanks for the one that spits, everywhere for the one that bursts.
+      const glands = [], spots = kind === 'spitter' ? [[.17, .36, .10, .115], [.30, .20, .19, .095], [.20, .33, -.20, .12]] : [[.17, .34, .10, .10], [.27, .12, .24, .12], [.17, -.22, .24, .10], [.34, -.06, -.12, .13], [.20, .30, -.22, .12], [.14, -.62, .14, .11]];
+      for (const side of [-1, 1]) for (const [x, y, z, r] of spots) glands.push(sweep(Array.from({ length: 7 }, (_, i) => { const t = i / 6 * Math.PI, w = Math.max(.004, Math.sin(t) * r); return [side * x, chestY + y - Math.cos(t) * r * 1.12, z, w, w]; }), 18, 12, (p, c, t, a) => { const f = 1 + .05 * Math.sin(a * 5 + t * 5); p.sub(c).multiplyScalar(f).add(c); }));
       add(kind === 'boiler' ? 'boil' : 'acid-glands', glands, 'gland');
     }
   }

@@ -227,7 +227,7 @@ function dressEngineer(root) {
   const shaft = parts.finish().children[0]; shaft.name = 'engineer-staff'; shaft.geometry.deleteAttribute('color'); shaft.geometry.deleteAttribute('clanRegion'); shaft.material = new THREE.MeshStandardMaterial({ color: 0x59656f, roughness: .34, metalness: .85 }); metal.dispose();
   const orb = new THREE.Mesh(new THREE.SphereGeometry(.095, 20, 14), light(0x5cc8ff, 0x0f8fd8, 1.4)); orb.position.y = 1.42; orb.name = 'engineer-staff-orb';
   staff.add(shaft, orb); staff.position.set(.72, 1.98, .70); root.add(staff);
-  const shield = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3, 1), new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: .4 })); shield.position.y = 1.9; shield.visible = false; shield.name = 'engineer-phase-shield'; root.add(shield);
+  const shield = new THREE.Mesh(new THREE.DodecahedronGeometry(1.75, 1), new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: .4 })); shield.position.y = 1.8; shield.visible = false; shield.name = 'engineer-phase-shield'; root.add(shield);
   Object.assign(root.userData, { staffGroup: staff, staffOrb: orb, phaseShield: shield });
 }
 
