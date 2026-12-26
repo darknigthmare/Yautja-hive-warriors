@@ -1,7 +1,8 @@
 ## Reprise du 23 décembre 2026 — branche `claude/fervent-volta-hmhdfw`
 
 - Lire [la simulation des batailles](docs/BATTLE-SIMULATION.md), sections des 22 et 23 décembre : trois paliers de foule, guerre lointaine, ralliement, impacts, camps, décors, et **ADP-02**, la grande bataille en quatre actes.
-- Dernier lot : [assaut allié, duels de capitaines, relief](docs/qa/assaut-duels-relief-20261223/README.md). Avant lui : [prise de base, coups et chutes, sols](docs/qa/prise-de-base-20261223/README.md). Avant lui : [places fortes, lieux utiles et démarches](docs/qa/places-fortes-20261223/README.md). Puis : [collisions, rôles de loin et décors des 23 terrains](docs/qa/level-design-20261223/README.md).
+- Lot du 26 décembre : [contre-attaque ennemie, chefs nommés, relief](docs/qa/contre-attaque-chefs-relief-20261226/README.md).
+- Lot du 23 décembre : [assaut allié, duels de capitaines, relief](docs/qa/assaut-duels-relief-20261223/README.md). Avant lui : [prise de base, coups et chutes, sols](docs/qa/prise-de-base-20261223/README.md). Avant lui : [places fortes, lieux utiles et démarches](docs/qa/places-fortes-20261223/README.md). Puis : [collisions, rôles de loin et décors des 23 terrains](docs/qa/level-design-20261223/README.md).
 - Suivi : 81 terminés, 34 à valider, 11 en cours. Chiffres à jour : `node scripts/progress-report.mjs --since <commit>`.
 - Restent à l'auteur : la fiche de test, la mise à jour du site public et une mesure de fluidité sur sa machine.
 

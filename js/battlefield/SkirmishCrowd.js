@@ -22,7 +22,7 @@ export const SKIRMISH_POLICY = Object.freeze({
   // Two hunters on two battlefields: more bodies in total, and each hunter is sure of half of them.
   maxFightersApart: 360, apartDistance: 92, releasedPerCheck: 12,
   // Riflemen look for a low obstacle; a few probes per check keep that search cheap.
-  coverChance: .5, coverSeconds: 7, coverProbes: 12, coverReach: 14,
+  coverChance: .5, coverSeconds: 7, coverProbes: 12, coverReach: 14, reliefReach: 24,
   woundedRatio: .4, carryReach: 5,
   membershipSeconds: .25, thinkSeconds: .1, targetSeconds: .4,
   playerAggro: 32, chasersPerPlayer: 48, leash: 26, huntLeash: 60,
@@ -236,15 +236,15 @@ export class SkirmishCrowd {
 
   /** The far side of a real low obstacle: it hides the legs, not the rifle. */
   _findCover(fighter, target) {
-    const { x, y, z } = fighter.mesh.position, at = target.mesh?.position ?? target.position, environment = this.environment, { coverReach } = SKIRMISH_POLICY;
+    const { x, y, z } = fighter.mesh.position, at = target.mesh?.position ?? target.position, environment = this.environment, { coverReach } = SKIRMISH_POLICY, range = fighter.traits?.range ?? Infinity;
     if (!environment?.colliders || !environment.hasLineOfSight || this.probes <= 0) return null;
     if (this.lowSource !== environment.colliders.length) {
       this.lowSource = environment.colliders.length;
       this.low = environment.colliders.filter(shape => shape.height >= 1 && shape.height <= 2.6 && Math.max(shape.halfWidth, shape.halfDepth) < 8);
     }
-    // A trench first: from its firing step the parapet hides the body and the rifle clears it.
+    // The ground first: from the firing step of a trench or behind a crest, the body is hidden and the rifle clears it.
     for (const post of environment.relief?.posts ?? []) {
-      if (this.probes <= 0 || Math.hypot(post.x - x, post.z - z) > coverReach || Math.hypot(post.x - at.x, post.z - at.z) < 9) continue;
+      if (this.probes <= 0 || Math.hypot(post.x - x, post.z - z) > SKIRMISH_POLICY.reliefReach || Math.hypot(post.x - at.x, post.z - at.z) < 9 || Math.hypot(post.x - at.x, post.z - at.z) > range) continue;
       let taken = false; this._neighbours(post.x, post.z, other => { taken ||= other !== fighter && other.cover && Math.hypot(other.cover.x - post.x, other.cover.z - post.z) < 1; }); if (taken) continue;
       this.probes--; const place = this._stand(post.x, post.z)?.clone(); if (!place) continue;
       const aim = at.clone().setY(at.y + 1.6); if (!environment.hasLineOfSight(place.clone().setY(place.y + .8), aim) && environment.hasLineOfSight(place.clone().setY(place.y + 2.7), aim)) return place;
@@ -252,7 +252,7 @@ export class SkirmishCrowd {
     for (const shape of this.low) {
       if (Math.hypot(shape.x - x, shape.z - z) > coverReach || this.probes <= 0) continue;
       const dx = shape.x - at.x, dz = shape.z - at.z, gap = Math.hypot(dx, dz) || 1, side = (fighter.seed - .5) * 1.6 * Math.min(shape.halfWidth, shape.halfDepth);
-      if (gap < 7) continue;
+      if (gap < 7 || gap > range) continue;
       this.probes--;
       const back = Math.hypot(shape.halfWidth, shape.halfDepth) * .8 + 1;
       const place = this._stand(shape.x + dx / gap * back - dz / gap * side, shape.z + dz / gap * back + dx / gap * side, y)?.clone();
@@ -480,7 +480,7 @@ export class SkirmishCrowd {
         fighter.retarget = SKIRMISH_POLICY.targetSeconds * (.8 + fighter.seed * .4);
         if (breaking || broken) { releaseHostileAttack(this, fighter); fighter.target = fighter.front = null; } else this._chooseTarget(fighter, players, detailed, group);
         if (!fighter.target || !fighter.traits.ranged) fighter.cover = null;
-        else if (this.time >= fighter.coverAt && (fighter.seed * 13) % 1 < SKIRMISH_POLICY.coverChance) { fighter.cover = this._findCover(fighter, fighter.target); if (fighter.cover) fighter.coverAt = this.time + SKIRMISH_POLICY.coverSeconds; }
+        else if (this.time >= fighter.coverAt && (fighter.target.mesh?.position ?? fighter.target.position).distanceTo(position) >= 6 && (fighter.seed * 13) % 1 < SKIRMISH_POLICY.coverChance) { fighter.cover = this._findCover(fighter, fighter.target); if (fighter.cover) fighter.coverAt = this.time + SKIRMISH_POLICY.coverSeconds; }
       }
       const homeX = fighter.home[0] - position.x, homeZ = fighter.home[1] - position.z, target = fighter.target, { traits } = fighter;
       let dx = 0, dz = 0;
@@ -500,7 +500,7 @@ export class SkirmishCrowd {
         const stop = traits.ranged ? traits.stop + fighter.seed * 9 : engaged ? traits.stop : (fighter.doctrine === 'duel' ? CROWD_DOCTRINE.duel.ring : 2.9) + fighter.seed * 5;
         fighter.yaw = Math.atan2(tx, tz);
         // Reached or flanked, the shelter is worthless.
-        if (fighter.cover && (distance < 6 || distance > reach)) fighter.cover = null;
+        if (fighter.cover && (distance < 6 || Math.hypot(fighter.cover.x - at.x, fighter.cover.z - at.z) > reach)) fighter.cover = null; // A shelter is worth the walk if the enemy is in range from there.
         const shelter = fighter.cover;
         const detour = isPlayer && distance > 3 ? this.flows.get(target)?.step(position) : null;
         if (shelter) { dx = shelter.x - position.x; dz = shelter.z - position.z; if (Math.hypot(dx, dz) < .5) dx = dz = 0; }

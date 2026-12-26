@@ -2,6 +2,7 @@
  * systems; distant combat never damages the player or a materialized actor.
  * This is a game simulation, not a claim about canonical army organization. */
 
+import { COUNTERATTACK, counterattackHolds, counterattackStep, newCounterattack, restoreCounterattack } from './HostileCounterattack.js';
 import { withCurrentAreaNames, withLegacyAreaNames } from './LegacyAreaNames.js';
 import { BattleIntel } from './BattleIntel.js';
 import { applyMusouOfficerBreak } from './MusouBattleFlow.js';
@@ -101,7 +102,7 @@ export class BattleSimulation {
     this.relations = new Map(); this.orders = new Map(); this.nextReinforcement = new Map();
     this.defeatSince = null; this.pendingArrivals = []; this.objectiveKeys = new Set();
     this.apcManifest = null; // Bound, authenticated passengers on the existing M577 support vehicle.
-    this.nextStrategicOrder = this.config.ai?.interval ?? 20;
+    this.nextStrategicOrder = this.config.ai?.interval ?? 20; this.counterattack = newCounterattack();
     this.tacticCooldowns = new Map();
     this.budgets = { active: 32, byFaction: {}, spawnInterval: 8, arrivalsPerTick: 4, spawnDistance: 24,
       announcementSeconds: 3, ...(this.config.budgets ?? {}) };
@@ -423,7 +424,7 @@ export class BattleSimulation {
         ? new Set(this.getHiveSporeContacts(faction.id).map(contact => contact.frontId))
         : new Set();
       for (const group of byFaction.get(faction.id) ?? []) {
-        if (group.materialized || group.reconstitution?.required || !group.officerId || !combatReady(this.units.get(group.officerId))) continue;
+        if (group.materialized || group.reconstitution?.required || counterattackHolds(this, group.id) || !group.officerId || !combatReady(this.units.get(group.officerId))) continue;
         const alliedToPlayer = this.relationship(faction.id, this.config.playerFaction) === 'allied';
         if (alliedToPlayer && !group.delegated || faction.moraleModel !== 'hive' && group.morale < 35) continue;
         const garrison = Math.max(0, (garrisons.get(`${faction.id}:${group.frontId}`) ?? 1) - 1);
@@ -506,7 +507,7 @@ export class BattleSimulation {
   _marchPace(group, route) {
     // Aboard a train or a shuttle: the same road, at the speed of the machine, on foot again within sight of both ends.
     if (group.order.issuer === TRANSIT_ISSUER && !group.materialized && ![route.from, route.to].some(frontId => dist(this.fronts.get(frontId).position, group.position) < this.fronts.get(frontId).radius)) return Math.max(1, route.travelSeconds / TRANSIT_SECONDS);
-    if (route.travelSeconds <= FORCED_MARCH_SECONDS || group.materialized || !group.reinforcementDestination && group.order.issuer !== ALLIED_RALLY.issuer) return 1;
+    if (route.travelSeconds <= FORCED_MARCH_SECONDS || group.materialized || !group.reinforcementDestination && ![ALLIED_RALLY.issuer, COUNTERATTACK.issuer].includes(group.order.issuer)) return 1;
     return [route.from, route.to].some(frontId => dist(this.fronts.get(frontId).position, group.position) < this.fronts.get(frontId).radius + FORCED_MARCH_UNSEEN) ? 1 : route.travelSeconds / FORCED_MARCH_SECONDS;
   }
 
@@ -519,6 +520,8 @@ export class BattleSimulation {
       // A physical gate can close without a separate logical route order.
       // Keep current coordinates and pending route until the obstruction is reopened.
       if (!this._routeTraversable(route)) continue;
+      // At a gate shut in its face near a hunter (Strongholds): the squad waits outside until the panel falls.
+      if (!group.materialized && this.gateHold?.(group, segment.to)) continue;
       if (group.materialized && this.callbacks.spawnGroup) {
         const live = group.units.map(unitId => this.units.get(unitId)).filter(unit => combatReady(unit) && unit.state === 'active');
         if (live.length) group.position = [live.reduce((sum, unit) => sum + unit.position[0], 0) / live.length, live.reduce((sum, unit) => sum + unit.position[1], 0) / live.length];
@@ -966,9 +969,9 @@ export class BattleSimulation {
   }
 
   /** A gate of this front was broken down. People lose heart; a hive does not. @returns whether anybody was shaken. */
-  breachGate(frontId, amount) {
+  breachGate(frontId, amount, allied = false) {
     let shaken = false; if (this.disposed || this.result || !this.fronts.has(frontId) || !number(amount, 0, 25)) return shaken;
-    for (const group of this.groups.values()) if (group.frontId === frontId && group.state !== 'reserve' && this.areHostile(this.config.playerFaction, group.factionId) && this.factions.get(group.factionId).moraleModel !== 'hive' && group.units.some(unitId => combatReady(this.units.get(unitId)))) { this._changeMorale(group, -amount, 'gate_breached'); shaken = true; }
+    for (const group of this.groups.values()) if (group.frontId === frontId && group.state !== 'reserve' && (allied ? this.relationship(group.factionId, this.config.playerFaction) === 'allied' : this.areHostile(this.config.playerFaction, group.factionId)) && this.factions.get(group.factionId).moraleModel !== 'hive' && group.units.some(unitId => combatReady(this.units.get(unitId)))) { this._changeMorale(group, -amount, 'gate_breached'); shaken = true; }
     this._emit('gate_breached', { frontId }, 1); return shaken;
   }
 
@@ -1175,7 +1178,7 @@ export class BattleSimulation {
   captureBase(frontId, factionId, reason = 'capture') {
     const front = this.fronts.get(frontId);
     if (!front || !this.factions.has(factionId) || this.disposed || this.result || front.owner === factionId) return false;
-    const previous = front.owner; front.owner = factionId; front.capture = {}; front.lastReportAt = this.time;
+    const previous = front.owner; front.owner = factionId; front.capture = {}; front.lastReportAt = front.takenAt = this.time;
     this._emit('base_captured', { frontId, previousOwner: previous, owner: factionId, reason }, 3);
     for (const group of this.groups.values()) if (group.frontId === frontId && this.factions.get(group.factionId).moraleModel !== 'hive') this._changeMorale(group, group.factionId === factionId ? 12 : group.factionId === previous ? -18 : 0, 'base_ownership_changed');
     this.callbacks.objective?.({ type: 'base_captured', frontId, owner: factionId, previousOwner: previous, time: this.time });
@@ -1389,7 +1392,7 @@ export class BattleSimulation {
       // so groups detailed at save time do not take one extra distant step (REC-016).
       this._broodStep();
       if (this._detailBeforeFirstMove) { this._detailBeforeFirstMove = false; this._detailStep(); }
-      this._moveGroups(this.step); this._detailStep(); this._remoteCombat(); this._ravagerRegenesisStep(); this._hostInfestationStep(); this._hiveNodeStep(this.step); this._captureStep(this.step); this._reinforcements(); this._reconstitutionStep(this.step); this._moraleStep(this.step); this._strategicOrders(); this._alliedRally(); this._objectives(); this.intel.update();
+      this._moveGroups(this.step); this._detailStep(); this._remoteCombat(); this._ravagerRegenesisStep(); this._hostInfestationStep(); this._hiveNodeStep(this.step); this._captureStep(this.step); this._reinforcements(); this._reconstitutionStep(this.step); this._moraleStep(this.step); this._strategicOrders(); this._alliedRally(); counterattackStep(this); this._objectives(); this.intel.update();
     }
     return true;
   }
@@ -1621,7 +1624,7 @@ export class BattleSimulation {
       fronts: [...this.fronts.values()].map(clone), routes: [...this.routes.values()].map(clone), relations: [...this.relations],
       deaths: [...this.deaths.values()].map(clone), events: this.events.map(clone), eventsDropped: this.eventsDropped, eventSequence: this.eventSequence,
       pendingArrivals: this.pendingArrivals.map(clone), nextReinforcement: [...this.nextReinforcement], objectiveKeys: [...this.objectiveKeys],
-      intelligence: this.intel.serialize(), hiveEcology: this.getHiveNodeState(), apcManifest:this.getAPCManifest(), defeatSince: this.defeatSince, criticalLosses: [...this.criticalLosses.values()].map(clone), routeRevision: this.routeRevision, nextStrategicOrder: this.nextStrategicOrder, tacticCooldowns: [...this.tacticCooldowns], result: this.result ? clone(this.result) : null };
+      intelligence: this.intel.serialize(), hiveEcology: this.getHiveNodeState(), apcManifest:this.getAPCManifest(), defeatSince: this.defeatSince, criticalLosses: [...this.criticalLosses.values()].map(clone), routeRevision: this.routeRevision, nextStrategicOrder: this.nextStrategicOrder, counterattack: clone(this.counterattack), tacticCooldowns: [...this.tacticCooldowns], result: this.result ? clone(this.result) : null };
   }
 
   static fromState(configuration, saved, callbacks = {}) {
@@ -1697,6 +1700,7 @@ export class BattleSimulation {
     }
     for (const front of saved.fronts) {
       const original = simulation.fronts.get(front.id);
+      if (front.takenAt !== undefined && !number(front.takenAt, 0, saved.time)) fail('invalid saved capture date');
       if (front.owner !== null && !simulation.factions.has(front.owner) || !number(front.sourceHP, 0, Math.max(original.baseHP, original.sourceHP)) || !number(front.lastReportAt, 0, saved.time) || !front.capture || Object.entries(front.capture).some(([factionId, progress]) => !simulation.factions.has(factionId) || !number(progress, 0, original.captureThreshold))) fail('invalid saved front');
       for (const key of ['position', 'radius', 'baseHP', 'captureThreshold', 'reinforcementSource']) if (JSON.stringify(front[key]) !== JSON.stringify(original[key])) fail('save rewrites the built front geometry');
     }
@@ -1739,6 +1743,7 @@ export class BattleSimulation {
     simulation.routeRevision = routeRevision;
     simulation.criticalLosses = new Map(criticalLosses.map(loss => [loss.frontId, clone(loss)]));
     if (!number(saved.nextStrategicOrder, 0, 1e9) || !Array.isArray(saved.tacticCooldowns) || saved.tacticCooldowns.some(([type, time]) => !['pincer', 'hold_line', 'ambush', 'fallback'].includes(type) || !number(time, 0, 1e9))) fail('invalid saved tactics clock');
+    simulation.counterattack = restoreCounterattack(saved.counterattack, simulation, saved.time) ?? fail('invalid saved counter-attack');
     simulation.nextStrategicOrder = saved.nextStrategicOrder; simulation.tacticCooldowns = new Map(saved.tacticCooldowns);
     simulation.time = saved.time; simulation.tick = saved.tick; simulation.accumulator = saved.accumulator;
     if (saved.intelligence) simulation.intel.restore(saved.intelligence);
