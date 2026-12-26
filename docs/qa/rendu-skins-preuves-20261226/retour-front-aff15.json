@@ -1,0 +1,2865 @@
+{
+ "scenario": "ids",
+ "operation": "AFF-15",
+ "errors": [],
+ "clock": 130,
+ "home": "front_b",
+ "far": "front_d",
+ "groups": 23,
+ "wounded": [
+  "AFF-15:hive:7:1",
+  "AFF-15:hive:8:1",
+  "AFF-15:hive:9:1",
+  "AFF-15:player_clan:11:1",
+  "AFF-15:player_clan:12:1",
+  "AFF-15:hive:36:6",
+  "AFF-15:hive:37:1",
+  "AFF-15:hive:38:1",
+  "AFF-15:hive:39:1",
+  "AFF-15:hive:40:1",
+  "AFF-15:hive:41:1",
+  "AFF-15:hive:42:1",
+  "AFF-15:hive:43:1",
+  "AFF-15:hive:44:1",
+  "AFF-15:hive:45:1",
+  "AFF-15:hive:46:1",
+  "AFF-15:human_force:49:1",
+  "AFF-15:human_force:116:1",
+  "AFF-15:human_force:117:1"
+ ],
+ "same": true,
+ "raised": [],
+ "total": [
+  952,
+  742
+ ],
+ "before": [
+  {
+   "id": "AFF-15:hive:7",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1230,
+    -30
+   ],
+   "units": [
+    [
+     "AFF-15:hive:7:0",
+     480
+    ],
+    [
+     "AFF-15:hive:7:1",
+     80
+    ],
+    [
+     "AFF-15:hive:7:2",
+     200
+    ],
+    [
+     "AFF-15:hive:7:3",
+     200
+    ],
+    [
+     "AFF-15:hive:7:4",
+     200
+    ],
+    [
+     "AFF-15:hive:7:5",
+     200
+    ],
+    [
+     "AFF-15:hive:7:6",
+     200
+    ],
+    [
+     "AFF-15:hive:7:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:8",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1277,
+    12
+   ],
+   "units": [
+    [
+     "AFF-15:hive:8:0",
+     480
+    ],
+    [
+     "AFF-15:hive:8:1",
+     80
+    ],
+    [
+     "AFF-15:hive:8:2",
+     200
+    ],
+    [
+     "AFF-15:hive:8:3",
+     200
+    ],
+    [
+     "AFF-15:hive:8:4",
+     200
+    ],
+    [
+     "AFF-15:hive:8:5",
+     200
+    ],
+    [
+     "AFF-15:hive:8:6",
+     200
+    ],
+    [
+     "AFF-15:hive:8:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:9",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1214,
+    13
+   ],
+   "units": [
+    [
+     "AFF-15:hive:9:0",
+     480
+    ],
+    [
+     "AFF-15:hive:9:1",
+     80
+    ],
+    [
+     "AFF-15:hive:9:2",
+     200
+    ],
+    [
+     "AFF-15:hive:9:3",
+     200
+    ],
+    [
+     "AFF-15:hive:9:4",
+     200
+    ],
+    [
+     "AFF-15:hive:9:5",
+     200
+    ],
+    [
+     "AFF-15:hive:9:6",
+     200
+    ],
+    [
+     "AFF-15:hive:9:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:10",
+   "front": "front_b",
+   "morale": 56,
+   "at": [
+    1260,
+    -31
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:10:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:10:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:player_clan:11",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1256,
+    32
+   ],
+   "units": [
+    [
+     "AFF-15:player_clan:11:0",
+     480
+    ],
+    [
+     "AFF-15:player_clan:11:1",
+     120
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:player_clan:12",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1216,
+    -17
+   ],
+   "units": [
+    [
+     "AFF-15:player_clan:12:0",
+     480
+    ],
+    [
+     "AFF-15:player_clan:12:1",
+     120
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:35",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1222,
+    25
+   ],
+   "units": [
+    [
+     "AFF-15:hive:35:0",
+     480
+    ],
+    [
+     "AFF-15:hive:35:1",
+     0
+    ],
+    [
+     "AFF-15:hive:35:2",
+     0
+    ],
+    [
+     "AFF-15:hive:35:3",
+     0
+    ],
+    [
+     "AFF-15:hive:35:4",
+     0
+    ],
+    [
+     "AFF-15:hive:35:5",
+     0
+    ],
+    [
+     "AFF-15:hive:35:6",
+     0
+    ],
+    [
+     "AFF-15:hive:35:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:36",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1245,
+    -34
+   ],
+   "units": [
+    [
+     "AFF-15:hive:36:0",
+     480
+    ],
+    [
+     "AFF-15:hive:36:1",
+     0
+    ],
+    [
+     "AFF-15:hive:36:2",
+     0
+    ],
+    [
+     "AFF-15:hive:36:3",
+     0
+    ],
+    [
+     "AFF-15:hive:36:4",
+     0
+    ],
+    [
+     "AFF-15:hive:36:5",
+     0
+    ],
+    [
+     "AFF-15:hive:36:6",
+     23
+    ],
+    [
+     "AFF-15:hive:36:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:37",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1268,
+    25
+   ],
+   "units": [
+    [
+     "AFF-15:hive:37:0",
+     480
+    ],
+    [
+     "AFF-15:hive:37:1",
+     80
+    ],
+    [
+     "AFF-15:hive:37:2",
+     200
+    ],
+    [
+     "AFF-15:hive:37:3",
+     200
+    ],
+    [
+     "AFF-15:hive:37:4",
+     200
+    ],
+    [
+     "AFF-15:hive:37:5",
+     200
+    ],
+    [
+     "AFF-15:hive:37:6",
+     200
+    ],
+    [
+     "AFF-15:hive:37:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:38",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1211,
+    -3
+   ],
+   "units": [
+    [
+     "AFF-15:hive:38:0",
+     480
+    ],
+    [
+     "AFF-15:hive:38:1",
+     80
+    ],
+    [
+     "AFF-15:hive:38:2",
+     200
+    ],
+    [
+     "AFF-15:hive:38:3",
+     200
+    ],
+    [
+     "AFF-15:hive:38:4",
+     200
+    ],
+    [
+     "AFF-15:hive:38:5",
+     200
+    ],
+    [
+     "AFF-15:hive:38:6",
+     200
+    ],
+    [
+     "AFF-15:hive:38:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:39",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1272,
+    -21
+   ],
+   "units": [
+    [
+     "AFF-15:hive:39:0",
+     480
+    ],
+    [
+     "AFF-15:hive:39:1",
+     80
+    ],
+    [
+     "AFF-15:hive:39:2",
+     200
+    ],
+    [
+     "AFF-15:hive:39:3",
+     200
+    ],
+    [
+     "AFF-15:hive:39:4",
+     200
+    ],
+    [
+     "AFF-15:hive:39:5",
+     200
+    ],
+    [
+     "AFF-15:hive:39:6",
+     200
+    ],
+    [
+     "AFF-15:hive:39:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:40",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1239,
+    33
+   ],
+   "units": [
+    [
+     "AFF-15:hive:40:0",
+     480
+    ],
+    [
+     "AFF-15:hive:40:1",
+     80
+    ],
+    [
+     "AFF-15:hive:40:2",
+     200
+    ],
+    [
+     "AFF-15:hive:40:3",
+     200
+    ],
+    [
+     "AFF-15:hive:40:4",
+     200
+    ],
+    [
+     "AFF-15:hive:40:5",
+     200
+    ],
+    [
+     "AFF-15:hive:40:6",
+     200
+    ],
+    [
+     "AFF-15:hive:40:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:41",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1227,
+    -29
+   ],
+   "units": [
+    [
+     "AFF-15:hive:41:0",
+     480
+    ],
+    [
+     "AFF-15:hive:41:1",
+     80
+    ],
+    [
+     "AFF-15:hive:41:2",
+     200
+    ],
+    [
+     "AFF-15:hive:41:3",
+     200
+    ],
+    [
+     "AFF-15:hive:41:4",
+     200
+    ],
+    [
+     "AFF-15:hive:41:5",
+     200
+    ],
+    [
+     "AFF-15:hive:41:6",
+     200
+    ],
+    [
+     "AFF-15:hive:41:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:42",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1278,
+    9
+   ],
+   "units": [
+    [
+     "AFF-15:hive:42:0",
+     480
+    ],
+    [
+     "AFF-15:hive:42:1",
+     80
+    ],
+    [
+     "AFF-15:hive:42:2",
+     200
+    ],
+    [
+     "AFF-15:hive:42:3",
+     200
+    ],
+    [
+     "AFF-15:hive:42:4",
+     200
+    ],
+    [
+     "AFF-15:hive:42:5",
+     200
+    ],
+    [
+     "AFF-15:hive:42:6",
+     200
+    ],
+    [
+     "AFF-15:hive:42:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:43",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1215,
+    16
+   ],
+   "units": [
+    [
+     "AFF-15:hive:43:0",
+     480
+    ],
+    [
+     "AFF-15:hive:43:1",
+     80
+    ],
+    [
+     "AFF-15:hive:43:2",
+     200
+    ],
+    [
+     "AFF-15:hive:43:3",
+     200
+    ],
+    [
+     "AFF-15:hive:43:4",
+     200
+    ],
+    [
+     "AFF-15:hive:43:5",
+     200
+    ],
+    [
+     "AFF-15:hive:43:6",
+     200
+    ],
+    [
+     "AFF-15:hive:43:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:44",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1257,
+    -32
+   ],
+   "units": [
+    [
+     "AFF-15:hive:44:0",
+     480
+    ],
+    [
+     "AFF-15:hive:44:1",
+     80
+    ],
+    [
+     "AFF-15:hive:44:2",
+     200
+    ],
+    [
+     "AFF-15:hive:44:3",
+     200
+    ],
+    [
+     "AFF-15:hive:44:4",
+     200
+    ],
+    [
+     "AFF-15:hive:44:5",
+     200
+    ],
+    [
+     "AFF-15:hive:44:6",
+     200
+    ],
+    [
+     "AFF-15:hive:44:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:45",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1258,
+    31
+   ],
+   "units": [
+    [
+     "AFF-15:hive:45:0",
+     480
+    ],
+    [
+     "AFF-15:hive:45:1",
+     80
+    ],
+    [
+     "AFF-15:hive:45:2",
+     200
+    ],
+    [
+     "AFF-15:hive:45:3",
+     200
+    ],
+    [
+     "AFF-15:hive:45:4",
+     200
+    ],
+    [
+     "AFF-15:hive:45:5",
+     200
+    ],
+    [
+     "AFF-15:hive:45:6",
+     200
+    ],
+    [
+     "AFF-15:hive:45:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:46",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1215,
+    -15
+   ],
+   "units": [
+    [
+     "AFF-15:hive:46:0",
+     480
+    ],
+    [
+     "AFF-15:hive:46:1",
+     80
+    ],
+    [
+     "AFF-15:hive:46:2",
+     200
+    ],
+    [
+     "AFF-15:hive:46:3",
+     200
+    ],
+    [
+     "AFF-15:hive:46:4",
+     200
+    ],
+    [
+     "AFF-15:hive:46:5",
+     200
+    ],
+    [
+     "AFF-15:hive:46:6",
+     200
+    ],
+    [
+     "AFF-15:hive:46:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:47",
+   "front": "front_b",
+   "morale": 56,
+   "at": [
+    1278,
+    -10
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:47:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:47:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:48",
+   "front": "front_b",
+   "morale": 56,
+   "at": [
+    1228,
+    29
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:48:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:48:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:49",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1238,
+    -33
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:49:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:49:1",
+     23
+    ],
+    [
+     "AFF-15:human_force:49:2",
+     160
+    ],
+    [
+     "AFF-15:human_force:49:3",
+     160
+    ],
+    [
+     "AFF-15:human_force:49:4",
+     160
+    ],
+    [
+     "AFF-15:human_force:49:5",
+     160
+    ],
+    [
+     "AFF-15:human_force:49:6",
+     160
+    ],
+    [
+     "AFF-15:human_force:49:7",
+     160
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:116",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1265,
+    0
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:116:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:116:1",
+     64
+    ],
+    [
+     "AFF-15:human_force:116:2",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:3",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:4",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:5",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:6",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:7",
+     160
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:117",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1235,
+    -26
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:117:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:117:1",
+     64
+    ],
+    [
+     "AFF-15:human_force:117:2",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:3",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:4",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:5",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:6",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:7",
+     160
+    ]
+   ]
+  }
+ ],
+ "away": [
+  {
+   "id": "AFF-15:hive:7",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1230,
+    -30
+   ],
+   "units": [
+    [
+     "AFF-15:hive:7:0",
+     480
+    ],
+    [
+     "AFF-15:hive:7:1",
+     0
+    ],
+    [
+     "AFF-15:hive:7:2",
+     200
+    ],
+    [
+     "AFF-15:hive:7:3",
+     200
+    ],
+    [
+     "AFF-15:hive:7:4",
+     200
+    ],
+    [
+     "AFF-15:hive:7:5",
+     200
+    ],
+    [
+     "AFF-15:hive:7:6",
+     200
+    ],
+    [
+     "AFF-15:hive:7:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:8",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1277,
+    12
+   ],
+   "units": [
+    [
+     "AFF-15:hive:8:0",
+     480
+    ],
+    [
+     "AFF-15:hive:8:1",
+     0
+    ],
+    [
+     "AFF-15:hive:8:2",
+     200
+    ],
+    [
+     "AFF-15:hive:8:3",
+     200
+    ],
+    [
+     "AFF-15:hive:8:4",
+     200
+    ],
+    [
+     "AFF-15:hive:8:5",
+     200
+    ],
+    [
+     "AFF-15:hive:8:6",
+     200
+    ],
+    [
+     "AFF-15:hive:8:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:9",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1214,
+    13
+   ],
+   "units": [
+    [
+     "AFF-15:hive:9:0",
+     480
+    ],
+    [
+     "AFF-15:hive:9:1",
+     0
+    ],
+    [
+     "AFF-15:hive:9:2",
+     200
+    ],
+    [
+     "AFF-15:hive:9:3",
+     200
+    ],
+    [
+     "AFF-15:hive:9:4",
+     200
+    ],
+    [
+     "AFF-15:hive:9:5",
+     200
+    ],
+    [
+     "AFF-15:hive:9:6",
+     200
+    ],
+    [
+     "AFF-15:hive:9:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:10",
+   "front": "front_b",
+   "morale": 56,
+   "at": [
+    1260,
+    -31
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:10:0",
+     307
+    ],
+    [
+     "AFF-15:human_force:10:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:player_clan:11",
+   "front": "front_b",
+   "morale": 68,
+   "at": [
+    701,
+    0
+   ],
+   "units": [
+    [
+     "AFF-15:player_clan:11:0",
+     480
+    ],
+    [
+     "AFF-15:player_clan:11:1",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:player_clan:12",
+   "front": "front_b",
+   "morale": 68,
+   "at": [
+    700,
+    0
+   ],
+   "units": [
+    [
+     "AFF-15:player_clan:12:0",
+     480
+    ],
+    [
+     "AFF-15:player_clan:12:1",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:35",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1222,
+    25
+   ],
+   "units": [
+    [
+     "AFF-15:hive:35:0",
+     480
+    ],
+    [
+     "AFF-15:hive:35:1",
+     0
+    ],
+    [
+     "AFF-15:hive:35:2",
+     0
+    ],
+    [
+     "AFF-15:hive:35:3",
+     0
+    ],
+    [
+     "AFF-15:hive:35:4",
+     0
+    ],
+    [
+     "AFF-15:hive:35:5",
+     0
+    ],
+    [
+     "AFF-15:hive:35:6",
+     0
+    ],
+    [
+     "AFF-15:hive:35:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:36",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1245,
+    -34
+   ],
+   "units": [
+    [
+     "AFF-15:hive:36:0",
+     480
+    ],
+    [
+     "AFF-15:hive:36:1",
+     0
+    ],
+    [
+     "AFF-15:hive:36:2",
+     0
+    ],
+    [
+     "AFF-15:hive:36:3",
+     0
+    ],
+    [
+     "AFF-15:hive:36:4",
+     0
+    ],
+    [
+     "AFF-15:hive:36:5",
+     0
+    ],
+    [
+     "AFF-15:hive:36:6",
+     0
+    ],
+    [
+     "AFF-15:hive:36:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:37",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1268,
+    25
+   ],
+   "units": [
+    [
+     "AFF-15:hive:37:0",
+     480
+    ],
+    [
+     "AFF-15:hive:37:1",
+     0
+    ],
+    [
+     "AFF-15:hive:37:2",
+     115
+    ],
+    [
+     "AFF-15:hive:37:3",
+     200
+    ],
+    [
+     "AFF-15:hive:37:4",
+     200
+    ],
+    [
+     "AFF-15:hive:37:5",
+     200
+    ],
+    [
+     "AFF-15:hive:37:6",
+     200
+    ],
+    [
+     "AFF-15:hive:37:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:38",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1211,
+    -3
+   ],
+   "units": [
+    [
+     "AFF-15:hive:38:0",
+     480
+    ],
+    [
+     "AFF-15:hive:38:1",
+     0
+    ],
+    [
+     "AFF-15:hive:38:2",
+     200
+    ],
+    [
+     "AFF-15:hive:38:3",
+     200
+    ],
+    [
+     "AFF-15:hive:38:4",
+     200
+    ],
+    [
+     "AFF-15:hive:38:5",
+     200
+    ],
+    [
+     "AFF-15:hive:38:6",
+     200
+    ],
+    [
+     "AFF-15:hive:38:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:39",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1272,
+    -21
+   ],
+   "units": [
+    [
+     "AFF-15:hive:39:0",
+     480
+    ],
+    [
+     "AFF-15:hive:39:1",
+     0
+    ],
+    [
+     "AFF-15:hive:39:2",
+     200
+    ],
+    [
+     "AFF-15:hive:39:3",
+     200
+    ],
+    [
+     "AFF-15:hive:39:4",
+     200
+    ],
+    [
+     "AFF-15:hive:39:5",
+     200
+    ],
+    [
+     "AFF-15:hive:39:6",
+     200
+    ],
+    [
+     "AFF-15:hive:39:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:40",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1239,
+    33
+   ],
+   "units": [
+    [
+     "AFF-15:hive:40:0",
+     480
+    ],
+    [
+     "AFF-15:hive:40:1",
+     0
+    ],
+    [
+     "AFF-15:hive:40:2",
+     200
+    ],
+    [
+     "AFF-15:hive:40:3",
+     200
+    ],
+    [
+     "AFF-15:hive:40:4",
+     200
+    ],
+    [
+     "AFF-15:hive:40:5",
+     200
+    ],
+    [
+     "AFF-15:hive:40:6",
+     200
+    ],
+    [
+     "AFF-15:hive:40:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:41",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1227,
+    -29
+   ],
+   "units": [
+    [
+     "AFF-15:hive:41:0",
+     480
+    ],
+    [
+     "AFF-15:hive:41:1",
+     0
+    ],
+    [
+     "AFF-15:hive:41:2",
+     200
+    ],
+    [
+     "AFF-15:hive:41:3",
+     200
+    ],
+    [
+     "AFF-15:hive:41:4",
+     200
+    ],
+    [
+     "AFF-15:hive:41:5",
+     200
+    ],
+    [
+     "AFF-15:hive:41:6",
+     200
+    ],
+    [
+     "AFF-15:hive:41:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:42",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1278,
+    9
+   ],
+   "units": [
+    [
+     "AFF-15:hive:42:0",
+     480
+    ],
+    [
+     "AFF-15:hive:42:1",
+     0
+    ],
+    [
+     "AFF-15:hive:42:2",
+     200
+    ],
+    [
+     "AFF-15:hive:42:3",
+     200
+    ],
+    [
+     "AFF-15:hive:42:4",
+     200
+    ],
+    [
+     "AFF-15:hive:42:5",
+     200
+    ],
+    [
+     "AFF-15:hive:42:6",
+     200
+    ],
+    [
+     "AFF-15:hive:42:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:43",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1215,
+    16
+   ],
+   "units": [
+    [
+     "AFF-15:hive:43:0",
+     480
+    ],
+    [
+     "AFF-15:hive:43:1",
+     0
+    ],
+    [
+     "AFF-15:hive:43:2",
+     200
+    ],
+    [
+     "AFF-15:hive:43:3",
+     200
+    ],
+    [
+     "AFF-15:hive:43:4",
+     200
+    ],
+    [
+     "AFF-15:hive:43:5",
+     200
+    ],
+    [
+     "AFF-15:hive:43:6",
+     200
+    ],
+    [
+     "AFF-15:hive:43:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:44",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1257,
+    -32
+   ],
+   "units": [
+    [
+     "AFF-15:hive:44:0",
+     480
+    ],
+    [
+     "AFF-15:hive:44:1",
+     0
+    ],
+    [
+     "AFF-15:hive:44:2",
+     200
+    ],
+    [
+     "AFF-15:hive:44:3",
+     200
+    ],
+    [
+     "AFF-15:hive:44:4",
+     200
+    ],
+    [
+     "AFF-15:hive:44:5",
+     200
+    ],
+    [
+     "AFF-15:hive:44:6",
+     200
+    ],
+    [
+     "AFF-15:hive:44:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:45",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1258,
+    31
+   ],
+   "units": [
+    [
+     "AFF-15:hive:45:0",
+     480
+    ],
+    [
+     "AFF-15:hive:45:1",
+     0
+    ],
+    [
+     "AFF-15:hive:45:2",
+     200
+    ],
+    [
+     "AFF-15:hive:45:3",
+     200
+    ],
+    [
+     "AFF-15:hive:45:4",
+     200
+    ],
+    [
+     "AFF-15:hive:45:5",
+     200
+    ],
+    [
+     "AFF-15:hive:45:6",
+     200
+    ],
+    [
+     "AFF-15:hive:45:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:46",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1215,
+    -15
+   ],
+   "units": [
+    [
+     "AFF-15:hive:46:0",
+     480
+    ],
+    [
+     "AFF-15:hive:46:1",
+     0
+    ],
+    [
+     "AFF-15:hive:46:2",
+     200
+    ],
+    [
+     "AFF-15:hive:46:3",
+     200
+    ],
+    [
+     "AFF-15:hive:46:4",
+     200
+    ],
+    [
+     "AFF-15:hive:46:5",
+     200
+    ],
+    [
+     "AFF-15:hive:46:6",
+     200
+    ],
+    [
+     "AFF-15:hive:46:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:47",
+   "front": "front_b",
+   "morale": 56,
+   "at": [
+    1278,
+    -10
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:47:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:47:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:48",
+   "front": "front_b",
+   "morale": 56,
+   "at": [
+    1228,
+    29
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:48:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:48:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:49",
+   "front": "front_b",
+   "morale": 56,
+   "at": [
+    1238,
+    -33
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:49:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:49:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:116",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    96,
+    -617
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:116:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:116:1",
+     64
+    ],
+    [
+     "AFF-15:human_force:116:2",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:3",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:4",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:5",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:6",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:7",
+     160
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:117",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    470,
+    -617
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:117:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:117:1",
+     64
+    ],
+    [
+     "AFF-15:human_force:117:2",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:3",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:4",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:5",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:6",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:7",
+     160
+    ]
+   ]
+  }
+ ],
+ "back": [
+  {
+   "id": "AFF-15:hive:7",
+   "front": "front_b",
+   "morale": 70,
+   "at": [
+    1219,
+    0
+   ],
+   "units": [
+    [
+     "AFF-15:hive:7:0",
+     480
+    ],
+    [
+     "AFF-15:hive:7:1",
+     0
+    ],
+    [
+     "AFF-15:hive:7:2",
+     200
+    ],
+    [
+     "AFF-15:hive:7:3",
+     200
+    ],
+    [
+     "AFF-15:hive:7:4",
+     200
+    ],
+    [
+     "AFF-15:hive:7:5",
+     200
+    ],
+    [
+     "AFF-15:hive:7:6",
+     200
+    ],
+    [
+     "AFF-15:hive:7:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:8",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1277,
+    12
+   ],
+   "units": [
+    [
+     "AFF-15:hive:8:0",
+     480
+    ],
+    [
+     "AFF-15:hive:8:1",
+     0
+    ],
+    [
+     "AFF-15:hive:8:2",
+     200
+    ],
+    [
+     "AFF-15:hive:8:3",
+     200
+    ],
+    [
+     "AFF-15:hive:8:4",
+     200
+    ],
+    [
+     "AFF-15:hive:8:5",
+     200
+    ],
+    [
+     "AFF-15:hive:8:6",
+     200
+    ],
+    [
+     "AFF-15:hive:8:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:9",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1214,
+    13
+   ],
+   "units": [
+    [
+     "AFF-15:hive:9:0",
+     480
+    ],
+    [
+     "AFF-15:hive:9:1",
+     0
+    ],
+    [
+     "AFF-15:hive:9:2",
+     200
+    ],
+    [
+     "AFF-15:hive:9:3",
+     200
+    ],
+    [
+     "AFF-15:hive:9:4",
+     200
+    ],
+    [
+     "AFF-15:hive:9:5",
+     200
+    ],
+    [
+     "AFF-15:hive:9:6",
+     200
+    ],
+    [
+     "AFF-15:hive:9:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:10",
+   "front": "front_b",
+   "morale": 23,
+   "at": [
+    1260,
+    -31
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:10:0",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:10:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:player_clan:11",
+   "front": "front_b",
+   "morale": 68,
+   "at": [
+    700,
+    -1
+   ],
+   "units": [
+    [
+     "AFF-15:player_clan:11:0",
+     480
+    ],
+    [
+     "AFF-15:player_clan:11:1",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:player_clan:12",
+   "front": "front_b",
+   "morale": 68,
+   "at": [
+    706,
+    5
+   ],
+   "units": [
+    [
+     "AFF-15:player_clan:12:0",
+     480
+    ],
+    [
+     "AFF-15:player_clan:12:1",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:35",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1222,
+    25
+   ],
+   "units": [
+    [
+     "AFF-15:hive:35:0",
+     480
+    ],
+    [
+     "AFF-15:hive:35:1",
+     0
+    ],
+    [
+     "AFF-15:hive:35:2",
+     0
+    ],
+    [
+     "AFF-15:hive:35:3",
+     0
+    ],
+    [
+     "AFF-15:hive:35:4",
+     0
+    ],
+    [
+     "AFF-15:hive:35:5",
+     0
+    ],
+    [
+     "AFF-15:hive:35:6",
+     0
+    ],
+    [
+     "AFF-15:hive:35:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:36",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1245,
+    -34
+   ],
+   "units": [
+    [
+     "AFF-15:hive:36:0",
+     480
+    ],
+    [
+     "AFF-15:hive:36:1",
+     0
+    ],
+    [
+     "AFF-15:hive:36:2",
+     0
+    ],
+    [
+     "AFF-15:hive:36:3",
+     0
+    ],
+    [
+     "AFF-15:hive:36:4",
+     0
+    ],
+    [
+     "AFF-15:hive:36:5",
+     0
+    ],
+    [
+     "AFF-15:hive:36:6",
+     0
+    ],
+    [
+     "AFF-15:hive:36:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:37",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1268,
+    25
+   ],
+   "units": [
+    [
+     "AFF-15:hive:37:0",
+     480
+    ],
+    [
+     "AFF-15:hive:37:1",
+     0
+    ],
+    [
+     "AFF-15:hive:37:2",
+     115
+    ],
+    [
+     "AFF-15:hive:37:3",
+     200
+    ],
+    [
+     "AFF-15:hive:37:4",
+     200
+    ],
+    [
+     "AFF-15:hive:37:5",
+     200
+    ],
+    [
+     "AFF-15:hive:37:6",
+     200
+    ],
+    [
+     "AFF-15:hive:37:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:38",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1211,
+    -3
+   ],
+   "units": [
+    [
+     "AFF-15:hive:38:0",
+     480
+    ],
+    [
+     "AFF-15:hive:38:1",
+     0
+    ],
+    [
+     "AFF-15:hive:38:2",
+     200
+    ],
+    [
+     "AFF-15:hive:38:3",
+     200
+    ],
+    [
+     "AFF-15:hive:38:4",
+     200
+    ],
+    [
+     "AFF-15:hive:38:5",
+     200
+    ],
+    [
+     "AFF-15:hive:38:6",
+     200
+    ],
+    [
+     "AFF-15:hive:38:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:39",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1272,
+    -21
+   ],
+   "units": [
+    [
+     "AFF-15:hive:39:0",
+     480
+    ],
+    [
+     "AFF-15:hive:39:1",
+     0
+    ],
+    [
+     "AFF-15:hive:39:2",
+     200
+    ],
+    [
+     "AFF-15:hive:39:3",
+     180
+    ],
+    [
+     "AFF-15:hive:39:4",
+     200
+    ],
+    [
+     "AFF-15:hive:39:5",
+     200
+    ],
+    [
+     "AFF-15:hive:39:6",
+     200
+    ],
+    [
+     "AFF-15:hive:39:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:40",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1239,
+    33
+   ],
+   "units": [
+    [
+     "AFF-15:hive:40:0",
+     480
+    ],
+    [
+     "AFF-15:hive:40:1",
+     0
+    ],
+    [
+     "AFF-15:hive:40:2",
+     200
+    ],
+    [
+     "AFF-15:hive:40:3",
+     200
+    ],
+    [
+     "AFF-15:hive:40:4",
+     200
+    ],
+    [
+     "AFF-15:hive:40:5",
+     200
+    ],
+    [
+     "AFF-15:hive:40:6",
+     200
+    ],
+    [
+     "AFF-15:hive:40:7",
+     180
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:41",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1227,
+    -29
+   ],
+   "units": [
+    [
+     "AFF-15:hive:41:0",
+     480
+    ],
+    [
+     "AFF-15:hive:41:1",
+     0
+    ],
+    [
+     "AFF-15:hive:41:2",
+     200
+    ],
+    [
+     "AFF-15:hive:41:3",
+     200
+    ],
+    [
+     "AFF-15:hive:41:4",
+     200
+    ],
+    [
+     "AFF-15:hive:41:5",
+     200
+    ],
+    [
+     "AFF-15:hive:41:6",
+     200
+    ],
+    [
+     "AFF-15:hive:41:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:42",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1278,
+    9
+   ],
+   "units": [
+    [
+     "AFF-15:hive:42:0",
+     480
+    ],
+    [
+     "AFF-15:hive:42:1",
+     0
+    ],
+    [
+     "AFF-15:hive:42:2",
+     200
+    ],
+    [
+     "AFF-15:hive:42:3",
+     200
+    ],
+    [
+     "AFF-15:hive:42:4",
+     200
+    ],
+    [
+     "AFF-15:hive:42:5",
+     200
+    ],
+    [
+     "AFF-15:hive:42:6",
+     200
+    ],
+    [
+     "AFF-15:hive:42:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:43",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1215,
+    16
+   ],
+   "units": [
+    [
+     "AFF-15:hive:43:0",
+     480
+    ],
+    [
+     "AFF-15:hive:43:1",
+     0
+    ],
+    [
+     "AFF-15:hive:43:2",
+     200
+    ],
+    [
+     "AFF-15:hive:43:3",
+     200
+    ],
+    [
+     "AFF-15:hive:43:4",
+     180
+    ],
+    [
+     "AFF-15:hive:43:5",
+     160
+    ],
+    [
+     "AFF-15:hive:43:6",
+     200
+    ],
+    [
+     "AFF-15:hive:43:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:44",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1257,
+    -32
+   ],
+   "units": [
+    [
+     "AFF-15:hive:44:0",
+     480
+    ],
+    [
+     "AFF-15:hive:44:1",
+     0
+    ],
+    [
+     "AFF-15:hive:44:2",
+     200
+    ],
+    [
+     "AFF-15:hive:44:3",
+     180
+    ],
+    [
+     "AFF-15:hive:44:4",
+     200
+    ],
+    [
+     "AFF-15:hive:44:5",
+     200
+    ],
+    [
+     "AFF-15:hive:44:6",
+     200
+    ],
+    [
+     "AFF-15:hive:44:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:45",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1258,
+    31
+   ],
+   "units": [
+    [
+     "AFF-15:hive:45:0",
+     480
+    ],
+    [
+     "AFF-15:hive:45:1",
+     0
+    ],
+    [
+     "AFF-15:hive:45:2",
+     200
+    ],
+    [
+     "AFF-15:hive:45:3",
+     200
+    ],
+    [
+     "AFF-15:hive:45:4",
+     200
+    ],
+    [
+     "AFF-15:hive:45:5",
+     200
+    ],
+    [
+     "AFF-15:hive:45:6",
+     200
+    ],
+    [
+     "AFF-15:hive:45:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:hive:46",
+   "front": "front_b",
+   "morale": 86,
+   "at": [
+    1215,
+    -15
+   ],
+   "units": [
+    [
+     "AFF-15:hive:46:0",
+     480
+    ],
+    [
+     "AFF-15:hive:46:1",
+     0
+    ],
+    [
+     "AFF-15:hive:46:2",
+     200
+    ],
+    [
+     "AFF-15:hive:46:3",
+     200
+    ],
+    [
+     "AFF-15:hive:46:4",
+     200
+    ],
+    [
+     "AFF-15:hive:46:5",
+     200
+    ],
+    [
+     "AFF-15:hive:46:6",
+     200
+    ],
+    [
+     "AFF-15:hive:46:7",
+     200
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:47",
+   "front": "front_b",
+   "morale": 40,
+   "at": [
+    1278,
+    -10
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:47:0",
+     61
+    ],
+    [
+     "AFF-15:human_force:47:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:47:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:48",
+   "front": "front_b",
+   "morale": 23,
+   "at": [
+    1228,
+    29
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:48:0",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:48:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:49",
+   "front": "front_b",
+   "morale": 40,
+   "at": [
+    1238,
+    -33
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:49:0",
+     37
+    ],
+    [
+     "AFF-15:human_force:49:1",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:2",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:3",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:4",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:5",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:6",
+     0
+    ],
+    [
+     "AFF-15:human_force:49:7",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:116",
+   "front": "front_b",
+   "morale": 54,
+   "at": [
+    198,
+    -1234
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:116:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:116:1",
+     64
+    ],
+    [
+     "AFF-15:human_force:116:2",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:3",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:4",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:5",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:6",
+     160
+    ],
+    [
+     "AFF-15:human_force:116:7",
+     160
+    ]
+   ]
+  },
+  {
+   "id": "AFF-15:human_force:117",
+   "front": "front_b",
+   "morale": 54,
+   "at": [
+    0,
+    -1058
+   ],
+   "units": [
+    [
+     "AFF-15:human_force:117:0",
+     480
+    ],
+    [
+     "AFF-15:human_force:117:1",
+     64
+    ],
+    [
+     "AFF-15:human_force:117:2",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:3",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:4",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:5",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:6",
+     160
+    ],
+    [
+     "AFF-15:human_force:117:7",
+     160
+    ]
+   ]
+  }
+ ]
+}

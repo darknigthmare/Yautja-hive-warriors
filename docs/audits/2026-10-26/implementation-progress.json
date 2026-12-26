@@ -443,14 +443,21 @@
       "notes": "Une identité de vie/armée produit une seule mort, un seul crédit et la bonne conséquence, y compris sources concurrentes, callbackréentrant, décor, allié et sortie de détail. Les culls vivants ne comptent pas comme morts."
     },
     "AUD-019": {
-      "status": "À valider",
+      "status": "Terminé",
       "priority": "P1",
       "domain": "Effectifs et foule",
       "item": "Introduire une représentation distante de la bataille",
       "acceptance": "Quitter puis rejoindre un front conserve effectifs, positions plausibles, moral et progression temporelle.",
-      "acceptanceVerified": false,
-      "evidence": [],
-      "notes": "Simulation distante, HP, moral, temps et identité sont persistants ; observation répétée de retours blessés sur plusieurs fronts en session complète encore requise."
+      "acceptanceVerified": true,
+      "evidence": [
+        {
+          "kind": "runtime",
+          "path": "docs/qa/rendu-skins-preuves-20261226/retour-front-aff15.json",
+          "sha256": "68e79412c283241ecfaf64a3778c54b2d8a8cfd01e6e41ee939c069b218b6eaa",
+          "scope": "AFF-15 dans le jeu : 23 groupes blessés et relevés avant le départ, 90 s sur un autre front, puis au retour. Mêmes identités, aucun mort relevé, blessures et moral suivis, positions sur les routes ou le front, horloge avancée."
+        }
+      ],
+      "notes": "Aller-retour réel entre deux fronts, joué par script : effectifs, positions, moral et temps conservés. Observation par un joueur humain non revendiquée."
     },
     "AUD-020": {
       "status": "À valider",
@@ -532,14 +539,27 @@
       "notes": "Les trois camps utilisent une matrice explicite dans la simulation et les vrais managers. Une trêve persiste et ne dépend ni du dernier xéno proche ni de la couleur des unités. La complétion de négociation en navigateur n’est pas revendiquée."
     },
     "AUD-024": {
-      "status": "À valider",
+      "status": "Terminé",
       "priority": "P1",
       "domain": "Groupes et factions",
       "item": "Donner une vraie réciprocité aux combats entre IA",
       "acceptance": "Un combat observé sans joueur au contact change les pertes des deux camps, avec actions et impacts visibles.",
-      "acceptanceVerified": false,
-      "evidence": [],
-      "notes": "La réciprocité des pertes existe dans le moteur et les vrais managers ; une observation prolongée des impacts des deux camps sans joueur au contact reste à documenter."
+      "acceptanceVerified": true,
+      "evidence": [
+        {
+          "kind": "runtime",
+          "path": "docs/qa/rendu-skins-preuves-20261226/combat-ia-aff15.json",
+          "sha256": "c012cbb3f50301a1c92a5802282deae175e0f861b9dd08efb3b5afc6a02a4dbb",
+          "scope": "AFF-15, front B, 81 s : chasseur immobile à 35 m, 0 élimination. Au front, ruche 120 vers 95 et humains 32 vers 0."
+        },
+        {
+          "kind": "review",
+          "path": "docs/qa/rendu-skins-preuves-20261226/combat-ia-aff15.jpg",
+          "sha256": "0459c339be4a66b6e92ace7d881001b365a5b48029cbd0e847c47fbb236b4322",
+          "scope": "Neuf images du même combat, relues : corps des deux camps, traçantes, impacts, attaques annoncées."
+        }
+      ],
+      "notes": "Combat entre IA observé sans intervention du chasseur : pertes des deux camps, actions et impacts visibles. Script et rendu logiciel, pas une mesure matérielle."
     },
     "AUD-025": {
       "status": "En cours",

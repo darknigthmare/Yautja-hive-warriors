@@ -6,6 +6,14 @@
 - Suivi : 81 terminés, 34 à valider, 11 en cours. Chiffres à jour : `node scripts/progress-report.mjs --since <commit>`.
 - Restent à l'auteur : la fiche de test, la mise à jour du site public et une mesure de fluidité sur sa machine.
 
+## Lot du 26 décembre 2026 : rendu, tenues, armes, combat
+
+- Rendu : `js/graphics/AtmosphericShading.js` (brume en volume, ombres douces), `SunShafts.js`, `PlanarMirror.js` (Ultra, solo), caustiques et cartes d'occlusion.
+- Modèles : `HumanHead.js`, `HandSculpt.js`, `BossModels.js` ; un visage stable par soldat.
+- Combat : `HostileCounterattack.js`, signatures des quatre chefs nommés, relief sur onze cartes de plus.
+- Tenues et armes : `hunterSkins.js`, `HunterSkins.js`, `HunterWeapons.js` ; huit alternatives fermées en mode fidèle.
+- Preuves et limites : `docs/qa/rendu-skins-preuves-20261226/README.md`.
+
 ## Reprise du 15 novembre 2026 — branche `claude/fervent-volta-hmhdfw`
 
 Cette branche porte le travail des 14 et 15 novembre vers `master` par la PR n° 9. Elle prolonge la base décrite plus bas. Vérifier les références Git présentes avant de reprendre : cette photographie ne remplace pas leur état réel.

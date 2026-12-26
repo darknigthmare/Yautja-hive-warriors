@@ -1,0 +1,323 @@
+{
+ "scenario": "ai",
+ "operation": "AFF-15",
+ "errors": [],
+ "front": "front_b",
+ "hunter": "idle at 35 m",
+ "rows": [
+  {
+   "t": 0,
+   "front": {
+    "hive": 120,
+    "human_force": 32,
+    "player_clan": 4
+   }
+  },
+  {
+   "t": 3,
+   "front": {
+    "hive": 118,
+    "human_force": 29,
+    "player_clan": 4
+   },
+   "fighters": {
+    "undefined": 44
+   }
+  },
+  {
+   "t": 6,
+   "front": {
+    "hive": 116,
+    "human_force": 27,
+    "player_clan": 4
+   },
+   "fighters": {
+    "undefined": 44
+   }
+  },
+  {
+   "t": 9,
+   "front": {
+    "hive": 115,
+    "human_force": 24,
+    "player_clan": 4
+   },
+   "fighters": {
+    "undefined": 42
+   }
+  },
+  {
+   "t": 12,
+   "front": {
+    "hive": 113,
+    "human_force": 22,
+    "player_clan": 4
+   },
+   "fighters": {
+    "undefined": 48
+   }
+  },
+  {
+   "t": 15,
+   "front": {
+    "hive": 112,
+    "human_force": 17,
+    "player_clan": 4
+   },
+   "fighters": {
+    "undefined": 45
+   }
+  },
+  {
+   "t": 18,
+   "front": {
+    "hive": 111,
+    "human_force": 13,
+    "player_clan": 3
+   },
+   "fighters": {
+    "undefined": 41
+   }
+  },
+  {
+   "t": 21,
+   "front": {
+    "hive": 109,
+    "human_force": 10,
+    "player_clan": 3
+   },
+   "fighters": {
+    "undefined": 40
+   }
+  },
+  {
+   "t": 24,
+   "front": {
+    "hive": 109,
+    "human_force": 9,
+    "player_clan": 3
+   },
+   "fighters": {
+    "undefined": 48
+   }
+  },
+  {
+   "t": 27,
+   "front": {
+    "hive": 109,
+    "human_force": 8,
+    "player_clan": 3
+   },
+   "fighters": {
+    "undefined": 46
+   }
+  },
+  {
+   "t": 30,
+   "front": {
+    "hive": 109,
+    "human_force": 6,
+    "player_clan": 2
+   },
+   "fighters": {
+    "undefined": 54
+   }
+  },
+  {
+   "t": 33,
+   "front": {
+    "hive": 107,
+    "human_force": 6,
+    "player_clan": 2
+   },
+   "fighters": {
+    "undefined": 54
+   }
+  },
+  {
+   "t": 36,
+   "front": {
+    "hive": 106,
+    "human_force": 6,
+    "player_clan": 2
+   },
+   "fighters": {
+    "undefined": 52
+   }
+  },
+  {
+   "t": 39,
+   "front": {
+    "hive": 106,
+    "human_force": 4,
+    "player_clan": 2
+   },
+   "fighters": {
+    "undefined": 60
+   }
+  },
+  {
+   "t": 42,
+   "front": {
+    "hive": 105,
+    "player_clan": 2,
+    "human_force": 3
+   },
+   "fighters": {
+    "undefined": 60
+   }
+  },
+  {
+   "t": 45,
+   "front": {
+    "hive": 103,
+    "player_clan": 2,
+    "human_force": 3
+   },
+   "fighters": {
+    "undefined": 62
+   }
+  },
+  {
+   "t": 48,
+   "front": {
+    "hive": 103,
+    "player_clan": 1,
+    "human_force": 3
+   },
+   "fighters": {
+    "undefined": 67
+   }
+  },
+  {
+   "t": 51,
+   "front": {
+    "hive": 103,
+    "player_clan": 1,
+    "human_force": 2
+   },
+   "fighters": {
+    "undefined": 67
+   }
+  },
+  {
+   "t": 54,
+   "front": {
+    "hive": 103,
+    "player_clan": 1,
+    "human_force": 1
+   },
+   "fighters": {
+    "undefined": 75
+   }
+  },
+  {
+   "t": 57,
+   "front": {
+    "hive": 103,
+    "player_clan": 1,
+    "human_force": 1
+   },
+   "fighters": {
+    "undefined": 75
+   }
+  },
+  {
+   "t": 60,
+   "front": {
+    "hive": 102,
+    "player_clan": 1
+   },
+   "fighters": {
+    "undefined": 67
+   }
+  },
+  {
+   "t": 63,
+   "front": {
+    "hive": 101,
+    "player_clan": 1
+   },
+   "fighters": {
+    "undefined": 70
+   }
+  },
+  {
+   "t": 66,
+   "front": {
+    "hive": 100,
+    "player_clan": 1
+   },
+   "fighters": {
+    "undefined": 75
+   }
+  },
+  {
+   "t": 69,
+   "front": {
+    "hive": 99,
+    "player_clan": 1
+   },
+   "fighters": {
+    "undefined": 83
+   }
+  },
+  {
+   "t": 72,
+   "front": {
+    "hive": 99,
+    "player_clan": 1
+   },
+   "fighters": {
+    "undefined": 83
+   }
+  },
+  {
+   "t": 75,
+   "front": {
+    "hive": 99,
+    "player_clan": 1
+   },
+   "fighters": {
+    "undefined": 82
+   }
+  },
+  {
+   "t": 78,
+   "front": {
+    "hive": 98,
+    "player_clan": 1
+   },
+   "fighters": {
+    "undefined": 81
+   }
+  },
+  {
+   "t": 81,
+   "front": {
+    "hive": 95,
+    "player_clan": 1
+   },
+   "fighters": {
+    "undefined": 80
+   }
+  }
+ ],
+ "all": {
+  "hive": {
+   "alive": 478,
+   "hp": 112258
+  },
+  "human_force": {
+   "alive": 77,
+   "hp": 18366
+  },
+  "player_clan": {
+   "alive": 17,
+   "hp": 6208
+  }
+ },
+ "playerKills": 0,
+ "score": 0,
+ "player": null
+}

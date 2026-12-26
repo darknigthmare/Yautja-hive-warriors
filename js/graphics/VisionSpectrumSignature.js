@@ -22,7 +22,7 @@ const SPECTRUM_TABLE = Object.freeze({
     tech:      { color: 0x1e3a5f, intensity: 0.3 }
   }),
   em: Object.freeze({
-    xenomorph: { color: 0x22ff66, intensity: 1.45 },
+    xenomorph: { color: 0x0a8038, intensity: 1.25 },
     human:     { color: 0x13203d, intensity: 0.25 },
     fauna:     { color: 0x182b47, intensity: 0.25 },
     yautja:    { color: 0x1d4e66, intensity: 0.35 },
