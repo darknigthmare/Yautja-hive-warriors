@@ -34,6 +34,8 @@ import { isGreatPrey, stepGreatPrey, greatPreyAllows, startGreatPreyCharge, endG
  * and wings, which may overhang cover without moving the body through it. The floor
  * keeps the 1.8 radius every boss used before; the ceiling fits an 18-unit corridor. Game units. */
 export const BOSS_FOOTPRINT_LIMITS = Object.freeze({ min: 1.8, max: 3.4, scale: 1.35 });
+/** Room a boss takes in its arena, as tuned before its body was sculpted again: a new look never moves a collision. */
+const BOSS_FOOTPRINTS = Object.freeze({ imperial_queen: 1.9, empress_matriarch: 3.16, predalien_abomination: 2.65, predalien_matriarch_titan: 3.34, rogue_king_prime: 3.4, awakened_engineer: 2.23, trilobite_prime: 2.17, ultimate_upgrade_predator: 2.07, kalisk_apex_boss: 2.25, mad_predator_boss: 1.81, hybrid_king_boss: 2.02, stone_heart_boss: 2.14, predator_king_boss: 2.01, super_last_hunt_boss: 2.03, razor_claws_boss: 2.16, chrysalis_boss: 2.86, hunter_borgia_boss: 2.21, arachnoid_boss: 2.7, vydrach_boss: 1.92, grid_alpha_xenomorph: 1.83, specimen_six_alpha: 1.92 });
 export function measureBossFootprint(visualModel) {
   const distances = [], vertex = new THREE.Vector3();
   visualModel.updateMatrixWorld(true);
@@ -117,7 +119,7 @@ export class BossManager {
     }
     // The actor's root is its feet. Keep visual normalization separate from
     // physical movement, so bridges/culls cannot sink a tall model again.
-    const footprintRadius = measureBossFootprint(visualModel);
+    const footprintRadius = BOSS_FOOTPRINTS[type] ?? measureBossFootprint(visualModel);
     const arenaPosition = this.findBossArenaPosition(spawnPos, footprintRadius, definition.height);
     const mesh = new THREE.Group(); mesh.name = `boss-${type}`; mesh.add(visualModel); mesh.position.copy(arenaPosition);
     Object.assign(mesh.userData, visualModel.userData); mesh._bossHunterOwner = visualModel._bossHunterOwner;

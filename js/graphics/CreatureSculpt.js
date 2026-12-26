@@ -185,9 +185,9 @@ function individualise(own, { core, ridges, jaw, head, dark, add, headY, chestY,
 /* Named encounters: the body of a caste, its own colour and what makes it that individual.
  * These are adaptations for the game, drawn from descriptions; none is a scan of a film or game model. */
 export const CREATURE_VARIANTS = Object.freeze({
-  rogue_king: { base: 'praetorian', color: 0x252b36, scale: 1.4 },
+  rogue_king: { base: 'praetorian', color: 0x252b36, scale: 1.4, girth: 1.3 },
   hybrid_king: { base: 'warrior', color: 0x332a3a, scale: 1.3 },
-  predalien_titan: { base: 'predalien', color: 0x4d4030, detail: .74 },
+  predalien_titan: { base: 'predalien', color: 0x4d4030, detail: .74, girth: 1.25 },
   predalien_abomination: { base: 'predalien', color: 0x453b2c, detail: .74 },
   razor_claws: { base: 'ravager', color: 0x332a48, detail: .9 },
   chrysalis: { base: 'crusher', color: 0x59402a, detail: .9 },

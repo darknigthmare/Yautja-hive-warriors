@@ -95,7 +95,7 @@ export function createCreatureModel(kind = 'warrior', retained = null) {
   if (!profiles.has(kind)) profiles.set(kind, createProfile(kind));
   const profile = profiles.get(kind);
   const group = new THREE.Group(); group.name = `creature-${kind}`;
-  group.scale.setScalar(profile.scale);
+  const girth = CREATURE_VARIANTS[kind]?.girth ?? 1; group.scale.set(profile.scale * girth, profile.scale, profile.scale * girth);
   group.userData.visualProfile = { kind, triangles: profile.triangles, vertices: profile.vertices,
     drawCalls: profile.parts.length, midTriangles: profile.lodTriangles[1], farTriangles: profile.lodTriangles[2],
     standingHeight: profile.standingHeight, ...profile.features };
