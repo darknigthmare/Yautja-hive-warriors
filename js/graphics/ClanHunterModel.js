@@ -19,17 +19,17 @@ let dreadTemplates = null;
 const UP = new THREE.Vector3(0, 1, 0);
 const SCALE = 1.2;
 const DREAD_COUNT = 16;
-const pivots = [[0, 0, 0], [-.49, 2.72, 0], [.49, 2.72, 0], [-.245, 1.61, 0], [.245, 1.61, 0]];
+export const pivots = [[0, 0, 0], [-.49, 2.72, 0], [.49, 2.72, 0], [-.245, 1.61, 0], [.245, 1.61, 0]];
 const strideAngles = [0, .19, -.19, -.29, .29];
 
-class ClanAssembly extends Assembly {
-  constructor() { super('clan-hunter'); this.region = 0; }
+export class ClanAssembly extends Assembly {
+  constructor(name = 'clan-hunter') { super(name); this.region = 0; }
   add(geometry, material, position, scale, rotation) {
     const count = geometry.getAttribute('position').count;
     geometry.setAttribute('clanRegion', new THREE.Float32BufferAttribute(new Float32Array(count).fill(this.region), 1));
     // Every part in a material batch has the same attribute layout. Pigmentation
     // is authored in object coordinates after assembly, never regenerated per frame.
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(count * 3).fill(1), 3));
+    if (!geometry.getAttribute('color')) geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(count * 3).fill(1), 3));
     return super.add(geometry, material, position, scale, rotation);
   }
   box(material, position, size, rounded = false, rotation = [0, 0, 0]) {
@@ -38,10 +38,10 @@ class ClanAssembly extends Assembly {
   }
 }
 
-function markSkin(mesh) {
+export function markSkin(mesh, tones = {}) {
   if (mesh.material.userData.surfaceType !== 'skin') return;
   const p = mesh.geometry.attributes.position, colors = mesh.geometry.attributes.color;
-  const pale = new THREE.Color(0xa58e66), dark = new THREE.Color(0x4a4431), ochre = new THREE.Color(0x78653f);
+  const pale = new THREE.Color(tones.pale ?? 0xa58e66), dark = new THREE.Color(tones.dark ?? 0x4a4431), ochre = new THREE.Color(tones.ochre ?? 0x78653f);
   const color = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -55,7 +55,7 @@ function markSkin(mesh) {
   }
 }
 
-function makeStrideTargets(mesh) {
+export function makeStrideTargets(mesh, joints = pivots, angles = strideAngles) {
   const unindexed = mesh.geometry;
   mesh.geometry = mergeVertices(unindexed, 1e-5); unindexed.dispose();
   const geometry = mesh.geometry, p = geometry.attributes.position, n = geometry.attributes.normal;
@@ -64,9 +64,9 @@ function makeStrideTargets(mesh) {
   for (const sign of [1, -1]) {
     const dp = new Float32Array(p.count * 3), dn = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
-      const region = regions.getX(i), angle = strideAngles[region] * sign;
+      const region = regions.getX(i), angle = angles[region] * sign;
       if (!angle) continue;
-      const pivot = pivots[region], c = Math.cos(angle), s = Math.sin(angle);
+      const pivot = joints[region], c = Math.cos(angle), s = Math.sin(angle);
       const y = p.getY(i) - pivot[1], z = p.getZ(i) - pivot[2];
       dp[i * 3 + 1] = y * c - z * s - y;
       dp[i * 3 + 2] = y * s + z * c - z;
@@ -80,7 +80,7 @@ function makeStrideTargets(mesh) {
   geometry.morphAttributes.position = positions;
   geometry.morphAttributes.normal = normals;
   geometry.deleteAttribute('clanRegion');
-  if (mesh.material.userData.surfaceType !== 'skin') geometry.deleteAttribute('color');
+  if (!mesh.material.vertexColors) geometry.deleteAttribute('color');
   // BufferGeometry's generic relative-morph box sums independent extrema. That
   // severely overstates mixed torso/limb batches; enclose actual authored poses.
   const box = new THREE.Box3(), point = new THREE.Vector3();
@@ -106,7 +106,7 @@ function surfacePoint(geometry, radial, row, angle) {
   return point.addScaledVector(normal.normalize(), .0085).toArray();
 }
 
-function addNet(assembly, material, torso) {
+export function addNet(assembly, material, torso) {
   // Intersecting helices follow the flank/chest ellipses; the front strands lie
   // on the exposed skin, not on a floating rectangular apron.
   for (const direction of [-1, 1]) for (let k = 0; k < 11; k++) {
@@ -124,7 +124,7 @@ function addNet(assembly, material, torso) {
   }
 }
 
-function hunterTorsoGeometry() {
+export function hunterTorsoGeometry() {
   const geometry = loftGeometry([[1.47, .25, .17], [1.65, .32, .205], [1.90, .265, .18], [2.13, .315, .205], [2.38, .43, .245], [2.59, .48, .235], [2.73, .425, .185], [2.90, .165, .145]], { radial: 48, rows: 44, muscle: .035 });
   const positions = geometry.attributes.position;
   const gaussian = (value, center, spread) => Math.exp(-(((value - center) / spread) ** 2));
@@ -142,6 +142,11 @@ function hunterTorsoGeometry() {
   }
   geometry.computeVertexNormals(); geometry.computeBoundingSphere();
   return geometry;
+}
+
+/** The trapezius falls from the neck onto the arm: the joint turns under it. */
+export function addShoulders(assembly, m) {
+  for (const side of [-1, 1]) assembly.add(sweptLimb([[side * .07, 2.99, -.05, .07, .08], [side * .20, 2.86, -.045, .095, .12], [side * .36, 2.775, -.03, .10, .15], [side * .50, 2.70, -.015, .06, .11]], 18, 12), m.skin);
 }
 
 function addArmor(assembly, m) {
@@ -170,10 +175,11 @@ function addArmor(assembly, m) {
   assembly.sphere(m.optic, [-.48, 2.98, .305], [.024, .024, .006]);
 }
 
-function addLimbs(assembly, m) {
+/** bare: no armour, no net. twin: blades on both arms. reach: length of the blades. */
+export function addLimbs(assembly, m, { bare = false, twin = false, reach = 1, net = !bare } = {}) {
   for (const side of [-1, 1]) {
     assembly.region = side < 0 ? 1 : 2;
-    assembly.add(sweptLimb([[side * .44, 2.65, -.015, .13, .14], [side * .575, 2.50, 0, .155, .15], [side * .65, 2.30, .015, .142, .135], [side * .68, 2.14, .035, .12, .12], [side * .72, 1.91, .09, .14, .12], [side * .73, 1.74, .14, .095, .085]], 36, 26), m.skin);
+    assembly.add(sweptLimb([[side * .27, 2.70, -.015, .09, .11], [side * .42, 2.705, -.012, .165, .165], [side * .555, 2.615, -.005, .19, .185], [side * .63, 2.45, .005, .165, .16], [side * .655, 2.29, .015, .142, .135], [side * .68, 2.14, .035, .12, .12], [side * .72, 1.91, .09, .14, .12], [side * .73, 1.74, .14, .095, .085]], 32, 32), m.skin);
     assembly.sphere(m.skin, [side * .73, 1.65, .17], [.105, .155, .105], 24);
     // Four distinct long fingers and a hooked opposing thumb, not mitten hands.
     for (let digit = 0; digit < 4; digit++) {
@@ -182,21 +188,23 @@ function addLimbs(assembly, m) {
       assembly.bone(m.bone, [x, y - .18, .275], [x, y - .205, .31], .014, .002, 6);
     }
     assembly.tube(m.skin, [[side * .65, 1.70, .20], [side * .60, 1.62, .25], [side * .60, 1.55, .29]], .036, 7, 6);
+    if (!bare) {
     assembly.box(m.dark, [side * .715, 1.97, .065], [.26, .38, .24], true, [0, 0, side * .06]);
     assembly.box(m.armor, [side * .715, 1.98, .20], [.235, .34, .08], true);
     for (let i = 0; i < 3; i++) assembly.box(m.steel, [side * .715, 1.87 + i * .102, .247], [.21, .015, .014]);
-    if (side < 0) {
+    if (side < 0 && !twin) {
       assembly.box(m.dark, [side * .715, 2.03, .26], [.19, .17, .035], true);
       assembly.box(m.optic, [side * .715, 2.03, .282], [.125, .075, .012], true);
     } else {
       // Paired wrist blades have a thick root and a narrow point; +Z is forward.
       for (const offset of [-.065, .065]) {
-        assembly.add(loftGeometry([[.22, .019, .047], [.54, .018, .042], [.91, .003, .002]], { axis: 'z', radial: 8, rows: 12, superellipse: 3 }), m.steel, [side * .715 + offset, 1.98, 0]);
+        assembly.add(loftGeometry([[.22, .019, .047], [.22 + .32 * reach, .018, .042], [.22 + .69 * reach, .003, .002]], { axis: 'z', radial: 8, rows: 12, superellipse: 3 }), m.steel, [side * .715 + offset, 1.98, 0]);
       }
+    }
     }
     assembly.region = side < 0 ? 3 : 4;
     const thigh = () => sweptLimb([[side * .18, 1.60, 0, .14, .14], [side * .27, 1.39, .015, .235, .23], [side * .285, 1.10, .045, .17, .17], [side * .28, .96, .065, .135, .14], [side * .28, .72, -.005, .17, .14], [side * .27, .35, -.025, .105, .105], [side * .27, .18, 0, .10, .10]], 36, 28), leg = thigh(), netting = atFineness(1, thigh);
-    if (getFineness() > .3) for (const direction of [-1, 1]) for (let line = 0; line < 6; line++) {
+    if (net && getFineness() > .3) for (const direction of [-1, 1]) for (let line = 0; line < 6; line++) {
       const points = [];
       for (let row = 0; row <= 8; row++) {
         const t = row / 8, angle = line / 6 * Math.PI * 2 + direction * t * 1.2;
@@ -205,11 +213,13 @@ function addLimbs(assembly, m) {
       assembly.tube(m.leather, points, .006, 8, 3);
     }
     netting.dispose(); assembly.add(leg, m.skin);
+    if (!bare) {
     assembly.add(loftGeometry([[.84, .075, .014, side * .285, .19], [.93, .145, .027, side * .285, .205], [1.02, .16, .036, side * .285, .205], [1.10, .10, .018, side * .285, .21]], { radial: 28, rows: 14, superellipse: 3.4 }), m.armor);
     assembly.tube(m.steel, [[side * .285 - .11, 1.025, .24], [side * .285, 1.043, .25], [side * .285 + .11, 1.025, .24]], .007, 8, 4);
     assembly.add(loftGeometry([[.22, .085, .025, side * .27, .11], [.48, .14, .06, side * .275, .115], [.75, .16, .065, side * .28, .12], [.88, .12, .03, side * .28, .14]], { radial: 28, rows: 14, superellipse: 3 }), m.armor);
     for (let band = 0; band < 2; band++) assembly.cylinder(m.leather, [side * .275, .39 + band * .35, -.015], [.14, .14], .06, [0, 0, 0], 20);
     assembly.tube(m.steel, [[side * .275, .27, .143], [side * .275, .55, .185], [side * .28, .82, .185]], .011, 12, 4);
+    }
     assembly.add(loftGeometry([[-.16, .075, .065], [-.05, .12, .09], [.19, .14, .075], [.29, .11, .04]], { axis: 'z', radial: 28, rows: 14, superellipse: 2.5 }), m.skin, [side * .27, .095, 0]);
     for (let toe = 0; toe < 3; toe++) {
       const x = side * .27 + (toe - 1) * .078;
@@ -220,7 +230,7 @@ function addLimbs(assembly, m) {
   assembly.region = 0;
 }
 
-function addHead(assembly, m) {
+export function addHead(assembly, m) {
   // Swollen roots: the locks grow out of the scalp instead of hanging from a line.
   for (let strand = 0; strand < DREAD_COUNT; strand++) {
     const angle = .13 + strand / (DREAD_COUNT - 1) * (Math.PI - .26), lift = .05 + (strand % 2) * .035;
@@ -318,7 +328,7 @@ function createBody(m) {
   const levels = buildWithLevels(() => {
     const assembly = new ClanAssembly();
     assembly.add(hunterTorsoGeometry(), m.skin);
-    for (const side of [-1, 1]) assembly.sphere(m.skin, [side * .515, 2.60, -.01], [.205, .225, .19], 28);
+    addShoulders(assembly, m);
     addArmor(assembly, m); addLimbs(assembly, m); addHead(assembly, m);
     // The net is laid on the finest body; from afar it is thinner than a pixel.
     if (getFineness() > .3) { const reference = atFineness(1, hunterTorsoGeometry); addNet(assembly, m.leather, reference); reference.dispose(); }

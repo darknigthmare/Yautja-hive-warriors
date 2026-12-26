@@ -74,13 +74,14 @@ function fanCrown(y, width, length, queen) {
       for (let col = 0; col <= cols; col++) {
         const u = col / cols * 2 - 1;
         // A guard's crest is a shield that grows out of the skull; only the queen's fan closes behind.
-        const lateral = queen ? 0.18 * (1 - v) + Math.pow(Math.sin(v * Math.PI), 0.72) * width : 0.2 + Math.pow(Math.sin(v * Math.PI * 0.62), 0.85) * (width - 0.12);
+        const spread = THREE.MathUtils.smoothstep(v, 0, .55), lateral = queen ? (.27 + spread * (width - .27)) * (1 - .34 * THREE.MathUtils.smoothstep(v, .72, 1)) : 0.2 + Math.pow(Math.sin(v * Math.PI * 0.62), 0.85) * (width - 0.12);
         const x = u * lateral;
         const outline = Math.pow(Math.abs(u), 8) * Math.sin(v * Math.PI * 12) * 0.015;
-        const ridges = Math.pow(Math.max(0, Math.cos(u * Math.PI * 9)), 6) * Math.sin(v * Math.PI) * 0.07;
-        const z = queen ? -0.35 - v * length : 0.12 - v * length * 1.08 - Math.cos(u * Math.PI * 9) * 0.045 * v * v + u * u * v * 0.24;
-        const arch = queen ? Math.sin(v * Math.PI) * 0.75 + v * 0.3 - u * u * 0.24 + outline : v * v * 0.42 + Math.sin(v * Math.PI) * 0.1 - u * u * (0.14 + v * 0.16) + outline;
-        const thickness = queen ? 0.11 + Math.sin(v * Math.PI) * (1 - u * u) * 0.1 : 0.022 + (1 - v) * 0.07 + Math.sin(v * Math.PI) * (1 - u * u) * 0.05;
+        const ridges = Math.pow(Math.max(0, Math.cos(u * Math.PI * 9)), 6) * Math.sin(v * Math.PI) * (queen ? .055 : 0.07);
+        // The queen's crest leaves the brow, sweeps back and ends in lobes, its sides falling like a hood.
+        const z = queen ? .30 - v * length * (1 + .10 * Math.cos(u * Math.PI * 5) * v ** 3) + u * u * v * .42 : 0.12 - v * length * 1.08 - Math.cos(u * Math.PI * 9) * 0.045 * v * v + u * u * v * 0.24;
+        const arch = queen ? .05 + Math.sin(v * Math.PI * .55) * .62 - u * u * (.10 + v * .52) + outline : v * v * 0.42 + Math.sin(v * Math.PI) * 0.1 - u * u * (0.14 + v * 0.16) + outline;
+        const thickness = queen ? 0.05 + (1 - v) * .06 + Math.sin(v * Math.PI) * (1 - u * u) * 0.07 : 0.022 + (1 - v) * 0.07 + Math.sin(v * Math.PI) * (1 - u * u) * 0.05;
         positions.push(x, y + arch + (surface ? -thickness : thickness + ridges), z);
         uvs.push(col / cols, v);
         if (row < rows && col < cols) {
@@ -120,7 +121,86 @@ export function sculptCreature(kind, detail = 1) {
   finally { tessellation = previous; }
 }
 
-function buildCreatureSculpt(kind) {
+/** What is added to the caste. The skeleton, the gait and the bones stay those of the base body. */
+function individualise(own, { core, ridges, jaw, head, dark, add, headY, chestY, hipY }) {
+  const mandibles = () => { for (const side of [-1, 1]) for (const row of [-1, 1]) jaw.push(sweep([[side * .16, headY - .18, .60, .045, .045], [side * .33, headY - .2 + row * .11, .78, .05, .042], [side * .27, headY - .2 + row * .2, .96, .028, .024], [side * .16, headY - .17 + row * .13, 1.02, .001, .001]], 20, 9)); };
+  const spikes = (list, target = ridges) => { for (const [from, to, r] of list) { const mid = from.map((v, i) => v * .45 + to[i] * .55 + (i === 1 ? r * .9 : 0)); target.push(sweep([[...from, r, r * .8], [...mid, r * .62, r * .5], [...to, .001, .001]], 12, 9)); } };
+  if (own === 'rogue_king') {
+    // A king carries spears on the rim of his shield and on his shoulders.
+    spikes([-2, -1, 0, 1, 2].map(i => [[i * .28, headY + .30 - Math.abs(i) * .05, -.62], [i * .46, headY + 1.12 - Math.abs(i) * .13, -1.55 + Math.abs(i) * .16], .085]));
+    for (const side of [-1, 1]) spikes([[[side * .42, chestY + .20, -.03], [side * .98, chestY + .72, -.28], .10], [[side * .50, chestY + .06, .04], [side * 1.02, chestY + .28, .02], .075], [[side * .33, chestY + .1, -.24], [side * .58, chestY + .78, -.82], .08]]);
+    spikes([[[-.17, headY - .2, .72], [-.33, headY - .46, 1.05], .045], [[.17, headY - .2, .72], [.33, headY - .46, 1.05], .045]], jaw);
+  } else if (own === 'hybrid_king') {
+    mandibles();
+    spikes([-1, 0, 1].map(i => [[i * .15, headY + .2, -.05 - Math.abs(i) * .1], [i * .36, headY + .92 - Math.abs(i) * .14, -.42], .062]), jaw);
+    for (const side of [-1, 1]) { spikes([[[side * .40, chestY + .20, -.03], [side * .80, chestY + .56, -.14], .085]], jaw);
+      for (let lock = 0; lock < 4; lock++) ridges.push(tendon([[side * (.17 + lock * .03), headY - .02, -.24 - lock * .16], [side * (.32 + lock * .02), headY - .34, -.42 - lock * .15], [side * (.35 + lock * .02), headY - .86, -.46 - lock * .12]], .036, 18, 7, .08)); }
+  } else if (own === 'predalien_titan' || own === 'predalien_abomination') {
+    // The brood is carried in front, under a stretched skin.
+    const twin = own === 'predalien_titan', sacs = [];
+    for (const side of twin ? [-1, 1] : [0]) {
+      const x = side * .19, w = twin ? .24 : .32, y = hipY + .32;
+      sacs.push(sweep([[x * .6, y + .56, .10, .05, .05], [x, y + .38, .10, w * .7, w * .6], [x * 1.1, y + .08, .16, w, w * .85], [x * 1.05, y - .18, .15, w * .78, w * .7], [x * .9, y - .36, .08, .04, .04]], 30, 22, (p, c, t, a) => { const f = 1 + Math.sin(a * 5 + t * 6) * .035 + Math.sin(a * 2 - t * 9) * .03; p.sub(c).multiplyScalar(f).add(c); }));
+      for (let vein = 0; vein < 5; vein++) { const a = -1.1 + vein * .55; ridges.push(tendon([[x * .7 + Math.sin(a) * w * .4, y + .44, .08 + Math.cos(a) * w * .40], [x * 1.1 + Math.sin(a) * w * 1.0, y + .08, .16 + Math.cos(a) * w * .86], [x + Math.sin(a * .8) * w * .66, y - .25, .12 + Math.cos(a) * w * .5]], .020, 16, 5)); }
+    }
+    add('brood-sacs', sacs, 'gland');
+    for (const side of [-1, 1]) spikes([[[side * .55, chestY + .2, -.05], [side * 1.15, chestY + .62, -.3], .11], [[side * .32, chestY + .22, -.3], [side * .5, chestY + .9, -.95], .09]]);
+  } else if (own === 'razor_claws') {
+    // A second pair of scythes unfolds from the back.
+    for (const side of [-1, 1]) {
+      ridges.push(sweep([[side * .30, chestY + .10, -.22, .10, .10], [side * .86, chestY + .62, -.42, .085, .09], [side * 1.10, chestY + .92, -.20, .075, .10]], 18, 11, fibres(5, .05)));
+      jaw.push(sweep([[side * 1.08, chestY + .96, -.24, .05, .07], [side * 1.16, chestY + .86, .22, .045, .15], [side * 1.10, chestY + .50, .72, .03, .11], [side * .96, chestY + .02, 1.02, .001, .001]], 26, 10));
+    }
+    spikes([[[0, headY + .18, -.3], [0, headY + .55, -1.35], .10]]);
+  } else if (own === 'chrysalis') {
+    // Overlapping bands of shell over the whole back: the armour it rolls up in.
+    for (let band = 0; band < 6; band++) {
+      const z = .62 - band * .27, w = .92 - Math.abs(band - 2) * .07, top = 2.34 - Math.max(0, band - 1) * .13, points = [];
+      for (let i = 0; i <= 8; i++) { const a = -1.32 + i / 8 * 2.64, edge = Math.cos(a * 1.05); points.push([Math.sin(a) * w, top - (1 - Math.cos(a)) * .92, z - .06 * edge, .055 + .02 * edge, .19]); }
+      core.push(sweep(points, 26, 10));
+      spikes([[[0, top + .02, z - .08], [0, top + .22, z - .34], .06], [[-w * .72, top - .34, z - .06], [-w * .98, top - .24, z - .28], .05], [[w * .72, top - .34, z - .06], [w * .98, top - .24, z - .28], .05]], ridges);
+    }
+  } else if (own === 'arachnoid') {
+    for (const side of [-1, 1]) for (let leg = 0; leg < 3; leg++) {
+      const z = .34 - leg * .42, reach = 1.30 + (leg === 1 ? .22 : 0), forward = (1 - leg) * .62;
+      core.push(sweep([[side * .24, 1.52, z, .10, .10], [side * .62, 2.12, z + forward * .3, .075, .085], [side * .92, 2.24, z + forward * .5, .085, .09], [side * reach, 1.20, z + forward * .85, .05, .06], [side * (reach + .22), .02, z + forward, .004, .004]], 34, 11, fibres(5, .05, [.45])));
+      spikes([[[side * .92, 2.26, z + forward * .5], [side * 1.02, 2.62, z + forward * .42], .045]]);
+    }
+    const abdomen = sweep([[0, 1.30, -.70, .16, .16], [0, 1.52, -1.10, .42, .36], [0, 1.62, -1.60, .50, .44], [0, 1.46, -2.02, .28, .26], [0, 1.30, -2.20, .02, .02]], 34, 26, (p, c, t, a) => { const f = 1 + Math.sin(t * Math.PI * 16) * .025 + Math.max(0, Math.cos(a)) * .04 * Math.sin(t * 19); p.sub(c).multiplyScalar(f).add(c); });
+    core.push(abdomen);
+    for (let eye = 0; eye < 6; eye++) dark.push(sweep([[(eye - 2.5) * .075, headY + .03 - Math.abs(eye - 2.5) * .02, 1.28, .001, .001], [(eye - 2.5) * .075, headY + .045 - Math.abs(eye - 2.5) * .02, 1.32, .026, .026], [(eye - 2.5) * .075, headY + .05 - Math.abs(eye - 2.5) * .02, 1.36, .001, .001]], 6, 8));
+  } else if (own === 'specimen_six') {
+    // Taller crest ridges and long dorsal vanes behind the skull.
+    for (const side of [-1, 1]) for (let vane = 0; vane < 3; vane++) spikes([[[side * (.10 + vane * .09), headY + .14, -.20 - vane * .16], [side * (.22 + vane * .20), headY + .56 - vane * .12, -1.18 - vane * .05], .05]]);
+    mandibles();
+  } else if (own === 'crocodile') {
+    // Two long jaws, held ajar, and rows of scutes down to the tail.
+    const y = headY - .16;
+    head.push(sweep([[0, y + .08, 1.10, .27, .17], [0, y + .06, 1.45, .23, .13], [0, y + .015, 1.85, .155, .085], [0, y + .02, 2.22, .15, .085], [0, y - .01, 2.36, .02, .02]], 40, 20, (p, c, t, a) => { p.y += Math.max(0, Math.cos(a)) * .018 * Math.sin(t * 40) ** 2; }));
+    head.push(sweep([[0, y - .10, .98, .24, .08], [0, y - .22, 1.42, .20, .065], [0, y - .34, 1.84, .13, .05], [0, y - .41, 2.14, .11, .045], [0, y - .43, 2.24, .01, .01]], 32, 14));
+    dark.push(sweep([[0, y - .05, 1.10, .16, .05], [0, y - .13, 1.45, .13, .03], [0, y - .20, 1.80, .08, .02]], 12, 10));
+    for (const side of [-1, 1]) for (let t = 0; t < 9; t++) { const z = 1.36 + t * .105, w = .20 - t * .010; jaw.push(tooth([side * w, y - .02, z], [side * (w - .01), y - .13, z + .02], .020)); jaw.push(tooth([side * (w - .03), y - .19 - t * .026, z - .02], [side * (w - .025), y - .09 - t * .026, z], .017)); }
+    for (const side of [-1, 1]) for (let row = 0; row < 8; row++) spikes([[[side * .13, 1.86 - Math.max(0, row - 4) * .10, .45 - row * .20], [side * .20, 2.08 - Math.max(0, row - 4) * .12, .30 - row * .20], .055]]);
+  }
+}
+
+/* Named encounters: the body of a caste, its own colour and what makes it that individual.
+ * These are adaptations for the game, drawn from descriptions; none is a scan of a film or game model. */
+export const CREATURE_VARIANTS = Object.freeze({
+  rogue_king: { base: 'praetorian', color: 0x252b36, scale: 1.4 },
+  hybrid_king: { base: 'warrior', color: 0x332a3a, scale: 1.3 },
+  predalien_titan: { base: 'predalien', color: 0x4d4030, detail: .74 },
+  predalien_abomination: { base: 'predalien', color: 0x453b2c, detail: .74 },
+  razor_claws: { base: 'ravager', color: 0x332a48, detail: .9 },
+  chrysalis: { base: 'crusher', color: 0x59402a, detail: .9 },
+  arachnoid: { base: 'runner', color: 0x2b4232 },
+  grid: { base: 'warrior', color: 0x272d31 },
+  specimen_six: { base: 'officer', color: 0x342d3c },
+  crocodile: { base: 'runner', color: 0x3a4a31 }
+});
+
+function buildCreatureSculpt(own) {
+  const kind = CREATURE_VARIANTS[own]?.base ?? own;
   const queen = ['queen', 'empress', 'imperial', 'predalien'].includes(kind);
   const offspring = kind === 'offspring';
   const drone = kind === 'drone'; // Extinction role, not a generic Warrior mesh.
@@ -281,7 +361,7 @@ function buildCreatureSculpt(kind) {
     }
 
     for (const side of [-1, 1]) {
-      const leg = [], arm = [], bulk = crusher ? 1.35 : 1;
+      const leg = [], arm = [], bulk = crusher ? 1.35 : queen ? 1.22 : 1;
       const hip = [side * (crusher ? 0.64 : 0.24), hipY, quadruped ? -0.65 : -0.08];
       const knee = [side * (crusher ? 0.93 : 0.37), quadruped ? hipY * 0.55 : hipY * 0.61, quadruped ? -0.38 : 0.17];
       const hock = [side * (crusher ? 0.9 : 0.36), 0.46, quadruped ? -0.86 : offspring ? 0.02 : -0.29];
@@ -338,8 +418,8 @@ function buildCreatureSculpt(kind) {
         const link = 0.5 + 0.5 * Math.cos(t * Math.PI * (boss ? 72 : 52)), over = p.y > c.y ? (p.y - c.y) ** 2 * 26 : 0; p.sub(c).multiplyScalar(0.86 + link * (0.26 + over)).add(c); }));
     tail.push(sweep([[1.115, 1.54, -3.09, 0.016, 0.018], [1.1, 1.61, -3.16, 0.06, 0.03], [1.04, 1.77, -3.34, 0.075, 0.018], [0.92, 1.94, -3.57, 0.001, 0.001]], 24, 12));
     if (crown) {
-      const width = queen ? 1.9 : crusher ? 0.85 : 0.74;
-      ridges.push(fanCrown(headY + (queen ? 0.12 : crusher ? 0.17 : 0.13), width, queen ? 1.5 : 1.05, queen));
+      const width = queen ? 1.18 : crusher ? 0.85 : 0.74;
+      ridges.push(fanCrown(headY + (queen ? 0.12 : crusher ? 0.17 : 0.13), width, queen ? 2.35 : 1.05, queen));
       if (queen) core.push(sweep([[0, headY - 0.17, -0.26, 0.14, 0.14], [0, headY + 0.01, -0.4, 0.24, 0.19], [0, headY + 0.12, -0.53, 0.17, 0.14]], 24, 12));
     }
     if (queen) for (const side of [-1, 1]) {
@@ -369,7 +449,8 @@ function buildCreatureSculpt(kind) {
         ridges.push(tendon([[Math.cos(a) * 0.3, headY - 0.1, -0.5], [Math.cos(a) * 0.5, headY - 0.4, -0.88], [Math.cos(a) * 0.55, headY - 0.85, -1.04], [Math.cos(a) * 0.62, headY - 1.2, -0.93]], 0.043, 24, 8, 0.08));
       }
     }
-    if (kind === 'grid') for (let scar = 0; scar < 8; scar++) ridges.push(tendon([[-0.24, headY + 0.035, -0.62 + scar * 0.17], [0, headY + 0.28, -0.62 + scar * 0.17], [0.24, headY + 0.035, -0.62 + scar * 0.17]], 0.009, 14, 6));
+    if (own === 'grid') for (let scar = 0; scar < 8; scar++) jaw.push(tendon([[-0.27, headY + 0.06, -0.62 + scar * 0.105], [0, headY + 0.285 - Math.abs(scar - 3.5) * 0.004, -0.60 + scar * 0.105], [0.27, headY + 0.06, -0.62 + scar * 0.105]], 0.020, 14, 5));
+    if (own !== kind) individualise(own, { core, ridges, jaw, head, dark, add, headY, chestY, hipY });
     if (kind === 'empress') for (const side of [-1, 1]) {
       const wing = [];
       const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.bezierCurveTo(side * 0.7, 1.1, side * 2.5, 1.8, side * 3.2, 1.2);
@@ -393,6 +474,6 @@ function buildCreatureSculpt(kind) {
   add('teeth-and-claws', jaw, 'tooth'); add('mouth-cavities', dark, 'dark'); add('tail', tail, 'body', [0, 1.5, -0.3]);
   const scale = ({ queen: 1.85, imperial: 2.15, empress: 1.95, predalien: 1.85, offspring: 2.05,
     praetorian: 1.17, officer: 1.08, crusher: 1.38, runner: 1.2,
-    carrier: 1.38, ravager: 1.52 })[kind] || 1;
+    carrier: 1.38, ravager: 1.52 })[kind] || 1; // A named boss is then brought to its own height by BossManager.
   return { parts, scale, features };
 }
