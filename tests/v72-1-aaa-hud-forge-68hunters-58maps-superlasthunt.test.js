@@ -131,7 +131,7 @@ test('v72.1 expands roster to 68 playable hunters with Wave 11 game icons, SVGs,
       if (!obj.isMesh) return;
       meshes++;
       if (obj.geometry) geos.add(obj.geometry);
-      if (obj.material) mats.add(obj.material);
+      for (const material of [obj.material].flat()) if (material) mats.add(material);
     });
     assert.ok(meshes > 5 && meshes < 70, `${id} meshes=${meshes}`);
     let disposedGeos = 0;

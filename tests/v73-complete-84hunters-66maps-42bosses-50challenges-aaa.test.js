@@ -135,7 +135,7 @@ test('v73.0 completes 100% of distinct Yautja_Base hunters (200 playable) with a
       if (!obj.isMesh) return;
       meshes++;
       if (obj.geometry) geos.add(obj.geometry);
-      if (obj.material) mats.add(obj.material);
+      for (const material of [obj.material].flat()) if (material) mats.add(material);
     });
     assert.ok(meshes > 5 && meshes < 70, `${id} meshes=${meshes}`);
     let disposedGeos = 0;

@@ -133,7 +133,7 @@ test('v72.2 reaches 72 playable hunters (MKX, Kwei, Lava Planet, Viper) with acc
       if (!obj.isMesh) return;
       meshes++;
       if (obj.geometry) geos.add(obj.geometry);
-      if (obj.material) mats.add(obj.material);
+      for (const material of [obj.material].flat()) if (material) mats.add(material);
     });
     assert.ok(meshes > 5 && meshes < 70, `${id} meshes=${meshes}`);
     let disposedGeos = 0;
