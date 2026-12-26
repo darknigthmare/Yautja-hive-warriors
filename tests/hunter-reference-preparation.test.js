@@ -54,7 +54,7 @@ for (const row of expected) {
 test('unknown and prototype-property character ids cannot masquerade as a reference kit', () => {
   for (const id of ['missing', '__proto__', 'constructor', 'toString', 'hasOwnProperty', null, undefined, {}, ['city_hunter']]) {
     const result = resolveHunterLoadout(id, { fidelityMode: 'faithful', primary: 'katana', secondary: 'smart_disc', gadgets: ['nuke'] });
-    assert.deepEqual(result, { fidelityMode: 'faithful', primary: 'wristblades', secondary: 'wristblades', gadgets: [], ranged: null, referenceKnown: false });
+    assert.deepEqual(result, { fidelityMode: 'faithful', primary: 'wristblades', secondary: 'wristblades', gadgets: [], ranged: null, skin: 'original', referenceKnown: false });
   }
 });
 

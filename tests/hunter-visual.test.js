@@ -163,9 +163,9 @@ test('hero disposal releases owned geometry and materials without disposing shar
   const geometries = new Set(), materials = new Set(), textures = new Set();
   player.mesh.traverse(object => {
     if (object.geometry) geometries.add(object.geometry);
-    if (object.material) {
-      materials.add(object.material);
-      for (const value of Object.values(object.material)) if (value?.isTexture) textures.add(value);
+    for (const material of [object.material ?? []].flat()) {
+      materials.add(material);
+      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
     }
   });
   let disposedGeometries = 0, disposedMaterials = 0, disposedTextures = 0;

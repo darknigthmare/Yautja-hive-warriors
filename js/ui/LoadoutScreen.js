@@ -1,13 +1,23 @@
 /* Preparation uses the runtime's equipment permissions, not a second roster.
  * Existing GameApp callers remain valid; tests/embedders may inject getContext. */
 import { HUNTER_WEAPON_PROFILES, HUNTER_WEAPON_CATEGORIES, ADAPTED_GADGETS, getHunterLoadoutOptions,
-  resolveHunterLoadout, hunterEquipmentLabel } from '../data/hunterArsenal.js';
+  resolveHunterLoadout, hunterEquipmentLabel, baseWeaponId } from '../data/hunterArsenal.js';
+import { HUNTER_SKINS, HUNTER_SKIN_STORE_KEY, hunterSkin, resolveHunterSkin } from '../data/hunterSkins.js';
+import { readStored, writeStored } from './storage.js';
 import { getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
 
 function defaultLoadoutContext() {
   const game = globalThis.window?.gameInstance ?? globalThis.window?.game;
   return { characterId: game?.ui?.selectedChar?.id ?? null,
     fidelityMode: document.getElementById('fidelity-mode-select')?.value ?? 'adapted' };
+}
+
+// An alternative version states what it trades against its parent, so the choice is not a guess.
+function equipmentTitle(id) {
+  const own = HUNTER_WEAPON_PROFILES[id], base = HUNTER_WEAPON_PROFILES[own?.parent];
+  if (!base) return hunterEquipmentLabel(id);
+  const change = (key, name) => own[key] === undefined || own[key] === base[key] ? null : `${name} ${own[key] > base[key] ? '+' : '−'}${Math.round(Math.abs(own[key] / base[key] - 1) * 100)} %`;
+  return `${hunterEquipmentLabel(id)} — face à « ${hunterEquipmentLabel(own.parent)} » : ${[change('damage', 'dégâts'), change('reach', 'allonge'), change('timing', 'durée du coup'), change('projectileDamage', 'dégâts du tir'), change('projectileRange', 'portée'), change('cooldown', 'recharge')].filter(Boolean).join(', ')}`;
 }
 
 const SLOTS = [
@@ -27,6 +37,7 @@ export class LoadoutScreen {
     this.selectedSecondary = 'smart_disc';
     this.selectedPlasma = 'single_caster';
     this.selectedGadgets = ['medicomp', 'bear_trap'];
+    this.selectedSkin = hunterSkin(readStored(HUNTER_SKIN_STORE_KEY, null)).id;
     this.selections = new Map();
     this.listeners = [];
     this.contextKey = null;
@@ -36,6 +47,7 @@ export class LoadoutScreen {
     if (!this.screen) return;
 
     this.ensureOptions();
+    this.ensureSkins();
     this.summaryNode = document.createElement('p');
     this.summaryNode.id = 'loadout-reference-summary';
     this.summaryNode.className = 'selection-feedback';
@@ -79,7 +91,7 @@ export class LoadoutScreen {
         button.type = 'button';
         button.classList?.add?.('tactical-square-slot');
         if ('innerHTML' in button) {
-          button.innerHTML = `<span class="slot-icon-container loadout-slot-icon" aria-hidden="true">${getDedicatedTacticalIcon(id)}</span><span class="loadout-slot-label">${hunterEquipmentLabel(id)}</span>`;
+          button.innerHTML = `<span class="slot-icon-container loadout-slot-icon" aria-hidden="true">${getDedicatedTacticalIcon(baseWeaponId(id))}</span><span class="loadout-slot-label">${hunterEquipmentLabel(id)}</span>`;
         } else {
           button.textContent = hunterEquipmentLabel(id);
         }
@@ -87,7 +99,7 @@ export class LoadoutScreen {
       };
 
       if (slot.key !== 'gadgets' && typeof document.createElement === 'function' && typeof parent.append === 'function') {
-        // Group all 30 playable weapons into clean collapsible category drawers
+        // Group all playable weapons into clean collapsible category drawers
         const used = new Set();
         const drawers = [];
         for (const [catIdx, category] of HUNTER_WEAPON_CATEGORIES.entries()) {
@@ -124,6 +136,33 @@ export class LoadoutScreen {
     }
   }
 
+  ensureSkins() {
+    this.skinButtons = [];
+    const host = document.getElementById('loadout-skin-options');
+    if (!host) return;
+    for (const skin of HUNTER_SKINS) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'loadout-btn loadout-skin-btn'; button.dataset.skin = skin.id;
+      button.innerHTML = `<span class="loadout-skin-swatch" aria-hidden="true" style="background:linear-gradient(135deg,${skin.swatch[0]} 50%,${skin.swatch[1]} 50%)"></span><span>${skin.label}<small>${skin.note}</small></span>`;
+      this.skinButtons.push(button);
+    }
+    host.replaceChildren(...this.skinButtons);
+  }
+
+  // The choice belongs to the player, not to one hunter: it stays when the character or the mode changes.
+  syncSkins(mode) {
+    const worn = resolveHunterSkin(this.selectedSkin, mode), strict = mode === 'faithful';
+    for (const button of this.skinButtons) {
+      const allowed = !strict || button.dataset.skin === worn, active = button.dataset.skin === worn;
+      button.disabled = !allowed; button.hidden = !allowed; button.classList.toggle('hidden', !allowed);
+      button.classList.toggle('selected', active); button.setAttribute('aria-pressed', String(active));
+    }
+    const note = document.getElementById('loadout-skin-note');
+    if (note) note.textContent = strict ? 'Le mode fidèle garde l’apparence d’origine du chasseur.'
+      : 'Créations originales du jeu, hors canon. Purement visuelles : aucune statistique ne change.';
+    return worn;
+  }
+
   selection() {
     return { primary: this.selectedPrimary, secondary: this.selectedSecondary,
       gadgets: Array.isArray(this.selectedGadgets) ? [...this.selectedGadgets] : [] };
@@ -153,7 +192,7 @@ export class LoadoutScreen {
     }
     this.characterId = characterId;
     this.options = options;
-    const resolved = resolveHunterLoadout(characterId, { ...this.selection(), fidelityMode: options.fidelityMode });
+    const resolved = resolveHunterLoadout(characterId, { ...this.selection(), skin: this.selectedSkin, fidelityMode: options.fidelityMode });
     this.setSelection(resolved);
     const focused = document.activeElement;
     for (const slot of SLOTS) {
@@ -168,9 +207,10 @@ export class LoadoutScreen {
         button.classList.toggle('selected', active);
         button.setAttribute('aria-disabled', String(!allowed));
         button.setAttribute('aria-pressed', String(active));
-        button.title = allowed ? hunterEquipmentLabel(button.dataset.item) : 'Hors du kit de référence de cette incarnation.';
+        button.title = allowed ? equipmentTitle(button.dataset.item) : 'Hors du kit de référence de cette incarnation.';
       }
     }
+    this.syncSkins(options.fidelityMode);
     const confirm = document.getElementById('btn-confirm-loadout');
     const unavailable = options.fidelityMode === 'faithful' && !options.referenceKnown;
     if (confirm) confirm.disabled = unavailable;
@@ -224,8 +264,15 @@ export class LoadoutScreen {
           return;
         }
         this.syncSelection();
+        if (HUNTER_WEAPON_PROFILES[item]?.parent) this.feedback(equipmentTitle(item));
       });
     }
+    for (const button of this.skinButtons) this.listen(button, 'click', () => {
+      if (this.disposed || this.options?.fidelityMode === 'faithful') return;
+      this.selectedSkin = hunterSkin(button.dataset.skin).id;
+      writeStored(HUNTER_SKIN_STORE_KEY, this.selectedSkin);
+      this.syncSelection();
+    });
     this.listen(this.modeSelect, 'change', () => this.syncSelection());
     this.listen(document.getElementById('btn-confirm-loadout'), 'click', () => this.confirmLoadout());
   }

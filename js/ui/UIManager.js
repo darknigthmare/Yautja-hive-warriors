@@ -6,6 +6,7 @@ import { AccessibilityPreferences, drawAccessibleMarker } from './AccessibilityP
 import { readStored, readStoredNumber, writeStored } from './storage.js';
 import * as THREE from 'three';
 import { PLAYABLE_HUNTERS_DATA } from '../data/charactersData.js';
+import { HUNTER_WEAPON_PROFILES, baseWeaponId, hunterEquipmentLabel } from '../data/hunterArsenal.js';
 import { LEVELS_DATA } from '../data/levelsData.js';
 import { BOSS_REGISTRY } from '../data/BossRegistry.js';
 import {
@@ -891,7 +892,7 @@ export class UIManager {
         rankBadge.style.borderColor = standing.color;
       }
     }
-    const activeWeapon=document.getElementById('hud-active-weapon');if(activeWeapon)activeWeapon.textContent=({wristblades:'LAMES DE POIGNET',combistick:'COMBISTICK',smart_disc:'SMART-DISC',crossbow:'LANCE-BOULONS',shuriken:'SHURIKEN',compound_bow:'ARC COMPOSÉ',taabe_bow:'ARC DE TAABE',naru_axe:'HACHE DE NARU',katana:'KATANA',viking_axe:'HACHE',alpha_sickle:'FAUCILLE'})[weapon?.id]??'ARME PRINCIPALE';
+    const activeWeapon=document.getElementById('hud-active-weapon');if(activeWeapon)activeWeapon.textContent=({wristblades:'LAMES DE POIGNET',combistick:'COMBISTICK',smart_disc:'SMART-DISC',crossbow:'LANCE-BOULONS',shuriken:'SHURIKEN',compound_bow:'ARC COMPOSÉ',taabe_bow:'ARC DE TAABE',naru_axe:'HACHE DE NARU',katana:'KATANA',viking_axe:'HACHE',alpha_sickle:'FAUCILLE'})[weapon?.id]??(HUNTER_WEAPON_PROFILES[weapon?.id]?hunterEquipmentLabel(weapon.id).split('(')[0].trim().toUpperCase():'ARME PRINCIPALE');
     const supportStatus=document.getElementById('hud-support-status');
     supportStatus?.classList.toggle('hidden',!factions.supports);
     if(supportStatus&&factions.supports){const {apc,cheyenne}=factions.supports;
@@ -1857,7 +1858,7 @@ export class UIManager {
         <div class="tactical-square-slot small tier-standard">
           <div class="slot-bracket-corner top-left"></div>
           <div class="slot-bracket-corner bottom-right"></div>
-          <div class="slot-icon-container">${getDedicatedTacticalIcon(weaponId)}</div>
+          <div class="slot-icon-container">${getDedicatedTacticalIcon(baseWeaponId(weaponId))}</div>
           <span class="slot-label">${weaponId.toUpperCase()}</span>
         </div>
         <div class="tactical-square-slot small tier-standard">

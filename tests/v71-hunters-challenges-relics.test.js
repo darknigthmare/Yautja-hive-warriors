@@ -96,7 +96,7 @@ test('extended hunters sample builds bounded 3D procedural meshes, disposes clea
     player.mesh.traverse(obj => {
       if (!obj.isMesh) return;
       if (obj.geometry) geometries.add(obj.geometry);
-      if (obj.material) materials.add(obj.material);
+      for (const material of [obj.material].flat()) if (material) materials.add(material);
     });
 
     let disposedGeos = 0;

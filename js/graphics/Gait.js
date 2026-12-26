@@ -184,7 +184,8 @@ const imported = (node, root) => { for (; node && node !== root; node = node.par
 
 /** Detailed bodies: every rigid part of the actor follows the same solved legs, boots, armour, claws and weapon included. */
 export class ActorGait {
-  constructor(actor, kind, { rifle = false, scale = 1, seed = 0, root = actor.mesh } = {}) {
+  constructor(actor, kind, { rifle = false, scale = 1, seed = 0, root = actor.mesh, inPlace = false } = {}) {
+    this.inPlace = inPlace; // For a body whose materials are its own: cloak and outfit keep reaching what is drawn.
     this.actor = actor; this.kind = kind; this.profile = GAIT_PROFILES[kind]; this.root = root; this.scale = scale; this.rifle = rifle ? 1 : 0;
     this.state = createGaitState(seed); this.last = root.getWorldPosition(new THREE.Vector3()); this.at = new THREE.Vector3(); this.turn = new THREE.Quaternion(); this.size = new THREE.Vector3(scale, scale, scale); this.strike = 0; this.crouch = 0; this.hurt = 0; this.hand = 1; this.hp = actor.hp; this.struck = null; this.sinceScan = Infinity;
     this.uniforms = { uGaitFrame: { value: new THREE.Matrix4() }, uGaitDrop: { value: new THREE.Vector3(0, this.rifle, 0) } };
@@ -196,7 +197,7 @@ export class ActorGait {
     this.sinceScan = 0; const own = material => {
       if (!material || material.transparent && material.isSpriteMaterial || material.isShaderMaterial || material.userData.gait === this.uniforms) return material;
       let copy = this.owned.get(material);
-      if (!copy) { copy = material.clone(); if (Object.hasOwn(material, 'onBeforeCompile')) copy.onBeforeCompile = material.onBeforeCompile; if (Object.hasOwn(material, 'customProgramCacheKey')) copy.customProgramCacheKey = material.customProgramCacheKey; patchActorMaterial(copy, this.profile, this.uniforms, this.kind); this.owned.set(material, copy); }
+      if (!copy) { copy = this.inPlace ? material : material.clone(); if (Object.hasOwn(material, 'onBeforeCompile')) copy.onBeforeCompile = material.onBeforeCompile; if (Object.hasOwn(material, 'customProgramCacheKey')) copy.customProgramCacheKey = material.customProgramCacheKey; patchActorMaterial(copy, this.profile, this.uniforms, this.kind); this.owned.set(material, copy); }
       return copy;
     };
     this.root.traverse(mesh => {

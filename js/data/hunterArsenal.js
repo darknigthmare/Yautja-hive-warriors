@@ -1,5 +1,6 @@
 /* Reference-scoped kits. They restrict equipment; game statistics and moves
  * remain adaptations, and a licensed photograph is not a film-prop scan. */
+import { resolveHunterSkin } from './hunterSkins.js';
 import { EXPANDED_YAUTJA_ARSENAL_PROFILES_V93 } from './YautjaBaseExpandedHunters.js';
 const freeze = value => { for (const item of Object.values(value)) if (item && typeof item === 'object') freeze(item); return Object.freeze(value); };
 
@@ -34,14 +35,27 @@ export const HUNTER_WEAPON_PROFILES = freeze({
   eye_of_ra: { damage: .96, reach: 3.8, timing: 1.15, projectileDamage: 540, projectileRange: 58, cooldown: 3.4 },
   engineer_gun: { damage: 1.05, reach: 4.0, timing: 1.35, projectileDamage: 680, projectileRange: 72, cooldown: 4.2 },
   dual_blazer: { damage: .98, reach: 3.8, timing: 1.12, projectileDamage: 460, projectileRange: 52, cooldown: 2.8 },
-  burner_rifle: { damage: .95, reach: 4.0, timing: 1.1, projectileDamage: 420, projectileRange: 30, cooldown: 2.6, burnDps: 85 }
+  burner_rifle: { damage: .95, reach: 4.0, timing: 1.1, projectileDamage: 420, projectileRange: 30, cooldown: 2.6, burnDps: 85 },
+  // Alternative versions, original to this game: the parent's moves and sounds, another shape and a trade.
+  // Each one gains somewhere and pays elsewhere; none belongs to a reference kit, so faithful mode keeps them out.
+  combistick_crescent: { parent: 'combistick', damage: 1.2, reach: 4.8, timing: 1.32 },
+  yautja_sword_serrated: { parent: 'yautja_sword', damage: 1.46, reach: 5.0, timing: 1.3 },
+  viking_axe_bearded: { parent: 'viking_axe', damage: 1.18, reach: 4.0, timing: 1.14 },
+  war_club_skull: { parent: 'war_club', damage: 1.6, reach: 4.1, timing: 1.6 },
+  smart_disc_saw: { parent: 'smart_disc', damage: 1.18, reach: 4.2, timing: 1.05, projectileDamage: 440, projectileRange: 24, cooldown: 4.4 },
+  shuriken_triple: { parent: 'shuriken', damage: .95, reach: 3.9, timing: .75, projectileDamage: 390, projectileRange: 26, cooldown: 2.7 },
+  compound_bow_recurve: { parent: 'compound_bow', damage: .88, reach: 4.0, timing: .88, projectileDamage: 350, projectileRange: 74, cooldown: 2.7 },
+  plasma_pistol_heavy: { parent: 'plasma_pistol', damage: 1.05, reach: 3.9, timing: 1.15, projectileDamage: 470, projectileRange: 30, cooldown: 2 }
 });
+/** The weapon whose moves, sounds and cooldown slot an alternative reuses; any other id is its own base. */
+export const baseWeaponId = id => HUNTER_WEAPON_PROFILES[id]?.parent ?? id;
 
 export const HUNTER_WEAPON_CATEGORIES = Object.freeze([
   Object.freeze({ id: 'blades', label: 'LAMES & MÊLÉE RAPIDE', items: Object.freeze(['wristblades', 'katana', 'elder_sword', 'dual_swords', 'yautja_sword', 'single_scythe', 'alpha_sickle', 'shock_gauntlet']) }),
   Object.freeze({ id: 'heavy', label: 'ARMES D’HAST & LOURDES', items: Object.freeze(['combistick', 'glaive', 'trident', 'broadsword', 'maul', 'viking_axe', 'norse_hammer', 'war_club', 'plasma_whip']) }),
   Object.freeze({ id: 'thrown', label: 'DISQUES, SHURIKENS & ARCS', items: Object.freeze(['smart_disc', 'nanovibronic_disc', 'shuriken', 'compound_bow', 'crossbow']) }),
-  Object.freeze({ id: 'ranged', label: 'ARMES À DISTANCE & PLASMA', items: Object.freeze(['speargun', 'plasma_pistol', 'netgun', 'energy_flechette', 'eye_of_ra', 'engineer_gun', 'dual_blazer', 'burner_rifle']) })
+  Object.freeze({ id: 'ranged', label: 'ARMES À DISTANCE & PLASMA', items: Object.freeze(['speargun', 'plasma_pistol', 'netgun', 'energy_flechette', 'eye_of_ra', 'engineer_gun', 'dual_blazer', 'burner_rifle']) }),
+  Object.freeze({ id: 'alternative', label: 'VERSIONS ALTERNATIVES · CRÉATIONS', items: Object.freeze(Object.keys(HUNTER_WEAPON_PROFILES).filter(id => HUNTER_WEAPON_PROFILES[id].parent)) })
 ]);
 const PHG = 'https://predator.illfonic.com/the-predator/';
 const profile = (continuity, weapons, gadgets, ranged, sourceUrls, defaults) => ({ continuity, weapons, gadgets, ranged, sourceUrls, defaults,
@@ -261,7 +275,7 @@ export function resolveHunterLoadout(characterId, configuration = {}) {
   const requested = Array.isArray(config.gadgets) ? config.gadgets : defaults.gadgets;
   return { fidelityMode, primary: choose(config.primary, defaults.primary), secondary: choose(config.secondary, defaults.secondary),
     gadgets: [...new Set(requested.filter(id => permittedGadgets.includes(id)))].slice(0, 2),
-    ranged: strict ? reference?.ranged ?? null : 'plasma_caster', referenceKnown: reference !== null };
+    ranged: strict ? reference?.ranged ?? null : 'plasma_caster', skin: resolveHunterSkin(config.skin, fidelityMode), referenceKnown: reference !== null };
 }
 
 // Internal ids stay stable for saved loadouts and action guards. Display names
@@ -288,7 +302,11 @@ export const HUNTER_EQUIPMENT_LABELS = freeze({
   dual_blazer: 'Double Blazer plasma (Extinction)', burner_rifle: 'Fusil incendiaire Burner Plasma',
   laser_mines: 'Mines laser de Wolf (Trip Mines)', remote_bomb: 'Bombe télécommandée (AvP2)',
   sonic_mine: 'Mine sonique (Concrete Jungle)', plasma_turret: 'Tourelle plasma déployable',
-  phoenix_armor: 'Armure Phénix (AvP Extinction)'
+  phoenix_armor: 'Armure Phénix (AvP Extinction)',
+  combistick_crescent: 'Combistick à croissants (création)', yautja_sword_serrated: 'Grand sabre dentelé (création)',
+  viking_axe_bearded: 'Hache barbue (création)', war_club_skull: 'Massue-crâne (création)',
+  smart_disc_saw: 'Disque-scie (création)', shuriken_triple: 'Shuriken tri-lame (création)',
+  compound_bow_recurve: 'Arc court en os (création)', plasma_pistol_heavy: 'Pistolet plasma lourd (création)'
 });
 
 export function getHunterArsenalReference(characterId) {

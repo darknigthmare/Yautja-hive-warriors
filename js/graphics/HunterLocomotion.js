@@ -58,7 +58,7 @@ export class HunterLocomotion {
   /** Knees, ankles and planted feet. Without a renderer the plain swing above stays the reference. */
   enableGait() {
     const { owner } = this; if (this.gait) return;
-    this.gait = new ActorGait(owner, 'hunter', { root: this.visualRoot, scale: owner.mesh.scale.x });
+    this.gait = new ActorGait(owner, 'hunter', { root: this.visualRoot, scale: owner.mesh.scale.x, inPlace: true });
   }
 
   resetVisualOffset() {
