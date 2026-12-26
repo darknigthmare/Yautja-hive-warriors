@@ -26,7 +26,7 @@ const surfaces = root => meshes(root).map(mesh => ({ geometry: mesh.geometry.uui
 let cityAssets;
 async function cityLibrary() {
   cityAssets ??= (async () => {
-    const loader = new GLTFLoader().register(() => ({ name: 'HOLOGRAM_CPU_TEXTURE_STUB',
+    const loader = new GLTFLoader().register(() => ({ name: 'EXT_texture_webp',
       loadTexture: async () => new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) }));
     const source = new Map();
     for (const key of ['city_hunter', 'city_hunter_biomask']) {

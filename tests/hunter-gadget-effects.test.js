@@ -29,7 +29,7 @@ async function loadTemplate(key) {
   if (!templates.has(key)) templates.set(key, (async () => {
     const entry = GENERATED_ASSETS[key], bytes = await readFile(new URL('../public' + entry.url, import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256);
-    return new GLTFLoader().register(() => ({ name: 'QA_CPU_TEXTURE_STUB', loadTexture: async () => new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) }))
+    return new GLTFLoader().register(() => ({ name: 'EXT_texture_webp', loadTexture: async () => new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) }))
       .parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
   })());
   return templates.get(key);

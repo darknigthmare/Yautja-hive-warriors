@@ -402,6 +402,7 @@ test('sandbox honors the enemy slider and can be completed without spawning anot
       slider.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await page.locator('#btn-launch-sandbox').click();
+    await page.waitForFunction(() => game.isPlaying && game.horde.aliens.length > 0); // The models open first, behind the loading screen.
     assert.equal(await page.evaluate(() => game.missionMode), 'sandbox');
     const initial = await page.evaluate(() => ({ count: game.horde.aliens.length, remaining: game.horde.remainingCount, waves: game.totalWaves, boss: !!game.bosses.activeBoss }));
     // Allied fire may already remove an enemy after the click: restart the same

@@ -403,11 +403,11 @@ def ravager():
     k = 1.15
     body = hue(queen_body(tilt=9, height=4.6, rows=[(z * k, y * k) for z, y in HIVE], arm=(.5, -.2, -1), fore=(.3, -.95, -.2)), grey((1.02, .9, 1.12), .66, .06))
     crown(body, 4.6, .9, .1, .05)
-    edge = material('scythe', 0x6d6470, .25, .35, vary=.4, scale=5, second=0xa79cae)
+    edge = material('scythe', 0x34303a, .24, .3, vary=.45, scale=5, second=0x7d7388)
     parts = [body]
     for s in (-1, 1):
         hand = min((v.co for v in body.data.vertices if v.co.x * s > .3 and v.co.z < 3.2), key=lambda p: p.y).copy()
-        parts.append(limb('blade', [(hand.x, hand.y + .75, hand.z + .3, .1, .12), (hand.x + s * .1, hand.y + .1, hand.z + .3, .04, .2), (hand.x + s * .08, hand.y - .55, hand.z - .02, .028, .17), (hand.x, hand.y - .95, hand.z - .8, .006, .03)], edge, 14, 30))
+        parts.append(limb('blade', [(hand.x - s * .04, hand.y + 1.15, hand.z + .1, .02, .02), (hand.x - s * .01, hand.y + .7, hand.z + .19, .075, .1), (hand.x + s * .1, hand.y + .1, hand.z + .3, .04, .2), (hand.x + s * .08, hand.y - .55, hand.z - .02, .028, .17), (hand.x, hand.y - .95, hand.z - .8, .006, .03)], edge, 14, 30))
     return join(parts)
 
 
