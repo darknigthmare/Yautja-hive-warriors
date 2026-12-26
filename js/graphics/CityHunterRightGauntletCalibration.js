@@ -1,7 +1,7 @@
 // Measured from the shipping corrected body, not inferred from part names.
 // Parts 8 and 9 are retained housing strips, NOT two complete wristblades.
 export const CITY_HUNTER_RIGHT_GAUNTLET = Object.freeze({
-  sourceSha256: '0e297a50400f885f06595f2fb59c85aed5118517a03c140f0f3aefa5288b564b',
+  sourceSha256: '4c581a7256c161fe45f59592e263eaeba295128ced6440f46ac0ecc4089d26c1',
   id: 'city-right-gauntlet-rigid',
   bone: 'RightForeArm',
   parts: Object.freeze([

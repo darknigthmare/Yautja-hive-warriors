@@ -86,6 +86,11 @@ export function loadBossHunter(type) {
   return bosses.get(type);
 }
 
+/** Opens the body and the mask of a hunter ahead of the mission, so it never starts in its coded stand-in. */
+export const prepareHunter = id => {
+  const entry = hunterVisualLibrary.getGeneratedAssetEntry(id), mask = entry?.characterRig?.biomask?.assetKey;
+  return Promise.allSettled([entry && id, mask].filter(Boolean).map(key => hunterVisualLibrary.loadGeneratedAsset(key)));
+};
 /** What Player asks by default: the verified models first, then the wardrobe. A browser is needed to read the files. */
 export const hunterVisualLibrary = {
   getGeneratedAssetEntry: key => getGeneratedAssetEntry(key) ?? (/^mask-/.test(key) ? wardrobe.getGeneratedAssetEntry(key) : typeof window === 'undefined' ? null : wardrobeEntry(key)),

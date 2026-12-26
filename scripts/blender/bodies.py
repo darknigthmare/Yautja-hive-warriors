@@ -363,6 +363,25 @@ def crown(body, height, wide=1., back=0., up=0.):
     return body
 
 
+def shield(body, long, wide):
+    """Draws the crest of the skull out into the great fan of a queen: up and back from the brow, scalloped at its rim."""
+    points = [body.data.vertices[i] for i in owned(body, ['Head', 'head_end', 'headfront'], .5)]
+    front = min((v.co for v in points), key=lambda p: p.y).copy()
+    top = max((v.co for v in points), key=lambda p: p.z + p.y).copy()
+    root = front.lerp(top, .42)
+    axis = Vector((0, top.y - root.y, top.z - root.z)).normalized()
+    reach = (top - root).dot(axis)
+    for v in points:
+        t = max(0, (v.co - root).dot(axis)) / reach
+        ramp = min(1, t * 1.6)
+        ramp *= ramp * (3 - 2 * ramp)
+        v.co += axis * reach * t * (long - 1) * ramp
+        v.co.x *= 1 + (wide - 1) * ramp
+        edge = min(1, abs(v.co.x) / (.45 * wide)) * ramp
+        v.co += axis * .06 * edge * abs(math.sin(v.co.x * 5.5)) + Vector((0, 0, -.1 * edge * edge))
+    return body
+
+
 def leader():
     """A mature warrior that leads a pack: the first crest of a praetorian, old blood in the shell, longer spines."""
     k = 1.1
@@ -422,7 +441,7 @@ def queen(colour=grey((.8, .95, 1.12), .72, .12), grown=1.3):
     height = 5.2
     k = height / 3.95
     body = hue(queen_body(tilt=11, height=height, rows=[(z * k, y * k) for z, y in HIVE], arm=(.55, -.25, -1), fore=(.2, -.95, -.3)), colour)
-    crown(body, height, grown, 1.05 * (grown - 1), .5 * (grown - 1))
+    shield(body, 1 + (grown - 1) * 3.2, 1 + (grown - 1) * 1.9)
     arms = []
     for s, side in SIDES:
         points = owned(body, [side + 'Arm', side + 'ForeArm', side + 'Hand'], .5)

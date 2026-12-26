@@ -130,7 +130,8 @@ export class BossManager {
     this.clear(); this.scene.add(mesh);
     // A verified Meshy body replaces the procedural figure once loaded; collision and combat never depend on it.
     if (bossWearsWardrobe(type) && typeof window !== 'undefined') attachImportedCompanion(mesh, type, { height: definition.height, load: loadBossHunter, entry: BOSS_OUTFITS[type] });
-    else if (definition.importedModel && typeof window !== 'undefined') attachImportedCompanion(mesh, definition.importedModel, { height: definition.height });
+    // The sculpted queen carries the great crest and the small arms that her older walking model lacks.
+    else if (definition.importedModel && mesh.userData.battleBody !== 'queen' && typeof window !== 'undefined') attachImportedCompanion(mesh, definition.importedModel, { height: definition.height });
     this.activeBoss = { type, definition, mesh, visualModel, hp: definition.hp, maxHp: definition.hp,
       footprintRadius, arena: { requested: spawnPos.toArray(), placed: arenaPosition.toArray(), moved: arenaPosition.distanceTo(spawnPos) > .05 },
       phase: 1, isStunned: false, stunTimer: 0, hasEnteredStun: false,

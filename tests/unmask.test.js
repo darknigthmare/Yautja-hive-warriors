@@ -18,7 +18,7 @@ test('a separate biomask comes off for its duration and returns', () => {
 test('Wolf, Alpha, Samurai and Viking wear a calibrated separate mask on a maskless body', () => {
   for (const key of ['wolf_predator', 'alpha_predator', 'samurai_predator', 'viking_predator']) {
     const entry = GENERATED_ASSETS[key], mask = entry.characterRig.biomask;
-    assert.match(entry.url, /unmasked-rigged\.glb$/);
+    assert.match(entry.url, /unmasked-rigged-web\.glb$/);
     assert.equal(mask.calibrated, true); assert.equal(mask.bone, 'Head'); assert.equal(mask.assetKey, `${key}_biomask`);
     assert.equal(GENERATED_ASSETS[mask.assetKey].status, 'verified');
     assert.ok(mask.scale.every(value => value > 0));

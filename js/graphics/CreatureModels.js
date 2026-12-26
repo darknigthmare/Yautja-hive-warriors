@@ -1,5 +1,6 @@
 /* Cached, continuously sculpted anatomy with independently animated actors. */
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createSurfaceMaterial } from './SurfaceLibrary.js';
 import { CREATURE_VARIANTS, sculptCreature } from './CreatureSculpt.js';
 import { getGeneratedAssetEntry, loadGeneratedAsset } from './GeneratedAssetLibrary.js';
@@ -201,6 +202,27 @@ export function animateCreatureModel(group, phase, moving = true) {
   if (rig['wing-left']) rig['wing-left'].rotation.y = Math.sin(phase * 0.55) * 0.12;
   if (rig['wing-right']) rig['wing-right'].rotation.y = -Math.sin(phase * 0.55) * 0.12;
   group._importedCreatureAdapter?.update(phase, moving);
+}
+
+let sculptedEgg = null;
+/** Opens the egg prepared in Blender (scripts/blender/egg.py): a shell and four lips, three levels each. Every egg made
+ * afterwards uses it; without the file the egg written in code stays. */
+export function loadSculptedEgg(loader = new GLTFLoader(), base = import.meta.env?.BASE_URL ?? '/') {
+  return sculptedEgg ??= loader.loadAsync(`${base.replace(/\/$/, '')}/models/battle/egg.glb`).then(gltf => {
+    gltf.scene.updateMatrixWorld(true);
+    const levels = name => [0, 1, 2].map(level => {
+      const mesh = gltf.scene.getObjectByName(`${name}-${level}`); if (!mesh?.isMesh) throw new Error(`egg piece missing: ${name}-${level}`);
+      mesh.geometry.applyMatrix4(mesh.matrixWorld); mesh.geometry.computeBoundingBox(); mesh.geometry.computeBoundingSphere(); return mesh.geometry;
+    });
+    const material = gltf.scene.getObjectByName('carapace-0').material, count = geometry => geometry.index.count / 3;
+    const parts = ['petal-0', 'petal-1', 'petal-2', 'petal-3', 'carapace'].map(name => {
+      const detailGeometries = levels(name), at = Number(name.slice(6)) * Math.PI / 2;
+      return { name, pivot: name === 'carapace' ? [0, 0, 0] : [Math.cos(at) * .4, 1.53, Math.sin(at) * .4], geometry: detailGeometries[0], detailGeometries, material };
+    });
+    const box = parts[4].geometry.boundingBox, sum = level => parts.reduce((total, part) => total + count(part.detailGeometries[level]), 0);
+    profiles.set('egg', { scale: 1, features: {}, parts, merged: null, triangles: sum(0), vertices: parts.reduce((total, part) => total + part.geometry.attributes.position.count, 0),
+      lodTriangles: [sum(0), sum(1), sum(2)], standingHeight: box.max.y - box.min.y, resources: new Set([material, ...parts.flatMap(part => part.detailGeometries)]) });
+  }).catch(error => { console.warn('Sculpted egg unavailable, coded model kept:', error?.message ?? error); });
 }
 
 export function createEggModel(retained = null) {

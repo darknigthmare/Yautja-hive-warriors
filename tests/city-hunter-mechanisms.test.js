@@ -11,10 +11,10 @@ import { installCityHunterMechanisms } from '../js/graphics/CityHunterMechanisms
 
 // Decode the actual shipping geometry/rig with texture stubs. This verifies
 // geometry, UV ownership and animation; it does not claim a PBR render review.
-const bytes = await readFile(new URL('../public/models/city-hunter-body-corrected.glb', import.meta.url));
+const bytes = await readFile(new URL('../public/models/city-hunter-body-corrected-web.glb', import.meta.url));
 const sourceSha256 = createHash('sha256').update(bytes).digest('hex');
 assert.equal(sourceSha256, CITY_HUNTER_CONSOLE.sourceSha256);
-const template = await new GLTFLoader().register(() => ({ name: 'QA_CPU_TEXTURE_STUB',
+const template = await new GLTFLoader().register(() => ({ name: 'EXT_texture_webp',
   loadTexture: async () => new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) }))
   .parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
 

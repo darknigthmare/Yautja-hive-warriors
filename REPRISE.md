@@ -14,6 +14,11 @@
 - Tenues et armes : `hunterSkins.js`, `HunterSkins.js`, `HunterWeapons.js` ; huit alternatives fermées en mode fidèle.
 - Preuves et limites : `docs/qa/rendu-skins-preuves-20261226/README.md`.
 
+## Lot des modèles sculptés, 26 décembre 2026
+
+- Soldats, ruche, chasseurs, faune, boss et œufs refaits dans Blender : [méthode, règles et limites de fidélité](docs/MODELS-BLENDER.md).
+- Preuve : `tests/sculpted-models.test.js` ; captures dans `docs/qa/modeles-sculptes-20261226/`.
+
 ## Reprise du 15 novembre 2026 — branche `claude/fervent-volta-hmhdfw`
 
 Cette branche porte le travail des 14 et 15 novembre vers `master` par la PR n° 9. Elle prolonge la base décrite plus bas. Vérifier les références Git présentes avant de reprendre : cette photographie ne remplace pas leur état réel.

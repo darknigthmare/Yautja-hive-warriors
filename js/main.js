@@ -119,6 +119,8 @@ import { CloudSaves } from './engine/CloudSaves.js';
 import { decorateCompanion } from './graphics/PackMarks.js';
 import { PREY_1719_FAITHFUL, usesPrey1719Faithful } from './data/Prey1719Faithful.js';
 import { loadBattleBodies } from './graphics/BattleBodies.js';
+import { loadSculptedEgg } from './graphics/CreatureModels.js';
+import { prepareHunter } from './graphics/HunterWardrobe.js';
 import { BATTLE_BODIES, BOSS_BODIES, RARE_BODIES } from './data/battleBodies.js';
 import { operationBodies } from './graphics/CrowdSilhouettes.js';
 import { attachImportedCompanion, companionAssetKey } from './graphics/ImportedCompanion.js';
@@ -393,7 +395,12 @@ class GameApp {
     if (start() === false) this.loading?.end();
   }
 
-  prepareBodies(mode = this.missionMode) { return Promise.race([loadBattleBodies(this.bodiesOfMission(mode)), new Promise(resolve => setTimeout(resolve, 30000))]); }
+  chosenHunters() {
+    const first = this.ui.selectedChar?.id, second = this.isCoOp && PLAYABLE_HUNTERS_DATA.find(character => character.id !== first)?.id;
+    return [first, second].filter(Boolean);
+  }
+
+  prepareBodies(mode = this.missionMode) { return Promise.race([Promise.all([loadBattleBodies(this.bodiesOfMission(mode)), loadSculptedEgg(), ...this.chosenHunters().map(prepareHunter)]), new Promise(resolve => setTimeout(resolve, 30000))]); }
 
   /** An operation names its fighters in advance; elsewhere waves and reinforcements may bring any of them but the field squads. */
   bodiesOfMission(mode) {

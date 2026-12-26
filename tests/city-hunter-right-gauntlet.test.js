@@ -10,10 +10,10 @@ import { CITY_HUNTER_RIGHT_GAUNTLET as calibration } from '../js/graphics/CityHu
 import { installCityHunterRightGauntlet } from '../js/graphics/CityHunterRightGauntlet.js';
 
 // Actual shipping mesh/rig with CPU texture stubs; PBR pixels are reviewed separately.
-const bytes = await readFile(new URL('../public/models/city-hunter-body-corrected.glb', import.meta.url));
+const bytes = await readFile(new URL('../public/models/city-hunter-body-corrected-web.glb', import.meta.url));
 const sourceSha256 = createHash('sha256').update(bytes).digest('hex');
 assert.equal(sourceSha256, calibration.sourceSha256);
-const template = await new GLTFLoader().register(() => ({ name: 'QA_CPU_TEXTURE_STUB',
+const template = await new GLTFLoader().register(() => ({ name: 'EXT_texture_webp',
   loadTexture: async () => new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) }))
   .parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
 const digest = geometry => {

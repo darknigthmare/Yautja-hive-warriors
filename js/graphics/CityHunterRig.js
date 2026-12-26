@@ -173,7 +173,7 @@ export const CITY_HUNTER_RIG = {
   },
   "maskedBodyRegions": {
     "calibrated": true,
-    "sourceSha256": "0e297a50400f885f06595f2fb59c85aed5118517a03c140f0f3aefa5288b564b",
+    "sourceSha256": "4c581a7256c161fe45f59592e263eaeba295128ced6440f46ac0ecc4089d26c1",
     "ids": [
       "model_part16_under_biomask"
     ]
@@ -214,7 +214,7 @@ export const CITY_HUNTER_RIG = {
   "footGrounding": {
     "version": 1,
     "calibrated": true,
-    "sourceSha256": "0e297a50400f885f06595f2fb59c85aed5118517a03c140f0f3aefa5288b564b",
+    "sourceSha256": "4c581a7256c161fe45f59592e263eaeba295128ced6440f46ac0ecc4089d26c1",
     "motionGain": 0.2,
     "maxOffset": 0.15,
     "regions": [

@@ -13,7 +13,7 @@ import { createYautjaArticulation } from '../js/graphics/YautjaArticulation.js';
 import { CITY_HUNTER_MANE_RIG } from '../js/graphics/CityHunterManeCalibration.js';
 import { CITY_HUNTER_RIG } from '../js/graphics/CityHunterRig.js';
 
-const config = CITY_HUNTER_MANE_RIG, sourceUrl = new URL('../public/models/city-hunter-body-corrected.glb', import.meta.url);
+const config = CITY_HUNTER_MANE_RIG, sourceUrl = new URL('../public/models/city-hunter-body-corrected-web.glb', import.meta.url);
 const raw = await loadSkinnedGlb(sourceUrl), sourceMesh = raw.scene.getObjectByName(config.meshName);
 const prepare = candidate => prepareImportedManeTemplate(raw, candidate ?? config, { sourceSha256: config.sourceSha256 });
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
