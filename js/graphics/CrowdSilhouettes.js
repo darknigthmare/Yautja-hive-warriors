@@ -31,6 +31,9 @@ const ROLE_CUES = {
   sadar: { color: 0x59633f, parts: () => [tube(.26, 3.3, .62, 3.1, .1, Math.PI / 2), bar(.75, .8, .5, 0, 2.2, -.6)] },
   shield_guard: { color: 0x4b5559, parts: () => [bar(1.7, 2.7, .14, 0, 1.75, 1.1), bar(1.2, .3, .1, 0, 2.55, 1.2)] },
   sapper: { color: 0x9a7b3a, parts: () => [bar(1.25, 1.5, .8, 0, 2.3, -.75), tube(.11, 2.6, -.62, 2.9, -.5)] },
+  // The locks are thinner than a pixel: from afar they are a dark mane from the skull to the shoulder blades.
+  yautja: { color: 0x1d1c1a, levels: ['mid', 'far'], parts: () => Array.from({ length: 8 }, (_, i) => { const a = .1 + i / 7 * (Math.PI - .2), out = new THREE.ConeGeometry(.085, 1.02, 3, 1, true).rotateX(Math.PI);
+    return solid(out, 0, 0, 0, .10 + Math.sin(a) * .16, Math.cos(a) * .22).translate(Math.cos(a) * .33, 2.80, -Math.sin(a) * .30 - .04); }) },
   spitter: { color: 0x7fae35, parts: () => [solid(new THREE.SphereGeometry(.62, 10, 8).scale(1, 1.15, 1), 0, 2.75, .75), solid(new THREE.ConeGeometry(.3, 1.6, 6), -.5, 4, -.5, -.5, .45), solid(new THREE.ConeGeometry(.3, 1.6, 6), .5, 4, -.5, -.5, -.45)] }
 };
 const GEAR_CUES = { smartgunner: 'smartgunner', support: 'machinegunner', machinegunner: 'machinegunner', medic: 'medic', radio: 'commtech', liaison: 'commtech', counter_surveillance: 'commtech',
@@ -39,7 +42,7 @@ const GEAR_CUES = { smartgunner: 'smartgunner', support: 'machinegunner', machin
 function withCue(model, role) {
   const cue = ROLE_CUES[role]; if (!cue) return model;
   const parts = cue.parts(), mesh = new THREE.Mesh(mergeGeometries(parts.map(part => part.toNonIndexed())), new THREE.MeshStandardMaterial({ color: cue.color, roughness: .8 }));
-  parts.forEach(part => part.dispose()); mesh.userData.crowdKeep = true; mesh.userData.crowdLevels = ['far']; mesh.name = `role-cue-${role}`;
+  parts.forEach(part => part.dispose()); mesh.userData.crowdKeep = true; mesh.userData.crowdLevels = cue.levels ?? ['far']; mesh.name = `role-cue-${role}`;
   model.add(mesh); return model;
 }
 const clanOfficer = () => { const model = createHonorGuardModel(0); decorateClanOfficer(model); return model; };
@@ -68,8 +71,8 @@ export const CROWD_SILHOUETTES = Object.freeze({
   sniper: marine('sniper'), sadar: marine('sadar'), exosuit: marine('exosuit'),
   synthetic: { species: 'synthetic', build: createSyntheticModel, hip: 1.7, swing: 0, lunge: .12, lean: .2 },
   working_joe: { species: 'synthetic', build: createWorkingJoeModel, hip: 1.7, swing: .35, lunge: .8, lean: .1 },
-  yautja: { species: 'yautja', build: () => createHonorGuardModel(0), hip: 2, swing: .45, lunge: 1, lean: .4 },
-  yautja_officer: { species: 'yautja', build: clanOfficer, hip: 2, swing: .45, lunge: 1, lean: .4 }
+  yautja: { species: 'yautja', cue: 'yautja', build: () => createHonorGuardModel(0), hip: 2, swing: .45, lunge: 1, lean: .4 },
+  yautja_officer: { species: 'yautja', cue: 'yautja', build: clanOfficer, hip: 2, swing: .45, lunge: 1, lean: .4 }
 });
 // Triangles of the body, and the smallest separate piece still drawn, in metres. Equipment baked whole comes on top.
 export const CROWD_DETAIL_CELLS = Object.freeze({ near: Object.freeze({ triangles: 3400, piece: .05 }), mid: Object.freeze({ triangles: 1300, piece: .14 }), far: Object.freeze({ triangles: 480, piece: .26 }) });

@@ -42,8 +42,9 @@ test('v81: Grendel King, Kalisk Apex, Mad Predator, Hybrid King, and Vy’drach 
 
     const bounds = new THREE.Box3().setFromObject(boss.mesh, true);
     assert.equal(boxCount, 0, `${id} must use sculpted curved geometries instead of BoxGeometry cubes`);
-    assert.ok(meshCount >= 9, `${id} expected >= 9 sculpted parts, got ${meshCount}`);
-    assert.ok(triangles > 350, `${id} expected > 350 triangles, got ${triangles}`);
+    // Parts are merged by material: detail is counted in triangles, draw calls stay few.
+    assert.ok(meshCount >= 3 && meshCount <= 20, `${id} expected 3 to 20 merged parts, got ${meshCount}`);
+    assert.ok(triangles > 10000, `${id} expected > 10000 triangles, got ${triangles}`);
     assert.ok(Math.abs(bounds.min.y) < 1e-4, `${id} feet must sit at y=0`);
     assert.ok(Math.abs(bounds.max.y - def.height) < 1e-4, `${id} height must match ${def.height}`);
     manager.clear();

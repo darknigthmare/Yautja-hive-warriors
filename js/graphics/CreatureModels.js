@@ -1,7 +1,7 @@
 /* Cached, continuously sculpted anatomy with independently animated actors. */
 import * as THREE from 'three';
 import { createSurfaceMaterial } from './SurfaceLibrary.js';
-import { sculptCreature } from './CreatureSculpt.js';
+import { CREATURE_VARIANTS, sculptCreature } from './CreatureSculpt.js';
 import { getGeneratedAssetEntry, loadGeneratedAsset } from './GeneratedAssetLibrary.js';
 import { requestImportedCreature } from './ImportedCreature.js';
 import { bakeSurfaceCues, detailLevelAt, occupancy, setModelLevel } from './ModelDetail.js';
@@ -18,18 +18,18 @@ function createProfile(kind) {
   const color = ({ drone: 0x242a2c, runner: 0x55443a, red_warrior: 0x5c3030, officer: 0x3c2e31, neomorph: 0xbeb4a6,
     facehugger: 0xac987d, chestburster: 0xb1967a, offspring: 0xc8c1b1, egg: 0x6b5d49,
     predalien: 0x494638, empress: 0x35313f,
-    carrier: 0x353c2d, ravager: 0x222b28 })[kind] ?? 0x272c30;
+    carrier: 0x353c2d, ravager: 0x222b28 })[kind] ?? CREATURE_VARIANTS[kind]?.color ?? 0x272c30;
   const materialType = egg ? 'leather' : pale ? 'skin' : 'chitin';
   const materials = {
     body: createSurfaceMaterial(materialType, { body: true, color, roughness: pale ? 0.65 : 0.52, metalness: pale ? 0.01 : 0.035, envMapIntensity: 0.62 }),
     skull: createSurfaceMaterial(pale ? 'skin' : 'chitin', { body: true, color, roughness: pale ? 0.58 : kind === 'drone' ? 0.21 : 0.3, metalness: pale ? 0 : 0.04, envMapIntensity: kind === 'drone' ? 0.9 : 0.7 }),
-    ridges: createSurfaceMaterial(pale ? 'skin' : 'chitin', { body: true, color: pale ? 0xaaa090 : 0x293235, roughness: 0.54, metalness: 0.02, envMapIntensity: 0.5 }),
+    ridges: createSurfaceMaterial(pale ? 'skin' : 'chitin', { body: true, color: pale ? 0xaaa090 : new THREE.Color(color).multiplyScalar(.82), roughness: 0.66, metalness: 0, envMapIntensity: 0.34 }),
     tooth: createSurfaceMaterial('bone', { body: true, color: pale ? 0xbdb3a0 : 0x939989, roughness: 0.4, metalness: 0.08, envMapIntensity: 0.5 }),
     dark: createSurfaceMaterial(pale ? 'skin' : 'chitin', { body: true, color: 0x101316, roughness: 0.58, metalness: 0.01 }),
     flesh: createSurfaceMaterial('skin', { body: true, color: 0x8c7563, roughness: 0.58, metalness: 0 }),
-    gland: createSurfaceMaterial('skin', { body: true, color: 0x606f3c, emissive: 0x29351b, emissiveIntensity: 0.28, roughness: 0.48, metalness: 0 })
+    gland: createSurfaceMaterial('skin', { body: true, ...(kind.startsWith('predalien') ? { color: 0x6f5238, emissive: 0x2c1606, emissiveIntensity: .2 } : { color: 0x6d7440, emissive: 0x3c4a18, emissiveIntensity: .35 }), roughness: 0.4, metalness: 0 })
   };
-  const sculpt = sculptCreature(kind);
+  const sculpt = sculptCreature(kind, CREATURE_VARIANTS[kind]?.detail);
   const mid = SINGLE_DETAIL.has(kind) ? sculpt : sculptCreature(kind, 0.55);
   const far = SINGLE_DETAIL.has(kind) ? sculpt : sculptCreature(kind, 0.27);
   const place = part => ({ geometry: part.geometry, matrix: new THREE.Matrix4().makeTranslation(...part.pivot) }), grid = occupancy(mid.parts.map(place));
@@ -95,7 +95,7 @@ export function createCreatureModel(kind = 'warrior', retained = null) {
   if (!profiles.has(kind)) profiles.set(kind, createProfile(kind));
   const profile = profiles.get(kind);
   const group = new THREE.Group(); group.name = `creature-${kind}`;
-  group.scale.setScalar(profile.scale);
+  const girth = CREATURE_VARIANTS[kind]?.girth ?? 1; group.scale.set(profile.scale * girth, profile.scale, profile.scale * girth);
   group.userData.visualProfile = { kind, triangles: profile.triangles, vertices: profile.vertices,
     drawCalls: profile.parts.length, midTriangles: profile.lodTriangles[1], farTriangles: profile.lodTriangles[2],
     standingHeight: profile.standingHeight, ...profile.features };
@@ -167,6 +167,12 @@ export function updateCreatureDetail(scene, cameras) {
 }
 
 export function animateCreatureModel(group, phase, moving = true) {
+  const strides = group?._strideMeshes;
+  if (strides) { // Bodies with two baked stride poses instead of a skeleton.
+    const swing = moving ? Math.sin(group.userData.gait?.phase ?? phase) : 0;
+    for (const mesh of strides) { mesh.morphTargetInfluences[0] = Math.max(0, swing); mesh.morphTargetInfluences[1] = Math.max(0, -swing); }
+    return;
+  }
   const rig = group?._creatureRig;
   if (!rig) return;
   const gait = group.userData.gait; // Steps already follow the ground covered: only the head, wings and imported body are left to pose.

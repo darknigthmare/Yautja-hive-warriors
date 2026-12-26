@@ -221,13 +221,14 @@ test('v92.0 New Maps (66 -> 72) & Sculpted Non-Boxy Bosses (42 -> 46): narrative
     const boss = mgr.spawnBoss(bossId, new THREE.Vector3(0, 0, -24));
     assert.ok(boss && boss.mesh);
     let boxCount = 0;
-    let meshCount = 0;
+    let triangles = 0;
     boss.mesh.traverse(node => {
       if (!node.isMesh) return;
-      meshCount++;
+      triangles += (node.geometry.index?.count ?? node.geometry.attributes.position.count) / 3;
       if (node.geometry?.type === 'BoxGeometry') boxCount++;
     });
-    assert.ok(meshCount >= 8, `${bossId} sculpted mesh count ${meshCount}`);
+    // Parts are merged by material: detail is counted in triangles, draw calls stay few.
+    assert.ok(triangles > 10000, `${bossId} sculpted triangles ${triangles}`);
     assert.equal(boxCount, 0, `${bossId} must use zero BoxGeometry primitives`);
     mgr.clear();
     assert.equal(scene.children.length, 0);

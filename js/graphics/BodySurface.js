@@ -12,20 +12,21 @@ float bodyNoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. 
 float bodyShade, bodyWear, bodyBroad, bodyFine, bodyRelief;
 `;
 /* Per covering: fine = scale of the closest detail; relief = its depth, in body units; paint = colour and roughness;
- * light = what the lit surface adds. d is diffuseColor.rgb. */
+ * light = what the lit surface adds; blood = tint and strength of the light that crosses thin flesh, for skins only;
+ * rim = strength of the sheen on an outline lit from behind. d is diffuseColor.rgb. */
 const COVERINGS = {
   // Resin-like shell: dark pits, ridges polished by contact, a thin oily film at grazing angles.
-  chitin: { fine: 'vec3(46., 30., 46.)', relief: .0021, paint: `
+  chitin: { fine: 'vec3(46., 30., 46.)', relief: .0021, rim: .07, paint: `
     bodyWear = smoothstep(.25, .9, vCue.y + (bodyBroad - .5) * .5);
     d *= .72 + bodyBroad * .5; d = mix(d, d * vec3(1.25, 1.12, .92), smoothstep(.55, .8, bodyBroad) * .5); d += vec3(.030, .034, .036) * bodyWear; d *= .82 + bodyFine * .36;
     roughnessFactor = clamp(roughnessFactor * (.72 + bodyBroad * .42 + bodyFine * .22) - bodyWear * .14 + bodyShade * .25, .12, 1.);`,
     light: `float film = pow(1. - bodyFacing, 2.5); reflectedLight.indirectSpecular *= mix(vec3(1.), .85 + .75 * cos(6.283 * (vec3(0., .33, .62) + bodyFacing * 1.15 + bodyBroad * .5)), film * .55); reflectedLight.indirectSpecular += vec3(.010, .013, .016) * film;` },
   // Hunter and hatchling hide: small scales, blood under the thin parts.
-  skin: { fine: 'vec3(38.)', relief: .003, paint: `
+  skin: { fine: 'vec3(38.)', relief: .003, blood: 'vec3(.32, .17, .11)', rim: .025, paint: `
     d *= .84 + bodyBroad * .3; d *= .78 + bodyFine * .44; d = mix(d, d * vec3(1.12, .94, .82), vCue.y * .5);
     roughnessFactor = clamp(roughnessFactor * (.82 + bodyFine * .3) - bodyBroad * .08, .2, 1.);`,
     light: `reflectedLight.directDiffuse += reflectedLight.directDiffuse * vec3(.16, .03, -.02) * (1. - bodyFacing); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.10, .045, .03) * pow(1. - bodyFacing, 2.);` },
-  humanSkin: { fine: 'vec3(95.)', relief: .0005, paint: `
+  humanSkin: { fine: 'vec3(95.)', relief: .0005, blood: 'vec3(.30, .155, .115)', rim: .02, paint: `
     d *= .93 + bodyBroad * .13; d = mix(d, d * vec3(1.10, .86, .80), clamp(vCue.y * .8 + (bodyBroad - .5) * .5, 0., 1.) * .6); d *= .95 + bodyFine * .1;
     roughnessFactor = clamp(roughnessFactor * (.86 + bodyBroad * .24), .3, 1.);`,
     light: `reflectedLight.directDiffuse *= vec3(1.05, 1., .97); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.16, .05, .03) * pow(1. - bodyFacing, 2.);` },
@@ -51,10 +52,25 @@ const COVERINGS = {
     roughnessFactor = clamp(roughnessFactor * (.8 + bodyFine * .36), .22, 1.);`, light: '' }
 };
 COVERINGS.armor = COVERINGS.metal;
+/* The main light again, for what a plain material leaves out: it bends past the terminator of flesh, crosses its thin
+ * edges when it comes from behind, and slides along an outline. The body does not block its own light (the shadow is
+ * read about a metre closer to the light), a wall still does. */
+const throughBody = (blood, rim) => `
+  #if NUM_DIR_LIGHTS > 0
+  { vec3 sunAt = directionalLights[0].direction, eyeAt = normalize(vViewPosition); float ndl = dot(normal, sunAt), against = saturate(-dot(eyeAt, sunAt));
+    float edge = pow(1. - bodyFacing, 4.) * (.25 + .75 * against) * saturate(ndl + .55)${blood ? `, wrap = saturate((ndl + .5) / 1.5) - saturate(ndl), through = pow(against, 3.) * pow(1. - bodyFacing, 1.5) * .8` : ''};
+    float amount = edge${blood ? ' + wrap + through' : ''};
+    if (amount > .004) { float open = 1.;
+      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+      if (receiveShadow) open = getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowBias - .01, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]);
+      #endif
+      vec3 sun = directionalLights[0].color * open * bodyOpen; reflectedLight.directSpecular += sun * edge * ${rim.toFixed(3)};${blood ? `
+      reflectedLight.directDiffuse += sun * RECIPROCAL_PI * diffuseColor.rgb * ${blood} * (wrap * 1.6 + through);` : ''} } }
+  #endif`;
 export const BODY_COVERINGS = Object.freeze(Object.keys(COVERINGS));
 
 function drawBody(shader) {
-  const covering = COVERINGS[this.userData.bodySurface], { fine, relief, folds = 0, paint, light } = covering;
+  const covering = COVERINGS[this.userData.bodySurface], { fine, relief, folds = 0, paint, light, blood, rim } = covering;
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCue; varying vec3 vRest; varying vec3 vCue;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRest = position; vCue = aCue.xyz;');
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}`)
@@ -68,10 +84,10 @@ function drawBody(shader) {
       if (bodyRelief != 0.) { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
         normal = normalize(abs(det) * normal - sign(det) * (dFdx(bodyRelief) * r1 + dFdy(bodyRelief) * r2)); }`)
     .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-      { float bodyOpen = 1. - bodyShade * .82, bodyFacing = saturate(dot(normal, normalize(vViewPosition))); ${light}
+      { float bodyOpen = 1. - bodyShade * .82, bodyFacing = saturate(dot(normal, normalize(vViewPosition))); ${light}${rim ? throughBody(blood, rim) : ''}
         reflectedLight.indirectDiffuse *= bodyOpen; reflectedLight.indirectSpecular *= bodyOpen * bodyOpen; reflectedLight.directSpecular *= mix(1., bodyOpen, .8); reflectedLight.directDiffuse *= mix(1., bodyOpen, .35); }`);
 }
-function bodyKey() { return `body-v1-${this.userData.bodySurface}`; }
+function bodyKey() { return `body-v2-${this.userData.bodySurface}`; }
 
 /** An ordinary standard material that draws a covering. Clones keep it, and later patches (gait, cloak) come on top. */
 export class BodyMaterial extends THREE.MeshStandardMaterial {
