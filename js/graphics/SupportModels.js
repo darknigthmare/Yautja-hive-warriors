@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Assembly } from './SupportAssembly.js';
+import { BATTLE_BODIES } from '../data/battleBodies.js';
+import { battleBody, createBattleBody, createSeverableBody } from './BattleBodies.js';
 import { buildClanHunterModel } from './ClanHunterModel.js';
 import { addGrippingArms, addMarineAnatomy, addMarineKit, createFaceMaterial, HEAD_CENTER } from './MarineAnatomy.js';
 import { openHand } from './HandSculpt.js';
@@ -241,6 +243,9 @@ function giveFace(model, weaponKind, index) {
 /** face: index in HUMAN_FACES; the face of the trade when left out. */
 export function createSharedMarineModel(kind = 'marine', face = null) {
   const weaponKind = typeof kind === 'string' ? kind : kind ? 'smartgunner' : 'flametrooper';
+  const look = weaponKind === 'marine' && face !== null ? Math.abs(Math.trunc(face)) % BATTLE_BODIES.marine.length : 0;
+  const sculpted = createBattleBody(look ? `${weaponKind}~${look}` : weaponKind, { name: 'colonial-marine' });
+  if (sculpted) { sculpted.userData.weaponKind = weaponKind; return sculpted; }
   let template = marineTemplates.get(weaponKind);
   if (!template) {
     template = createMarineModel(weaponKind);
@@ -257,8 +262,8 @@ export function createSharedMarineModel(kind = 'marine', face = null) {
 /** Builds the shared actor templates behind the loading screen, so the first squad entering
  * detail during play costs clones only. Idempotent: templates are kept for the session. */
 export function prewarmActorTemplates() {
-  for (const kind of ['smartgunner', 'flametrooper']) createSharedMarineModel(kind);
-  disposeObject(buildClanHunterModel(0)); // keeps its CPU template; the actor copy is released
+  for (const kind of ['smartgunner', 'flametrooper']) if (!battleBody(kind)) createSharedMarineModel(kind);
+  if (!battleBody('yautja')) disposeObject(buildClanHunterModel(0)); // keeps its CPU template; the actor copy is released
 }
 
 // An even, hairless-browed manufactured face under a cap of pale hair.
@@ -266,6 +271,7 @@ const SYNTHETIC_FACE = { ...HUMAN_FACES[0], tone: 0xc3b5a2, lip: 0xa98d80, hair:
 let syntheticTemplate = null;
 /** Built once like the marines; the legs own separate copies of their materials, so a cut body shares nothing. */
 export function createSyntheticModel() {
+  const sculpted = createSeverableBody('synthetic', 'combat-synthetic', 1.72, 1.8); if (sculpted) return sculpted;
   if (!syntheticTemplate) { syntheticTemplate = buildWithLevels(syntheticLevel); syntheticTemplate.traverse(node => { if (node.geometry) node.geometry.userData.sharedTemplate = true; }); }
   const copy = syntheticTemplate.clone(true);
   copy.children.forEach(part => {
@@ -322,7 +328,7 @@ function syntheticLevel() {
  * Weyland-Yutani combat synthetic. Pivots match createSyntheticModel ('torso', 'head', 'legs') so
  * bisection and crawling behave the same; the template is built once and cloned per actor. */
 const JOE_FACE = { ...HUMAN_FACES[0], tone: 0x8e918c, lip: 0x8e918c, eye: 0x20211f, brow: .5, cheek: .7, nose: .85, lips: .75, stubble: 0, age: 0 };
-export function createWorkingJoeModel() { return buildWithLevels(workingJoeLevel); }
+export function createWorkingJoeModel() { return createSeverableBody('working_joe', 'working-joe', 1.72, 1.8) ?? buildWithLevels(workingJoeLevel); }
 function workingJoeLevel() {
   const mats = surfaces(0x6c7275, { clothRepeat: [3, 3], body: true }), group = new THREE.Group(); group.name = 'working-joe';
   const rubberSkin = createSurfaceMaterial('humanSkin', { body: true, color: 0x8e918c, roughness: 0.5, metalness: 0, normalScale: new THREE.Vector2(0.08, 0.08) });
@@ -363,12 +369,16 @@ function workingJoeLevel() {
 }
 
 export function createHonorGuardModel(index = 0) {
-  return buildClanHunterModel(index);
+  return createBattleBody(index ? `yautja~${index % BATTLE_BODIES.yautja.length}` : 'yautja', { name: 'clan-hunter', scale: 1.2 }) ?? buildClanHunterModel(index);
 }
+
+/** The leader of a clan cell: cloak, collar and trophy totem are sculpted with the body. Null until it is loaded. */
+export const createClanOfficerModel = () => createBattleBody('yautja_officer', { name: 'clan-officer', scale: 1.2 });
 
 let houndTemplate = null;
 /** Hide and quills keep the colours of the caller, drawn as living coverings. */
 export function createHoundModel(skin, spike) {
+  const sculpted = createBattleBody('hound', { name: 'hunting-hound', scale: 1 }); if (sculpted) return sculpted;
   if (!houndTemplate) { houndTemplate = buildWithLevels(houndLevel); houndTemplate.traverse(node => { if (node.geometry) node.geometry.userData.sharedTemplate = true; }); }
   const copy = houndTemplate.clone(true);
   copy.traverse(node => { if (!node.isMesh) return; const { name } = node.material; node.material = node.material.clone();

@@ -9,7 +9,7 @@ import { readStored } from '../ui/storage.js';
 import { createImportedCharacter } from '../graphics/ImportedCharacter.js';
 import { prepareImportedParts } from '../graphics/ImportedPartsPreparation.js';
 import { applyMaskedBodyRegions } from '../graphics/MaskedBodyRegions.js';
-import { getGeneratedAssetEntry, loadGeneratedAsset } from '../graphics/GeneratedAssetLibrary.js';
+import { hunterVisualLibrary, characterColours } from '../graphics/HunterWardrobe.js';
 import { BIOMASK_GROUP_NAME, composeCharacterWithBiomask, parseBiomaskCalibration } from '../graphics/BiomaskComposition.js';
 import { HunterLocomotion } from '../graphics/HunterLocomotion.js';
 import { installCityHunterMechanisms } from '../graphics/CityHunterMechanisms.js';
@@ -397,8 +397,8 @@ export class Player {
     this.fugitiveAutoAimTimer = 0;
     this.loadClanForgeUpgrades();
     this.generatedVisualReady = this.loadGeneratedVisual();
-    // Most hunters keep their hand-built body: it gets its creases and worn edges before it is first seen.
-    if (typeof document !== 'undefined' && !getGeneratedAssetEntry(this.data.id)) bakeHunterCues(this);
+    // The hand-built body is only seen when its sculpted one cannot be read: it then gets its creases and worn edges.
+    if (typeof document !== 'undefined') this.generatedVisualReady.then(ready => { if (!ready && !this._disposed && this.generatedVisualState === 'procedural') bakeHunterCues(this); });
   }
 
   applyTacticalLoadout(loadout) {
@@ -412,7 +412,7 @@ export class Player {
 
   /** Optional calibrated upgrade for this character's own asset. Injectable library permits fixture tests;
    * runtime defaults to the verified same-origin asset cache. */
-  async loadGeneratedVisual(library = { getGeneratedAssetEntry, loadGeneratedAsset }) {
+  async loadGeneratedVisual(library = hunterVisualLibrary) {
     const generation = ++this._generatedVisualGeneration;
     const assetKey = this.data.id;
     if (this._disposed || typeof assetKey !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(assetKey)) return false;
@@ -554,7 +554,8 @@ export class Player {
           material.metalness = 0.95; material.depthWrite = false; material.needsUpdate = true;
         }
       }
-      if (this.hunterSkin) applyHunterSkin(this, this.hunterSkin);
+      this.characterColours = entry.wardrobe ? characterColours(assetKey) : null;
+      if (this.hunterSkin || this.characterColours) applyHunterSkin(this, this.hunterSkin);
       adapter.update(0, false);
       this.laserGroup.position.y = imported.laserBaseY + (adapter.visualGroundOffsetY ?? 0);
       this.generatedVisualState = 'imported';

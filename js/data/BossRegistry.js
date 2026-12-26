@@ -56,14 +56,14 @@ export const BOSS_REGISTRY = Object.freeze({
   river_ghost_stalker: define('river_ghost_stalker', 'organism', 'Predators (2010) / Yautja_Base yautja-film-predators10-river-ghost, optical-shimmer Game Preserve stalker; lunge shockwave is a gameplay adaptation', 8000, 4.7, ['charge', 'leap', 'melee'], ['evolution_berserker_arena', 'game_preserve_planet']),
   snes_crocodile_xenomorph: define('snes_crocodile_xenomorph', 'xenomorph', 'Alien vs. Predator (SNES 1993) / Yautja_Base yautja-game-bestiarum-avp-snes-crocodile-alien, Crocodile Alien bio-hybrid; jaw surge wave is a gameplay adaptation', 8800, 5.0, ['charge', 'slam', 'spit', 'melee'], ['avp_snes_waterfall_hive', 'new_shanghai_snes']),
   // Great prey of the Ascension mode (HW-DEC-106): Bible V6 fauna where it exists, otherwise creations.
-  vara_kesh_reaper: define('vara_kesh_reaper', 'fauna', 'Bible V6 FAU-21 (Yautja : La Longue Chasse)', 2500, 3.4, ['leap', 'melee'], [], { ascension: true, faunaLook: { color: 0x3a4a20, size: 2.8 } }),
-  eshra_hydra: define('eshra_hydra', 'fauna', 'Création Hive Warriors (Eshra)', 3000, 3.6, ['melee'], [], { ascension: true, creation: true, faunaLook: { color: 0x2e3326, size: 3 } }),
-  kharuun_sand_maw: define('kharuun_sand_maw', 'fauna', 'Création Hive Warriors (Kharuun)', 3400, 3.8, ['charge', 'melee'], [], { ascension: true, creation: true, faunaLook: { color: 0x6b5236, size: 3.2 } }),
-  terek_va_hive_mind: define('terek_va_hive_mind', 'fauna', 'Création Hive Warriors (Terek-Va)', 3800, 4, ['melee'], [], { ascension: true, creation: true, faunaLook: { color: 0x4b1f2a, size: 3.3 } }),
-  nereth_jaw: define('nereth_jaw', 'fauna', 'Bible V6 FAU-22 (Yautja : La Longue Chasse)', 4200, 3.8, ['charge', 'melee'], [], { ascension: true, faunaLook: { color: 0xc2ccd4, size: 3.1 } }),
-  oshara_swimmer: define('oshara_swimmer', 'fauna', 'Bible V6 FAU-23 (Yautja : La Longue Chasse)', 4800, 3.6, ['leap', 'melee'], [], { ascension: true, faunaLook: { color: 0x5e2a20, size: 3.1 } }),
-  rukh_tal_spur: define('rukh_tal_spur', 'fauna', 'Bible V6 FAU-24 (Yautja : La Longue Chasse)', 5400, 4, ['charge', 'melee'], [], { ascension: true, faunaLook: { color: 0x241f1d, size: 3.4 } }),
-  dharos_watcher: define('dharos_watcher', 'fauna', 'Bible V6 FAU-26 (Yautja : La Longue Chasse)', 6000, 4.2, ['leap', 'melee'], [], { ascension: true, faunaLook: { color: 0x3a3833, size: 3.5 } })
+  vara_kesh_reaper: define('vara_kesh_reaper', 'fauna', 'Bible V6 FAU-21 (Yautja : La Longue Chasse)', 2500, 3.4, ['leap', 'melee'], [], { ascension: true, faunaLook: { color: 0x3a4a20, size: 2.8, body: 'prey-reaper' } }),
+  eshra_hydra: define('eshra_hydra', 'fauna', 'Création Hive Warriors (Eshra)', 3000, 3.6, ['melee'], [], { ascension: true, creation: true, faunaLook: { color: 0x2e3326, size: 3, body: 'prey-hydra' } }),
+  kharuun_sand_maw: define('kharuun_sand_maw', 'fauna', 'Création Hive Warriors (Kharuun)', 3400, 3.8, ['charge', 'melee'], [], { ascension: true, creation: true, faunaLook: { color: 0x6b5236, size: 3.2, body: 'prey-sand-maw' } }),
+  terek_va_hive_mind: define('terek_va_hive_mind', 'fauna', 'Création Hive Warriors (Terek-Va)', 3800, 4, ['melee'], [], { ascension: true, creation: true, faunaLook: { color: 0x4b1f2a, size: 3.3, body: 'prey-hive-mind' } }),
+  nereth_jaw: define('nereth_jaw', 'fauna', 'Bible V6 FAU-22 (Yautja : La Longue Chasse)', 4200, 3.8, ['charge', 'melee'], [], { ascension: true, faunaLook: { color: 0xc2ccd4, size: 3.1, body: 'prey-ice-jaw' } }),
+  oshara_swimmer: define('oshara_swimmer', 'fauna', 'Bible V6 FAU-23 (Yautja : La Longue Chasse)', 4800, 3.6, ['leap', 'melee'], [], { ascension: true, faunaLook: { color: 0x5e2a20, size: 3.1, body: 'prey-swimmer' } }),
+  rukh_tal_spur: define('rukh_tal_spur', 'fauna', 'Bible V6 FAU-24 (Yautja : La Longue Chasse)', 5400, 4, ['charge', 'melee'], [], { ascension: true, faunaLook: { color: 0x241f1d, size: 3.4, body: 'prey-spur' } }),
+  dharos_watcher: define('dharos_watcher', 'fauna', 'Bible V6 FAU-26 (Yautja : La Longue Chasse)', 6000, 4.2, ['leap', 'melee'], [], { ascension: true, faunaLook: { color: 0x3a3833, size: 3.5, body: 'prey-watcher' } })
 });
 
 export function getBossDefinition(id) {

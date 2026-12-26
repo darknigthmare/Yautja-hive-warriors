@@ -3,6 +3,7 @@
  * Adds visible gear to an already allocated soldier; never changes
  * identity, collision, combat damage or abilities. */
 import * as THREE from 'three';
+import { wearBattleBody } from './BattleBodies.js';
 
 const ALLOWED_OPERATIONS=new Set(['AFF-06','AFF-07','AFF-08','AFF-09','AFF-10']);
 const ROOT_NAME='original-musou-field-gear';
@@ -14,10 +15,13 @@ export function attachOriginalMusouFieldGear(mesh,slot){
     slot.visualFidelity1to1Verified!==false)return null;
   const existing=mesh.children.find(child=>child.name===ROOT_NAME);
   if(existing)return existing;
-  const root=createFieldGear(slot.role,isPresentDayOperation(slot.sourceOperationId));
+  const present=isPresentDayOperation(slot.sourceOperationId);
+  // A sculpted soldier changes body: the equipment is part of it. Otherwise it is hung on the coded one.
+  const worn=wearBattleBody(mesh,slot.role==='smartgunner'?'smartgunner':`gear:${slot.role}:${present?'present':'colonial'}`);
+  const root=worn?new THREE.Group():createFieldGear(slot.role,present);root.name=ROOT_NAME;
   root.userData={sourceGroupId:slot.sourceGroupId,sourceRole:slot.role,
     sourceOperationId:slot.sourceOperationId,visualFidelity1to1Verified:false,
-    operationalAbilityImplemented:false,provenance:'original-low-poly-prototype'};
+    operationalAbilityImplemented:false,provenance:worn?'sculpted-battle-body':'original-low-poly-prototype'};
   mesh.add(root);
   return root;
 }

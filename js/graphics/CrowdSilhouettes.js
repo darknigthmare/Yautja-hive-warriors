@@ -4,7 +4,10 @@
  * skeleton. These are economical LODs of adapted models, not certified 1:1 assets.
  */
 import * as THREE from 'three';
-import { GAIT_PROFILES, gaitChunk } from './Gait.js';
+import { battleBodyCrowd, battleBodyGait, plainKind } from './BattleBodies.js';
+import { BATTLE_BODIES, BOSS_BODIES } from '../data/battleBodies.js';
+import { BattleSimulation } from '../battlefield/BattleSimulation.js';
+import { GAIT_PROFILES, gaitChunk, limbsMarked } from './Gait.js';
 import { levelsOf } from './ModelDetail.js';
 import { decimate, weld } from './MeshDecimate.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -15,6 +18,7 @@ import { originalMusouSquadRole } from '../data/OriginalMusouSquadRoles.js';
 import { sourceUnitVisualKind } from '../data/SourceActorPresentation.js';
 import { createHonorGuardModel, createSharedMarineModel, createSyntheticModel, createWorkingJoeModel } from './SupportModels.js';
 
+const HIVE = Object.keys(BATTLE_BODIES).filter(kind => /^xeno-/.test(BATTLE_BODIES[kind][0].file));
 const HUMAN = { species: 'human', hip: 1.7, swing: 0, lunge: .12, lean: .25 };
 const marine = kind => ({ ...HUMAN, cue: kind, build: () => createSharedMarineModel(kind) });
 const solid = (geometry, x, y, z, rx = 0, rz = 0) => { geometry.rotateX(rx); geometry.rotateZ(rz); return geometry.translate(x, y, z); };
@@ -64,6 +68,7 @@ export const CROWD_SILHOUETTES = Object.freeze({
   spitter: { species: 'xenomorph', cue: 'spitter', build: () => createCreatureModel('spitter'), hip: 1.7, swing: .5, lunge: 1, lean: .5 },
   runner: { species: 'xenomorph', build: () => createCreatureModel('runner'), hip: 1.2, swing: .7, lunge: 1, lean: .3 },
   praetorian: { species: 'xenomorph', build: () => createCreatureModel('praetorian'), hip: 2, swing: .5, lunge: 1.2, lean: .5 },
+  crusher: { species: 'xenomorph', build: () => createCreatureModel('crusher'), hip: 1.8, swing: .5, lunge: 1, lean: .2 },
   facehugger: { species: 'xenomorph', share: .35, build: () => createCreatureModel('facehugger'), hip: .3, swing: .1, lunge: .4, lean: 0 },
   marine: { species: 'human', build: () => createSharedMarineModel('marine'), hip: 1.7, swing: 0, lunge: .12, lean: .25 },
   smartgunner: marine('smartgunner'),
@@ -77,10 +82,11 @@ export const CROWD_SILHOUETTES = Object.freeze({
 // Triangles of the body, and the smallest separate piece still drawn, in metres. Equipment baked whole comes on top.
 export const CROWD_DETAIL_CELLS = Object.freeze({ near: Object.freeze({ triangles: 3400, piece: .05 }), mid: Object.freeze({ triangles: 1300, piece: .14 }), far: Object.freeze({ triangles: 480, piece: .26 }) });
 
-const BY_TYPE = { runner: 'runner', facehugger: 'facehugger', praetorian: 'praetorian', queen: 'praetorian', crusher: 'praetorian', smartgunner: 'smartgunner', flametrooper: 'flametrooper', spitter: 'spitter', drone: 'drone', working_joe: 'working_joe' };
+const BY_TYPE = { runner: 'runner', facehugger: 'facehugger', praetorian: 'praetorian', queen: 'praetorian', crusher: 'crusher', smartgunner: 'smartgunner', flametrooper: 'flametrooper', spitter: 'spitter', drone: 'drone', working_joe: 'working_joe' };
 const BY_SPECIES = { xenomorph: 'warrior', xeno: 'warrior', human: 'marine', synthetic: 'synthetic', yautja: 'yautja' };
 /** `gear:<role>:<era>` kinds come from the original squads of AFF-06 to AFF-10, and from every human officer. */
 export function crowdProfile(kind) {
+  kind = plainKind(kind);
   if (CROWD_SILHOUETTES[kind]) return CROWD_SILHOUETTES[kind];
   const [family, role, era] = kind.split(':');
   return family === 'gear' ? { ...HUMAN, ...(GEAR_CUES[role] ? { cue: GEAR_CUES[role] } : role === 'commander' ? {} : { base: 'marine' }), build: () => gearedMarine(role, era === 'present') } : null;
@@ -99,6 +105,20 @@ export function crowdSilhouetteOf(unit, config = null, group = null) {
     if (role && (present || role !== 'rifleman')) return `gear:${role}:${present ? 'present' : 'colonial'}`;
   }
   return type ?? BY_SPECIES[unit.species] ?? null;
+}
+
+/** Every body an operation can show: its allocated units, the leaders and kin that a boss or a brood may call, and the hunters. */
+export function operationBodies(config) {
+  const kinds = new Set(['yautja', 'yautja_officer', 'hound']), battle = new BattleSimulation(config);
+  for (const unit of battle.units.values()) {
+    const kind = crowdSilhouetteOf(unit, config, battle.groups?.get(unit.groupId)); if (kind) kinds.add(kind);
+    if (unit.actorType) kinds.add(unit.actorType);
+    if (BOSS_BODIES[unit.sourceBossType]) kinds.add(BOSS_BODIES[unit.sourceBossType]);
+    if (unit.species === 'xenomorph' || unit.sourceBossId && unit.species !== 'yautja' && unit.species !== 'human') for (const other of HIVE) kinds.add(other);
+    if (unit.species === 'human') kinds.add('marine');
+    if (unit.species === 'synthetic') { kinds.add('synthetic'); kinds.add('working_joe'); }
+  }
+  return [...kinds];
 }
 
 /** Image textures arrive after the model: until then their colour is unknown, not white. */
@@ -194,6 +214,8 @@ export function bakeCrowdModel(root, cells) {
 const baked = new Map();
 /** Baked once per page and shared by every battle: callers never dispose these geometries. */
 export function crowdGeometries(kind) {
+  const sculpted = battleBodyCrowd(kind); if (sculpted) return sculpted;
+  kind = plainKind(kind);
   if (!baked.has(kind)) {
     const profile = crowdProfile(kind), { share = 1 } = profile;
     const cells = Object.fromEntries(Object.entries(CROWD_DETAIL_CELLS).filter(([level]) => level !== 'far' || !profile.base).map(([level, { triangles, piece }]) => [level, { triangles: Math.round(triangles * share), piece: piece * share }]));
@@ -205,22 +227,23 @@ export function crowdGeometries(kind) {
 /** The hunters, shared by every crowd material: a body standing between the camera and one of them is drawn as a screen. */
 /** Breathing and tails go on when nobody walks. */
 export const crowdTime = { value: 0 };
-const CROWD_GAITS = { runner: 'runner', praetorian: 'praetorian', facehugger: 'facehugger', working_joe: 'working_joe' };
-export const crowdGait = kind => GAIT_PROFILES[CROWD_GAITS[kind] ?? crowdProfile(kind).species] ?? GAIT_PROFILES.human;
+const CROWD_GAITS = { runner: 'runner', crusher: 'crusher', praetorian: 'praetorian', facehugger: 'facehugger', working_joe: 'working_joe' };
+export const crowdGait = kind => GAIT_PROFILES[battleBodyGait(kind)] ?? GAIT_PROFILES[CROWD_GAITS[plainKind(kind)] ?? crowdProfile(kind).species] ?? GAIT_PROFILES.human;
 export const crowdHunters = { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] };
 
 /** Instanced attributes: aCrowd = (walk phase, stride 0-1, blow -1 drawn back to 1 landed, hit flash 0-1),
  * aPose = (crouch 0-1, rifle raised 0-1, bend -1 back to 1 forward, limp 0-1). */
-export function createCrowdMaterial(kind) {
-  const profile = crowdProfile(kind), { roughness, metalness } = crowdGeometries(kind).surface;
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness, side: THREE.DoubleSide });
+export function createCrowdMaterial(kind, level = 'mid') {
+  const profile = crowdProfile(kind), { surface: { roughness, metalness, tint = 0xffffff }, nearMaterial } = crowdGeometries(kind), skin = level === 'near' && nearMaterial;
+  const material = skin ? nearMaterial.clone() : new THREE.MeshStandardMaterial({ color: tint, vertexColors: true, roughness, metalness, side: THREE.DoubleSide });
   material.name = `crowd-${kind}`;
-  const spots = profile.species === 'yautja' ? .42 : 0; // The dark blotches of a hunter's hide are finer than these triangles.
+  const spots = profile.species === 'yautja' && !nearMaterial ? .42 : 0; // The dark blotches of a hunter's hide are finer than these triangles.
+  const marked = limbsMarked(crowdGeometries(kind)[level]);
   const gait = crowdGait(kind), rifle = profile.species === 'human' || kind === 'synthetic' ? 1 : 0;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, { uHunters: crowdHunters, uCrowdTime: crowdTime });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute vec2 aDrop;\nuniform vec4 uHunters[2];\nuniform float uCrowdTime;\nvarying float vScreen;\nvarying vec3 vRest;\n' + gaitChunk(gait))
+      .replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute vec2 aDrop;\nuniform vec4 uHunters[2];\nuniform float uCrowdTime;\nvarying float vScreen;\nvarying vec3 vRest;\n' + gaitChunk(gait, marked))
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         vec3 gaitAt = position;
         gaitPose(gaitAt, objectNormal, vec4(aCrowd.xyz, uCrowdTime + instanceMatrix[3].x * 1.7 + instanceMatrix[3].z), aPose, aLegs, aFeet, aDrop.x, ${rifle}., aDrop.y);`)
@@ -240,7 +263,7 @@ export function createCrowdMaterial(kind) {
         float crowdNoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
           return mix(mix(mix(crowdHash(i), crowdHash(i + vec3(1, 0, 0)), f.x), mix(crowdHash(i + vec3(0, 1, 0)), crowdHash(i + vec3(1, 1, 0)), f.x), f.y),
             mix(mix(crowdHash(i + vec3(0, 0, 1)), crowdHash(i + vec3(1, 0, 1)), f.x), mix(crowdHash(i + vec3(0, 1, 1)), crowdHash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      .replace('#include <roughnessmap_fragment>', skin ? '#include <roughnessmap_fragment>' : `#include <roughnessmap_fragment>
         if (vViewPosition.z < 45.) { // The mottling of the detailed bodies, one grain only.
           float mottle = (crowdNoise(vRest * vec3(9., 6., 9.)) - .5) * (1. - smoothstep(28., 45., vViewPosition.z));
           diffuseColor.rgb *= 1. + mottle * .5;${spots ? ` diffuseColor.rgb *= 1. - ${spots} * smoothstep(-.1, .16, mottle);` : ''} roughnessFactor = clamp(roughnessFactor + mottle * .35, .1, 1.);
@@ -252,12 +275,12 @@ export function createCrowdMaterial(kind) {
   const depth = material.userData.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = shader => {
     shader.uniforms.uCrowdTime = crowdTime;
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute vec2 aDrop;\nuniform float uCrowdTime;\n' + gaitChunk(gait))
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCrowd;\nattribute vec4 aPose;\nattribute vec4 aLegs;\nattribute vec4 aFeet;\nattribute vec2 aDrop;\nuniform float uCrowdTime;\n' + gaitChunk(gait, marked))
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 gaitN = vec3(0., 1., 0.); gaitPose(transformed, gaitN, vec4(aCrowd.xyz, uCrowdTime + instanceMatrix[3].x * 1.7 + instanceMatrix[3].z), aPose, aLegs, aFeet, aDrop.x, ${rifle}., aDrop.y);`);
   };
   depth.customProgramCacheKey = () => `${material.customProgramCacheKey()}-depth`;
   material.addEventListener('dispose', () => depth.dispose());
-  material.customProgramCacheKey = () => `musou-crowd-v6-${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}-${spots}`;
+  material.customProgramCacheKey = () => `musou-crowd-v7-${marked ? 'limbs-' : ''}${Object.keys(GAIT_PROFILES).find(name => GAIT_PROFILES[name] === gait)}-${rifle}-${spots}-${skin ? 'skin' : 'paint'}`;
   return material;
 }

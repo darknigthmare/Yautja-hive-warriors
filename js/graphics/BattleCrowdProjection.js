@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { distantCrowdAppearance } from './DistantCrowdRoleAppearance.js';
 import { MUSOU_CROWD_FRONT_POLICY, selectMusouFrontCandidates } from './MusouFrontVisibility.js';
+import { plainKind, variantKind } from './BattleBodies.js';
 import { CROWD_DETAIL_CELLS, crowdHunters, crowdTime, crowdGait, createCrowdMaterial, crowdGeometries, crowdProfile, crowdSilhouetteOf } from './CrowdSilhouettes.js';
 import { createGaitState, advanceGait } from './Gait.js';
 
@@ -72,8 +73,9 @@ export class BattleCrowdProjection {
     this.kinds = new Map();
     const population = new Map(), wide = new Map(), add = (map, kind) => map.set(kind, (map.get(kind) ?? 0) + 1);
     for (const unit of simulation.units.values()) {
-      const kind = crowdSilhouetteOf(unit, simulation.config, simulation.groups?.get(unit.groupId));
-      if (!kind) continue;
+      const role = crowdSilhouetteOf(unit, simulation.config, simulation.groups?.get(unit.groupId));
+      if (!role) continue;
+      const kind = variantKind(role, unit.id);
       this.kinds.set(unit.id, kind); add(population, kind); add(wide, crowdProfile(kind).base ?? kind);
     }
     for (const kind of new Set([...population.keys(), ...wide.keys()])) this._createPool(kind, population.get(kind) ?? 0, wide.get(kind) ?? 0);
@@ -81,7 +83,7 @@ export class BattleCrowdProjection {
   }
 
   _createPool(kind, own, wide) {
-    const material = createCrowdMaterial(kind), geometries = crowdGeometries(kind), meshes = {};
+    const geometries = crowdGeometries(kind), material = createCrowdMaterial(kind), nearMaterial = geometries.nearMaterial ? createCrowdMaterial(kind, 'near') : material, meshes = {};
     // Fallen bodies are bounded separately and come from the same identities, so the population is enough.
     for (const level of LEVELS) {
       const count = level === 'far' ? wide : own;
@@ -94,7 +96,7 @@ export class BattleCrowdProjection {
       const pose = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4); pose.setUsage(THREE.DynamicDrawUsage);
       geometry.setAttribute('aPose', pose);
       for (const [name, size] of [['aLegs', 4], ['aFeet', 4], ['aDrop', 2]]) geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(count * size), size).setUsage(THREE.DynamicDrawUsage));
-      const mesh = new THREE.InstancedMesh(geometry, material, count);
+      const mesh = new THREE.InstancedMesh(geometry, level === 'near' ? nearMaterial : material, count);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
       mesh.name = `musou-crowd-${kind}-${level}`; mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
@@ -104,7 +106,7 @@ export class BattleCrowdProjection {
       meshes[level] = mesh; this.scene.add(mesh);
     }
     geometries.settle(); (this.painted ??= new Set()).add(geometries);
-    this.pools.set(kind, { material, meshes, species: crowdProfile(kind).species });
+    this.pools.set(kind, { material, nearMaterial, meshes, species: crowdProfile(kind).species });
   }
 
   _headHeight(unitId) { return this.pools.get(this.kinds.get(unitId))?.meshes.near?.geometry.boundingBox.max.y ?? 4; }
@@ -231,7 +233,7 @@ export class BattleCrowdProjection {
     const kind = level === 'far' ? crowdProfile(own).base ?? own : own, mesh = this.pools.get(kind).meshes[level], index = mesh.count, appearance = distantCrowdAppearance(unit), species = speciesOf(unit);
     if (index >= mesh.instanceMatrix.count) return;
     mesh.count++;
-    const size = .95 + seed * .1, sculpted = kind !== 'marine' && kind !== 'warrior' && kind !== 'yautja' && kind !== 'synthetic' && kind !== 'working_joe';
+    const size = .95 + seed * .1, sculpted = !['marine', 'warrior', 'yautja', 'synthetic', 'working_joe'].includes(plainKind(kind));
     // Silhouettes with their own sculpture already have the right proportions; other roles vary moderately.
     const width = sculpted ? 1 : THREE.MathUtils.clamp(appearance?.width ?? 1, .85, 1.3), height = sculpted ? 1 : THREE.MathUtils.clamp(appearance?.height ?? 1, .85, 1.3);
     this.rotation.setFromEuler(this.euler.set(pitch, yaw + turn, roll));
@@ -333,7 +335,8 @@ export class BattleCrowdProjection {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    for (const { meshes, material } of this.pools.values()) {
+    for (const { meshes, material, nearMaterial } of this.pools.values()) {
+      nearMaterial.dispose();
       material.dispose();
       for (const mesh of Object.values(meshes)) { this.scene.remove(mesh); mesh.dispose(); mesh.geometry.dispose(); }
     }

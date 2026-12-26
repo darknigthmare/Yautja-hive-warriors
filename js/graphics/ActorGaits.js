@@ -6,6 +6,8 @@ export function gaitOf(actor, family) {
   const root = actor.isBoss ? actor.visualModel ?? actor.ravagerVisual ?? actor.mesh : actor.ravagerVisual ?? actor.mesh;
   let model = null; root?.traverse(node => { model ??= node._creatureRig ? node : null; });
   const grown = node => { let size = 1; for (; node && node !== actor.mesh.parent; node = node.parent) size *= node.scale.x; return size; };
+  const sculpted = model?.userData.battleGait ?? null;
+  if (sculpted) return sculpted.kind ? { kind: sculpted.kind, root: model, scale: grown(model) * sculpted.size } : null;
   if (model) {
     const leg = model._creatureRig['leg-left'], kind = model.userData.visualProfile?.kind;
     if (!leg) return kind === 'facehugger' ? { kind: 'facehugger', root: model, scale: grown(model) } : null;

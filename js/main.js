@@ -118,6 +118,9 @@ import { AscensionShipHub, SHIP_LEVEL } from './engine/AscensionShipHub.js';
 import { CloudSaves } from './engine/CloudSaves.js';
 import { decorateCompanion } from './graphics/PackMarks.js';
 import { PREY_1719_FAITHFUL, usesPrey1719Faithful } from './data/Prey1719Faithful.js';
+import { loadBattleBodies } from './graphics/BattleBodies.js';
+import { BATTLE_BODIES, BOSS_BODIES, RARE_BODIES } from './data/battleBodies.js';
+import { operationBodies } from './graphics/CrowdSilhouettes.js';
 import { attachImportedCompanion, companionAssetKey } from './graphics/ImportedCompanion.js';
 import { MusicDirector } from './engine/MusicDirector.js';
 import { AmbientSoundscape, ambientBiomeFor } from './engine/AmbientSoundscape.js';
@@ -254,7 +257,7 @@ class GameApp {
       this.launchWithLoading(() => this.startMission());
     });
 
-    this.sandbox = new SandboxEditor((config) => this.startSandboxMission(config));
+    this.sandbox = new SandboxEditor((config) => this.launchWithLoading(() => this.startSandboxMission(config), 'sandbox'));
 
     this.player = null;
     this.player2 = null;
@@ -371,6 +374,7 @@ class GameApp {
     addEventListener('pointerdown', unlock, { capture: true, once: true }); addEventListener('keydown', unlock, { capture: true, once: true });
     document.addEventListener('ui-screen-change', event => this.onPresentationScreen(event.detail.screen));
     this.onPresentationScreen(this.ui.mainMenu.classList.contains('hidden') ? null : 'main-menu');
+    this.battleBodies = loadBattleBodies(['yautja', 'yautja_officer']);
     this.boot = new BootSequence({
       onTitle: () => this.music.play('title'),
       onEnter: ({ interacted }) => { if (interacted) unlock(); this.music.play('menu'); if (!this.isPlaying) this.ui.showScreen(this.ui.mainMenu); }
@@ -379,13 +383,26 @@ class GameApp {
   }
 
   /** Shows the loading screen first, so it paints before the synchronous world build. */
-  async launchWithLoading(start) {
+  async launchWithLoading(start, mode = this.missionMode) {
     const level = this.ui.selectedLevel;
     this.loading?.begin({ levelId: level?.id, levelName: level?.name ?? '', shipHub: this.missionMode === 'ascension_hub' });
     this.music?.play('loading', { fade: .8 });
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await this.prepareBodies(mode); // Slower than that, the coded bodies fight this battle.
     try { prewarmActorTemplates(); } catch (error) { console.warn('actor template prewarm skipped', error); }
     if (start() === false) this.loading?.end();
+  }
+
+  prepareBodies(mode = this.missionMode) { return Promise.race([loadBattleBodies(this.bodiesOfMission(mode)), new Promise(resolve => setTimeout(resolve, 30000))]); }
+
+  /** An operation names its fighters in advance; elsewhere waves and reinforcements may bring any of them but the field squads. */
+  bodiesOfMission(mode) {
+    const world = mode === 'ascension' ? ascensionWorld(this.ascensionWorldId) : usesPrey1719Faithful({ missionMode: mode, fidelityMode: document.getElementById('fidelity-mode-select')?.value, levelId: this.ui.selectedLevel?.id }) ? PREY_1719_FAITHFUL : null;
+    const bossType = world?.prey?.bossId ?? this.ui.selectedLevel?.bossType, rare = [BOSS_BODIES[bossType], BOSS_REGISTRY[bossType]?.faunaLook?.body, ...['herd', 'leader'].flatMap(role => [world?.[role]?.body, role === 'leader' && `${world?.[role]?.body}-leader`])];
+    const open = Object.keys(BATTLE_BODIES).filter(kind => rare.includes(kind) || !RARE_BODIES.includes(kind) && (!kind.startsWith('gear:') || kind === 'gear:commander:colonial' || kind === 'gear:rifleman:present'));
+    if (mode !== 'fronts') return open;
+    try { return operationBodies(createOperationScene({ operationId: this.operationId, difficultyId: this.operationDifficulty, players: this.isCoOp ? 2 : 1 }).config); }
+    catch (error) { console.warn('Fighters of the operation unknown, usual bodies loaded', error); return open; }
   }
 
   /** Mission time stays frozen until models are loaded and shaders warmed behind the screen. */
@@ -570,14 +587,15 @@ class GameApp {
     this.updateCampaignDebrief();
     try { document.getElementById('btn-resume-operation').classList.toggle('hidden', !localStorage.getItem('yautja-operation-checkpoint-v1')); } catch {}
     document.getElementById('btn-resume-operation').addEventListener('click', () => {
+      const refuse=()=>{ this.isPlaying=false;this.isPaused=false;this.clearMissionState();this.ui.showScreen(this.ui.levelSelectMenu);this.ui.showAnnouncement('Sauvegarde indisponible ou incompatible. Une nouvelle opération peut être lancée.'); };
       try {
         const saved=JSON.parse(localStorage.getItem('yautja-operation-checkpoint-v1'));
         if(saved?.version!==1 || !LEVELS_DATA.some(level=>level.id===saved.levelId)) throw new Error('invalid');
         this.missionMode='fronts';this.operationId=saved.operationId;this.isCoOp=saved.players===2;
         this.renderer.setSplitScreen(this.isCoOp);this.ui.selectedLevel=LEVELS_DATA.find(level=>level.id===saved.levelId);
         this.ui.selectedChar=findPlayableHunter(saved.characterId);
-        this.activeLoadout=saved.loadout;document.getElementById('fidelity-mode-select').value=saved.loadout?.fidelityMode??'adapted';this.startMission({resumeOperation:saved});
-      } catch { this.isPlaying=false;this.isPaused=false;this.clearMissionState();this.ui.showScreen(this.ui.levelSelectMenu);this.ui.showAnnouncement('Sauvegarde indisponible ou incompatible. Une nouvelle opération peut être lancée.'); }
+        this.activeLoadout=saved.loadout;document.getElementById('fidelity-mode-select').value=saved.loadout?.fidelityMode??'adapted';this.launchWithLoading(()=>{try{return this.startMission({resumeOperation:saved});}catch{refuse();return false;}});
+      } catch { refuse(); }
     });
   }
 
@@ -951,7 +969,7 @@ class GameApp {
     });
     document.getElementById('btn-citadel-challenges')?.addEventListener('click', () => {
       this.citadel.hide();
-      this.ui.renderChallengesModal(challengeId => this.startChallengeMission(challengeId), this.forge.honorLedger);
+      this.ui.renderChallengesModal(challengeId => this.launchWithLoading(() => this.startChallengeMission(challengeId), 'challenge'), this.forge.honorLedger);
       this.ui.showScreen(this.ui.challengesModal);
     });
     document.getElementById('btn-citadel-codex')?.addEventListener('click', () => {
@@ -1011,7 +1029,7 @@ class GameApp {
 
     document.getElementById('btn-open-challenges')?.addEventListener('click', () => {
       this.audio.init();
-      this.ui.renderChallengesModal(challengeId => this.startChallengeMission(challengeId), this.forge.honorLedger);
+      this.ui.renderChallengesModal(challengeId => this.launchWithLoading(() => this.startChallengeMission(challengeId), 'challenge'), this.forge.honorLedger);
       this.ui.showScreen(this.ui.challengesModal);
     });
 
@@ -1068,7 +1086,7 @@ class GameApp {
         return;
       }
       if (this.activeChallenge) {
-        this.startChallengeMission(this.activeChallenge.id);
+        this.launchWithLoading(() => this.startChallengeMission(this.activeChallenge.id), 'challenge');
         return;
       }
       this.ui.showScreen(document.getElementById('loadout-prep-screen'));

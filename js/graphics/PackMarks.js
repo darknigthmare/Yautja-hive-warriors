@@ -2,6 +2,7 @@
  * hunter model: Harek's red war marks, Yena's combistick on her back, Tov's coiled ropes.
  * Creations of Hive Warriors, not Bible V6 models. */
 import * as THREE from 'three';
+import { wearBattleBody } from './BattleBodies.js';
 
 export function decorateCompanion(mesh, name) {
   if (!mesh || !name || mesh.getObjectByName(`pack-mark-${name}`)) return false;
@@ -40,8 +41,9 @@ export function decorateClanOfficer(mesh) {
 }
 
 /** A human squad leader is found by a guidon and a radio pack, near or far (original equipment, no unit's real colours). */
-export function decorateHumanOfficer(mesh) {
+export function decorateHumanOfficer(mesh, era = 'colonial') {
   if (!mesh?.add || mesh.getObjectByName('human-officer-mark')) return false;
+  if (wearBattleBody(mesh, `gear:commander:${era}`)) return true; // Sculpted with both.
   const scale = mesh.scale?.x || 1, group = new THREE.Group(); group.name = 'human-officer-mark'; group.scale.setScalar(1 / scale);
   const steel = new THREE.MeshStandardMaterial({ color: 0x8d928c, roughness: .5, metalness: .4 }), cloth = new THREE.MeshStandardMaterial({ color: 0xb8892f, roughness: .95, side: THREE.DoubleSide });
   const pack = new THREE.Mesh(new THREE.BoxGeometry(.86, 1.05, .34), new THREE.MeshStandardMaterial({ color: 0x48503f, roughness: .85 })); pack.position.set(0, 2.3, -.5); group.add(pack);

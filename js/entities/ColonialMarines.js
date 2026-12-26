@@ -5,6 +5,7 @@ import { applyBattleUnit, despawnBattleActor, selectBattleTarget, battleHostile,
 import { recordCombatDeath } from '../engine/CombatEvents.js';
 import { createMarineModel, createSharedMarineModel, addSentryMechanicalDetails } from '../graphics/SupportModels.js';
 import { sourceUnitVisualKind } from '../data/SourceActorPresentation.js';
+import { battleBody, bodyVariant, wearBattleBody } from '../graphics/BattleBodies.js';
 import { attachHostParasiteVisual } from '../graphics/HostParasiteAttachment.js';
 import { SPECIALIST_ATTACKS } from '../data/SourceSpecialistCombat.js';
 import { disposeObject } from '../engine/SceneResources.js';
@@ -21,7 +22,7 @@ export function usesOfficerModel(unit, profile) {
 import { emitNPCShot, updateNPCShots, clearNPCShots } from '../graphics/NPCCombatFeedback.js';
 
 /** The same soldier keeps the same face, near or far, before and after a save. */
-const faceOf = id => [...String(id)].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 7) % 6;
+const faceOf = id => battleBody('marine') ? bodyVariant('marine', id) : [...String(id)].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 7) % 6;
 
 export class ColonialMarinesManager {
   constructor(scene, audioEngine) {
@@ -69,7 +70,7 @@ export class ColonialMarinesManager {
   spawnNationalGuard(playerPos, count = 4) {
     for (let i = 0; i < count; i++) {
       const mesh = this.createMarineMesh(false, i + 2);
-      mesh.traverse(child => { if (child.isMesh && child.material?.color && !child.material.transparent) { child.material = child.material.clone(); child.material.color.setHex(0x55603f); } });
+      if (!wearBattleBody(mesh, 'gear:rifleman:present')) mesh.traverse(child => { if (child.isMesh && child.material?.color && !child.material.transparent) { child.material = child.material.clone(); child.material.color.setHex(0x55603f); } });
       mesh.name = 'national-guard-rifleman';
       const angle = (i / count) * Math.PI * 2 + 0.4;
       mesh.position.set(playerPos.x + Math.cos(angle) * 20, 0, playerPos.z + Math.sin(angle) * 20);
@@ -444,7 +445,7 @@ export class ColonialMarinesManager {
       speed: heavyFrame ? 5.0 : 8, radius: heavyFrame ? 1.12 : .8,
       shootCooldown: 1.5, grenadeCooldown: 7 };
     if (unit.infection) attachHostParasiteVisual(actor.mesh);
-    if (usesOfficerModel(unit, this.battleSimulation?.profiles?.get(unit.profileId))) attachImportedCompanion(actor.mesh, 'uscm_officer', { height: 3.44 });
+    if (!battleBody('gear:commander:colonial') && usesOfficerModel(unit, this.battleSimulation?.profiles?.get(unit.profileId))) attachImportedCompanion(actor.mesh, 'uscm_officer', { height: 3.44 });
     this.marines.push(applyBattleUnit(this, actor, unit, group)); return actor;
   }
 

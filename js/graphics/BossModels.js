@@ -2,6 +2,8 @@
  * guard and differ by build, hide, mask, armour, trophies and weapons; the Engineer, the Trilobite and the beasts
  * have their own sculpture. Every look is a game adaptation from descriptions: no scan, no claim of exactness.
  * A body has three levels of detail, one mesh per surface, and two stride poses where it has legs. */
+import { createBattleBody } from './BattleBodies.js';
+import { BOSS_BODIES } from '../data/battleBodies.js';
 import * as THREE from 'three';
 import { atFineness, finer, getFineness, loftGeometry, sweptLimb } from './SupportSculpt.js';
 import { buildWithLevels } from './ModelDetail.js';
@@ -219,14 +221,14 @@ function engineerBody() {
     const root = a.finish(); root.children.forEach(mesh => makeStrideTargets(mesh)); return root;
   });
 }
-function dressEngineer(root) {
+function dressEngineer(root, hand = [.72, 1.98, .70]) {
   const metal = surface('metal', 0x59656f, .34, .85), staff = new THREE.Group(), parts = new ClanAssembly('engineer-staff');
   parts.cylinder(metal, [0, 0, 0], [.030, .026], 2.75, [0, 0, 0], 14); for (const y of [-1.1, -.35, .12, .8]) parts.cylinder(metal, [0, y, 0], [.042, .042], .07, [0, 0, 0], 14);
   parts.add(new THREE.TorusGeometry(.19, .02, 8, 32), metal, [0, 1.42, 0], [1, 1, 1], [Math.PI / 2, 0, 0]); parts.add(new THREE.TorusGeometry(.14, .017, 8, 28), metal, [0, 1.42, 0], [1, 1, 1], [0, Math.PI / 2, 0]);
   for (let i = 0; i < 3; i++) { const t = i / 3 * Math.PI * 2; parts.tube(metal, [[0, 1.10, 0], [Math.cos(t) * .10, 1.24, Math.sin(t) * .10], [Math.cos(t) * .19, 1.42, Math.sin(t) * .19]], .014, 10, 6); }
   const shaft = parts.finish().children[0]; shaft.name = 'engineer-staff'; shaft.geometry.deleteAttribute('color'); shaft.geometry.deleteAttribute('clanRegion'); shaft.material = new THREE.MeshStandardMaterial({ color: 0x59656f, roughness: .34, metalness: .85 }); metal.dispose();
   const orb = new THREE.Mesh(new THREE.SphereGeometry(.095, 20, 14), light(0x5cc8ff, 0x0f8fd8, 1.4)); orb.position.y = 1.42; orb.name = 'engineer-staff-orb';
-  staff.add(shaft, orb); staff.position.set(.72, 1.98, .70); root.add(staff);
+  staff.add(shaft, orb); staff.position.set(...hand); root.add(staff);
   const shield = new THREE.Mesh(new THREE.DodecahedronGeometry(1.75, 1), new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: .4 })); shield.position.y = 1.8; shield.visible = false; shield.name = 'engineer-phase-shield'; root.add(shield);
   Object.assign(root.userData, { staffGroup: staff, staffOrb: orb, phaseShield: shield });
 }
@@ -300,6 +302,8 @@ export const SCULPTED_BOSSES = Object.freeze(Object.keys(BUILDERS));
 const templates = new Map();
 /** Built on first use and kept: a rematch costs a clone. The actor owns its materials, never the shared geometry. */
 export function createBossBody(type) {
+  const sculpted = BOSS_BODIES[type] && createBattleBody(BOSS_BODIES[type], { name: `boss-body-${type}`, scale: 1 });
+  if (sculpted) { if (type === 'awakened_engineer') dressEngineer(sculpted, [.63, 1.98, .66]); return sculpted; }
   if (!Object.hasOwn(BUILDERS, type)) return null;
   if (!templates.has(type)) { const built = BUILDERS[type](); built.traverse(mesh => { if (mesh.geometry) mesh.geometry.userData.sharedTemplate = true; }); templates.set(type, built); }
   const root = templates.get(type).clone(true); root.name = `boss-body-${type}`; root.traverse(mesh => { if (mesh.isMesh) mesh.material = mesh.material.clone(); });

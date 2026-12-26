@@ -100,6 +100,7 @@ function dressBuilt(player, material, skin, original) {
 
 function dressImported(player, adapter, skin, original) {
   // Imported parts have their own units: patterns are drawn at the size the part has on the hunter.
+  const masks = new Set(); adapter.root.getObjectByName('generated-biomask')?.traverse(node => { if (node.isMesh) for (const material of [node.material].flat()) masks.add(material); });
   const units = new Map(), extent = new THREE.Vector3(), scale = new THREE.Vector3(); adapter.root.updateMatrixWorld(true);
   adapter.root.traverse(node => {
     if (!node.isMesh) return; if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
@@ -111,6 +112,10 @@ function dressImported(player, adapter, skin, original) {
     const { uniforms, roughness, metalness } = dress(material); uniforms.uOutfitOn.value = original ? 0 : 1;
     if (original) { finish(player, material, { roughness, metalness }); continue; }
     uniforms.uOutfitUnit.value = units.get(material) ?? 1; uniforms.uOutfitTone.value.set(.32, .28);
+    if (skin.mask && masks.has(material) && player.characterColours === skin) { // Only its metal takes the colour: bone, gold and lenses keep theirs.
+      uniforms.uOutfitA.value.set(0, 0, 0, 0); wear(uniforms.uOutfitB, skin.mask); draw(uniforms.uMarkA, uniforms.uMarkSetA, null); draw(uniforms.uMarkB, uniforms.uMarkSetB, null);
+      continue;
+    }
     const flesh = adapter.skinMaterials.includes(material), mapped = Boolean(material.metalnessMap);
     wear(uniforms.uOutfitA, flesh || mapped ? skin.skin : skin.armor, .7); draw(uniforms.uMarkA, uniforms.uMarkSetA, flesh || mapped ? skin.marks?.skin : skin.marks?.armor);
     if (mapped && !flesh) { wear(uniforms.uOutfitB, skin.armor); draw(uniforms.uMarkB, uniforms.uMarkSetB, skin.marks?.armor); }
@@ -122,6 +127,7 @@ function dressImported(player, adapter, skin, original) {
 export function applyHunterSkin(player, id = DEFAULT_HUNTER_SKIN) {
   const skin = hunterSkin(id), original = skin.id === DEFAULT_HUNTER_SKIN, adapter = player._importedCharacter?.adapter;
   for (const material of [...player.skinMaterials, ...player.armorMaterials]) if (!adapter?.materials.includes(material)) dressBuilt(player, material, skin, original);
-  if (adapter) dressImported(player, adapter, skin, original);
+  // A shared body always wears something: the colours of its character when no outfit was chosen.
+  if (adapter) { const own = original ? player.characterColours : null; dressImported(player, adapter, own ?? skin, original && !own); }
   return skin.id;
 }

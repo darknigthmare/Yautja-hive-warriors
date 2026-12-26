@@ -8,6 +8,7 @@
  * skips it); each actor owns its materials because colour, hit flashes, vision modes and
  * the faint variant are per actor. One draw per surface: 2 (herd) or 3 (crest/prey). */
 import * as THREE from 'three';
+import { battleBody, createBattleBody } from './BattleBodies.js';
 import { Assembly } from './SupportAssembly.js';
 import { loftGeometry, sweptLimb } from './SupportSculpt.js';
 import { createSurfaceMaterial } from './SurfaceLibrary.js';
@@ -63,7 +64,18 @@ function buildTemplate(crest, prey) {
   return geometries;
 }
 
-export function createFaunaModel({ color = 0x5b6b2f, size = 1, faint = false } = {}, { crest = false, prey = false } = {}) {
+/** The sculpted animal of a species in its colour, once its file is open; the pale hide of the herds takes the tint whole. */
+function sculptedFauna({ body, color, size = 1, faint }, crest) {
+  const kind = [crest && `${body}-leader`, body].find(name => name && battleBody(name)); if (!kind) return null;
+  const group = createBattleBody(kind, { name: 'fauna', scale: 1, color: body.startsWith('fauna-') && !OWN_COAT.has(body) ? new THREE.Color(color).multiplyScalar(2.1).getHex() : null });
+  group.scale.setScalar(size); group.userData.fauna = true;
+  if (faint) group.traverse(node => { if (node.isMesh) { node.material.transparent = true; node.material.opacity = .18; } });
+  return group;
+}
+const OWN_COAT = new Set(['fauna-wolf', 'fauna-bear']);
+
+export function createFaunaModel({ color = 0x5b6b2f, size = 1, faint = false, body: kind = null } = {}, { crest = false, prey = false } = {}) {
+  const sculpted = kind && sculptedFauna({ body: kind, color, size, faint }, crest); if (sculpted) return sculpted;
   const key = `${Boolean(crest)}:${Boolean(prey)}`;
   if (!templates.has(key)) templates.set(key, buildTemplate(Boolean(crest), Boolean(prey)));
   const geometries = templates.get(key);

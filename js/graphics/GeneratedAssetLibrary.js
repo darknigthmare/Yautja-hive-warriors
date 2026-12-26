@@ -15,10 +15,10 @@ export function collectGeneratedResources(gltf, retained = new Set()) {
   return retained;
 }
 
-export function createGeneratedAssetLibrary(manifest, loader = new GLTFLoader()) {
+// Loading screens read real progress: requests started and settled since the page opened.
+export const pageProgress = { requested: 0, settled: 0 };
+export function createGeneratedAssetLibrary(manifest, loader = new GLTFLoader(), progress = { requested: 0, settled: 0 }) {
   const pending = new Map();
-  // Loading screens read real progress: requests started and settled since the page opened.
-  const progress = { requested: 0, settled: 0 };
   const isLocalModel = url => typeof url === 'string' && /^\/models\/[a-zA-Z0-9_./-]+\.glb$/.test(url) && !url.includes('..');
   const getGeneratedAssetEntry = key => {
     const entry = Object.hasOwn(manifest, key) ? manifest[key] : null;
@@ -68,7 +68,7 @@ export function createGeneratedAssetLibrary(manifest, loader = new GLTFLoader())
   return { getGeneratedAssetEntry, loadGeneratedAsset, assetLoadProgress };
 }
 
-const library = createGeneratedAssetLibrary(GENERATED_ASSETS);
+const library = createGeneratedAssetLibrary(GENERATED_ASSETS, undefined, pageProgress);
 export const getGeneratedAssetEntry = library.getGeneratedAssetEntry;
 export const loadGeneratedAsset = library.loadGeneratedAsset;
 export const assetLoadProgress = library.assetLoadProgress;

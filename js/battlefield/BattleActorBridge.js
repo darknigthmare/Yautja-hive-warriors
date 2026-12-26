@@ -6,7 +6,7 @@ import { recordCombatDeath } from '../engine/CombatEvents.js';
 import { sourceUnitVisualKind } from '../data/SourceActorPresentation.js';
 import { allowsDetailedXenomorphProfile } from './ExtinctionCastePolicy.js';
 import { originalMusouSquadRole } from '../data/OriginalMusouSquadRoles.js';
-import { attachOriginalMusouFieldGear } from '../graphics/OriginalMusouFieldGear.js';
+import { attachOriginalMusouFieldGear, isPresentDayOperation } from '../graphics/OriginalMusouFieldGear.js';
 const ACTOR_TYPES = {
   xenomorph: new Set(['warrior', 'runner', 'spitter', 'boiler', 'neomorph', 'praetomorph', 'red_warrior', 'facehugger', 'officer', 'crusher', 'praetorian', 'grid_alien', 'cyber_xeno', 'cryo_xeno', 'xenomorph', 'queen', 'carrier', 'ravager']),
   human: new Set(['marine', 'human', 'smartgunner', 'flametrooper']),
@@ -142,7 +142,7 @@ export class BattleActorBridge {
           if(actor.mesh.userData)actor.mesh.userData.originalMusouRole = sourceSlot.role;
           if(sourceSlot.species==='human')attachOriginalMusouFieldGear(actor.mesh,sourceSlot);
         }
-        if (species === 'human' && unit.officer === true) decorateHumanOfficer(actor.mesh);
+        if (species === 'human' && unit.officer === true) decorateHumanOfficer(actor.mesh, isPresentDayOperation(this.simulation.config.id) ? 'present' : 'colonial');
         const entry = { actor, manager, groupId: group.id, unitId: unit.id };
         this.actors.set(unit.id, entry); added.push(entry);
         if (this.simulation.config.context?.frontAllocationProvenance === 'original-audit-front-v1; not canon' &&

@@ -10,6 +10,7 @@ import { createSyntheticModel, createWorkingJoeModel } from '../graphics/Support
  * material between the severed legs and the crawling torso. */
 let workingJoeTemplate = null;
 function cloneWorkingJoe() {
+  if (battleBody('working_joe')) return createWorkingJoeModel(); // Sculpted: every actor already owns its two halves.
   if (!workingJoeTemplate) {
     workingJoeTemplate = createWorkingJoeModel();
     workingJoeTemplate.traverse(node => { if (node.geometry) node.geometry.userData.sharedTemplate = true; });
@@ -24,6 +25,7 @@ function cloneWorkingJoe() {
   });
   return copy;
 }
+import { battleBody } from '../graphics/BattleBodies.js';
 import { disposeObject } from '../engine/SceneResources.js';
 import { selectHostileTarget, requestHostileAttack, syncHostileWarning, releaseHostileAttack } from '../engine/HostilePressure.js';
 import { moveSquadActor, syntheticDuty, syntheticServiceAnchor, hasFriendlyFireLane } from '../engine/FactionSquadRoles.js';

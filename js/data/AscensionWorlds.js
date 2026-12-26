@@ -14,7 +14,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "bite": 10,
    "radius": 0.9,
    "color": 5991215,
-   "size": 0.9
+   "size": 0.9,
+   "body": "fauna-grazer"
   },
   "leader": {
    "name": "Mâle dominant",
@@ -24,7 +25,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "charge": 120,
    "radius": 1.6,
    "color": 4147742,
-   "size": 1.7
+   "size": 1.7,
+   "body": "fauna-grazer"
   },
   "herdSizes": [
    10,
@@ -60,7 +62,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "bite": 12,
    "radius": 1,
    "color": 4868666,
-   "size": 1
+   "size": 1,
+   "body": "fauna-lizard"
   },
   "leader": {
    "name": "Matrone de vase",
@@ -70,6 +73,7 @@ export const ASCENSION_WORLDS = Object.freeze([
    "radius": 2,
    "color": 3027750,
    "size": 2,
+   "body": "fauna-lizard",
    "spawns": 6
   },
   "herdSizes": [
@@ -106,7 +110,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "bite": 12,
    "radius": 0.9,
    "color": 9071173,
-   "size": 0.95
+   "size": 0.95,
+   "body": "fauna-grazer"
   },
   "leader": {
    "name": "Fouisseur géant",
@@ -116,6 +121,7 @@ export const ASCENSION_WORLDS = Object.freeze([
    "radius": 1.8,
    "color": 7033398,
    "size": 1.9,
+   "body": "fauna-grazer",
    "burrows": true
   },
   "herdSizes": [
@@ -152,7 +158,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "bite": 8,
    "radius": 0.7,
    "color": 7224123,
-   "size": 0.7
+   "size": 0.7,
+   "body": "fauna-crab"
   },
   "leader": {
    "name": "Nœud de nuée",
@@ -162,6 +169,7 @@ export const ASCENSION_WORLDS = Object.freeze([
    "radius": 2.2,
    "color": 4923178,
    "size": 2.2,
+   "body": "fauna-crab",
    "spawns": 4,
    "stationary": true
   },
@@ -200,6 +208,7 @@ export const ASCENSION_WORLDS = Object.freeze([
    "radius": 1,
    "color": 14674158,
    "size": 1,
+   "body": "fauna-lizard",
    "faint": true
   },
   "leader": {
@@ -210,7 +219,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "charge": 140,
    "radius": 1.8,
    "color": 12766420,
-   "size": 1.8
+   "size": 1.8,
+   "body": "fauna-lizard"
   },
   "herdSizes": [
    12,
@@ -246,7 +256,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "bite": 20,
    "radius": 1.1,
    "color": 9059115,
-   "size": 1.1
+   "size": 1.1,
+   "body": "fauna-crab"
   },
   "leader": {
    "name": "Vieux mâle cuirassé",
@@ -255,7 +266,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "bite": 70,
    "radius": 2.1,
    "color": 6171168,
-   "size": 2.1
+   "size": 2.1,
+   "body": "fauna-crab"
   },
   "herdSizes": [
    10,
@@ -291,7 +303,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "bite": 18,
    "radius": 1,
    "color": 3814192,
-   "size": 1
+   "size": 1,
+   "body": "fauna-lizard"
   },
   "leader": {
    "name": "Lézard cuirassé",
@@ -301,7 +314,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "charge": 160,
    "radius": 2,
    "color": 2367261,
-   "size": 2
+   "size": 2,
+   "body": "fauna-lizard"
   },
   "herdSizes": [
    12,
@@ -337,7 +351,8 @@ export const ASCENSION_WORLDS = Object.freeze([
    "bite": 20,
    "radius": 1,
    "color": 5591626,
-   "size": 1
+   "size": 1,
+   "body": "fauna-lizard"
   },
   "leader": {
    "name": "Sentinelle",
@@ -347,6 +362,7 @@ export const ASCENSION_WORLDS = Object.freeze([
    "radius": 2,
    "color": 3815475,
    "size": 2,
+   "body": "fauna-lizard",
    "spawns": 8
   },
   "herdSizes": [

@@ -13,6 +13,8 @@ import { validatePreparedBossEncounter, validateBossCombatState, BOSS_COOLDOWN_K
 import { getBossCombatPattern } from '../data/BossCombatPatterns.js';
 import { applyBattleUnit, selectBattleTarget, listBattleTargets, moveBattleOrder, requestNPCStrike } from '../engine/BattleActorSupport.js';
 import { recordCombatDeath } from '../engine/CombatEvents.js';
+import { bossWearsWardrobe, loadBossHunter } from '../graphics/HunterWardrobe.js';
+import { BOSS_OUTFITS } from '../data/hunterWardrobe.js';
 import { attachImportedCompanion, updateImportedCompanion, disposeImportedCompanion } from '../graphics/ImportedCompanion.js';
 import { canExecuteCombatTarget, canDetectConcealedTarget } from '../engine/HunterStealth.js';
 /* Fiorina runner (Alien 3 adaptation): it strikes, breaks contact, then turns back. A heavy hit
@@ -35,7 +37,8 @@ import { isGreatPrey, stepGreatPrey, greatPreyAllows, startGreatPreyCharge, endG
  * keeps the 1.8 radius every boss used before; the ceiling fits an 18-unit corridor. Game units. */
 export const BOSS_FOOTPRINT_LIMITS = Object.freeze({ min: 1.8, max: 3.4, scale: 1.35 });
 /** Room a boss takes in its arena, as tuned before its body was sculpted again: a new look never moves a collision. */
-const BOSS_FOOTPRINTS = Object.freeze({ imperial_queen: 1.9, empress_matriarch: 3.16, predalien_abomination: 2.65, predalien_matriarch_titan: 3.34, rogue_king_prime: 3.4, awakened_engineer: 2.23, trilobite_prime: 2.17, ultimate_upgrade_predator: 2.07, kalisk_apex_boss: 2.25, mad_predator_boss: 1.81, hybrid_king_boss: 2.02, stone_heart_boss: 2.14, predator_king_boss: 2.01, super_last_hunt_boss: 2.03, razor_claws_boss: 2.16, chrysalis_boss: 2.86, hunter_borgia_boss: 2.21, arachnoid_boss: 2.7, vydrach_boss: 1.92, grid_alpha_xenomorph: 1.83, specimen_six_alpha: 1.92 });
+const BOSS_FOOTPRINTS = Object.freeze({ imperial_queen: 1.9, empress_matriarch: 3.16, predalien_abomination: 2.65, predalien_matriarch_titan: 3.34, rogue_king_prime: 3.4, awakened_engineer: 2.23, trilobite_prime: 2.17, ultimate_upgrade_predator: 2.07, kalisk_apex_boss: 2.25, mad_predator_boss: 1.81, hybrid_king_boss: 2.02, stone_heart_boss: 2.14, predator_king_boss: 2.01, super_last_hunt_boss: 2.03, razor_claws_boss: 2.16, chrysalis_boss: 2.86, hunter_borgia_boss: 2.21, arachnoid_boss: 2.7, vydrach_boss: 1.92, grid_alpha_xenomorph: 1.83, specimen_six_alpha: 1.92,
+  xenomorph_queen: 1.8, queen: 1.8, praetorian: 1.8, predalien: 1.8, predalien_queen: 1.8, fiorina_runner: 3.4, paradise_neomorph: 1.8, hold_predalien: 1.8 });
 export function measureBossFootprint(visualModel) {
   const distances = [], vertex = new THREE.Vector3();
   visualModel.updateMatrixWorld(true);
@@ -126,7 +129,8 @@ export class BossManager {
     mesh.userData.encounterProfile = definition.id; mesh.userData.assetFidelity = definition.assetFidelity;
     this.clear(); this.scene.add(mesh);
     // A verified Meshy body replaces the procedural figure once loaded; collision and combat never depend on it.
-    if (definition.importedModel && typeof window !== 'undefined') attachImportedCompanion(mesh, definition.importedModel, { height: definition.height });
+    if (bossWearsWardrobe(type) && typeof window !== 'undefined') attachImportedCompanion(mesh, type, { height: definition.height, load: loadBossHunter, entry: BOSS_OUTFITS[type] });
+    else if (definition.importedModel && typeof window !== 'undefined') attachImportedCompanion(mesh, definition.importedModel, { height: definition.height });
     this.activeBoss = { type, definition, mesh, visualModel, hp: definition.hp, maxHp: definition.hp,
       footprintRadius, arena: { requested: spawnPos.toArray(), placed: arenaPosition.toArray(), moved: arenaPosition.distanceTo(spawnPos) > .05 },
       phase: 1, isStunned: false, stunTimer: 0, hasEnteredStun: false,
@@ -176,7 +180,7 @@ export class BossManager {
     if (type === 'xenomorph_queen') type = 'queen';
     // Fiorina runner and Nostromo creature: existing creature models, scaled to the boss height (no dedicated model).
     if (type === 'fiorina_runner') return createCreatureModel('runner', this.sharedResources);
-    if (type === 'nostromo_drone') return createCreatureModel('warrior', this.sharedResources);
+    if (type === 'nostromo_drone') return createCreatureModel('warrior', this.sharedResources, { coded: true }); // Its own animated body comes over it.
     if (type === 'paradise_neomorph') return createCreatureModel('neomorph', this.sharedResources);
     if (type === 'hold_predalien') return createCreatureModel('predalien', this.sharedResources);
     if (!['the_offspring', 'empress_matriarch', 'predalien_queen', 'imperial_queen', 'praetorian', 'predalien', 'queen'].includes(type)) return this.createRecentBossMesh(type);

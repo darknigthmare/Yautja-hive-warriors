@@ -4,6 +4,7 @@ import { createSurfaceMaterial } from './SurfaceLibrary.js';
 import { CREATURE_VARIANTS, sculptCreature } from './CreatureSculpt.js';
 import { getGeneratedAssetEntry, loadGeneratedAsset } from './GeneratedAssetLibrary.js';
 import { requestImportedCreature } from './ImportedCreature.js';
+import { battleBody, createBattleBody } from './BattleBodies.js';
 import { bakeSurfaceCues, detailLevelAt, occupancy, setModelLevel } from './ModelDetail.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -91,7 +92,19 @@ function mergeBodyParts(parts, bodyMaterial) {
   return { names: body.map(part => part.name), pivots: body.map(part => [...part.pivot]), geometries, material: bodyMaterial };
 }
 
-export function createCreatureModel(kind = 'warrior', retained = null) {
+/** The sculpted body when it is loaded, with the same handles as the coded one. */
+function createSculptedCreature(kind, retained) {
+  const body = battleBody(kind); if (!body) return null;
+  const group = createBattleBody(kind, { name: `creature-${kind}` }), mesh = group.children[0], [full, mid] = body.geometries;
+  const count = geometry => geometry.index.count / 3;
+  group.userData.visualProfile = { kind, triangles: count(full), vertices: full.attributes.position.count, drawCalls: 1, midTriangles: count(mid), farTriangles: count(mid), standingHeight: full.boundingBox.max.y / body.scale };
+  group._creatureRig = {}; group._creatureMeshes = [mesh];
+  retained?.add(mesh.geometry); return group;
+}
+
+/** coded: keeps the model written in code, for a boss whose own animated body replaces it. */
+export function createCreatureModel(kind = 'warrior', retained = null, { coded = false } = {}) {
+  const sculpted = coded ? null : createSculptedCreature(kind, retained); if (sculpted) return sculpted;
   if (!profiles.has(kind)) profiles.set(kind, createProfile(kind));
   const profile = profiles.get(kind);
   const group = new THREE.Group(); group.name = `creature-${kind}`;
