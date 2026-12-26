@@ -774,6 +774,9 @@ class GameApp {
     else if(kind==='open'){this.particles?.emitGoldRageSparks?.(position,24);this.audio?.playParryClang?.();this.operationPanel.feedback(text);}
     else if(kind==='slam'){this.particles?.emitKineticShockRing?.(position,20);this.audio?.playPowerGloveSlam?.();this.triggerCameraShake(.3,.2);}
     else if(kind==='barrage'){for(let i=1;i<=6;i++)this.particles?.emitSparks?.(from.clone().add({x:ux*length*i/6,y:1.4,z:uz*length*i/6}),5);this.audio?.playSmartgunBurst?.();}
+    else if(kind==='lances'||kind==='chain'){for(let i=1;i<=7;i++)this.particles?.emitSparks?.(from.clone().add({x:ux*length*i/7,y:1.3,z:uz*length*i/7}),4);this.audio?.[kind==='chain'?'playTrophyChainRattle':'playCombiStickThrow']?.();}
+    else if(kind==='shell'){this.particles?.emitExplosion?.(position,18);this.audio?.playDropPodImpact?.();}
+    else if(kind==='turn'){this.operationPanel.feedback(text);this.audio?.[voice[species]]?.();this.particles?.emitKineticShockRing?.(position,16);}
     else if(kind==='reward'){this.score+=score;this.ui.showAnnouncement(text);this.operationPanel.feedback(text);this.audio?.playTrophyClaim?.();}
   }
 
