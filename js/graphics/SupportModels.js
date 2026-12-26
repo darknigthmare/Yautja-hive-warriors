@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Assembly } from './SupportAssembly.js';
 import { buildClanHunterModel } from './ClanHunterModel.js';
-import { addGrippingArms, addMarineAnatomy, addMarineKit } from './MarineAnatomy.js';
+import { addGrippingArms, addMarineAnatomy, addMarineKit, createFaceMaterial, HEAD_CENTER } from './MarineAnatomy.js';
+import { openHand } from './HandSculpt.js';
+import { HUMAN_FACES, headLandmarks, humanHeadGeometry } from './HumanHead.js';
 import { createSurfaceMaterial } from './SurfaceLibrary.js';
-import { buildWithLevels } from './ModelDetail.js';
-import { finer, loftGeometry, sweptLimb, sculptedFaceGeometry, tireGeometry } from './SupportSculpt.js';
+import { DETAIL_FINENESS, buildWithLevels, levelsOf, registerLevels } from './ModelDetail.js';
+import { atFineness, finer, loftGeometry, sweptLimb, sculptedFaceGeometry, tireGeometry } from './SupportSculpt.js';
 import { buildInsertionPodModel } from './InsertionPodModel.js';
 import { buildAPCModel } from './APCModel.js';
 import { disposeObject } from '../engine/SceneResources.js';
@@ -42,7 +44,7 @@ function addHumanTorso(parts, mats, exposed = false) {
   }
   geometry.computeVertexNormals();
   parts.add(geometry, mats.cloth);
-  parts.add(loftGeometry([[2.84, 0.092, 0.082], [2.91, 0.091, 0.083], [3.01, 0.082, 0.075]], { radial: 24, rows: 14 }), mats.skin);
+  parts.add(loftGeometry([[2.84, 0.092, 0.082], [2.93, 0.089, 0.085], [3.09, 0.086, 0.088, 0, -0.02]], { radial: 24, rows: 14 }), mats.skin);
 }
 function addHumanLegs(parts, mats, armored = true) {
   for (const side of [-1, 1]) {
@@ -58,55 +60,15 @@ function addHumanLegs(parts, mats, armored = true) {
     for (let lace = 0; lace < 4; lace++) parts.tube(mats.dark, [[ankle - 0.09, 0.26 - lace * 0.015, -0.04 + lace * 0.055], [ankle, 0.28 - lace * 0.015, -0.04 + lace * 0.055], [ankle + 0.09, 0.26 - lace * 0.015, -0.04 + lace * 0.055]], 0.008, 6, 5);
   }
 }
-function addHand(parts, mats, x, y, z, side) {
-  parts.add(loftGeometry([[-0.12, 0.045, 0.027], [-0.08, 0.065, 0.035], [0.02, 0.07, 0.035], [0.075, 0.058, 0.025]], { radial: 24, rows: 14, superellipse: 2.6 }), mats.skin, [x, y, z], [1, 1, 1], [Math.PI / 2, 0, side * 0.15]);
-  for (let finger = 0; finger < 4; finger++) {
-    const offset = (finger - 1.5) * 0.033, reach = 0.095 - Math.abs(finger - 1.4) * 0.012;
-    parts.add(sweptLimb([[x + offset, y - 0.04, z + 0.08, 0.017], [x + offset, y - 0.065, z + 0.12 + reach * 0.5, 0.016], [x + offset, y - 0.12, z + 0.11 + reach, 0.012], [x + offset, y - 0.145, z + 0.1 + reach, 0.004]], 10, 10), mats.skin);
-  }
-  parts.add(sweptLimb([[x - side * 0.065, y - 0.02, z + 0.005, 0.025], [x - side * 0.095, y - 0.06, z + 0.06, 0.021], [x - side * 0.055, y - 0.11, z + 0.1, 0.009]], 12, 10), mats.skin);
-}
-function addArms(parts, mats, armored = true) {
+/** Bare arms at rest, half reaching: nothing is held. */
+function addArms(parts, mats) {
   for (const side of [-1, 1]) {
-    const sx = side * 0.455, ex = side * 0.57;
-    const wrist = side > 0 ? [0.3, 2.09, 0.58] : [0.06, 2.07, 0.99];
-    parts.add(sweptLimb([
-      // Bury the sleeve opening inside the pauldron instead of exposing its rim.
-      [sx, 2.64, 0.0, 0.085, 0.095], [side * 0.52, 2.53, 0.005, 0.155, 0.17],
-      [ex, 2.24, side < 0 ? 0.33 : 0.14, 0.105, 0.11],
-      [side < 0 ? -0.3 : 0.44, 2.15, side < 0 ? 0.66 : 0.34, 0.12, 0.11],
-      [...wrist, 0.068, 0.075]
-    ], 32, 30), mats.cloth);
-    if (armored) parts.add(new THREE.SphereGeometry(1, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.59), mats.armor, [sx, 2.58, -0.015], [0.185, 0.16, 0.215]);
-    addHand(parts, mats, ...wrist, side);
+    const wrist = [side * .47, 1.90, .33];
+    parts.add(sweptLimb([ // The sleeve opening is buried in the shoulder instead of exposing its rim.
+      [side * .455, 2.64, 0, .085, .095], [side * .52, 2.53, .005, .155, .17], [side * .575, 2.24, .02, .105, .11], [side * .545, 2.08, .15, .115, .105], [...wrist, .068, .072]
+    ], 28, 26), mats.cloth);
+    openHand(parts, mats.skin, { wrist, direction: [-side * .18, -.62, .72], palm: [-side * .55, -.55, -.5], side: -side });
   }
-}
-function addFace(parts, mats, position = [0, 3.18, 0.01]) {
-  const [x, y, z] = position;
-  parts.add(sculptedFaceGeometry(), mats.skin, position);
-  const crease = createSurfaceMaterial('humanSkin', { body: true, color: 0x947262, roughness: 0.85, normalScale: new THREE.Vector2(0.1, 0.1) });
-  const lips = createSurfaceMaterial('humanSkin', { body: true, color: 0xb58d80, roughness: 0.7, normalScale: new THREE.Vector2(0.1, 0.1) });
-  const eyes = new THREE.MeshStandardMaterial({ color: 0x373b31, roughness: 0.42, metalness: 0 });
-  const sclera = new THREE.MeshStandardMaterial({ color: 0x9b968a, roughness: 0.55, metalness: 0 });
-  for (const side of [-1, 1]) {
-    // Ears have a lobe, pinna and folded helix rather than a separate spherical bead.
-    parts.add(loftGeometry([[-0.054, 0.011, 0.009], [-0.038, 0.018, 0.012], [0, 0.023, 0.014], [0.042, 0.018, 0.01], [0.058, 0.008, 0.006]], { radial: 20, rows: 18 }), mats.skin, [x + side * 0.15, y - 0.015, z - 0.018]);
-    parts.tube(mats.skin, [[x + side * 0.16, y - 0.055, z - 0.012], [x + side * 0.173, y - 0.02, z - 0.009], [x + side * 0.174, y + 0.033, z - 0.016], [x + side * 0.16, y + 0.042, z - 0.023]], 0.005, 16, 6);
-    parts.tube(crease, [[x + side * 0.16, y - 0.035, z - 0.003], [x + side * 0.164, y - 0.005, z - 0.001], [x + side * 0.16, y + 0.017, z - 0.009]], 0.003, 12, 5);
-    const ex = x + side * 0.069;
-    parts.sphere(crease, [ex, y + 0.038, z + 0.108], [0.031, 0.012, 0.006], 16);
-    parts.sphere(sclera, [ex, y + 0.038, z + 0.111], [0.025, 0.008, 0.004], 16);
-    parts.sphere(eyes, [ex, y + 0.038, z + 0.115], [0.009, 0.007, 0.004], 16);
-    parts.tube(mats.skin, [[ex - 0.028, y + 0.038, z + 0.107], [ex, y + 0.047, z + 0.116], [ex + 0.028, y + 0.038, z + 0.107]], 0.004, 12, 5);
-    parts.tube(mats.skin, [[ex - 0.027, y + 0.037, z + 0.108], [ex, y + 0.031, z + 0.115], [ex + 0.027, y + 0.037, z + 0.108]], 0.003, 12, 5);
-    parts.tube(crease, [[x + side * 0.035, y + 0.071, z + 0.139], [x + side * 0.07, y + 0.077, z + 0.136], [x + side * 0.104, y + 0.066, z + 0.125]], 0.004, 12, 5);
-    parts.sphere(mats.skin, [x + side * 0.014, y - 0.035, z + 0.162], [0.012, 0.009, 0.01], 16);
-    parts.sphere(crease, [x + side * 0.014, y - 0.041, z + 0.166], [0.004, 0.003, 0.002], 12);
-  }
-  // The mouth is a neutral volumetric lip pair with a recessed, short opening.
-  parts.add(sweptLimb([[x - 0.036, y - 0.105, z + 0.14, 0.002], [x - 0.012, y - 0.101, z + 0.151, 0.005], [x, y - 0.104, z + 0.155, 0.003], [x + 0.012, y - 0.101, z + 0.151, 0.005], [x + 0.036, y - 0.105, z + 0.14, 0.002]], 8, 20), lips);
-  parts.add(sweptLimb([[x - 0.035, y - 0.109, z + 0.141, 0.0015], [x, y - 0.115, z + 0.152, 0.005], [x + 0.035, y - 0.109, z + 0.141, 0.0015]], 8, 16), lips);
-  parts.tube(crease, [[x - 0.03, y - 0.107, z + 0.145], [x, y - 0.108, z + 0.155], [x + 0.03, y - 0.107, z + 0.145]], 0.0015, 14, 5);
 }
 // Equipment boxes: two bevel rings are enough at the size of a hand.
 function gearBox(parts, material, position, size, rounded = false, rotation = [0, 0, 0]) { return parts.add(rounded ? new RoundedBoxGeometry(1, 1, 1, finer(2, 1), .14) : new THREE.BoxGeometry(1, 1, 1), material, position, size, rotation); }
@@ -266,7 +228,18 @@ function marineLevel(smartgunner) {
  * the template's geometry (flagged so disposal skips it) and owns its materials, so a hit flash or
  * cloak on one marine never touches another. */
 const marineTemplates = new Map();
-export function createSharedMarineModel(kind = 'marine') {
+const facesOf = new Map();
+/** The same body with another head: same points, so the baked shading and the levels of the template still fit. */
+function giveFace(model, weaponKind, index) {
+  const face = HUMAN_FACES[index], mesh = model.children.find(child => child.material.name === 'human-facial-features'), key = `${weaponKind}-${index}`;
+  if (!facesOf.has(key)) facesOf.set(key, registerLevels(levelsOf(mesh.geometry).map((source, level) => {
+    const head = atFineness(DETAIL_FINENESS[level], () => humanHeadGeometry(face, { helmet: true })).translate(...HEAD_CENTER);
+    head.setAttribute('aCue', source.attributes.aCue); head.computeBoundingSphere(); head.userData.sharedTemplate = true; return head;
+  })));
+  mesh.geometry = facesOf.get(key)[0]; model.children.find(child => child.material.name === 'skin').material.color.set(face.tone);
+}
+/** face: index in HUMAN_FACES; the face of the trade when left out. */
+export function createSharedMarineModel(kind = 'marine', face = null) {
   const weaponKind = typeof kind === 'string' ? kind : kind ? 'smartgunner' : 'flametrooper';
   let template = marineTemplates.get(weaponKind);
   if (!template) {
@@ -277,6 +250,7 @@ export function createSharedMarineModel(kind = 'marine') {
   const copy = template.clone(true), materials = new Map();
   const own = material => { if (!materials.has(material)) materials.set(material, material.clone()); return materials.get(material); };
   copy.traverse(node => { if (node.isMesh && node.material) node.material = Array.isArray(node.material) ? node.material.map(own) : own(node.material); });
+  if (face !== null) giveFace(copy, weaponKind, Math.abs(Math.trunc(face)) % HUMAN_FACES.length);
   return copy;
 }
 
@@ -287,6 +261,8 @@ export function prewarmActorTemplates() {
   disposeObject(buildClanHunterModel(0)); // keeps its CPU template; the actor copy is released
 }
 
+// An even, hairless-browed manufactured face under a cap of pale hair.
+const SYNTHETIC_FACE = { ...HUMAN_FACES[0], tone: 0xc3b5a2, lip: 0xa98d80, hair: 0x9a9284, eye: 0x7f98a0, stubble: 0, age: 0, brow: .7 };
 let syntheticTemplate = null;
 /** Built once like the marines; the legs own separate copies of their materials, so a cut body shares nothing. */
 export function createSyntheticModel() {
@@ -301,7 +277,7 @@ export function createSyntheticModel() {
 }
 function syntheticLevel() {
   const mats = surfaces(0xb9c4c0, { clothRepeat: [3, 3], body: true }), group = new THREE.Group(); group.name = 'combat-synthetic';
-  mats.skin.color.set(0xc3b5a2); mats.cloth.color.set(0x2b3033);
+  mats.skin.color.set(SYNTHETIC_FACE.tone); mats.cloth.color.set(0x2b3033);
   const trim = { ...mats, dark: mats.rubber, steel: mats.rubber }; // One dark trim over the body: a surface less is a draw less.
   const torso = new Assembly('torso');
   addHumanTorso(torso, trim); addGrippingArms(torso, trim, 'commtech', false);
@@ -318,12 +294,12 @@ function syntheticLevel() {
   const body = torso.finish();
   body.traverse(mesh => { if (mesh.isMesh) mesh.geometry.translate(0, -1.8, 0); });
   body.position.y = 1.8; group.add(body);
-  const head = new Assembly('head'); addFace(head, mats, [0, 0, 0]);
+  const head = new Assembly('head'); head.add(humanHeadGeometry(SYNTHETIC_FACE, { brows: false }), createFaceMaterial());
   // A dark optic band wraps the brow from ear to ear, with one thin lit line in it.
-  head.add(loftGeometry([[-0.026, 0.158, 0.158], [-0.014, 0.17, 0.175], [0.02, 0.17, 0.176], [0.034, 0.158, 0.16]], { radial: 32, rows: 6, superellipse: 2.3 }), mats.dark, [0, 0.043, 0.004]);
+  head.add(loftGeometry([[-0.026, 0.158, 0.158], [-0.014, 0.17, 0.175], [0.02, 0.17, 0.176], [0.034, 0.158, 0.16]], { radial: 32, rows: 6, superellipse: 2.3 }), mats.dark, [0, 0.022, 0.012], [1, 1.25, 1.04]);
   const headGroup = head.finish(); headGroup.position.set(0, 3.18, 0.01); group.add(headGroup);
   const visor = new THREE.Mesh(new THREE.TorusGeometry(0.176, 0.006, 5, finer(28, 8), Math.PI * 0.62), glow(0x93bfc2)); visor.material.emissiveIntensity = 1.1;
-  visor.name = 'visor'; visor.rotation.set(Math.PI / 2, 0, Math.PI * 0.19); visor.position.set(0, 3.226, 0.014); group.add(visor);
+  visor.name = 'visor'; visor.rotation.set(Math.PI / 2, 0, Math.PI * 0.19); visor.position.set(0, 3.206, 0.030); group.add(visor);
   const legs = new Assembly('legs'); addHumanLegs(legs, trim);
   const detachableLegs = legs.finish();
   detachableLegs.traverse(mesh => { if (mesh.isMesh) mesh.material = mesh.material.clone(); }); group.add(detachableLegs);
@@ -345,6 +321,7 @@ function syntheticLevel() {
  * orange eyes, a ringed neck and mitten-like hands. No rifle and no visor: it is not a
  * Weyland-Yutani combat synthetic. Pivots match createSyntheticModel ('torso', 'head', 'legs') so
  * bisection and crawling behave the same; the template is built once and cloned per actor. */
+const JOE_FACE = { ...HUMAN_FACES[0], tone: 0x8e918c, lip: 0x8e918c, eye: 0x20211f, brow: .5, cheek: .7, nose: .85, lips: .75, stubble: 0, age: 0 };
 export function createWorkingJoeModel() { return buildWithLevels(workingJoeLevel); }
 function workingJoeLevel() {
   const mats = surfaces(0x6c7275, { clothRepeat: [3, 3], body: true }), group = new THREE.Group(); group.name = 'working-joe';
@@ -354,7 +331,7 @@ function workingJoeLevel() {
   const seam = createSurfaceMaterial('leather', { body: true, color: 0x2a2d2e, roughness: 0.75 }); seam.name = 'dark';
   const eyes = glow(0xff8a2a); eyes.name = 'working-joe-eye'; eyes.emissiveIntensity = 2.4;
   const torso = new Assembly('torso');
-  addHumanTorso(torso, mats); addArms(torso, { ...mats, armor: mats.cloth }, false);
+  addHumanTorso(torso, mats); addArms(torso, mats);
   // Moulded coverall shell with a high collar, a front seam, a waist band and shoulder seams.
   torso.add(loftGeometry([[1.62, 0.3, 0.22], [1.76, 0.315, 0.235], [2.05, 0.335, 0.27], [2.42, 0.425, 0.28], [2.62, 0.44, 0.255], [2.74, 0.34, 0.2], [2.84, 0.16, 0.13]], { radial: 36, rows: 28, superellipse: 2.2 }), mats.cloth);
   torso.tube(seam, [[0, 2.8, 0.14], [0, 2.62, 0.26], [0, 2.3, 0.285], [0, 1.95, 0.27], [0, 1.72, 0.245]], 0.012, 24, 6);
@@ -371,14 +348,12 @@ function workingJoeLevel() {
   body.position.y = 1.8; group.add(body);
   // Mask head: a smooth face with soft features, a seam outlining the mask, recessed eyes.
   const head = new Assembly('head');
-  head.add(sculptedFaceGeometry({ width: 0.15, height: 0.23, depth: 0.155, radial: 48, rows: 36 }), rubberSkin);
+  head.add(humanHeadGeometry(JOE_FACE, { hair: 'none', brows: false, paint: false }), createFaceMaterial());
   head.tube(seam, Array.from({ length: 17 }, (_, i) => { const a = (i / 16) * Math.PI * 1.6 - Math.PI * 0.8; return [Math.sin(a) * 0.142, Math.cos(a) * 0.205 - 0.02, 0.035 + Math.cos(a) * 0.02]; }), 0.006, 32, 5);
   for (const side of [-1, 1]) {
-    head.sphere(seam, [side * 0.069, 0.04, 0.112], [0.034, 0.022, 0.012], 16);
-    head.sphere(eyes, [side * 0.069, 0.04, 0.118], [0.026, 0.017, 0.008], 16);
-    head.sphere(rubberSkin, [side * 0.148, -0.01, -0.01], [0.018, 0.04, 0.03], 12); // ear stub
+    const eye = headLandmarks(JOE_FACE, [0, 0, 0]).find(mark => mark.side === side).position;
+    head.add(new THREE.SphereGeometry(1, finer(12, 6), 6, 0, Math.PI * 2, 0, Math.PI / 2), eyes, [eye[0], eye[1], eye[2] - .001], [.0115, .0115, .004], [Math.PI / 2, 0, 0]);
   }
-  head.tube(seam, [[-0.032, -0.105, 0.14], [0, -0.108, 0.151], [0.032, -0.105, 0.14]], 0.003, 10, 5); // mouth slit
   const headGroup = head.finish(); headGroup.position.set(0, 3.18, 0.01); group.add(headGroup);
   const legs = new Assembly('legs'); addHumanLegs(legs, mats, false);
   group.add(legs.finish());

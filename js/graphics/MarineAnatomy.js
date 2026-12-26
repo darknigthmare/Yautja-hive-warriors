@@ -3,12 +3,18 @@
  * is inferred here. The role-specific weapon remains in SupportModels. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { finer, loftGeometry, sweptLimb, sculptedFaceGeometry } from './SupportSculpt.js';
+import { finer, loftGeometry, sweptLimb } from './SupportSculpt.js';
+import { createSurfaceMaterial } from './SurfaceLibrary.js';
+import { closedHand } from './HandSculpt.js';
+import { HUMAN_FACES, headLandmarks, humanHeadGeometry } from './HumanHead.js';
 
 const ROLES = new Set(['marine', 'smartgunner', 'flametrooper', 'medic', 'commtech', 'sniper', 'sadar', 'exosuit']);
 const BODY = Object.freeze({ standingHeight: 3.445, headHeight: .46, headCenter: Object.freeze([0, 3.18, .01]),
   rightWrist: Object.freeze([.30, 2.09, .58]), leftWrist: Object.freeze([.06, 2.07, .99]),
   visualFidelity1to1Verified: false });
+export const HEAD_CENTER = BODY.headCenter;
+/** Each trade has its own face; the index can be chosen by the caller. */
+const ROLE_FACES = { marine: 0, smartgunner: 1, flametrooper: 2, medic: 4, commtech: 3, sniper: 5, sadar: 2, exosuit: 5 };
 const bell = (x, center, radius) => Math.exp(-(((x - center) / radius) ** 2));
 
 // One bevel ring is enough for small fabric flaps, buckles and sole blocks.
@@ -33,7 +39,7 @@ function uniformTorso(parts, mats) {
   }
   geometry.computeVertexNormals();
   parts.add(geometry, mats.cloth);
-  parts.add(loftGeometry([[2.8, .112, .097], [2.93, .114, .097], [3.025, .104, .092]],
+  parts.add(loftGeometry([[2.8, .112, .097], [2.93, .114, .097], [3.03, .102, .096], [3.09, .098, .098, 0, -.02]],
     { radial: 28, rows: 16 }), mats.skin);
   // The textile collar has a rolled edge and two short seams. It does not
   // create an opaque disc underneath the jaw.
@@ -123,35 +129,10 @@ function weaponPose(role) {
 }
 
 function hands(parts, mats, grip) {
-  const [x, y, z] = grip.center, side = grip.side;
-  if (grip.kind === 'vertical') {
-    const rx = grip.radiusX, rz = grip.radiusZ;
-    parts.add(loftGeometry([[-.09, .019, .035], [-.055, .027, .052], [.05, .026, .048], [.085, .018, .03]],
-      { radial: 16, rows: 12, superellipse: 2.3 }), mats.rubber, [x + side * (rx + .027), y - .012, z]);
-    for (let finger = 0; finger < 4; finger++) {
-      const fy = y + .055 - finger * .032;
-      parts.add(sweptLimb([[x + side * (rx + .043), fy, z + rz * .35, .015],
-        [x + side * (rx + .015), fy - .003, z + rz + .012, .015],
-        [x - side * rx * .65, fy - .005, z + rz + .013, .013],
-        [x - side * (rx + .012), fy - .008, z + .01, .009]], 8, 10), mats.skin);
-    }
-    parts.add(sweptLimb([[x + side * (rx + .038), y + .055, z - rz * .35, .023],
-      [x + side * rx * .5, y + .069, z - rz - .008, .021],
-      [x - side * rx * .45, y + .025, z - rz * .8, .011]], 10, 10), mats.skin);
-  } else {
-    const rx = grip.radiusX, ry = grip.radiusY;
-    parts.add(loftGeometry([[-.085, .028, .018], [-.05, .05, .03], [.05, .05, .03], [.085, .028, .018]],
-      { axis: 'z', radial: 16, rows: 12, superellipse: 2.3 }), mats.rubber, [x - .08, y - ry - .025, z]);
-    for (let finger = 0; finger < 4; finger++) {
-      const fz = z + (finger - 1.5) * .03;
-      parts.add(sweptLimb([[x - .09, y - ry - .01, fz, .015],
-        [x - .02, y - ry - .027, fz + .003, .015], [x + .065, y - ry + .005, fz + .003, .014],
-        [x + rx * .88, y - ry * .45, fz, .009]], 8, 10), mats.skin);
-    }
-    parts.add(sweptLimb([[x - .12, y - ry + .025, z - .07, .023],
-      [x - rx - .01, y - ry * .25, z - .08, .021],
-      [x - rx + .01, y + ry * .1, z - .06, .011]], 10, 10), mats.skin);
-  }
+  const { center, side, wrist } = grip, upright = grip.kind === 'vertical';
+  closedHand(parts, { skin: mats.skin, glove: mats.rubber }, upright
+    ? { center, wrist, along: [0, 1, 0], out: [side, 0, 0], front: [0, 0, 1], reach: [grip.radiusX, grip.radiusZ] }
+    : { center, wrist, along: [0, 0, 1], out: [0, -1, 0], front: [-side, 0, 0], reach: [grip.radiusY, grip.radiusX], hand: -1 });
 }
 
 function sleevesAndArms(parts, mats, pose, plates = true) {
@@ -224,63 +205,15 @@ function fittedArmor(parts, mats) {
   }
 }
 
-function facialAnatomy(parts, mats) {
-  const center = new THREE.Vector3(...BODY.headCenter);
-  const geometry = sculptedFaceGeometry({ width: .158, height: .23, depth: .156, radial: 40, rows: 30 });
-  const projectorMaterial = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-  const surface = new THREE.Mesh(geometry, projectorMaterial); surface.position.copy(center); surface.updateMatrixWorld(true);
-  const ray = new THREE.Raycaster(), direction = new THREE.Vector3(0, 0, -1);
-  const face = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .55, metalness: 0 });
-  face.name = 'human-facial-features';
-  const landmarks = [];
-  const point = (x, y, offset = .003) => {
-    ray.set(new THREE.Vector3(x, y, 1), direction);
-    const hit = ray.intersectObject(surface, false)[0];
-    if (!hit) throw new Error('A human facial landmark must lie on its sculpted head');
-    return [x, y, hit.point.z + offset];
-  };
-  const colored = (g, color, position, scale = [1, 1, 1]) => {
-    const c = new THREE.Color(color), values = new Float32Array(g.attributes.position.count * 3);
-    for (let i = 0; i < values.length; i += 3) { values[i] = c.r; values[i + 1] = c.g; values[i + 2] = c.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(values, 3)); parts.add(g, face, position, scale);
-  };
-  try {
-    for (const side of [-1, 1]) {
-      const x = side * .071, y = 3.218, eye = point(x, y, .0025);
-      landmarks.push({ kind: 'eye', side, surface: point(x, y, 0), position: eye });
-      colored(new THREE.SphereGeometry(1, 18, 12), 0x9a988e, eye, [.021, .0055, .0035]);
-      colored(new THREE.SphereGeometry(1, 16, 10), 0x3c4635, [x, y, eye[2] + .0025], [.0075, .0055, .0025]);
-      colored(new THREE.SphereGeometry(1, 12, 8), 0x111817, [x, y, eye[2] + .004], [.003, .0045, .0015]);
-      const upper = [point(x - .023, y - .001, .004), point(x, y + .006, .005), point(x + .023, y - .001, .004)];
-      const lower = [point(x - .021, y - .002, .004), point(x, y - .005, .004), point(x + .021, y - .002, .004)];
-      parts.tube(mats.skin, upper, .0045, 12, 5); parts.tube(mats.skin, lower, .0035, 12, 5);
-      const brow = [point(side * .036, 3.252, .004), point(side * .072, 3.257, .005), point(side * .107, 3.245, .004)];
-      const browGeometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(brow.map(p => new THREE.Vector3(...p))), 12, .005, 5, false);
-      colored(browGeometry, 0x4b4034, [0, 0, 0]);
-      // Both nostril and ear folds are a few millimetres of detail, not black
-      // spheres floating in front of a featureless head.
-      const nostril = point(side * .017, 3.139, .005);
-      colored(new THREE.SphereGeometry(1, 10, 6), 0x665047, nostril, [.004, .0028, .002]);
-      parts.add(loftGeometry([[-.052, .012, .009], [-.035, .023, .012], [.018, .025, .013], [.052, .012, .008]],
-        { radial: 18, rows: 16 }), mats.skin, [side * .16, 3.166, -.004]);
-      parts.tube(mats.skin, [[side * .163, 3.121, .0], [side * .183, 3.153, .006],
-        [side * .18, 3.201, -.004], [side * .162, 3.206, -.016]], .0055, 14, 6);
-      const earFold = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * .17, 3.143, .008), new THREE.Vector3(side * .175, 3.17, .01), new THREE.Vector3(side * .167, 3.188, .004)
-      ]), 10, .003, 4, false);
-      colored(earFold, 0x957262, [0, 0, 0]);
-    }
-    const lipUpper = [-.037, -.014, 0, .014, .037].map((x, i) => [...point(x, 3.078 + (i === 1 || i === 3 ? .004 : 0), .004), i === 0 || i === 4 ? .0015 : .004]);
-    const lipLower = [-.035, 0, .035].map((x, i) => [...point(x, 3.070 - (i === 1 ? .002 : 0), .004), i === 1 ? .004 : .0015]);
-    colored(sweptLimb(lipUpper, 8, 18), 0xa57b70, [0, 0, 0]);
-    colored(sweptLimb(lipLower, 8, 14), 0xb18b7e, [0, 0, 0]);
-    const mouth = [-.031, 0, .031].map(x => new THREE.Vector3(...point(x, 3.074, .008)));
-    colored(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mouth), 12, .0018, 4, false), 0x6d5148, [0, 0, 0]);
-    landmarks.push({ kind: 'mouth', position: point(0, 3.074, .008), surface: point(0, 3.074, 0) });
-  } finally { projectorMaterial.dispose(); }
-  // Consume the original only after all projections have used its real relief.
-  parts.add(geometry, mats.skin, center.toArray());
-  return landmarks;
+/** One material for the whole head: skin, lips, eyes, brows and hair are painted on its points. */
+export function createFaceMaterial() {
+  const face = createSurfaceMaterial('humanSkin', { body: true, color: 0xffffff, vertexColors: true, roughness: .56, metalness: 0 });
+  face.name = 'human-facial-features'; return face;
+}
+function facialAnatomy(parts, mats, face) {
+  mats.skin.color.set(face.tone);
+  parts.add(humanHeadGeometry(face, { helmet: true }), createFaceMaterial(), BODY.headCenter);
+  return headLandmarks(face, BODY.headCenter);
 }
 
 function helmet(parts, mats) {
@@ -309,7 +242,7 @@ export function addGrippingArms(parts, mats, role, plates = false) { sleevesAndA
 
 /** Add only the body to a material-batched Assembly. Existing role equipment
  * is deliberately added afterwards by the original support-model factory. */
-export function addMarineAnatomy(parts, mats, weaponKind = 'marine') {
+export function addMarineAnatomy(parts, mats, weaponKind = 'marine', face = ROLE_FACES[weaponKind] ?? 0) {
   if (!ROLES.has(weaponKind)) throw new RangeError('Unknown Marine weapon silhouette');
   for (const method of ['add', 'box', 'sphere', 'tube', 'cylinder'])
     if (typeof parts?.[method] !== 'function') throw new TypeError('Marine anatomy requires a support Assembly');
@@ -317,7 +250,7 @@ export function addMarineAnatomy(parts, mats, weaponKind = 'marine') {
     if (!mats?.[name]?.isMaterial) throw new TypeError('Marine anatomy requires the existing human surface family');
   const pose = weaponPose(weaponKind);
   uniformTorso(parts, mats); bootsAndLegs(parts, mats); sleevesAndArms(parts, mats, pose);
-  fittedArmor(parts, mats); const landmarks = facialAnatomy(parts, mats); helmet(parts, mats);
+  fittedArmor(parts, mats); const landmarks = facialAnatomy(parts, mats, HUMAN_FACES[face]); helmet(parts, mats);
   return { revision: 'human-support-anatomy-20261109', standingHeight: BODY.standingHeight,
     headHeight: BODY.headHeight, headsTall: BODY.standingHeight / BODY.headHeight,
     handAnchors: { right: [...pose.right.wrist], left: [...pose.left.wrist] },
