@@ -20,6 +20,10 @@ const PIECES = {
     // Firing step: where a rifle rests on the parapet while the body stays below it.
     posts: [-6, -2, 2, 6].flatMap(u => [-1, 1].map(side => [u, .8 * Math.sin(u * .45) + side * 1.7])) }
 };
+/** Behind a crest, all around: low enough to hide the body, high enough to rest a rifle on it. */
+for (const shape of [PIECES.mound, PIECES.drift, PIECES.heap]) shape.posts = Array.from({ length: 8 }, (_, i) => {
+  const u = Math.cos(i * Math.PI / 4), v = Math.sin(i * Math.PI / 4); let far = 1; while (far < 12 && shape.height(u * far, v * far) > shape.top * .42) far += .1; return [u * far, v * far];
+});
 /** One list per front, in the order of the fronts. Only maps whose fronts stand on open earth, sand or snow. Flat on
  * purpose: ships, stations and docks (LD-11, 14, 20, 22, 28) and paved towns (LD-18, 21, 26, 29). */
 export const RELIEF_MAPS = Object.freeze({

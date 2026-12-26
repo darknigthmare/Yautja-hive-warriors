@@ -22,7 +22,7 @@ export const SKIRMISH_POLICY = Object.freeze({
   // Two hunters on two battlefields: more bodies in total, and each hunter is sure of half of them.
   maxFightersApart: 360, apartDistance: 92, releasedPerCheck: 12,
   // Riflemen look for a low obstacle; a few probes per check keep that search cheap.
-  coverChance: .5, coverSeconds: 7, coverProbes: 12, coverReach: 14,
+  coverChance: .5, coverSeconds: 7, coverProbes: 12, coverReach: 14, reliefReach: 24,
   woundedRatio: .4, carryReach: 5,
   membershipSeconds: .25, thinkSeconds: .1, targetSeconds: .4,
   playerAggro: 32, chasersPerPlayer: 48, leash: 26, huntLeash: 60,
@@ -242,9 +242,9 @@ export class SkirmishCrowd {
       this.lowSource = environment.colliders.length;
       this.low = environment.colliders.filter(shape => shape.height >= 1 && shape.height <= 2.6 && Math.max(shape.halfWidth, shape.halfDepth) < 8);
     }
-    // A trench first: from its firing step the parapet hides the body and the rifle clears it.
+    // The ground first: from the firing step of a trench or behind a crest, the body is hidden and the rifle clears it.
     for (const post of environment.relief?.posts ?? []) {
-      if (this.probes <= 0 || Math.hypot(post.x - x, post.z - z) > coverReach || Math.hypot(post.x - at.x, post.z - at.z) < 9) continue;
+      if (this.probes <= 0 || Math.hypot(post.x - x, post.z - z) > SKIRMISH_POLICY.reliefReach || Math.hypot(post.x - at.x, post.z - at.z) < 9) continue;
       let taken = false; this._neighbours(post.x, post.z, other => { taken ||= other !== fighter && other.cover && Math.hypot(other.cover.x - post.x, other.cover.z - post.z) < 1; }); if (taken) continue;
       this.probes--; const place = this._stand(post.x, post.z)?.clone(); if (!place) continue;
       const aim = at.clone().setY(at.y + 1.6); if (!environment.hasLineOfSight(place.clone().setY(place.y + .8), aim) && environment.hasLineOfSight(place.clone().setY(place.y + 2.7), aim)) return place;

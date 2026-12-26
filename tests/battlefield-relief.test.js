@@ -45,3 +45,15 @@ test('on paving or plate the relief is laid on the floor or shows bare earth, ne
   for (const id of Object.keys(RELIEF_MAPS)) { const env = world(id), paved = /^(stone|metal)/.test(env.floorMat.name); for (const { shape, kind, mesh, bared } of env.relief.pieces) { assert.equal(Boolean(shape.cover || bared), paved, `${id} ${kind}`); if (shape.cover) { assert.ok(!shape.dug); assert.notEqual(mesh.material, env.floorMat); assert.equal(mesh.geometry.attributes.color.itemSize, 4); } } }
   for (const id of ['AFF-01', 'AFF-06', 'AFF-10', 'AFF-17', 'AFF-20']) assert.equal(build(id).relief, null, id);
 });
+
+test('riflemen also lie behind the crest of a heap or a drift, and never through one', () => {
+  for (const [id, operationId] of [['LD-19', 'AFF-07'], ['LD-24', 'AFF-15'], ['LD-30', 'AFF-21']]) {
+    const env = world(id), crowd = new SkirmishCrowd(new THREE.Scene(), env, new BattleSimulation(createOperationScene({ operationId }).config)); let found = 0;
+    for (const piece of env.relief.pieces.filter(({ shape }) => !shape.dug)) for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2, at = d => new THREE.Vector3(piece.x + Math.sin(a) * d, 0, piece.z + Math.cos(a) * d), fighter = { mesh: { position: at(-13) }, seed: .2, radius: .8 }, target = { position: at(22) }; crowd.probes = 12;
+      const cover = crowd._findCover(fighter, target); if (!cover || !env.relief.posts.some(post => Math.hypot(post.x - cover.x, post.z - cover.z) < .01)) continue; found++;
+      const aim = target.position.clone().setY(1.6); assert.ok(cover.y > .5); assert.equal(env.hasLineOfSight(cover.clone().setY(cover.y + .8), aim), false); assert.equal(env.hasLineOfSight(cover.clone().setY(cover.y + 2.7), aim), true);
+    }
+    assert.ok(found > 0, id);
+  }
+});
