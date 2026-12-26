@@ -57,9 +57,10 @@ test('Wave 4 adds 2 canonical bosses (32 total) with finite 3D meshes, bounded f
     const boss = manager.spawnBoss(id, new THREE.Vector3(0, 0, 0));
     assert.ok(boss.footprintRadius >= BOSS_FOOTPRINT_LIMITS.min && boss.footprintRadius <= BOSS_FOOTPRINT_LIMITS.max,
       `${id} footprintRadius=${boss.footprintRadius}`);
-    let meshes = 0;
-    boss.mesh.traverse(obj => { if (obj.isMesh) meshes++; });
-    assert.ok(meshes >= 10, `${id} should build detailed procedural geometry (meshes=${meshes})`);
+    // Parts are merged by material: detail is counted in triangles, draw calls stay few.
+    let triangles = 0;
+    boss.mesh.traverse(obj => { if (obj.isMesh) triangles += (obj.geometry.index?.count ?? obj.geometry.attributes.position.count) / 3; });
+    assert.ok(triangles > 10000, `${id} should build detailed procedural geometry (triangles=${triangles})`);
     manager.clear();
     assert.equal(scene.children.length, 0);
   }
