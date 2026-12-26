@@ -13,10 +13,10 @@ void main() {
   float noise = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ), stride = reach / float( STEPS ), light = 0.0;
   for ( int i = 0; i < STEPS; i ++ ) {
     vec3 at = uEye + ray * ( ( float( i ) + noise ) * stride ); vec3 s = ( uToShadow * vec4( at, 1.0 ) ).xyz;
-    vec2 edge = smoothstep( 0.0, 0.12, s.xy ) * smoothstep( 1.0, 0.88, s.xy ); if ( edge.x * edge.y <= 0.0 || s.z > 1.0 ) continue;
-    light += step( s.z - 0.0008, unpackRGBAToDepth( texture2D( tShadow, s.xy ) ) ) * edge.x * edge.y * exp( - max( 0.0, at.y ) * uAir.z );
+    vec2 off = s.xy * 2.0 - 1.0; float inside = 1.0 - smoothstep( 0.25, 1.0, dot( off, off ) ); if ( inside <= 0.0 || s.z > 1.0 ) continue; // Fades out in a round, never at the edge of the map.
+    light += step( s.z - 0.0008, unpackRGBAToDepth( texture2D( tShadow, s.xy ) ) ) * inside * exp( - max( 0.0, at.y ) * uAir.z );
   }
-  float c = dot( ray, uSun ), phase = 0.35 / pow( 1.36 - 1.2 * c, 1.5 ) + 0.06;
+  float c = dot( ray, uSun ), phase = 0.3 / pow( 1.36 - 1.2 * c, 1.5 ) - 0.03;
   gl_FragColor = vec4( vec3( light * stride * phase * uAir.x ), 1.0 );
 }`;
 const BLEND = /* glsl */`

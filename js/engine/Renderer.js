@@ -368,7 +368,7 @@ export class EngineRenderer {
       this.passes.push(this.ssaoPass);
       if (this.qualityProfile.shaftSteps) this.passes.push(this.shaftPass = new SunShaftPass(this.camera, this.dirLight, this.ssaoPass.normalRenderTarget.depthTexture, this.qualityProfile.shaftSteps));
     }
-    this.passes.push(new UnrealBloomPass(new THREE.Vector2(1, 1), this.qualityProfile.bloomStrength, 0.5, 1.05));
+    this.passes.push(new UnrealBloomPass(new THREE.Vector2(1, 1), this.qualityProfile.bloomStrength, 0.28, 1.05));
     this.passes.push(new OutputPass());
     this.fxaaPass = new ShaderPass(FXAAShader);
     this.passes.push(this.fxaaPass);
@@ -537,10 +537,10 @@ export class EngineRenderer {
     const atmo = this.atmosphere, planet = atmo?.profile.kind === 'planet', fog = this.scene.fog, w = planet ? atmo.weather : null, night = planet ? atmo.nightFactor() : 0, cloud = w ? w.cover * w.density : 0;
     const vision = this._visionMode && this._visionMode !== 'normal', damp = w ? Math.min(1, w.fog / 2) : .35, open = 1 - .8 * cloud;
     const sun = (this._airSun ??= new THREE.Vector3()).copy(this._lightOffset).normalize(), light = (this._airLight ??= new THREE.Color()).copy(this.dirLight.color).multiplyScalar(Math.min(1.2, this.dirLight.intensity * .3));
-    updateAir({ sun, light, glow: planet && !vision ? .7 * open : 0, mist: vision ? 0 : (fog?.density ?? 0) * (planet ? .14 + .3 * damp : .3), wind: atmo?.windOffset, patchy: .65 });
+    updateAir({ sun, light, glow: planet && !vision ? .5 * open : 0, mist: vision ? 0 : (fog?.density ?? 0) * (planet ? .14 + .3 * damp : .3), wind: atmo?.windOffset, patchy: .65 });
     this.wetGround = planet ? atmo.wetness : 0;
     if (this.physicalSky) { const u = this.physicalSky.uniforms; u.hazeColor.value.copy(fog.color); u.hazeAmount.value = .55 + .35 * Math.max(cloud, damp); }
-    if (this.shaftPass) { const { air } = this.shaftPass; air.color.copy(light); air.strength = vision ? 0 : planet ? (.007 + .011 * damp) * open * (1 - .5 * night) : .0025; air.reach = this.qualityProfile.shadowExtent * 1.6; }
+    if (this.shaftPass) { const { air } = this.shaftPass; air.color.copy(light); air.strength = vision ? 0 : planet ? (.0065 + .009 * damp) * open * (1 - .5 * night) : .0025; air.reach = this.qualityProfile.shadowExtent * 1.6; }
   }
 
   /** Sky dome, sun and shadow volume follow the camera about to be drawn. */
