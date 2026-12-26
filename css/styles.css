@@ -6075,3 +6075,12 @@ body.menu-backdrop-live #main-menu .menu-background-gradient {
 .hud-duel.is-striking{border-color:#ff5a30;}.hud-duel.is-open{border-color:#ffe08a;}.hud-duel.is-open .hud-duel-title span{color:#fff2b0;font-weight:700;}
 #in-game-hud:has(#hud-duel:not(.hidden)) .announcement-banner{top:128px;}
 @media(max-width:800px){.hud-duel{top:164px;width:60vw;}#in-game-hud:has(#hud-duel:not(.hidden)) .announcement-banner{top:232px;}}
+
+/* Special outfits in the armoury: two swatches, name, short note. */
+/* Rows keep the height of their content and the panel scrolls: a minimum height alone let them overlap. */
+#loadout-prep-screen .loadout-grid-container { grid-auto-rows: max-content; }
+#loadout-skin-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.loadout-skin-note { margin: 0 0 10px; font-size: .85rem; opacity: .8; }
+.loadout-skin-btn { display: flex; align-items: center; gap: 12px; text-align: left; }
+.loadout-skin-swatch { flex: 0 0 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); }
+.loadout-skin-btn small { display: block; opacity: .75; font-size: .78rem; }

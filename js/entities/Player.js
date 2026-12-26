@@ -2,7 +2,10 @@
 
 import * as THREE from 'three';
 import { disposeObject } from '../engine/SceneResources.js';
-import { buildHunterModel, createHunterWeaponGeometry } from '../graphics/HunterModel.js';
+import { buildHunterModel, bakeHunterCues, createHunterWeaponGeometry } from '../graphics/HunterModel.js';
+import { applyHunterSkin } from '../graphics/HunterSkins.js';
+import { HUNTER_SKIN_STORE_KEY } from '../data/hunterSkins.js';
+import { readStored } from '../ui/storage.js';
 import { createImportedCharacter } from '../graphics/ImportedCharacter.js';
 import { prepareImportedParts } from '../graphics/ImportedPartsPreparation.js';
 import { applyMaskedBodyRegions } from '../graphics/MaskedBodyRegions.js';
@@ -16,7 +19,7 @@ import { createHunterHologram } from '../graphics/HunterHologram.js';
 import { prepareImportedManeTemplate } from '../graphics/ImportedManeRig.js';
 import { installCityHunterRightGauntlet } from '../graphics/CityHunterRightGauntlet.js';
 import { CITY_HUNTER_RIGHT_GAUNTLET } from '../graphics/CityHunterRightGauntletCalibration.js';
-import { HUNTER_WEAPON_PROFILES, HUNTER_ARSENAL_PROFILES, HUNTER_ACTION_EQUIPMENT, resolveHunterLoadout } from '../data/hunterArsenal.js';
+import { HUNTER_WEAPON_PROFILES, HUNTER_ARSENAL_PROFILES, HUNTER_ACTION_EQUIPMENT, resolveHunterLoadout, baseWeaponId } from '../data/hunterArsenal.js';
 import { hunterCombatStyle } from '../data/hunterCombatStyles.js';
 import { battleCoordinationDamage } from '../engine/BattleActorSupport.js';
 import { canAccessLegacyAir, canHitLegacyAirTarget } from '../engine/LegacyAirstrikePolicy.js';
@@ -394,6 +397,8 @@ export class Player {
     this.fugitiveAutoAimTimer = 0;
     this.loadClanForgeUpgrades();
     this.generatedVisualReady = this.loadGeneratedVisual();
+    // Most hunters keep their hand-built body: it gets its creases and worn edges before it is first seen.
+    if (typeof document !== 'undefined' && !getGeneratedAssetEntry(this.data.id)) bakeHunterCues(this);
   }
 
   applyTacticalLoadout(loadout) {
@@ -549,6 +554,7 @@ export class Player {
           material.metalness = 0.95; material.depthWrite = false; material.needsUpdate = true;
         }
       }
+      if (this.hunterSkin) applyHunterSkin(this, this.hunterSkin);
       adapter.update(0, false);
       this.laserGroup.position.y = imported.laserBaseY + (adapter.visualGroundOffsetY ?? 0);
       this.generatedVisualState = 'imported';
@@ -882,10 +888,14 @@ export class Player {
     };
   }
 
+  /** Numbers of a tool: those of its alternative version when that is the one in hand. */
+  _carriedProfile(base) { return HUNTER_WEAPON_PROFILES[baseWeaponId(this.activeWeapon) === base ? this.activeWeapon : base]; }
+
   throwShuriken() {
     if (!this.canUseArsenalEquipment('shuriken')) return false;
     if (this.shurikenCooldown > 0 || this.isFacehuggerLatched) return null;
-    this.shurikenCooldown = HUNTER_WEAPON_PROFILES.shuriken.cooldown;
+    const profile = this._carriedProfile('shuriken');
+    this.shurikenCooldown = profile.cooldown;
     this.stealthRevealTimer = Math.max(this.stealthRevealTimer, 3);
     this.audioEngine.playShurikenOpen();
 
@@ -902,8 +912,8 @@ export class Player {
       startPos: startPos,
       direction: forward,
       speed: 42,
-      damage: HUNTER_WEAPON_PROFILES.shuriken.projectileDamage,
-      maxRange: HUNTER_WEAPON_PROFILES.shuriken.projectileRange,
+      damage: profile.projectileDamage,
+      maxRange: profile.projectileRange,
       radius: 3.2
     };
   }
@@ -1093,7 +1103,7 @@ export class Player {
     const discKey = useNano ? 'nanovibronic_disc' : 'smart_disc';
     if (!this.canUseArsenalEquipment(discKey)) return false;
     if (this._disposed || this.hp <= 0 || this.smartDiscCooldown > 0 || this.isFacehuggerLatched) return null;
-    const profile = HUNTER_WEAPON_PROFILES[discKey] || HUNTER_WEAPON_PROFILES.smart_disc;
+    const profile = this._carriedProfile(discKey);
     this.smartDiscCooldown = profile.cooldown;
     this.stealthRevealTimer = Math.max(this.stealthRevealTimer, 3);
     if (useNano && this.audioEngine.playNanovibronicDiscThrow) this.audioEngine.playNanovibronicDiscThrow();
@@ -1104,7 +1114,7 @@ export class Player {
 
     // Multi-target forward scan for automated chain homing waypoints (Predator 2 Canon / Nanovibronic Edge)
     const targets = [];
-    const scanRange = useNano ? 36.0 : 32.0;
+    const scanRange = profile.projectileRange;
     const maxWaypoints = useNano ? 5 : 4;
     if (horde && horde.aliens) {
       const candidates = horde.aliens
@@ -1120,7 +1130,7 @@ export class Player {
 
     return {
       startPos: origin.clone(),
-      apexPos: origin.clone().addScaledVector(forward, useNano ? 32 : 28).addScaledVector(right, 7),
+      apexPos: origin.clone().addScaledVector(forward, useNano ? 32 : Math.min(28, profile.projectileRange)).addScaledVector(right, 7),
       waypoints: targets,
       damage: profile.projectileDamage,
       speed: useNano ? 52 : 42,
@@ -1130,12 +1140,12 @@ export class Player {
 
   /* v93.0 — Complete Yautja_Base @ 32018b8 Specialty Ranged Weapons */
   fireSpecialtyWeapon(horde) {
-    const weaponId = this.activeWeapon;
+    const weaponId = baseWeaponId(this.activeWeapon);
     const specialtySet = new Set(['speargun', 'plasma_pistol', 'netgun', 'energy_flechette', 'eye_of_ra', 'engineer_gun', 'dual_blazer', 'burner_rifle']);
     if (!specialtySet.has(weaponId)) return false;
-    if (!this.canUseArsenalEquipment(weaponId)) return false;
+    if (!this.canUseArsenalEquipment(this.activeWeapon)) return false;
     if (this._disposed || this.hp <= 0 || this.specialtyWeaponCooldown > 0 || this.isFacehuggerLatched) return null;
-    const profile = HUNTER_WEAPON_PROFILES[weaponId];
+    const profile = HUNTER_WEAPON_PROFILES[this.activeWeapon];
     if (!profile) return null;
     this.specialtyWeaponCooldown = profile.cooldown ?? 2.2;
     this.stealthRevealTimer = Math.max(this.stealthRevealTimer, 2.5);
@@ -1182,11 +1192,12 @@ export class Player {
   }
 
   _playActiveMeleeSfx() {
-    if ((this.activeWeapon === 'norse_hammer' || this.activeWeapon === 'war_club') && this.audioEngine?.playHeavyImpactHammer) {
+    const weapon = baseWeaponId(this.activeWeapon);
+    if ((weapon === 'norse_hammer' || weapon === 'war_club') && this.audioEngine?.playHeavyImpactHammer) {
       this.audioEngine.playHeavyImpactHammer();
-    } else if (this.activeWeapon === 'shock_gauntlet' && this.audioEngine?.playShockGauntletPulse) {
+    } else if (weapon === 'shock_gauntlet' && this.audioEngine?.playShockGauntletPulse) {
       this.audioEngine.playShockGauntletPulse();
-    } else if ((this.activeWeapon === 'broadsword' || this.activeWeapon === 'single_scythe' || this.activeWeapon === 'maul') && this.audioEngine?.playBroadswordCleave) {
+    } else if ((weapon === 'broadsword' || weapon === 'single_scythe' || weapon === 'maul') && this.audioEngine?.playBroadswordCleave) {
       this.audioEngine.playBroadswordCleave();
     } else {
       this.audioEngine?.playSlash?.();
@@ -1703,7 +1714,8 @@ export class Player {
     if (this._disposed || this.hp <= 0) return null;
     if (!this.canUseArsenalEquipment('compound_bow')) return false;
     if (this.compoundBowCooldown > 0 || this.isFacehuggerLatched) return null;
-    this.compoundBowCooldown = HUNTER_WEAPON_PROFILES.compound_bow.cooldown;
+    const profile = this._carriedProfile('compound_bow');
+    this.compoundBowCooldown = profile.cooldown;
     this.stealthRevealTimer = Math.max(this.stealthRevealTimer, 3);
 
     this.audioEngine.playCompoundBowFire();
@@ -1715,9 +1727,9 @@ export class Player {
       origin,
       direction: forward,
       speed: 62,
-      damage: HUNTER_WEAPON_PROFILES.compound_bow.projectileDamage,
+      damage: profile.projectileDamage,
       pierceRemaining: 5,
-      life: 2.2
+      life: profile.projectileRange / 62
     };
   }
 
@@ -2057,7 +2069,8 @@ export class Player {
   }
 
   applyLoadout(config = {}) {
-    const resolved = resolveHunterLoadout(this.data.id, config);
+    // Launches without the armoury (clan trials, older saves) carry no outfit: the last one chosen is worn.
+    const resolved = resolveHunterLoadout(this.data.id, { ...config, skin: config?.skin ?? readStored(HUNTER_SKIN_STORE_KEY, undefined) });
     this.fidelityMode = resolved.fidelityMode;
     this.loadout = { primary: resolved.primary, secondary: resolved.secondary, gadgets: resolved.gadgets, ranged: resolved.ranged };
     this.tacticalLoadout = { ...this.loadout, fidelityMode: this.fidelityMode };
@@ -2066,6 +2079,7 @@ export class Player {
     this.medicompCharges = resolved.gadgets.includes('medicomp') ? 3 : 0;
     this.acidSolventCharges = resolved.gadgets.includes('acid_solvent') ? 2 : 0;
     this.bearTrapCharges = resolved.gadgets.includes('bear_trap') ? 3 : 0;
+    this.hunterSkin = applyHunterSkin(this, resolved.skin);
     this.selectWeapon(resolved.primary, false);
     this._syncArsenalVisuals();
     return this.getArsenalState();
@@ -2117,7 +2131,7 @@ export class Player {
       energy_flechette: 'fireSpecialtyWeapon', eye_of_ra: 'fireSpecialtyWeapon', engineer_gun: 'fireSpecialtyWeapon',
       dual_blazer: 'fireSpecialtyWeapon', burner_rifle: 'fireSpecialtyWeapon'
     };
-    const actionMethod = actions[this.activeWeapon] ?? 'lightAttack';
+    const actionMethod = actions[baseWeaponId(this.activeWeapon)] ?? 'lightAttack';
     const bolt = this.activeWeapon === 'crossbow' || (this.fidelityMode === 'faithful' && this.loadout?.ranged === 'crossbow');
     const projectile = actionMethod !== 'lightAttack';
     const cooldowns = {
@@ -2135,7 +2149,7 @@ export class Player {
       actionRange: projectile ? this.weaponProfile.projectileRange ?? null : this.weaponProfile.reach * this.combatStyle.reach * (this.meleeReachMultiplier || 1),
       actionResource: projectile ? (this.activeWeapon === 'crossbow' ? 'bolts' : 'cooldown') : 'stamina',
       actionCost: projectile ? (this.activeWeapon === 'crossbow' ? 1 : 0) : this.combatStyle.lightCost,
-      actionCooldown: this.weaponProfile.cooldown ?? 0, actionCooldownRemaining: cooldowns[this.activeWeapon] ?? 0,
+      actionCooldown: this.weaponProfile.cooldown ?? 0, actionCooldownRemaining: cooldowns[baseWeaponId(this.activeWeapon)] ?? 0,
       boltAmmo: this.feralBoltAmmo, boltCooldown: this.feralBoltCooldown,
       plasmaEnergy: this.plasmaEnergy, plasmaCost: bolt ? 0 : this.data.stats.plasmaEnergyCost,
       rangedResource: bolt ? 'bolts' : 'plasma', rangedCost: bolt ? 1 : this.data.stats.plasmaEnergyCost,

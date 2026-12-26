@@ -4,7 +4,11 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createSurfaceMaterial } from './SurfaceLibrary.js';
 import { sculptLoft, taperedSweep, fittedPlate, gauss } from './HunterSculpt.js';
+import { bakeSurfaceCues } from './ModelDetail.js';
 import { attachWolfBiomask } from './WolfBiomask.js';
+import { createHunterWeaponGeometry } from './HunterWeapons.js';
+
+export { createHunterWeaponGeometry };
 
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -86,170 +90,12 @@ function wristBladeGeometry() {
   return geometry;
 }
 
-export function createHunterWeaponGeometry(id) {
-  const join = parts => {
-    const ready = parts.map(part => part.index ? part.toNonIndexed() : part);
-    const geometry = mergeGeometries(ready, false);
-    for (const part of new Set([...parts, ...ready])) part.dispose();
-    return geometry;
-  };
-  if (id === 'combistick') {
-    const parts = [];
-    const shaft = new THREE.CylinderGeometry(0.065, 0.065, 3.6, 16);
-    shaft.rotateX(Math.PI / 2); parts.push(shaft);
-    for (const z of [-1.65, -0.85, -0.55, 0.55, 0.85, 1.65]) {
-      const ring = new THREE.TorusGeometry(0.085, 0.018, 6, 16);
-      ring.translate(0, 0, z); parts.push(ring);
-    }
-    for (const sign of [-1, 1]) {
-      const tip = new THREE.ConeGeometry(0.14, 0.4, 8);
-      tip.rotateX(sign * Math.PI / 2); tip.translate(0, 0, -sign * 1.93); parts.push(tip);
-    }
-    const result = mergeGeometries(parts.map(p => p.index ? p.toNonIndexed() : p), false);
-    parts.forEach(p => p.dispose());
-    return result;
-  }
-  if (id === 'katana') {
-    const blade = plateGeometry([[-0.075, -0.2], [0.075, -0.2], [0.085, 1.65], [-0.04, 2.2], [-0.11, 1.55]], 0.035, 0.012);
-    blade.rotateX(Math.PI / 2);
-    return blade;
-  }
-  if (id === 'broadsword') {
-    const blade = plateGeometry([[-0.12, -0.26], [0.12, -0.26], [0.14, 1.62], [0, 2.34], [-0.14, 1.62]], 0.052, 0.016);
-    const guard = new THREE.CylinderGeometry(0.055, 0.055, 0.72, 10);
-    guard.rotateZ(Math.PI / 2); guard.translate(0, -0.18, 0);
-    const hilt = new THREE.CylinderGeometry(0.042, 0.052, 0.48, 10);
-    hilt.translate(0, -0.44, 0);
-    const geometry = join([blade, guard, hilt]);
-    geometry.rotateX(Math.PI / 2);
-    return geometry;
-  }
-  if (id === 'nanovibronic_disc') {
-    const ring = new THREE.LatheGeometry([new THREE.Vector2(0, -0.048), new THREE.Vector2(0.36, -0.052), new THREE.Vector2(0.68, -0.014), new THREE.Vector2(0.74, 0), new THREE.Vector2(0.66, 0.028), new THREE.Vector2(0.34, 0.058), new THREE.Vector2(0, 0.052)], 48);
-    const emitter = new THREE.TorusGeometry(0.46, 0.022, 8, 32);
-    emitter.rotateX(Math.PI / 2);
-    return join([ring, emitter]);
-  }
-  if (id === 'elder_sword' || id === 'yautja_sword') {
-    const blade = plateGeometry([[-0.08, -0.22], [0.08, -0.22], [0.11, 1.55], [0.02, 2.26], [-0.11, 1.48]], 0.04, 0.014);
-    const pommel = new THREE.SphereGeometry(0.08, 8, 8); pommel.translate(0, -0.36, 0);
-    const geometry = join([blade, pommel]); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'dual_swords') {
-    const left = plateGeometry([[-0.06, -0.18], [0.06, -0.18], [0.08, 1.35], [0, 1.82], [-0.08, 1.32]], 0.032, 0.01);
-    left.translate(-0.18, 0, 0);
-    const right = plateGeometry([[-0.06, -0.18], [0.06, -0.18], [0.08, 1.35], [0, 1.82], [-0.08, 1.32]], 0.032, 0.01);
-    right.translate(0.18, 0, 0);
-    const geometry = join([left, right]); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'single_scythe') {
-    const blade = plateGeometry([[-0.07, -0.32], [0.07, -0.32], [0.12, 1.1], [0.34, 1.65], [0.16, 2.15], [-0.05, 1.45]], 0.048, 0.014);
-    blade.rotateX(Math.PI / 2); return blade;
-  }
-  if (id === 'maul') {
-    const grip = new THREE.CylinderGeometry(0.055, 0.055, 0.56, 10);
-    const upper = plateGeometry([[-0.09, 0.25], [0.09, 0.25], [0.18, 1.32], [0, 1.68], [-0.18, 1.32]], 0.05, 0.015);
-    const lower = plateGeometry([[-0.09, -0.25], [0.09, -0.25], [0.18, -1.18], [0, -1.52], [-0.18, -1.18]], 0.05, 0.015);
-    const geometry = join([grip, upper, lower]); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'glaive') {
-    const shaft = new THREE.CylinderGeometry(0.06, 0.06, 3.3, 12);
-    const head = plateGeometry([[-0.12, 1.55], [0.12, 1.55], [0.24, 2.28], [0, 2.75], [-0.24, 2.28]], 0.05, 0.015);
-    const counterweight = new THREE.ConeGeometry(0.11, 0.36, 8); counterweight.rotateX(Math.PI); counterweight.translate(0, -1.78, 0);
-    const geometry = join([shaft, head, counterweight]); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'trident') {
-    const shaft = new THREE.CylinderGeometry(0.058, 0.058, 3.1, 12);
-    const crossbar = new THREE.CylinderGeometry(0.048, 0.048, 0.78, 10); crossbar.rotateZ(Math.PI / 2); crossbar.translate(0, 1.52, 0);
-    const center = new THREE.ConeGeometry(0.085, 0.92, 8); center.translate(0, 1.98, 0);
-    const prongL = new THREE.ConeGeometry(0.065, 0.74, 8); prongL.translate(-0.32, 1.88, 0);
-    const prongR = new THREE.ConeGeometry(0.065, 0.74, 8); prongR.translate(0.32, 1.88, 0);
-    const geometry = join([shaft, crossbar, center, prongL, prongR]); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'norse_hammer') {
-    const shaft = new THREE.CylinderGeometry(0.065, 0.065, 2.35, 10);
-    const head = new THREE.CylinderGeometry(0.3, 0.3, 0.96, 8); head.rotateZ(Math.PI / 2); head.translate(0, 1.15, 0);
-    const capL = new THREE.ConeGeometry(0.28, 0.24, 8); capL.rotateZ(Math.PI / 2); capL.translate(-0.6, 1.15, 0);
-    const capR = new THREE.ConeGeometry(0.28, 0.24, 8); capR.rotateZ(-Math.PI / 2); capR.translate(0.6, 1.15, 0);
-    const geometry = join([shaft, head, capL, capR]); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'war_club') {
-    const shaft = new THREE.CylinderGeometry(0.07, 0.055, 1.9, 10);
-    const bulb = new THREE.SphereGeometry(0.3, 10, 8); bulb.scale(1.0, 1.45, 0.85); bulb.translate(0, 1.02, 0);
-    const spike1 = new THREE.ConeGeometry(0.07, 0.34, 6); spike1.rotateZ(Math.PI / 2); spike1.translate(-0.34, 1.06, 0);
-    const spike2 = new THREE.ConeGeometry(0.07, 0.34, 6); spike2.rotateZ(-Math.PI / 2); spike2.translate(0.34, 1.06, 0);
-    const geometry = join([shaft, bulb, spike1, spike2]); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'shock_gauntlet') {
-    const cuff = new THREE.CylinderGeometry(0.22, 0.2, 0.72, 12);
-    const ring1 = new THREE.TorusGeometry(0.25, 0.036, 8, 16); ring1.rotateX(Math.PI / 2); ring1.translate(0, 0.14, 0);
-    const ring2 = new THREE.TorusGeometry(0.25, 0.036, 8, 16); ring2.rotateX(Math.PI / 2); ring2.translate(0, -0.14, 0);
-    const knuckles = new THREE.SphereGeometry(0.24, 10, 8); knuckles.translate(0, 0.38, 0);
-    const geometry = join([cuff, ring1, ring2, knuckles]); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'speargun' || id === 'energy_flechette' || id === 'engineer_gun' || id === 'burner_rifle') {
-    const length = id === 'engineer_gun' ? 2.15 : (id === 'burner_rifle' ? 1.85 : 1.55);
-    const barrel = new THREE.CylinderGeometry(0.075, 0.11, length, 10); barrel.translate(0, length * 0.32, 0);
-    const housing = new THREE.CapsuleGeometry(0.14, 0.52, 6, 10); housing.translate(0, -0.05, -0.04);
-    const muzzle = new THREE.TorusGeometry(0.11, 0.026, 6, 14); muzzle.rotateX(Math.PI / 2); muzzle.translate(0, length * 0.82, 0);
-    const geometry = join([barrel, housing, muzzle]); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'plasma_pistol' || id === 'eye_of_ra' || id === 'netgun' || id === 'dual_blazer') {
-    const body = new THREE.CapsuleGeometry(0.12, 0.62, 6, 10); body.translate(0, 0.2, 0);
-    const emitter = new THREE.ConeGeometry(0.16, 0.38, 10); emitter.translate(0, 0.68, 0);
-    const coil = new THREE.TorusGeometry(0.16, 0.025, 6, 16); coil.rotateX(Math.PI / 2); coil.translate(0, 0.48, 0);
-    const parts = [body, emitter, coil];
-    if (id === 'dual_blazer') {
-      const twin = new THREE.CylinderGeometry(0.055, 0.07, 0.85, 8); twin.translate(0.16, 0.42, 0);
-      parts.push(twin);
-    }
-    const geometry = join(parts); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'viking_axe') {
-    const blade = plateGeometry([[-0.65, 0.75], [-0.48, 1.55], [0, 1.7], [0.48, 1.55], [0.65, 0.75], [0.12, 0.92], [0.08, -0.4], [-0.08, -0.4], [-0.12, 0.92]], 0.09, 0.025);
-    blade.rotateX(Math.PI / 2);
-    return blade;
-  }
-  if (id === 'shuriken') {
-    const points = [];
-    for (let i = 0; i < 12; i++) { const angle = i * Math.PI / 6; const radius = i % 2 ? 0.31 : 0.83; points.push([Math.sin(angle) * radius, Math.cos(angle) * radius]); }
-    const geometry = plateGeometry(points, 0.055, 0.018); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  if (id === 'alpha_sickle') {
-    const blade = plateGeometry([[-.09, -.7], [.08, -.7], [.1, .46], [.38, .53], [.67, .9], [.72, 1.32], [.55, 1.66], [.58, 1.19], [.39, .91], [.08, .85], [-.08, .57]], .055, .018);
-    blade.rotateX(Math.PI / 2); return blade;
-  }
-  if (id === 'compound_bow') {
-    const body = taperedSweep([[0, -.95, .12], [0, -.73, -.18], [0, -.3, -.35], [0, 0, -.18], [0, .3, -.35], [0, .73, -.18], [0, .95, .12]], [.035, .055, .06, .075, .06, .055, .035], { longitudinal: 56, radial: 10 });
-    const string = new THREE.CylinderGeometry(.008, .008, 1.9, 6); string.translate(0, 0, .12);
-    const handle = new THREE.CylinderGeometry(.075, .075, .26, 12);
-    return join([body, string, handle]);
-  }
-  if (id === 'plasma_whip') {
-    const path = [[0, -.28, 0], [0, .15, .04], [.35, .45, .05], [.7, .2, .05], [.64, -.28, .05], [.17, -.43, .05], [-.2, -.16, .05], [-.16, .2, .05]];
-    const parts = [taperedSweep(path, [.065, .06, .055, .05, .045, .04, .035, .018], { longitudinal: 70, radial: 10 })];
-    for (let i = 0; i < 12; i++) {
-      const t = i / 11 * Math.PI * 1.75;
-      const rib = new THREE.TorusGeometry(.062, .012, 5, 10); rib.translate(.3 + Math.cos(t) * .37, -.01 + Math.sin(t) * .34, .05); parts.push(rib);
-    }
-    return join(parts);
-  }
-  if (id === 'crossbow') {
-    // Handheld bolt-gun approximation based on Prime1 MMPR-07DXS_a12.
-    // The long, flat rail is separate from the folded forearm shield.
-    const parts = [plateGeometry([[-.10, -.35], [.10, -.35], [.13, .65], [.08, 1.12], [-.08, 1.12], [-.13, .65]], .065, .012)];
-    for (const x of [-.075, .075]) {
-      const rail = new THREE.BoxGeometry(.035, 1.32, .035); rail.translate(x, .4, .095); parts.push(rail);
-    }
-    for (let step = 0; step < 8; step++) {
-      const brace = new THREE.BoxGeometry(.17, .025, .035); brace.translate(0, -.2 + step * .15, .095); parts.push(brace);
-    }
-    const grip = new THREE.BoxGeometry(.14, .16, .26); grip.translate(0, -.15, -.08); parts.push(grip);
-    const dart = new THREE.CylinderGeometry(.012, .012, 1.3, 8); dart.translate(0, .4, .13); parts.push(dart);
-    const geometry = join(parts); geometry.rotateX(Math.PI / 2); return geometry;
-  }
-  // Beveled, lenticular disc has thickness and an edge without excessive hidden topology.
-  return new THREE.LatheGeometry([new THREE.Vector2(0, -0.055), new THREE.Vector2(0.34, -0.06), new THREE.Vector2(0.64, -0.018), new THREE.Vector2(0.67, 0), new THREE.Vector2(0.6, 0.035), new THREE.Vector2(0.3, 0.07), new THREE.Vector2(0, 0.06)], 48);
+/** Creases, worn edges and ground dust of a hand-built hunter. A third of a second: only for a body that will be seen. */
+export function bakeHunterCues(owner) {
+  const inside = new THREE.Matrix4(), items = [], held = [owner.secWeaponMesh, owner.blade1, owner.blade2];
+  owner.mesh.updateMatrixWorld(true); inside.copy(owner.mesh.matrixWorld).invert();
+  owner.mesh.traverse(mesh => { if (mesh.isMesh && mesh.visible && !held.includes(mesh) && mesh.material.userData?.bodySurface) items.push({ geometry: mesh.geometry, matrix: inside.clone().multiply(mesh.matrixWorld) }); });
+  if (items.length) bakeSurfaceCues(items);
 }
 
 export function buildHunterModel(owner) {
@@ -260,19 +106,21 @@ export function buildHunterModel(owner) {
   const samurai = id === 'samurai_predator';
   const heavy = id === 'viking_predator';
   const wolf = id === 'wolf_predator';
-  const skin = createSurfaceMaterial('skin', { color: colors.skin, roughness: 0.73, metalness: 0.02 });
-  const armor = createSurfaceMaterial(primitive ? 'bone' : 'armor', { color: colors.armor, roughness: primitive ? 0.72 : 0.61, metalness: primitive ? 0.04 : 0.68 });
+  const skin = createSurfaceMaterial('skin', { body: true, color: colors.skin, roughness: 0.73, metalness: 0.02 });
+  const armor = createSurfaceMaterial(primitive ? 'bone' : 'armor', { body: true, color: colors.armor, roughness: primitive ? 0.72 : 0.61, metalness: primitive ? 0.04 : 0.68 });
   const maskColor = owner.data.id === 'jungle_hunter' ? 0x9aa2a6 : colors.mask;
-  const mask = createSurfaceMaterial(primitive ? 'bone' : 'armor', { color: maskColor, roughness: primitive ? 0.64 : 0.4, metalness: primitive ? 0.05 : 0.7, side: THREE.DoubleSide });
-  const leather = createSurfaceMaterial('leather', { color: 0x392d24, roughness: 0.92, metalness: 0 });
-  const dreads = createSurfaceMaterial('leather', { color: colors.dreads, roughness: 0.8, metalness: 0 });
-  const bone = createSurfaceMaterial('bone', { color: 0xbcae85, roughness: 0.76, metalness: 0.02 });
-  const metal = createSurfaceMaterial('metal', { color: 0xadb6bc, roughness: 0.32, metalness: 0.9 });
-  const dark = createSurfaceMaterial('metal', { color: 0x080d10, roughness: 0.52, metalness: 0.3 });
+  const mask = createSurfaceMaterial(primitive ? 'bone' : 'armor', { body: true, color: maskColor, roughness: primitive ? 0.64 : 0.4, metalness: primitive ? 0.05 : 0.7, side: THREE.DoubleSide });
+  const leather = createSurfaceMaterial('leather', { body: true, color: 0x392d24, roughness: 0.92, metalness: 0 });
+  const dreads = createSurfaceMaterial('leather', { body: true, color: colors.dreads, roughness: 0.8, metalness: 0 });
+  const bone = createSurfaceMaterial('bone', { body: true, color: 0xbcae85, roughness: 0.76, metalness: 0.02 });
+  const metal = createSurfaceMaterial('metal', { body: true, color: 0xadb6bc, roughness: 0.32, metalness: 0.9 });
+  // Held blades: flat faces of a full mirror only show the dark ground, so ground steel keeps some diffuse light.
+  const honed = createSurfaceMaterial('metal', { body: true, color: 0xc9d1d6, roughness: 0.36, metalness: 0.62 });
+  const dark = createSurfaceMaterial('metal', { body: true, color: 0x080d10, roughness: 0.52, metalness: 0.3 });
   const light = new THREE.MeshStandardMaterial({ color: colors.plasma, emissive: colors.plasma, emissiveIntensity: 1.2, roughness: 0.3, metalness: 0.3 });
   const target = new THREE.MeshStandardMaterial({ color: 0xb82716, emissive: 0xc80d03, emissiveIntensity: 1.4, roughness: 0.32 });
-  const materials = [skin, armor, mask, leather, dreads, bone, metal, dark, light, target];
-  materials.forEach((material, index) => material.name = ['skin', 'armor', 'bio-mask', 'leather', 'dreadlocks', 'bone', 'blade-alloy', 'gaskets', 'plasma', 'targeting'][index]);
+  const materials = [skin, armor, mask, leather, dreads, bone, metal, dark, light, target, honed];
+  materials.forEach((material, index) => material.name = ['skin', 'armor', 'bio-mask', 'leather', 'dreadlocks', 'bone', 'blade-alloy', 'gaskets', 'plasma', 'targeting', 'honed-alloy'][index]);
 
   // The body is designed at its final adult proportions, with no post-build scaling.
   const torso = sculptLoft([
@@ -684,9 +532,9 @@ export function buildHunterModel(owner) {
   }
   owner.shieldMesh = add(owner.leftArm, sculptLoft([[-0.04, 0.03, 0.03], [-0.025, 0.55, 0.55], [0.025, 0.56, 0.56], [0.06, 0.08, 0.08]], { radial: 64, longitudinal: 12 }), primitive ? bone : armor, [-0.08, -1.04, 0.26], [1, 1, 1], [Math.PI / 2, 0, 0]);
   owner.shieldMesh.visible = false;
-  owner.blade1 = add(owner.rightArm, wristBladeGeometry(), metal, [-0.05, -1.13, 0.2]);
-  owner.blade2 = add(owner.rightArm, wristBladeGeometry(), metal, [0.06, -1.13, 0.2]);
-  owner.secWeaponMesh = add(owner.leftArm, createHunterWeaponGeometry('smart_disc'), metal, [0.04, -1.47, 0.23]); owner.secWeaponMesh.visible = false;
+  owner.blade1 = add(owner.rightArm, wristBladeGeometry(), honed, [-0.05, -1.13, 0.2]);
+  owner.blade2 = add(owner.rightArm, wristBladeGeometry(), honed, [0.06, -1.13, 0.2]);
+  owner.secWeaponMesh = add(owner.leftArm, createHunterWeaponGeometry('smart_disc'), [honed, leather, light, bone, dark], [0.04, -1.47, 0.23]); owner.secWeaponMesh.visible = false;
   owner.plasmaGlaiveMesh = new THREE.Group(); owner.plasmaGlaiveMesh.position.set(0.035, -1.44, 0.22); owner.plasmaGlaiveMesh.rotation.x = Math.PI / 2; owner.plasmaGlaiveMesh.visible = false; owner.rightArm.add(owner.plasmaGlaiveMesh);
   add(owner.plasmaGlaiveMesh, new THREE.CylinderGeometry(0.04, 0.04, 3.4, 32), metal);
   for (const sign of [-1, 1]) add(owner.plasmaGlaiveMesh, plateGeometry([[-0.03, 0], [0.26, 0.15], [0.12, 0.9], [-0.05, 1.1]], 0.035, 0.01), light, [0, sign * 1.2, 0], [1, sign, 1]);

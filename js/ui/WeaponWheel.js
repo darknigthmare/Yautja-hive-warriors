@@ -1,6 +1,6 @@
 /* 360° Radial Holo-Weapon Wheel Manager */
 import { getDedicatedTacticalIcon } from './ModernAaaVisualAssets.js';
-import { HUNTER_ARSENAL_PROFILES, HUNTER_WEAPON_PROFILES, hunterEquipmentLabel } from '../data/hunterArsenal.js';
+import { HUNTER_ARSENAL_PROFILES, HUNTER_WEAPON_PROFILES, baseWeaponId, hunterEquipmentLabel } from '../data/hunterArsenal.js';
 
 export const PREY_1719_ALLOWED_ARSENAL = Object.freeze(new Set([
   ...(HUNTER_ARSENAL_PROFILES.feral_predator?.weapons ?? ['wristblades', 'combistick', 'crossbow', 'feral_shield']),
@@ -164,7 +164,7 @@ export class WeaponWheel {
 
     const player = this.inputOwner ?? this.getPlayer();
     const isEquipped = player?.activeWeapon === weapon.id;
-    if (iconEl) iconEl.innerHTML = getDedicatedTacticalIcon(weapon.id);
+    if (iconEl) iconEl.innerHTML = getDedicatedTacticalIcon(baseWeaponId(weapon.id));
     if (nameEl) nameEl.textContent = weapon.shortLabel || weapon.label;
     if (metaEl) {
       if (weapon.periodLocked) metaEl.textContent = 'VERROUILLÉ · FIDÉLITÉ 1719';
@@ -285,10 +285,10 @@ export class WeaponWheel {
         item.classList.add('period-locked');
         item.setAttribute('aria-disabled', 'true');
         item.title = `${w.label} — [Verrouillé] Arme anachronique hors fidélité 1719 (AUD-123)`;
-        item.innerHTML = `${keyTag}<div class="slot-icon-container wheel-item-icon">${getDedicatedTacticalIcon(w.id)}</div><span class="wheel-item-label">${displayLabel}</span><span class="period-locked-badge"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M4 6V4a4 4 0 1 1 8 0v2h1a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2zm2-2v2h4V4a2 2 0 1 0-4 0z"/></svg>1719</span>`;
+        item.innerHTML = `${keyTag}<div class="slot-icon-container wheel-item-icon">${getDedicatedTacticalIcon(baseWeaponId(w.id))}</div><span class="wheel-item-label">${displayLabel}</span><span class="period-locked-badge"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M4 6V4a4 4 0 1 1 8 0v2h1a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2zm2-2v2h4V4a2 2 0 1 0-4 0z"/></svg>1719</span>`;
       } else {
         item.title = w.label;
-        item.innerHTML = `${keyTag}<div class="slot-icon-container wheel-item-icon">${getDedicatedTacticalIcon(w.id)}</div><span class="wheel-item-label">${displayLabel}</span>`;
+        item.innerHTML = `${keyTag}<div class="slot-icon-container wheel-item-icon">${getDedicatedTacticalIcon(baseWeaponId(w.id))}</div><span class="wheel-item-label">${displayLabel}</span>`;
         item.addEventListener('mouseenter', () => this.focusIndex(idx, { focusButton: false }));
         item.addEventListener('focus', () => this.focusIndex(idx, { focusButton: false }));
         item.addEventListener('click', () => this.selectIndex(idx));

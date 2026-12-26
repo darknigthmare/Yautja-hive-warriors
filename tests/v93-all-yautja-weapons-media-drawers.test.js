@@ -124,14 +124,15 @@ test('v93.0 Complete Yautja Roster (200 playable): every Yautja_Base character b
 
 test('v93.0 Complete Yautja Armory (30 playable weapons, 11 gadgets, 51 codex items): 3D geometry, icons, SFX & combat actions', () => {
   const allWeaponIds = Object.keys(HUNTER_WEAPON_PROFILES);
-  assert.equal(allWeaponIds.length, 30);
+  // 30 sourced weapons, plus the original alternative versions that name one of them as parent.
+  assert.equal(allWeaponIds.filter(id => !HUNTER_WEAPON_PROFILES[id].parent).length, 30);
   assert.equal(ADAPTED_GADGETS.length, 11);
   assert.equal(ULTIMATE_YAUTJA_ARMORY.length, 36);
   assert.equal(COMPLETE_YAUTJA_ARMORY.length, 51);
   assert.equal(EXTENDED_YAUTJA_ARMORY_V93.length, 23);
 
   const categorized = HUNTER_WEAPON_CATEGORIES.flatMap(c => c.items);
-  assert.equal(new Set(categorized).size, 30, 'HUNTER_WEAPON_CATEGORIES must cover all 30 playable weapons');
+  assert.equal(new Set(categorized).size, allWeaponIds.length, 'HUNTER_WEAPON_CATEGORIES must cover all playable weapons');
 
   for (const id of allWeaponIds) {
     assert.ok(hunterEquipmentLabel(id).length > 3, `Missing label for ${id}`);
