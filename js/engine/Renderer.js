@@ -368,7 +368,9 @@ export class EngineRenderer {
       this.passes.push(this.ssaoPass);
       if (this.qualityProfile.shaftSteps) this.passes.push(this.shaftPass = new SunShaftPass(this.camera, this.dirLight, this.ssaoPass.normalRenderTarget.depthTexture, this.qualityProfile.shaftSteps));
     }
-    this.passes.push(new UnrealBloomPass(new THREE.Vector2(1, 1), this.qualityProfile.bloomStrength, 0.28, 1.05));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), this.qualityProfile.bloomStrength, 0.28, 1.05);
+    bloom.materialHighPassFilter.uniforms.smoothWidth.value = 1.5; // A sharp threshold drew its own outline in a bright sky.
+    this.passes.push(bloom);
     this.passes.push(new OutputPass());
     this.fxaaPass = new ShaderPass(FXAAShader);
     this.passes.push(this.fxaaPass);
