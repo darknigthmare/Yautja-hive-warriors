@@ -153,7 +153,7 @@ test('non-Extinction operations never receive Hive spore intelligence',()=>{
 
 test('a Hive officer prioritizes a still-tracked spore front, then reverts when its echo is gone',()=>{
   const sim=Object.create(BattleSimulation.prototype),choices=[],events=[];
-  sim.time=3;sim.nextStrategicOrder=0;sim.config={playerFaction:'player_clan',
+  sim.time=3;sim.nextStrategicOrder=0;sim.counterattack={nextAt:0,active:null};sim.config={playerFaction:'player_clan',
     ai:{enabled:true,interval:10,minimumGarrisonGroups:1,assaultMinRatio:0,targetPreference:'weakest'}};
   sim.factions=new Map([['player_clan',{id:'player_clan',moraleModel:'clan'}],
     ['hive',{id:'hive',moraleModel:'hive'}]]);

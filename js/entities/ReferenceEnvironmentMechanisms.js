@@ -6555,7 +6555,8 @@ export class ReferenceEnvironmentMechanisms {
 
   /* === CHANTIER 9 (v48): LV-426 Pyroclastic Volcanic Ash Storms & Static Plasma Recharge (Aliens 1986 Acheron) === */
   updateVolcanicAshStorm(delta, player, audioEngine, ui) {
-    if (!this.volcanicStorm) return;
+    // Acheron's own weather: the two LV-426 hunts, never another world.
+    if (!this.volcanicStorm || !['arena-hadleys_hope_colony', 'arena-lv426_derelict'].includes(this.root?.name)) return;
     const vs = this.volcanicStorm;
 
     if (!vs.active) {
