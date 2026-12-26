@@ -13,6 +13,9 @@ import { setTextureAnisotropy } from '../graphics/SurfaceLibrary.js';
 import { updateCreatureDetail } from '../graphics/CreatureModels.js';
 import { FrameTelemetry } from './FrameTelemetry.js';
 import { createPhysicalSkyMaterial } from '../graphics/PhysicalSky.js';
+import { installAtmosphericShading, sunShadowRadius, updateAir } from '../graphics/AtmosphericShading.js';
+import { SunShaftPass } from '../graphics/SunShafts.js';
+import { PlanarMirror, noMirror } from '../graphics/PlanarMirror.js';
 import { updateWaterSurfaces } from '../graphics/WaterSurface.js';
 
 export const PALETTES = {
@@ -153,6 +156,7 @@ export const PALETTES = {
 
 export class EngineRenderer {
   constructor(container) {
+    installAtmosphericShading();
     this.container = container;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x162832);
@@ -240,12 +244,12 @@ export class EngineRenderer {
       side: THREE.BackSide, depthWrite: false,
       uniforms: {
         horizon: { value: new THREE.Color(0x47656a) }, zenith: { value: new THREE.Color(0x0c202d) },
-        glow: { value: new THREE.Color(0xa2d6d5) }, cloudCover: { value: 0.74 }, stars: { value: 0 }, time: { value: 0 }
+        glow: { value: new THREE.Color(0xa2d6d5) }, cloudCover: { value: 0.74 }, stars: { value: 0 }, time: { value: 0 }, space: { value: 0 }
       },
       vertexShader: `varying vec3 vDirection;
         void main() { vDirection = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `uniform vec3 horizon; uniform vec3 zenith; uniform vec3 glow;
-        uniform float cloudCover; uniform float stars; uniform float time; varying vec3 vDirection;
+        uniform float cloudCover; uniform float stars; uniform float time; uniform float space; varying vec3 vDirection;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
         float noise(vec2 p) {
           vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -268,6 +272,18 @@ export class EngineRenderer {
           vec2 cell = floor(starUV); vec2 point = fract(starUV) - 0.5;
           float sparkle = step(0.992, hash(cell)) * (1.0-smoothstep(0.025, 0.11, length(point)));
           color += vec3(0.70,0.80,1.0) * sparkle * stars * smoothstep(0.08,0.6,direction.y) * (1.0-clouds);
+          if (space > 0.5) { // Stations and ships: stars of several sizes, a band of dust, and the world they orbit.
+            vec3 deep = zenith * 0.10; float lat = dot(direction, normalize(vec3(0.35, 0.80, -0.48)));
+            float dust = cloudNoise(direction.xz * 3.1 + direction.y * 2.3) * exp(-lat * lat * 9.0); deep += (glow * 0.16 + horizon * 0.35) * dust * dust * 1.7;
+            for (int i = 0; i < 3; i++) { float grid = 130.0 + float(i) * 130.0; vec2 s = vec2(atan(direction.x, direction.z), asin(clamp(direction.y, -1.0, 1.0))) * grid; vec2 c = floor(s), f = fract(s) - 0.5; float seed = hash(c + float(i) * 17.0);
+              deep += mix(vec3(1.0, 0.82, 0.66), vec3(0.7, 0.82, 1.0), hash(c + 3.0)) * step(0.985, seed) * smoothstep(0.32, 0.02, length(f)) * (0.35 + 1.5 * fract(seed * 913.0)); }
+            float pickA = fract(space * 7.13), pickB = fract(space * 23.7), turn = pickA * 6.2831853; // Each place has its own neighbour in the sky.
+            vec3 world = normalize(vec3(sin(turn), 0.16 + 0.34 * pickB, cos(turn))); float away = acos(clamp(dot(direction, world), -1.0, 1.0)), size = 0.12 + 0.26 * fract(space * 3.9); vec3 soil = mix(mix(horizon, zenith * 1.6, 0.4), mix(vec3(0.42, 0.26, 0.15), vec3(0.34, 0.33, 0.30), pickB), 0.75 * step(0.4, pickA));
+            if (away < size) { vec3 n = normalize(direction - world * dot(direction, world)) * (away / size) - world * sqrt(max(0.0, 1.0 - away * away / size / size)); float day = clamp(dot(n, normalize(vec3(-0.45, 0.62, 0.64))) * 1.3 + 0.12, 0.0, 1.0);
+              float land = cloudNoise(n.xy * 4.0 + n.z * 2.0), sky = cloudNoise(vec2(n.x * 5.0 + land * 1.4, n.y * 13.0)); deep = mix(mix(soil * 0.55, soil * 1.35, land), vec3(0.75, 0.8, 0.85), smoothstep(0.5, 0.75, sky) * 0.65) * day * 0.85 + zenith * 0.03; deep += glow * pow(away / size, 6.0) * day * 0.7; }
+            else deep += glow * exp(-(away - size) * 38.0) * 0.28;
+            color = deep;
+          }
           gl_FragColor = vec4(color, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -296,6 +312,8 @@ export class EngineRenderer {
     const extent = this.qualityProfile.shadowExtent ?? 30;
     Object.assign(this.dirLight.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent, far: Math.max(110, extent * 3) });
     this.dirLight.shadow.camera.updateProjectionMatrix();
+    this.dirLight.shadow.radius = this.qualityProfile.softShadows ? sunShadowRadius(this.dirLight.shadow.camera) : 1;
+    if (this.qualityProfile.mirror) this.mirror ??= new PlanarMirror(); else { this.mirror?.dispose(); this.mirror = null; }
     if (this.atmosphere) this._applySkyMaterial();
     // Changing mapSize must invalidate a previously allocated shadow render target.
     if (this.dirLight.shadow.map) { this.dirLight.shadow.map.dispose(); this.dirLight.shadow.map = null; }
@@ -330,7 +348,7 @@ export class EngineRenderer {
     this.ssaoPass?.ssaoMaterial.dispose(); this.ssaoPass?.noiseTexture.dispose();
     this.passes.forEach(pass => { pass.materialHighPassFilter?.dispose(); pass.dispose?.(); });
     this.composer?.dispose();
-    this.passes = []; this.composer = null; this.ssaoPass = null; this.fxaaPass = null;
+    this.passes = []; this.composer = null; this.ssaoPass = null; this.fxaaPass = null; this.shaftPass = null;
   }
 
   rebuildPostprocessing() {
@@ -348,8 +366,9 @@ export class EngineRenderer {
       const overrideVisibility = this.ssaoPass.overrideVisibility.bind(this.ssaoPass);
       this.ssaoPass.overrideVisibility = () => { overrideVisibility(); this.sky.visible = false; };
       this.passes.push(this.ssaoPass);
+      if (this.qualityProfile.shaftSteps) this.passes.push(this.shaftPass = new SunShaftPass(this.camera, this.dirLight, this.ssaoPass.normalRenderTarget.depthTexture, this.qualityProfile.shaftSteps));
     }
-    this.passes.push(new UnrealBloomPass(new THREE.Vector2(1, 1), this.qualityProfile.bloomStrength, 0.28, 1.15));
+    this.passes.push(new UnrealBloomPass(new THREE.Vector2(1, 1), this.qualityProfile.bloomStrength, 0.5, 1.05));
     this.passes.push(new OutputPass());
     this.fxaaPass = new ShaderPass(FXAAShader);
     this.passes.push(this.fxaaPass);
@@ -368,6 +387,9 @@ export class EngineRenderer {
     const palette = PALETTES[levelConfig.theme] || PALETTES.rain_forest;
     const horizon = new THREE.Color(levelConfig.fogColor ?? palette.horizon);
     horizon.lerp(new THREE.Color(palette.horizon), 0.56);
+    // Night air over a city is grey with a tint, not the tint itself: whole towers were turning purple.
+    if (/^(city|rooftop)$/.test(levelConfig.environmentType ?? '')) { const grey = horizon.r * .3 + horizon.g * .55 + horizon.b * .15; horizon.lerp(new THREE.Color(grey * .92, grey, grey * 1.16), .62); }
+    this._spaceSeed = [...String(levelConfig.mapId ?? levelConfig.id ?? '')].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 997, 7) / 997;
     this.scene.fog.color.copy(horizon);
     this.scene.fog.density = Number.isFinite(levelConfig.fogDensity) ? levelConfig.fogDensity * 0.84 : 0.010;
     this.scene.background.copy(horizon);
@@ -393,6 +415,7 @@ export class EngineRenderer {
   setAtmosphere(state, levelConfig = {}) {
     this.atmosphere = state ?? null;
     this._atmoLevel = levelConfig; this._atmoPalette = PALETTES[levelConfig.theme] || PALETTES.rain_forest;
+    this.skyMaterial.uniforms.space.value = this.atmosphere && this.atmosphere.profile.kind !== 'planet' ? 1 + .98 * this._spaceSeed : 0;
     this._atmoFog = { color: this.scene.fog.color.clone(), density: this.scene.fog.density };
     this._envTimer = 0; this._adaptedExposure = null; this._skyFlash = 0;
     this._applySkyMaterial(); this.requestRender();
@@ -509,6 +532,17 @@ export class EngineRenderer {
     }
   }
 
+  /** Mist, haze and sun beams for this frame, from the live weather or from the place itself. */
+  _updateAir() {
+    const atmo = this.atmosphere, planet = atmo?.profile.kind === 'planet', fog = this.scene.fog, w = planet ? atmo.weather : null, night = planet ? atmo.nightFactor() : 0, cloud = w ? w.cover * w.density : 0;
+    const vision = this._visionMode && this._visionMode !== 'normal', damp = w ? Math.min(1, w.fog / 2) : .35, open = 1 - .8 * cloud;
+    const sun = (this._airSun ??= new THREE.Vector3()).copy(this._lightOffset).normalize(), light = (this._airLight ??= new THREE.Color()).copy(this.dirLight.color).multiplyScalar(Math.min(1.2, this.dirLight.intensity * .3));
+    updateAir({ sun, light, glow: planet && !vision ? .7 * open : 0, mist: vision ? 0 : (fog?.density ?? 0) * (planet ? .14 + .3 * damp : .3), wind: atmo?.windOffset, patchy: .65 });
+    this.wetGround = planet ? atmo.wetness : 0;
+    if (this.physicalSky) { const u = this.physicalSky.uniforms; u.hazeColor.value.copy(fog.color); u.hazeAmount.value = .55 + .35 * Math.max(cloud, damp); }
+    if (this.shaftPass) { const { air } = this.shaftPass; air.color.copy(light); air.strength = vision ? 0 : planet ? (.007 + .011 * damp) * open * (1 - .5 * night) : .0025; air.reach = this.qualityProfile.shadowExtent * 1.6; }
+  }
+
   /** Sky dome, sun and shadow volume follow the camera about to be drawn. */
   _centerView(camera) {
     camera.getWorldDirection(this._direction);
@@ -536,11 +570,13 @@ export class EngineRenderer {
     this.skyMaterial.uniforms.time.value = this._skyTime;
     this._updateAtmosphere(step);
     updateWaterSurfaces(this._skyTime, this.atmosphere?.profile.kind === 'planet' ? this.atmosphere : null, this.qualityProfile?.effectiveQuality);
-    this._centerView(this.camera);
+    this._centerView(this.camera); this._updateAir();
     // Select geometry before shadow and color passes; co-op keeps the detail
     // required by the nearer of the two independent cameras.
     updateCreatureDetail(this.scene, this.isSplitScreen ? this._coopDetailCameras : this._soloDetailCameras);
     const width = this.width, height = this.height;
+    const plane = this.mirror && !this.isSplitScreen ? this.mirror.choose(this.scene, this.camera, this.wetGround > .25, step) : null;
+    if (plane === null) noMirror(); else this.mirror.render(this.renderer, this.scene, this.camera, plane, width, height, this.wetGround);
     this.renderer.setRenderTarget(null);
     this.renderer.setScissorTest(false); this.renderer.setViewport(0, 0, width, height);
     if (this.composer && !this.isSplitScreen) { this.composer.render(step); return; }
@@ -569,7 +605,7 @@ export class EngineRenderer {
     this.scene.removeEventListener('visual-ready', this._onVisualReady);
     this.renderer.domElement.removeEventListener('webglcontextlost', this._onContextLost);
     this.renderer.domElement.removeEventListener('webglcontextrestored', this._onContextRestored);
-    this.disposePostprocessing();
+    this.disposePostprocessing(); this.mirror?.dispose();
     this.environmentTarget.dispose(); this.sky.geometry.dispose(); this.skyMaterial.dispose();
     this.physicalSky?.dispose(); this._envSkyMaterial?.dispose(); this._pmrem?.dispose();
     this.renderer.dispose(); this.renderer.domElement.remove();

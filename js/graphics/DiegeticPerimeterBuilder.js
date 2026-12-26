@@ -505,19 +505,21 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
   // Emit diegetic biome perimeter instanced dressings (kept low-poly so even
   // lush 9-sector forests stay comfortably inside 500k visible / 1.2M resident tris).
   if (isOrganic && propEntries.length) {
+    const rich = env.battlefieldLayout?.strategicMode === true; // The great battles have room for rounder trees.
     const trunkGeo = env.geometry('perimeter-trunk', () => {
-      const g = new THREE.CylinderGeometry(0.4, 0.98, 10.8, 4, 1, true);
+      const g = new THREE.CylinderGeometry(0.4, 0.98, 10.8, rich ? 7 : 4, 1, true);
       g.translate(0, 5.2, 0);
       return g;
     });
     const canopyGeo = env.geometry('perimeter-canopy', () => {
-      const g = new THREE.IcosahedronGeometry(5.6, 0);
+      const g = new THREE.IcosahedronGeometry(5.6, rich ? 2 : 0);
       const pos = g.attributes.position;
       const colors = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i), length = Math.hypot(vx, vy, vz);
         g.attributes.normal.setXYZ(i, vx / length, vy / length, vz / length); // Rounded light, same twenty faces.
-        const ripple = 0.88 + 0.16 * Math.sin(vx * 1.25 + vz * 1.1);
+        // Boughs: three lobes around, a hollow under them, so that the outline is a tree and not a ball.
+        const around = Math.atan2(vz, vx), ripple = rich ? 0.86 + 0.17 * Math.sin(around * 3 + vy * 0.5) + 0.12 * Math.sin(around * 5 - vy * 1.1 + 1) + 0.1 * Math.sin(vy * 1.7 + vx) : 0.88 + 0.16 * Math.sin(vx * 1.25 + vz * 1.1);
         const y = vy * ripple * 0.76 + 9.2;
         pos.setXYZ(i, vx * ripple * 1.26, y, vz * ripple * 1.26);
         const yNorm = THREE.MathUtils.clamp((y - 5.5) / 7.5, 0, 1);

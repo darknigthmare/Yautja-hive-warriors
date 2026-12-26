@@ -263,16 +263,16 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     const isArid = this.type === 'desert';
     const isUrban = this.type === 'rooftop' || this.type === 'city';
     const accent = levelConfig.accentColor ?? 0x70e6cd;
+    // The shared surface maps are dark: a surface painted darker still read as a black hole. Same hue, readable value.
+    const readable = (color, value) => { const tint = new THREE.Color(color), peak = Math.max(tint.r, tint.g, tint.b, .01); return tint.multiplyScalar(Math.max(1, value / peak)).getHex(); };
     this.floorMat = this.material('floor', {
-      color: levelConfig.floorColor,
+      color: this.type === 'station' ? readable(levelConfig.floorColor, .3) : readable(levelConfig.floorColor, isUrban ? .22 : .16),
       roughness: this.type === 'station' ? 0.38 : isUrban ? 0.44 : isArid ? 0.94 : 0.88,
-      metalness: this.type === 'station' ? 0.45 : isUrban ? 0.12 : isArid ? 0.02 : 0.05,
-      surface: isArid ? 'stone' : undefined,
+      metalness: this.type === 'station' ? 0.2 : isUrban ? 0.12 : isArid ? 0.02 : 0.05,
+      surface: isArid || isUrban ? 'stone' : undefined,
       vertexColors: true,
       repeat: [1, 1]
     });
-    // The shared surface maps are dark: a wall painted darker still read as a black hole. Same hue, readable value.
-    const readable = (color, value) => { const tint = new THREE.Color(color), peak = Math.max(tint.r, tint.g, tint.b, .01); return tint.multiplyScalar(Math.max(1, value / peak)).getHex(); };
     this.wallMat = this.material('walls', {
       color: readable(levelConfig.wallColor, .3),
       roughness: isArid ? 0.92 : 0.76,
@@ -281,7 +281,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     });
     this.trimMat = this.material('trim', { color: this.organic || isArid ? 0x9b8c74 : accent, emissive: accent, emissiveIntensity: this.organic || isArid ? 0.18 : 0.5, roughness: this.organic || isArid ? 0.72 : 0.35, metalness: isArid ? 0.12 : 0.45 });
     this.darkMat = this.material('dark', { color: isArid ? 0x5d4a39 : 0x3b4a52, roughness: isArid ? 0.92 : 0.8, metalness: isArid ? 0.06 : 0.35 });
-    this.pathMat = this.material('path', { color: this.organic ? 0x50594b : isArid ? 0x86674a : levelConfig.wallColor, roughness: this.organic || isArid ? 0.96 : 0.85, metalness: this.organic || isArid ? 0 : 0.1, vertexColors: this.organic, repeat: [1, 1] });
+    this.pathMat = this.material('path', { color: this.organic ? 0x50594b : isArid ? 0x86674a : isUrban ? readable(levelConfig.wallColor, .2) : levelConfig.wallColor, roughness: this.organic || isArid ? 0.96 : 0.85, metalness: this.organic || isArid ? 0 : 0.1, surface: isUrban ? 'stone' : undefined, vertexColors: this.organic, repeat: [1, 1] });
     this.landingMat = this.material('landing-metal', { color: this.organic ? 0x5c6154 : levelConfig.wallColor, roughness: this.organic ? 0.82 : 0.64, metalness: this.organic ? 0.24 : 0.55, surface: 'metal', repeat: [1, 1] });
 
     const look = groundLook(this.type, FRONT_SCENERY.maps[levelConfig.mapId]?.[1]); this.groundLook = look;

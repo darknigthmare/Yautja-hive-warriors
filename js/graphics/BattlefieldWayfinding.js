@@ -2,6 +2,20 @@
  * follow the main passage; paired chevrons identify an optional flank. */
 import * as THREE from 'three';
 
+/** Painted or inlaid long ago: the marks are chipped, and long runs break up where feet and tracks have passed. */
+function worn(mesh) {
+  const material = mesh.material = mesh.material.clone(); material.name = 'wayfinding-worn';
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMark;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vMark = (modelMatrix * vec4(position, 1.)).xz;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vMark; float markHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float markNoise(vec2 p) { vec2 i = floor(p), f = p - i; f *= f * (3. - 2. * f); return mix(mix(markHash(i), markHash(i + vec2(1., 0.)), f.x), mix(markHash(i + vec2(0., 1.)), markHash(i + 1.), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float wear = markNoise(vMark / 2.6) * .62 + markNoise(vMark / .32) * .38; if (wear > .56) discard; diffuseColor.rgb *= .62 + .7 * (.56 - wear);`);
+  };
+  material.customProgramCacheKey = () => 'wayfinding-worn'; mesh.userData.ownsMaterial = true; mesh.geometry.addEventListener('dispose', () => material.dispose());
+}
+
 export function buildBattlefieldWayfinding(environment) {
   const layout = environment.battlefieldLayout; if (!layout) return [];
   const positions = [], uvs = [], cues = [];
@@ -92,7 +106,7 @@ export function buildBattlefieldWayfinding(environment) {
       result.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); result.computeVertexNormals(); return result;
     });
     const material = environment.organic ? environment.material('wayfinding-inlaid-stone', { color: 0xc2b79d, roughness: .98, metalness: 0, surface: 'stone' }) : environment.trimMat;
-    const mesh = environment.mesh(geometry, material, [0, 0, 0]); mesh.name = 'battlefield-wayfinding-floor'; mesh.castShadow = false;
+    const mesh = environment.mesh(geometry, material, [0, 0, 0]); mesh.name = 'battlefield-wayfinding-floor'; worn(mesh); mesh.castShadow = false;
     mesh.userData.physicalRouteCues = cues;
   }
   environment.root.userData.wayfinding = { main: 'single-chevron', flank: 'paired-chevrons', rearObservationPocket: 'open-brackets', objectiveApproach: 'inlaid-rail', cueCount: cues.length, interpretation: 'Original game route markings; human readability remains to be evaluated' };

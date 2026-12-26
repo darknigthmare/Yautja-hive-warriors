@@ -4,6 +4,7 @@
  * water, and a downward flow on waterfalls. One set of uniforms drives every water material. Visual choices,
  * not a fluid simulation. */
 import * as THREE from 'three';
+import { MIRROR, MIRROR_CODE } from './PlanarMirror.js';
 
 export const WATER_UNIFORMS = Object.freeze({
   uWaterTime: { value: 0 }, uWaterWind: { value: new THREE.Vector2(3, 1.2) }, uWaterRain: { value: 0 }, uWaterDetail: { value: 1 }
@@ -12,9 +13,9 @@ export const WATER_UNIFORMS = Object.freeze({
 const KINDS = Object.freeze({
   // deep/shallow: absorption colours seen straight down / at grazing angles. scale: wave length in world units.
   ocean: { deep: 0x0b3644, shallow: 0x2b7a83, roughness: .06, scale: .09, strength: .55, swell: .32, opacity: [.82, .98] },
-  pool: { deep: 0x0d3a4a, shallow: 0x3c8f96, roughness: .05, scale: .35, strength: .35, swell: 0, opacity: [.62, .95] },
-  puddle: { deep: 0x1d2a2e, shallow: 0x51666b, roughness: .04, scale: .6, strength: .18, swell: 0, opacity: [.45, .92] },
-  river: { deep: 0x123c3a, shallow: 0x3d7f74, roughness: .07, scale: .4, strength: .5, swell: 0, opacity: [.7, .96], flow: [1, 0] },
+  pool: { deep: 0x0d3a4a, shallow: 0x3c8f96, roughness: .05, scale: .35, strength: .35, swell: 0, opacity: [.62, .95], caustic: .55 },
+  puddle: { deep: 0x1d2a2e, shallow: 0x51666b, roughness: .04, scale: .6, strength: .18, swell: 0, opacity: [.45, .92], caustic: .3 },
+  river: { deep: 0x123c3a, shallow: 0x2c5f55, roughness: .07, scale: .4, strength: .34, swell: 0, opacity: [.7, .96], flow: [1, 0], caustic: .25 },
   fall: { deep: 0x9fd2dc, shallow: 0xe6f6f8, roughness: .12, scale: 1.4, strength: .7, swell: 0, opacity: [.55, .8], fall: true }
 });
 
@@ -64,7 +65,8 @@ export function createWaterMaterial(kind = 'pool', options = {}) {
     uOpacity: { value: new THREE.Vector2(...spec.opacity) }, uSwell: { value: spec.swell }
   };
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, WATER_UNIFORMS, local);
+    Object.assign(shader.uniforms, WATER_UNIFORMS, MIRROR, local);
+    shader.uniforms.uCaustic = { value: spec.caustic ?? 0 };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${COMMON}\nuniform float uSwell;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -74,7 +76,18 @@ export function createWaterMaterial(kind = 'pool', options = {}) {
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
         vWaterWorld = (modelMatrix * vec4(transformed, 1.0)).xyz; vWaterUv = uv;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${COMMON}`)
+      .replace('#include <common>', `#include <common>\n${COMMON}\n${MIRROR_CODE}\nuniform float uCaustic; vec2 waterSlope = vec2(0.0);
+// Light gathered by the waves on a shallow bed: bright thin lines that slide and break (after a formula by Dave Hoskins).
+float caustics(vec2 p) {
+  p = mod(p * 6.2831853, 6.2831853) - 250.0; vec2 i = p; float c = 1.0, t = uWaterTime * 0.55;
+  for (int n = 0; n < 4; n++) { float a = t * (1.0 - 3.5 / float(n + 1)); i = p + vec2(cos(a - i.x) + sin(a + i.y), sin(a - i.y) + cos(a + i.x)); c += 1.0 / length(vec2(p.x / (sin(i.x + a) / 0.005), p.y / (cos(i.y + a) / 0.005))); }
+  return pow(abs(1.17 - pow(c / 4.0, 1.4)), 8.0);
+}`)
+      .replace('#include <opaque_fragment>', `{
+          vec4 mirrored = mirrorAt(vWaterWorld, waterSlope * 0.35 * (1.0 - uFall)); float glance = 1.0 - clamp(abs(normalize(cameraPosition - vWaterWorld).y), 0.0, 1.0);
+          float fresnel = (0.03 + 0.97 * pow(glance, 5.0)) * mirrored.a; outgoingLight = mix(outgoingLight - reflectedLight.indirectSpecular * mirrored.a, mirrored.rgb, fresnel); // Instead of the sky probe, not on top of it. diffuseColor.a = max(diffuseColor.a, fresnel);
+        }
+        #include <opaque_fragment>`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {
           // Falls scroll down their own surface; flat water samples the world plane.
@@ -82,7 +95,7 @@ export function createWaterMaterial(kind = 'pool', options = {}) {
           float e = 0.08, h = wHeight(p);
           vec2 slope = vec2(wHeight(p + vec2(e, 0.0)) - h, wHeight(p + vec2(0.0, e)) - h) / e * uWaveStrength * 0.18;
           ${rippleCode()}
-          slope += rainNormal * (1.0 - uFall);
+          slope += rainNormal * (1.0 - uFall); waterSlope = slope;
           // Perturb in view space: the surface's tangent plane is world xz for flat water.
           vec3 worldNormal = normalize(vec3(-slope.x, 1.0, -slope.y));
           vec3 perturbed = normalize((viewMatrix * vec4(worldNormal, 0.0)).xyz);
@@ -95,6 +108,8 @@ export function createWaterMaterial(kind = 'pool', options = {}) {
           float facing = clamp(abs(viewDir.y), 0.0, 1.0);
           diffuseColor.rgb = mix(uShallowColor, uDeepColor, pow(facing, 0.6));
           diffuseColor.a = mix(uOpacity.y, uOpacity.x, facing);
+          // The bed is only seen looking down, and never far away, where the lines would only shimmer.
+          if (uCaustic > 0.0) diffuseColor.rgb += (0.12 + uShallowColor) * min(caustics(vWaterWorld.xz * 0.16), 1.0) * uCaustic * pow(facing, 1.5) * exp(-length(cameraPosition - vWaterWorld) * 0.05);
         }`);
     material.userData.shader = shader;
   };

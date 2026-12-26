@@ -478,7 +478,7 @@ export function buildBattlefieldSectorDetails(env, sector, parent) {
     // Built architectural biomes sit on low foundation pads; wild biomes sit
     // directly on natural soil/sand/resin so clearings never look like concrete boxes.
     if (!isWildBiome) {
-      b.box(b.mats.dark, [0, 0.0015, 0], [17, 0.003, 14], [0, 0, 0], true);
+      b.box(env.pathMat ?? b.mats.dark, [0, 0.0015, 0], [17, 0.003, 14], [0, 0, 0], true);
       for (const side of [-1, 1]) b.box(b.mats.edge, [side * 8.35, 0.003, 0], [0.07, 0.001, 13.5], [0, 0, 0], true);
     }
     const mark = (signature, build) => { site.signature = signature; build(); };

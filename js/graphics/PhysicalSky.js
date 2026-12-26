@@ -9,7 +9,7 @@ const CLOUD_CODE = /* glsl */`
 uniform float cloudCover; uniform float cloudDensity; uniform vec2 windOffset; uniform float time;
 uniform vec3 sunColor; uniform vec3 skyAmbient; uniform vec3 moonDirection; uniform float nightFactor;
 uniform float starAmount; uniform vec3 tint; uniform float tintAmount; uniform float skyBrightness; uniform float lightning;
-uniform vec3 groundColor;
+uniform vec3 groundColor; uniform vec3 hazeColor; uniform float hazeAmount;
 float sHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float sNoise(vec3 x) {
   vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -78,6 +78,8 @@ const COMPOSITE = /* glsl */`
       sky += nightSky * nightFactor;
       vec4 clouds = cloudLayer(direction, normalize(vSunDirection));
       sky = sky * clouds.a + clouds.rgb;
+      // The far ground fades into this haze: the sky meets it in the same colour.
+      sky = mix(sky, hazeColor, hazeAmount * smoothstep(0.24, 0.0, direction.y));
       gl_FragColor = vec4(sky, 1.0);`;
 
 /** A physical sky material. `cloudSteps` 0 = 2D clouds; `lightSteps` samples toward the sun per cloud step. */
@@ -95,7 +97,7 @@ export function createPhysicalSkyMaterial({ cloudSteps = 0, lightSteps = 3 } = {
       sunColor: { value: new THREE.Color(1, .96, .9) }, skyAmbient: { value: new THREE.Color(.25, .3, .38) },
       moonDirection: { value: new THREE.Vector3(0, -1, 0) }, nightFactor: { value: 0 }, starAmount: { value: 1 },
       tint: { value: new THREE.Color(1, 1, 1) }, tintAmount: { value: 0 }, skyBrightness: { value: 1 }, lightning: { value: 0 },
-      groundColor: { value: new THREE.Color(.12, .12, .1) }
+      groundColor: { value: new THREE.Color(.12, .12, .1) }, hazeColor: { value: new THREE.Color(.5, .55, .6) }, hazeAmount: { value: 0 }
     }]),
     vertexShader: shader.vertexShader, fragmentShader
   });
