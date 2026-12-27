@@ -26,3 +26,13 @@ Demande : points 2, 3, 4 et 5 du bilan précédent. Compétence de fidélité ap
 - LD-01 à LD-10 et LD-13, qu'aucune opération jouable n'utilise, n'ont ni portes de front ni haltes.
 - La crête des plus grandes Reines dépasse la voûte et le linteau des portes.
 - Fluidité et temps GPU non mesurés ; aucune partie jouée par une personne.
+
+## Images
+
+- `interieurs-en-mission.jpg` : AFF-09 et AFF-14, porte en cours d'ouverture et halte de route.
+- `galeries.jpg` : les trois styles, lumière neutre. `armures.jpg` : les huit chasseurs chargés par le jeu. `visages-soldats.jpg` : fichiers livrés, vus de près (rendu Blender).
+
+## Contrôles exécutés
+
+- Suite Node sur une copie sans Git : 2 478 réussis, 12 échecs, tous des recettes qui demandent le dépôt Git ; relancées dans le dépôt, vertes (56 réussis).
+- Tests navigateur : 17 réussis. Build, catalogue et suivi d'audit : verts.
