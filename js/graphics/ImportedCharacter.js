@@ -216,7 +216,7 @@ export function createImportedCharacter(owner, gltf, options = {}) {
     };
     const ownMaterial = material => {
       if (!material?.isMaterial) fail('mesh has no valid material');
-      if (!materialCache.has(material)) { const copy = letLightIn(material.clone(), 'hunter'); materialCache.set(material, copy); materialSet.add(copy); }
+      if (!materialCache.has(material)) { const copy = material.userData.ownColours ? material.clone() : letLightIn(material.clone(), 'hunter'); materialCache.set(material, copy); materialSet.add(copy); }
       return materialCache.get(material);
     };
     for (const mesh of meshes) {
@@ -258,7 +258,9 @@ export function createImportedCharacter(owner, gltf, options = {}) {
       bones[role].quaternion.multiply(quaternion(offset));
     }
     root.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(root, true), size = bounds.getSize(new THREE.Vector3());
+    // Sculpted armour does not count: the hunter keeps its height and stays over its feet.
+    const bounds = new THREE.Box3(); root.traverse(node => { if (node.isMesh && !node.name.startsWith('suit-')) bounds.expandByObject(node, true); });
+    const size = bounds.getSize(new THREE.Vector3());
     if (![...bounds.min.toArray(), ...bounds.max.toArray()].every(Number.isFinite) || size.y <= 1e-7) fail('asset has no finite standing height');
     const scale = height / size.y;
     orientation.scale.setScalar(scale);

@@ -545,8 +545,10 @@ def drop_crumbs(obj, size=None):
     bm.free()
 
 
-def bake_atlas(source, light, size, name, reach=.05, samples=8):
-    """Own texture set for a light body, read from the full one: colour darkened in its folds, normals, metal-rough."""
+def bake_atlas(source, light, size, name, reach=.05, samples=8, face=None):
+    """face: height above which the texture is twice as fine, for a head seen close up.
+
+    Own texture set for a light body, read from the full one: colour darkened in its folds, normals, metal-rough."""
     import numpy as np
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active = light
@@ -554,6 +556,17 @@ def bake_atlas(source, light, size, name, reach=.05, samples=8):
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=.004)
+    if face is not None:
+        bm = bmesh.from_edit_mesh(light.data)
+        uv = bm.loops.layers.uv.verify()
+        for f in bm.faces:
+            for l in f.loops:
+                l.uv_select_vert = True
+                if f.calc_center_median().z > face:
+                    l[uv].uv *= 2
+        bmesh.update_edit_mesh(light.data)
+        bpy.ops.uv.select_all(action='SELECT')
+        bpy.ops.uv.pack_islands(rotate=True, margin=.004)
     bpy.ops.object.mode_set(mode='OBJECT')
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
@@ -621,6 +634,21 @@ def bake_atlas(source, light, size, name, reach=.05, samples=8):
     maps['colour'].pixels.foreach_get(c)
     a = np.clip(.35 + .75 * a.reshape(-1, 4), 0, 1)
     c = c.reshape(-1, 4)
+    # Red of the metal-rough map is 1 wherever a ray found the full body: what it missed (thin noses, ears) takes its nearest neighbour.
+    from scipy.ndimage import distance_transform_edt
+    found, bent = np.empty(w, np.float32), np.empty(w, np.float32)
+    maps['orm'].pixels.foreach_get(found)
+    maps['normal'].pixels.foreach_get(bent)
+    found, bent = found.reshape(-1, 4), bent.reshape(-1, 4)
+    lost = found[:, 0].reshape(size, size) < .5
+    if lost.any() and not lost.all():
+        near = distance_transform_edt(lost, return_distances=False, return_indices=True)
+        near = (near[0] * size + near[1]).ravel()
+        c, a, found = c[near], a[near], found[near]
+        bent[lost.ravel()] = (.5, .5, 1, 1)
+        for kind, data in (('orm', found), ('normal', bent)):
+            maps[kind].pixels.foreach_set(data.ravel())
+            maps[kind].update()
     c[:, :3] *= a[:, :3]
     maps['colour'].pixels.foreach_set(c.ravel())
     maps['colour'].update()
@@ -674,14 +702,14 @@ def mark_limbs(body, levels_):
             layer.data[v.index].value = sum(known[i][1] / (d + .002) for _, i, d in near) / total
 
 
-def finish(path, body, name, counts=(20000, 7000, 3200, 1300, 480), atlas=512, texture=1024, whole=False, far=None):
+def finish(path, body, name, counts=(20000, 7000, 3200, 1300, 480), atlas=512, texture=1024, whole=False, far=None, face=None):
     """The five levels of a battle body: two on the full textures, one on its own atlas, two on point colours.
 
     whole: the body is assembled from several materials; one new texture set replaces them all.
     far: objects added to the two distant levels only, the trade of a soldier drawn larger than life."""
     if whole:
         first = plain(body, counts[0])
-        bake_atlas(body, first, texture, f'{name}-full')
+        bake_atlas(body, first, texture, f'{name}-full', face=face)
         full = [first] + levels(first, counts[1:2])
         full[1].name = 'level-1'
     else:

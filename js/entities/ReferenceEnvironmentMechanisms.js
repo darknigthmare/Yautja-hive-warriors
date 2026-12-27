@@ -6,6 +6,7 @@
  */
 /* Procedural 3D Level Environment Generator */
 
+import { glowTexture } from '../graphics/GlowTexture.js';
 import * as THREE from 'three';
 import { createSceneryEgg } from '../graphics/CreatureModels.js';
 import { createSurfaceMaterial } from '../graphics/SurfaceLibrary.js';
@@ -6584,7 +6585,7 @@ export class ReferenceEnvironmentMechanisms {
           }
           const geo = new THREE.BufferGeometry();
           geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-          const mat = new THREE.PointsMaterial({ color: 0xf97316, size: 0.28, transparent: true, opacity: 0.75 });
+          const mat = new THREE.PointsMaterial({ color: 0xf97316, size: 0.36, map: glowTexture(), transparent: true, opacity: 0.75, depthWrite: false });
           vs.ashSystem = new THREE.Points(geo, mat);
           this.addReferenceObject(vs.ashSystem);
         }

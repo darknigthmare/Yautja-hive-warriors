@@ -4,6 +4,7 @@
  * in view of the third-person camera, and climb out of sight when a fight comes close; fireflies drift around the hunter; searchlights sweep the
  * LA skyline; emergency beacons blink in stations. One instanced mesh or one point cloud per
  * effect, a few draw calls in all, disposed with the mission. */
+import { glowTexture } from './GlowTexture.js';
 import * as THREE from 'three';
 
 export const AMBIENT_LIFE = Object.freeze({
@@ -56,7 +57,7 @@ export class AmbientLife {
     const positions = new Float32Array(count * 3);
     this.fireflySeeds = Array.from({ length: count }, () => [Math.random() * 40 - 20, .4 + Math.random() * 2.6, Math.random() * 40 - 20, Math.random() * 6]);
     const geometry = this._keep(new THREE.BufferGeometry()); geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const material = this._keep(new THREE.PointsMaterial({ color, size: .14, transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const material = this._keep(new THREE.PointsMaterial({ color, size: .2, map: glowTexture(), transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending }));
     this.fireflies = new THREE.Points(geometry, material); this.fireflies.frustumCulled = false; this.fireflies.name = 'ambient-fireflies'; this.root.add(this.fireflies);
   }
 

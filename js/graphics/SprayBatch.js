@@ -77,7 +77,7 @@ export class SprayBatch {
   write(particles) {
     const { iAt, iSpeed, iColor, iLook } = this.slots, count = Math.min(this.capacity, particles.length);
     for (let i = 0; i < count; i++) {
-      const { grain, velocity, life, maxLife } = particles[i], c = grain.material.color;
+      const { mesh: grain, velocity, life, maxLife } = particles[i], c = grain.material.color;
       iAt.setXYZ(i, grain.position.x, grain.position.y, grain.position.z); iSpeed.setXYZ(i, velocity.x, velocity.y, velocity.z); iColor.setXYZ(i, c.r, c.g, c.b); iLook.setXYZW(i, grain.kind, grain.size, 1 - life / maxLife, grain.seed);
     }
     for (const slot of [iAt, iSpeed, iColor, iLook]) { slot.clearUpdateRanges(); slot.addUpdateRange(0, count * slot.itemSize); slot.needsUpdate = count > 0; }

@@ -112,6 +112,11 @@ function dressImported(player, adapter, skin, original) {
     const { uniforms, roughness, metalness } = dress(material); uniforms.uOutfitOn.value = original ? 0 : 1;
     if (original) { finish(player, material, { roughness, metalness }); continue; }
     uniforms.uOutfitUnit.value = units.get(material) ?? 1; uniforms.uOutfitTone.value.set(.32, .28);
+    if (material.userData.ownColours && player.characterColours === skin) { // Sculpted for this hunter: painted in the workshop.
+      uniforms.uOutfitA.value.set(0, 0, 0, 0); uniforms.uOutfitB.value.set(0, 0, 0, 0);
+      draw(uniforms.uMarkA, uniforms.uMarkSetA, null); draw(uniforms.uMarkB, uniforms.uMarkSetB, null);
+      continue;
+    }
     if (skin.mask && masks.has(material) && player.characterColours === skin) { // Only its metal takes the colour: bone, gold and lenses keep theirs.
       uniforms.uOutfitA.value.set(0, 0, 0, 0); wear(uniforms.uOutfitB, skin.mask); draw(uniforms.uMarkA, uniforms.uMarkSetA, null); draw(uniforms.uMarkB, uniforms.uMarkSetB, null);
       continue;

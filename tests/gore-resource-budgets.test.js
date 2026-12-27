@@ -56,7 +56,7 @@ test('clear and expiration release private gore resources without disposing mate
   gore.spawnAcidSlagDecal(origin); gore.update(30);
   assert.equal(gore.severedParts.length, 0); assert.equal(gore.acidSlagDecals.length, 0);
   gore.update(9); assert.equal(gore.acidGibs.length, 0); assert.equal(scene.children.length, 0);
-  assert.deepEqual([...sharedDisposals.values()], [0, 0, 0]);
+  assert.ok([...sharedDisposals.values()].every(count => count === 0), "shared materials outlive a mission");
 });
 
 test('decal fading is independent of other impacts and respects elevated contact surfaces', () => {

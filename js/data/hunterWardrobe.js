@@ -73,18 +73,21 @@ const ROWS = {
 // The other named hunters are known by text or a few panels: a stable draw among the plain looks, never the parade ones.
 const PLAIN_BODIES = ['jungle', 'wolf', 'harek', 'saar', 'tov', 'viking'], PLAIN_MASKS = ['classic', 'scar', 'celtic', 'chopper', 'tracker', 'falconer', 'berserker', 'none'];
 
+/** Hunters whose armour was sculpted for them alone, on the body their row names (scripts/blender/suits.py). */
+export const SUITS = Object.freeze({ scar: 'scar', celtic: 'celtic', chopper: 'chopper', berserker: 'berserker', tracker: 'tracker', falconer: 'falconer', greyback_elder: 'greyback', dek: 'dek' });
+
 export function hunterOutfit(id) {
   const key = String(id).replace(/_predator$/, ''), row = ROWS[key] ?? ROWS[id];
-  if (row) return { body: row[0], mask: row[1] === 'none' ? null : row[1], back: BACKS[key] ?? null, studied: true };
+  if (row) return { body: row[0], mask: row[1] === 'none' ? null : row[1], back: BACKS[key] ?? null, suit: SUITS[key] ?? null, studied: true };
   let h = 7; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const body = PLAIN_BODIES[h % 6], mask = PLAIN_MASKS[(h >>> 5) % 8];
-  return { body, mask: mask === 'none' ? null : mask, back: null, studied: false };
+  return { body, mask: mask === 'none' ? null : mask, back: null, suit: null, studied: false };
 }
 export const DRESSED_BY_NAME = Object.freeze(Object.keys(ROWS));
 
 /** The hunters met as bosses: body, mask, back and [skin, armour, mask] colours of their encounter. Studies, like the rest. */
 export const BOSS_OUTFITS = Object.freeze({
-  berserker_super_predator: { body: 'wolf', mask: 'berserker', colors: [0x5f6647, 0x2c302d, 0x23272a] },
+  berserker_super_predator: { body: 'wolf', mask: 'berserker', suit: 'berserker', colors: [0x5f6647, 0x2c302d, 0x23272a] },
   ultimate_upgrade_predator: { body: 'alpha', mask: null, colors: [0x55585a, 0x26292d, 0x26292d] },
   feral_predator_boss: { body: 'feral', mask: null, colors: null },
   apex_gladiator_predator: { body: 'saar', mask: 'horned', back: { cape: 0x43206f }, colors: [0x6d6249, 0xa87528, 0xa87528] },

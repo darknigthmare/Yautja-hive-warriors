@@ -6,31 +6,10 @@ from mathutils import Vector, noise
 import numpy
 
 from bodylib import ball, bpy, carried, carve, curve_points, cut, fuse, grade, join, limb, material, owned, place, texture_nodes
+from faces import engineer_head, offspring_head
 from soldiers import recruit
 
 BOTH = (-1, 1)
-
-
-def pale_head(skin, cranium=0., gaunt=0., eyes=0x050607, grin=0.):
-    """A hairless giant's head, 1 unit = the head of a man; the chin rests near z -.27. cranium: how far the skull runs back."""
-    lumps = [ball('cranium', (0, .02 + cranium * .4, .06), (.155, .2 + cranium, .18 + cranium * .15)), ball('face', (0, -.07, -.05), (.132 - gaunt * .014, .118, .18)), ball('jaw', (0, -.075, -.175), (.108 - gaunt * .014, .1, .08)), ball('neck', (0, .05, -.2), (.095, .1, .17)),
-             ball('brow', (0, -.155, .025), (.108, .04, .04)), limb('nose', [(0, -.18, .0, .02), (0, -.205 + gaunt * .02, -.05, .021), (0, -.216 + gaunt * .03, -.085, .027 - gaunt * .006), (0, -.185, -.105, .018)], None, 14, 16), ball('chin', (0, -.158, -.222), (.048, .038, .034)),
-             ball('lip', (0, -.18, -.142), (.05 + grin * .03, .019, .011)), ball('lip', (0, -.176, -.163), (.045 + grin * .03, .019, .012))]
-    for s in BOTH:
-        lumps += [ball('cheek', (s * .082, -.12, -.075), (.046 - gaunt * .008, .05, .042)), ball('temple', (s * .11, -.05, .02), (.045, .09, .09)), ball('masseter', (s * .105, -.03, -.13), (.035, .07, .08)), ball('ear', (s * .152, .03, -.04), (.017, .04, .055))]
-    head = fuse(lumps, .0085, skin, 9, 'head')
-
-    def face(q, n):
-        out = 0
-        for s in BOTH:
-            out -= (.02 + gaunt * .012) * math.exp(-(((q.x - s * .056) / .034) ** 2 + ((q.z + .02) / .02) ** 2)) * (q.y < -.08)
-            out -= gaunt * .013 * math.exp(-(((q.x - s * .09) / .035) ** 2 + ((q.z + .125) / .045) ** 2)) * (q.y < -.02)
-            out -= .008 * math.exp(-(((q.x - s * (.04 + .02 * grin)) / .008) ** 2 + ((q.z + .13) / .04) ** 2)) * (q.y < -.12)
-        out -= .013 * math.exp(-((q.z + .1525 - grin * 6 * q.x * q.x) / .0055) ** 2) * (abs(q.x) < .052 + grin * .035) * (q.y < -.1)
-        return out + .0026 * noise.noise(q * 55) + .004 * noise.noise(q * 14)
-    carve(head, face)
-    ball_ = material('eyeball', eyes, .08, vary=.1, scale=30)
-    return [head] + [ball('eye', (s * .056, -.143 + gaunt * .01, -.02), (.024, .022, .019), ball_) for s in BOTH]
 
 
 def split(body, arm, leg):
@@ -91,8 +70,7 @@ def engineer():
             z, x = 2.77 - i * .085, .46 + i * .052
             parts += carried([limb('lame', [(s * (x - .13), -.2, z - .07, .05, .016), (s * x, -.14, z + .01, .075, .022), (s * (x + .03), 0, z + .035, .085, .026), (s * x, .14, z + .01, .075, .022), (s * (x - .13), .2, z - .07, .05, .016)], rib if i % 2 else suit, 12, 24)], 'LeftArm')
         parts += carried([ball('knee', (s * .225, -.15, .97), (.1, .055, .14), rib, detail=22)] + [limb('shin', [(s * .235 - .1, -.09, .8 - i * .12, .018), (s * .235, -.165 + i * .012, .76 - i * .12, .022), (s * .235 + .1, -.09, .8 - i * .12, .018)], rib, 8, 14) for i in range(5)], 'LeftLeg')
-    skin = material('pale', 0xb9c0c2, .36, vary=.12, scale=4, bump=.12, second=0xd3d6d4)
-    head = join(pale_head(skin, .02))
+    head = join(engineer_head())
     place(head, (0, 0, 0), (0, -.01, 3.2), 1.12)
     return join(parts + [head])
 
@@ -104,10 +82,10 @@ def offspring():
     neck = behead(body)
     skin = material('wax', 0xb3a68c, .3, vary=.28, scale=4, bump=.3, second=0xd6cbb2)
     top = neck + Vector((0, -.2, .5))
-    parts = [body, limb('neck', [(*(neck + Vector((0, .14, -.14))), .2), (*(neck + Vector((0, .0, .08))), .13), (*(neck + Vector((0, -.09, .28))), .105), (*(top + Vector((0, .06, .0))), .11)], skin, 24, 40, profile=lambda a, t: 1 + .05 * math.sin(t * 60))]
+    parts = [body, limb('neck', [(*(neck + Vector((0, .3, -.16))), .15), (*(neck + Vector((0, .1, -.05))), .16), (*(neck + Vector((0, .0, .1))), .13), (*(neck + Vector((0, -.09, .28))), .105), (*(top + Vector((0, .06, .0))), .11)], skin, 24, 40, profile=lambda a, t: 1 + .05 * math.sin(t * 60))]
     for s in BOTH:  # Tendons.
         parts.append(limb('tendon', [(*(neck + Vector((s * .11, -.02, -.08))), .03), (*(neck + Vector((s * .1, -.12, .14))), .024), (*(top + Vector((s * .09, .0, -.1))), .02)], skin, 10, 16))
-    head = join(pale_head(skin, .07, 1., grin=1.))
+    head = join(offspring_head())
     place(head, (0, 0, 0), top, 1.3, pitch=8)
     return join(parts + [head])
 
@@ -169,8 +147,8 @@ def chestburster():
 
 
 ODDITIES = {
-    'boss-engineer': lambda: (engineer(), dict(whole=True, counts=(26000, 9000, 4000, 1600, 600), texture=1536)),
-    'boss-offspring': lambda: (offspring(), dict(whole=True, counts=(24000, 9000, 3600, 1400, 520))),
+    'boss-engineer': lambda: (engineer(), dict(whole=True, counts=(26000, 9000, 4000, 1600, 600), texture=2048, face=2.92)),
+    'boss-offspring': lambda: (offspring(), dict(whole=True, counts=(28000, 9000, 3600, 1400, 520), texture=2048, face=2.95)),
     'boss-trilobite': lambda: (trilobite(), dict(whole=True, counts=(24000, 9000, 3600, 1400, 520))),
     'xeno-chestburster': lambda: (chestburster(), dict(whole=True, counts=(6000, 2400, 1100, 480, 200), texture=512, atlas=256)),
 }

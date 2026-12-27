@@ -3,6 +3,7 @@
  * public/menu/manifest.json lists some. The 3D scenes reuse the shipped hunters and procedural
  * shapes only; they are original compositions, not reproductions of film shots. Nothing here
  * runs during a mission: the scene is disposed when play starts. */
+import { glowTexture } from './GlowTexture.js';
 import * as THREE from 'three';
 
 export const BACKDROP_STYLES = Object.freeze(['hunter', 'world', 'glyphs', 'images']);
@@ -75,7 +76,7 @@ export class MenuBackdrop {
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) { positions[i * 3] = (Math.random() - .5) * spread.x; positions[i * 3 + 1] = Math.random() * spread.y; positions[i * 3 + 2] = (Math.random() - .5) * spread.z; }
     const geometry = this._geo(new THREE.BufferGeometry()); geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const material = this._track(new THREE.PointsMaterial({ color, size, transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const material = this._track(new THREE.PointsMaterial({ color, size: size * 1.4, map: glowTexture(), transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending }));
     const points = new THREE.Points(geometry, material); points.userData = { fall, rise, spread }; this.scene.add(points);
     (this.particles ??= []).push(points);
     return points;

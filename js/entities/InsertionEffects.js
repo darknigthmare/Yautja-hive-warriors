@@ -7,6 +7,7 @@
  *   biome (snow, mud, concrete, sparks...), flying debris and a camera shake;
  * - opening: staged lock clunks, blinking red indicators and steam venting from the seams;
  * - exit: the beam variant's blue flash, and a crackle when the hunter decloaks. */
+import { glowTexture } from '../graphics/GlowTexture.js';
 import * as THREE from 'three';
 import { disposeObject } from '../engine/SceneResources.js';
 import { isPodEntry, isShipEntry } from '../data/CanonicalInsertions.js';
@@ -23,18 +24,6 @@ const SHIP_SPOTLIGHT_COLORS = Object.freeze({
   super_predator_ship: 0xef4444
 });
 
-const glowTexture = (() => {
-  let texture = null;
-  return () => {
-    if (texture || !globalThis.document?.createElement) return texture;
-    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64;
-    const g = canvas.getContext?.('2d'); if (!g) return null;
-    const gradient = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gradient.addColorStop(0, 'rgba(255,255,255,1)'); gradient.addColorStop(.4, 'rgba(255,255,255,.5)'); gradient.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = gradient; g.fillRect(0, 0, 64, 64);
-    return (texture = new THREE.CanvasTexture(canvas));
-  };
-})();
 
 const scorchTexture = (() => {
   let texture = null;

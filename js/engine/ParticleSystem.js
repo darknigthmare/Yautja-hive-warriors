@@ -58,7 +58,7 @@ export class ParticleSystem {
       );
 
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: vel,
         life: 0.6,
         maxLife: 0.6
@@ -83,7 +83,7 @@ export class ParticleSystem {
       );
 
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: vel,
         life: 0.8,
         maxLife: 0.8,
@@ -114,7 +114,7 @@ export class ParticleSystem {
       const grain = this._grain(this.acidSmokeMat);
       grain.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.7, 0.4 + Math.random() * 0.5, (Math.random() - 0.5) * 0.7));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3((Math.random() - 0.5) * 2.2, 2.5 + Math.random() * 2.5, (Math.random() - 0.5) * 2.2),
         life: 0.75,
         maxLife: 0.75,
@@ -138,7 +138,7 @@ export class ParticleSystem {
       const grain = this._grain(mat);
       grain.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.1 + (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3((Math.random() - 0.5) * 11, Math.random() * 6 + 2, (Math.random() - 0.5) * 11),
         life: 0.65,
         maxLife: 0.65
@@ -160,7 +160,7 @@ export class ParticleSystem {
       const grain = this._grain(this.humanBloodMat);
       grain.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.1 + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.6));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3((Math.random() - 0.5) * 10, Math.random() * 5.5 + 2, (Math.random() - 0.5) * 10),
         life: 0.65,
         maxLife: 0.65
@@ -189,7 +189,7 @@ export class ParticleSystem {
       const grain = this._grain(useOwned ? ownedMat : (i % 3 === 0 ? this.goldMat : mat));
       grain.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 1.2, 0.4 + Math.random() * 1.0, (Math.random() - 0.5) * 1.2));
       this.particles.push({
-        grain,
+        mesh: grain,
         ownedMat: useOwned ? ownedMat : null,
         velocity: new THREE.Vector3((Math.random() - 0.5) * 20, Math.random() * 14 + 4, (Math.random() - 0.5) * 20),
         life: 0.55,
@@ -207,7 +207,7 @@ export class ParticleSystem {
       const grain = this._grain(this.sporeMat);
       grain.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 1.6, 0.5 + Math.random() * 1.2, (Math.random() - 0.5) * 1.6));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3((Math.random() - 0.5) * 3.5, 1.2 + Math.random() * 1.8, (Math.random() - 0.5) * 3.5),
         life: 1.1,
         maxLife: 1.1,
@@ -223,7 +223,7 @@ export class ParticleSystem {
       const grain = this._grain(this.smokeMat);
       grain.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.9, 0.2 + Math.random() * 0.6, (Math.random() - 0.5) * 0.9));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3((Math.random() - 0.5) * 2.2, 1.8 + Math.random() * 2.4, (Math.random() - 0.5) * 2.2),
         life: 0.9,
         maxLife: 0.9,
@@ -239,7 +239,7 @@ export class ParticleSystem {
       const grain = this._grain(this.acidSmokeMat);
       grain.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 1.1, 0.2 + Math.random() * 0.7, (Math.random() - 0.5) * 1.1));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3((Math.random() - 0.5) * 2.8, 2.2 + Math.random() * 2.6, (Math.random() - 0.5) * 2.8),
         life: 0.95,
         maxLife: 0.95,
@@ -261,7 +261,7 @@ export class ParticleSystem {
       );
 
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: vel,
         life: 0.4,
         maxLife: 0.4
@@ -285,7 +285,7 @@ export class ParticleSystem {
         (Math.random() - 0.5) * 10
       );
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: vel,
         life: 0.8,
         maxLife: 0.8
@@ -309,7 +309,7 @@ export class ParticleSystem {
         (Math.random() - 0.5) * 2.5
       );
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: vel,
         life: 1.1,
         maxLife: 1.1
@@ -333,7 +333,7 @@ export class ParticleSystem {
         (Math.random() - 0.5) * 12
       );
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: vel,
         life: 0.35,
         maxLife: 0.35
@@ -356,7 +356,7 @@ export class ParticleSystem {
         (Math.random() - 0.5) * 3.2
       );
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: vel,
         life: 0.9,
         maxLife: 0.9,
@@ -381,7 +381,7 @@ export class ParticleSystem {
         (Math.random() - 0.5) * 14
       );
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: vel,
         life: 0.32,
         maxLife: 0.32
@@ -439,7 +439,7 @@ export class ParticleSystem {
       const grain = this._grain(mat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 0.8, 1.15, Math.sin(angle) * 0.8));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 14, 2.4 + Math.random() * 2.5, Math.sin(angle) * 14),
         life: 0.52,
         maxLife: 0.52,
@@ -458,7 +458,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? matA : matB);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.4, 1.5, Math.sin(angle) * 1.4));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 16, 3.2 + Math.random() * 3.0, Math.sin(angle) * 16),
         life: 0.65,
         maxLife: 0.65,
@@ -475,7 +475,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.goldMat : this.yautjaBloodMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 0.6, 1.35, Math.sin(angle) * 0.6));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 9, 5.5 + Math.random() * 3.5, Math.sin(angle) * 9),
         life: 0.55,
         maxLife: 0.55,
@@ -492,7 +492,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.acidMat : this.ionicMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.1, 1.4, Math.sin(angle) * 1.1));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 15, 2.8 + Math.random() * 3.2, Math.sin(angle) * 15),
         life: 0.62,
         maxLife: 0.62,
@@ -509,7 +509,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.sparkMat : this.explosionMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.25, 1.25, Math.sin(angle) * 1.25));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 16.5, 3.0 + Math.random() * 2.8, Math.sin(angle) * 16.5),
         life: 0.58,
         maxLife: 0.58,
@@ -526,7 +526,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.sparkMat : this.cryoMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 0.65, 1.05, Math.sin(angle) * 0.65));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 11, 1.4 + Math.random() * 1.5, Math.sin(angle) * 11),
         life: 0.4,
         maxLife: 0.4,
@@ -543,7 +543,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.ionicMat : this.goldMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.35, 1.5, Math.sin(angle) * 1.35));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 17, 3.4 + Math.random() * 2.6, Math.sin(angle) * 17),
         life: 0.64,
         maxLife: 0.64,
@@ -560,7 +560,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.explosionMat : this.finisherMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.25, 1.45, Math.sin(angle) * 1.25));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 16, 3.1 + Math.random() * 2.9, Math.sin(angle) * 16),
         life: 0.60,
         maxLife: 0.60,
@@ -577,7 +577,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.finisherMat : this.ionicMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.15, 1.35, Math.sin(angle) * 1.15));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 17, 2.4 + Math.random() * 2.6, Math.sin(angle) * 17),
         life: 0.54,
         maxLife: 0.54,
@@ -594,7 +594,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.sparkMat : this.explosionMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.35, 1.15, Math.sin(angle) * 1.35));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 15, 3.6 + Math.random() * 2.8, Math.sin(angle) * 15),
         life: 0.62,
         maxLife: 0.62,
@@ -611,7 +611,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.ionicMat : this.finisherMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.25, 1.4, Math.sin(angle) * 1.25));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 16.5, 3.2 + Math.random() * 2.6, Math.sin(angle) * 16.5),
         life: 0.58,
         maxLife: 0.58,
@@ -628,7 +628,7 @@ export class ParticleSystem {
       const grain = this._grain(this.acidMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.1, 1.2, Math.sin(angle) * 1.1));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 14, 2.2 + Math.random() * 2.4, Math.sin(angle) * 14),
         life: 0.56,
         maxLife: 0.56,
@@ -645,7 +645,7 @@ export class ParticleSystem {
       const grain = this._grain(i % 2 === 0 ? this.sparkMat : this.explosionMat);
       grain.position.copy(pos).add(new THREE.Vector3(Math.cos(angle) * 1.3, 1.0, Math.sin(angle) * 1.3));
       this.particles.push({
-        grain,
+        mesh: grain,
         velocity: new THREE.Vector3(Math.cos(angle) * 15, 3.8 + Math.random() * 2.5, Math.sin(angle) * 15),
         life: 0.60,
         maxLife: 0.60,
@@ -704,8 +704,8 @@ export class ParticleSystem {
 
       // Apply Gravity unless buoyant gas/spore
       if (!p.noGravity) p.velocity.y -= 25 * delta;
-      p.grain.position.addScaledVector(p.velocity, delta);
-      if (p.grain.kind === SPRAY.drop && p.grain.position.y < .04) { p.grain.position.y = .04; p.velocity.set(0, 0, 0); } // Liquid stays where it lands.
+      p.mesh.position.addScaledVector(p.velocity, delta);
+      if (p.mesh.kind === SPRAY.drop && p.mesh.position.y < .04) { p.mesh.position.y = .04; p.velocity.set(0, 0, 0); } // Liquid stays where it lands.
     }
 
     if (this.particles.length && !this.spray) { this.spray = new SprayBatch(this.maxParticles); this.scene.add(this.spray.mesh); }

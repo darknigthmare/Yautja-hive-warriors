@@ -9,6 +9,7 @@ from bodylib import *  # noqa: F401,F403
 from bodylib import bpy, Matrix, Vector
 import numpy
 from mathutils import noise
+from faces import joe_head, synthetic_head
 
 SOURCE = os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'models')
 SIDES = ((1, 'Left'), (-1, 'Right'))
@@ -456,17 +457,14 @@ def combat_synthetic():
     bpy.data.objects.remove(head)
     p = paints()
     pale, dark = material('service-shell', 0xb4b7b4, .42, .05, vary=.18, scale=5, bump=.12, second=0xc9cbc7), material('under', 0x17191b, .5, .2, vary=.3, scale=10, bump=.3)
-    lumps = [ball('skull', (0, -.01, 3.27), (.165, .2, .19)), ball('jaw', (0, -.075, 3.1), (.115, .13, .13)), ball('nape', (0, .06, 3.13), (.12, .12, .14))]
-    skull_ = fuse(lumps, .014, pale, 8, 'head')
-    carve(skull_, lambda q, n: -.012 * math.exp(-((q.z - 3.155) / .012) ** 2) * (n.y < .3) - .008 * math.exp(-(q.x / .008) ** 2) * (q.z > 3.3) - .012 * math.exp(-((abs(q.x) - .1) / .01) ** 2) * (q.y < -.05) * (q.z < 3.16))
-    band = [(math.sin(a) * .168, -.012 - math.cos(a) * .2, 3.235, .012, .036) for a in [(i / 30 - .5) * 3.5 for i in range(31)]]
-    parts = [body, skull_, limb('optic', band, dark, 12, 60), limb('line', [(math.sin(a) * .181, -.012 - math.cos(a) * .213, 3.24, .004) for a in [(i / 30 - .5) * 1.9 for i in range(31)]], p['glass'], 8, 60)]
+    face = join(synthetic_head())
+    place(face, (0, 0, 0), (0, -.02, 3.22), 1.08)
+    parts = [body, face]
     parts += [limb('neck', [(0, .03, 2.84, .115), (0, .02, 2.97, .1), (0, .0, 3.1, .1)], dark, 24, 50, profile=lambda a, t: 1 + .06 * math.sin(t * 55))]
     for s in (-1, 1):
-        parts += [rod('ear', (s * .15, .0, 3.21), (s * .182, .0, 3.21), .05, dark), rod('ear', (s * .182, .0, 3.21), (s * .19, .0, 3.21), .03, p['steel'])]
         parts += [limb('cord', [(s * .08, -.09, 3.0, .016), (s * .11, -.08, 2.9, .016), (s * .13, -.08, 2.8, .016)], p['rubber'], 8, 12)]
     parts += [block('spine', (0, .25, 2.35), (.16, .07, .62), dark, bevel=.3)] + [block('rib', (0, .29, 2.12 + i * .1), (.2, .03, .035), p['steel'], bevel=.3) for i in range(5)]
-    return join(parts + carried(machine_pistol(p), 'LeftHand')), dict(whole=True, counts=(22000, 8000, 3600, 1400, 520))
+    return join(parts + carried(machine_pistol(p), 'LeftHand')), dict(whole=True, counts=(26000, 8000, 3600, 1400, 520), texture=1536, face=2.95)
 
 
 def working_joe():
@@ -503,29 +501,16 @@ def working_joe():
         drape = noise.noise((q.x * 5, q.y * 5, q.z * 15)) + .5 * noise.noise((q.x * 11, q.y * 11, q.z * 26))
         return .017 * bend * drape + .006 * noise.noise((q.x * 7, q.y * 7, q.z * 4)) - .007 * math.exp(-(q.x / .007) ** 2) * (n.y < -.2) * (q.z > 1.72)
     carve(cloth, folds)
-    lumps = [ball('cranium', (0, .02, 3.27), (.152, .19, .175)), ball('face', (0, -.07, 3.14), (.115, .115, .165)), ball('jaw', (0, -.085, 3.03), (.085, .09, .07)), ball('neck', (0, .04, 3.06), (.1, .1, .14)),
-             ball('brow', (0, -.165, 3.215), (.095, .032, .024)), limb('nose', [(0, -.175, 3.2, .016), (0, -.2, 3.15, .02), (0, -.212, 3.115, .026), (0, -.185, 3.095, .018)], None, 14, 16), ball('chin', (0, -.155, 2.995), (.045, .035, .032)),
-             ball('lip', (0, -.176, 3.062), (.046, .018, .011)), ball('lip', (0, -.172, 3.043), (.04, .018, .012))] + [ball('cheek', (s * .072, -.125, 3.12), (.04, .045, .04)) for s in (-1, 1)] + [ball('ear', (s * .15, .02, 3.16), (.02, .042, .06)) for s in (-1, 1)]
-    head = fuse(lumps, .009, rubber, 5, 'head')
-
-    def mask(q, n):
-        out = sum(-.026 * math.exp(-(((q.x - s * .054) / .03) ** 2 + ((q.z - 3.178) / .017) ** 2)) for s in (-1, 1)) * (q.y < -.08)
-        out -= .008 * math.exp(-((q.z - 3.0525) / .004) ** 2) * (abs(q.x) < .045) * (q.y < -.14)
-        seam = abs(math.hypot(q.x / .125, (q.z - 3.15) / .19) - 1)  # The mask is a separate piece: its border shows.
-        return out - .007 * math.exp(-(seam / .02) ** 2) * (q.y < -.02)
-    carve(head, mask)
-    for v in head.data.vertices:  # The head sits lower and wider than it was modelled.
-        v.co = Vector((v.co.x * 1.13, v.co.y * 1.1, 3.44 + (v.co.z - 3.445) * 1.1))
-    amber, black = material('lens', 0xffa050, .2, vary=.05, scale=5, bump=0), material('socket', 0x1b1a18, .5, vary=.2, scale=9)
+    head = join(joe_head())
+    place(head, (0, 0, 0), (0, .0, 3.17), 1.16)
     carried([head], 'Head')
     parts = [cloth, head, hands, boots]
     for s in (-1, 1):
-        parts += [ball('eye', (s * .061, -.151, 3.146), (.022, .012, .013), black, detail=16), ball('iris', (s * .061, -.162, 3.146), (.0095, .005, .0095), amber, detail=12)]
         parts += [limb('seam', [(s * .15, -.11, 2.8, .008), (s * .28, -.14, 2.7, .008), (s * .37, -.13, 2.6, .008)], trim, 8, 16), block('pocket', (s * .19, -.235, 2.42), (.17, .02, .17), suit, bevel=.4), block('flap', (s * .19, -.25, 2.5), (.18, .014, .05), trim, bevel=.4)]
         parts += [limb('cuff', [(*(wrist[s] + Vector((0, 0, .05))), .088), (*(wrist[s] + Vector((0, 0, -.01))), .086)], trim, 24, 6), limb('gaiter', [(s * .225, .02, .53, .14), (s * .225, .02, .4, .135)], trim, 24, 6)]
     parts += [limb('collar', [(0, .01, 2.8, .2, .16), (0, .01, 2.89, .145, .14)], trim, 32, 10), limb('belt', [(0, 0, 1.7, .318, .222), (0, 0, 1.78, .312, .218)], trim, 40, 8), block('buckle', (0, -.225, 1.74), (.1, .03, .07), material('plate', 0x8b8f8c, .4, .7), bevel=.25)]
-    parts += [limb('throat', [(0, .03, 2.88, .1), (0, .03, 3.02, .092)], rubber, 28, 40, profile=lambda a, t: 1 + .05 * math.sin(t * 36)), block('badge', (.19, -.262, 2.46), (.1, .008, .035), material('badge', 0xc4a03a, .6), bevel=.2)]
-    return join(parts), dict(whole=True, counts=(22000, 8000, 3400, 1300, 480))
+    parts += [limb('throat', [(0, .03, 2.88, .1), (0, .03, 3.02, .092)], trim, 28, 40, profile=lambda a, t: 1 + .05 * math.sin(t * 36)), block('badge', (.19, -.262, 2.46), (.1, .008, .035), material('badge', 0xc4a03a, .6), bevel=.2)]
+    return join(parts), dict(whole=True, counts=(26000, 8000, 3400, 1300, 480), texture=1536, face=2.92)
 
 
 SOLDIERS = {'synthetic-combat': combat_synthetic, 'working-joe': working_joe}

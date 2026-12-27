@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { composeCharacterWithBiomask, parseBiomaskCalibration } from './BiomaskComposition.js';
 import { applyHunterSkin } from './HunterSkins.js';
-import { HEADS, HEAD_UNIT, MASKS, BOSS_OUTFITS, hunterOutfit } from '../data/hunterWardrobe.js';
+import { HEADS, HEAD_UNIT, MASKS, SUITS, BOSS_OUTFITS, hunterOutfit } from '../data/hunterWardrobe.js';
 import { PLAYABLE_HUNTERS_DATA } from '../data/charactersData.js';
 
 const characters = new Map(PLAYABLE_HUNTERS_DATA.map(profile => [profile.id, profile]));
@@ -20,6 +20,7 @@ const manifest = {};
 for (const body of Object.keys(HEADS)) manifest[`body-${body}`] = { status: 'verified', type: 'character', url: file(`body-${body}`), animationUrls: clips(body) };
 for (const mask of MASKS) manifest[`mask-${mask}`] = { status: 'verified', type: 'prop', url: file(`mask-${mask}`) };
 for (const gear of ['cape', 'trophies']) manifest[`gear-${gear}`] = { status: 'verified', type: 'prop', url: file(`gear-${gear}`) };
+for (const suit of Object.values(SUITS)) manifest[`suit-${suit}`] = { status: 'verified', type: 'prop', url: file(`suit-${suit}`) };
 const wardrobe = createGeneratedAssetLibrary(manifest, undefined, pageProgress);
 
 /** Where a mask of the shared frame sits in the Head joint of a body. */
@@ -35,8 +36,8 @@ const entries = new Map();
 export function wardrobeEntry(id) {
   if (!characters.has(id) || getGeneratedAssetEntry(id)) return null;
   if (!entries.has(id)) {
-    const { body, mask, back } = hunterOutfit(id);
-    entries.set(id, { status: 'verified', type: 'character', url: file(`body-${body}`), sha256: NO_SHA, wardrobe: { body, mask, back },
+    const { body, mask, back, suit } = hunterOutfit(id);
+    entries.set(id, { status: 'verified', type: 'character', url: file(`body-${body}`), sha256: NO_SHA, wardrobe: { body, mask, back, suit },
       characterRig: { ...RIG, poseOffsets: HEADS[body].arms, ...(mask ? { biomask: maskCalibration(body, mask) } : {}) } });
   }
   return entries.get(id);
@@ -61,8 +62,29 @@ export function hangOnBack(gltf, piece, color) {
   place.premultiply(chest.matrixWorld.clone().invert()).decompose(root.position, root.quaternion, root.scale); chest.add(root);
   return { ...gltf, scene, scenes: [scene] };
 }
-async function dressedBody(body, back) {
-  const gltf = await wardrobe.loadGeneratedAsset(`body-${body}`); if (!back) return gltf;
+/** Puts sculpted armour on a body in its rest pose: each mesh `on-<bone>` follows that bone. The cached body is not touched. */
+export function hangSuit(gltf, suit) {
+  const scene = cloneSkeleton(gltf.scene); scene.updateMatrixWorld(true);
+  const bones = new Map(); scene.traverse(node => { if (node.isBone) bones.set(node.name, node); });
+  const chest = bones.get('Spine02'); if (!chest) return gltf;
+  const bounds = new THREE.Box3().setFromObject(scene, true), unit = (bounds.max.y - bounds.min.y) / HEIGHT;
+  const place = new THREE.Matrix4().compose(new THREE.Vector3((bounds.min.x + bounds.max.x) / 2, bounds.min.y, chest.getWorldPosition(new THREE.Vector3()).z), new THREE.Quaternion(), new THREE.Vector3(unit, unit, unit));
+  const worn = new Map();
+  suit.scene.updateMatrixWorld(true);
+  suit.scene.traverse(node => {
+    const bone = node.isMesh && bones.get(node.name.replace(/^on-/, '')); if (!bone) return;
+    const material = worn.get(node.material) ?? worn.set(node.material, node.material.clone()).get(node.material);
+    material.userData.ownColours = true;
+    const piece = new THREE.Mesh(node.geometry, material); piece.name = `suit-${bone.name}`; piece.castShadow = piece.receiveShadow = true;
+    bone.matrixWorld.clone().invert().multiply(place).multiply(node.matrixWorld).decompose(piece.position, piece.quaternion, piece.scale);
+    bone.add(piece);
+  });
+  return { ...gltf, scene, scenes: [scene] };
+}
+async function dressedBody({ body, back, suit }) {
+  let gltf = await wardrobe.loadGeneratedAsset(`body-${body}`);
+  if (suit) gltf = hangSuit(gltf, await wardrobe.loadGeneratedAsset(`suit-${suit}`));
+  if (!back) return gltf;
   return hangOnBack(gltf, await wardrobe.loadGeneratedAsset(back.cape === undefined ? 'gear-trophies' : 'gear-cape'), back.cape);
 }
 
@@ -71,9 +93,9 @@ export const bossWearsWardrobe = type => Object.hasOwn(BOSS_OUTFITS, type);
 /** A boss hunter in one piece, made once: body, mask and back, its own materials in its own colours. */
 export function loadBossHunter(type) {
   if (!bosses.has(type)) bosses.set(type, (async () => {
-    const { body, mask, back, colors } = BOSS_OUTFITS[type]; let gltf = await dressedBody(body, back);
+    const { body, mask, back, suit, colors } = BOSS_OUTFITS[type]; let gltf = await dressedBody({ body, back, suit });
     if (mask) gltf = composeCharacterWithBiomask(gltf, await wardrobe.loadGeneratedAsset(`mask-${mask}`), parseBiomaskCalibration(maskCalibration(body, mask)));
-    else if (!back) { const scene = cloneSkeleton(gltf.scene); gltf = { ...gltf, scene, scenes: [scene] }; }
+    else if (!back && !suit) { const scene = cloneSkeleton(gltf.scene); gltf = { ...gltf, scene, scenes: [scene] }; }
     if (colors) {
       const own = new Map(); gltf.scene.traverse(node => { if (node.isMesh) node.material = own.get(node.material) ?? own.set(node.material, node.material.clone()).get(node.material); });
       const worn = { id: `boss-${type}`, skin: [colors[0], .5], armor: [colors[1], .6], mask: [colors[2], .72] };
@@ -95,5 +117,5 @@ export const prepareHunter = id => {
 export const hunterVisualLibrary = {
   getGeneratedAssetEntry: key => getGeneratedAssetEntry(key) ?? (/^mask-/.test(key) ? wardrobe.getGeneratedAssetEntry(key) : typeof window === 'undefined' ? null : wardrobeEntry(key)),
   loadGeneratedAsset: key => { const entry = getGeneratedAssetEntry(key) ? null : wardrobeEntry(key);
-    return entry ? dressedBody(entry.wardrobe.body, entry.wardrobe.back) : /^mask-/.test(key) ? wardrobe.loadGeneratedAsset(key) : loadGeneratedAsset(key); }
+    return entry ? dressedBody(entry.wardrobe) : /^mask-/.test(key) ? wardrobe.loadGeneratedAsset(key) : loadGeneratedAsset(key); }
 };
