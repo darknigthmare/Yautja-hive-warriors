@@ -56,9 +56,12 @@ function clearance(x, z, shape) {
 }
 
 /** A rectangle [halfAlong, halfAcross] at angle `turn` that touches nothing already there. */
-function freeRectangle(env, sector, x, z, halfAlong, halfAcross, turn, { margin = 1.6, objective = 13, route = FRONT_SCENERY.routeClearance } = {}) {
+/** Does this passage really open into the room? A tactical one may only be reached through another. */
+const enters = ({ bounds: a }, { bounds: b }) => a.maxX > b.minX && a.minX < b.maxX && a.maxZ > b.minZ && a.minZ < b.maxZ;
+
+function freeRectangle(env, sector, x, z, halfAlong, halfAcross, turn, { margin = 1.6, objective = 13, route = FRONT_SCENERY.routeClearance, onlyEntering = false } = {}) {
   const c = Math.cos(turn), s = Math.sin(turn), { bounds, cornerCut = 0, center } = sector, hw = (bounds.maxX - bounds.minX) / 2, hd = (bounds.maxZ - bounds.minZ) / 2;
-  const reach = Math.hypot(halfAlong, halfAcross) + 4, near = env.colliders.filter(shape => clearance(x, z, shape) < reach), corridors = env.battlefieldLayout.corridors.filter(item => item.from === sector.id || item.to === sector.id || item.bounds.maxX > bounds.minX && item.bounds.minX < bounds.maxX && item.bounds.maxZ > bounds.minZ && item.bounds.minZ < bounds.maxZ);
+  const reach = Math.hypot(halfAlong, halfAcross) + 4, near = env.colliders.filter(shape => clearance(x, z, shape) < reach), corridors = env.battlefieldLayout.corridors.filter(item => enters(item, sector) || !onlyEntering && (item.from === sector.id || item.to === sector.id));
   const lines = [...env.battlefieldLayout.strategicRoutes.flatMap(item => item.waypoints.slice(1).map((point, i) => [item.waypoints[i], point])), ...corridors.map(item => [center, item.center])];
   const steps = half => { const n = Math.max(1, Math.ceil(half)); return Array.from({ length: 2 * n + 1 }, (_, i) => (i - n) / n * half); };
   for (const along of steps(halfAlong)) for (const across of steps(halfAcross)) {
@@ -158,7 +161,7 @@ function placeCovers(env, sector, highGround) {
  * open between two gates, so nobody is ever locked in or out, and the road itself keeps its whole width. */
 function placeGates(env, sector) {
   const [cx, cz] = sector.center, { bounds } = sector, limit = Math.min(bounds.maxX - cx, bounds.maxZ - cz, cx - bounds.minX, cz - bounds.minZ) - 7, gates = [];
-  const roads = [...env.battlefieldLayout.strategicRoutes.flatMap(route => route.waypoints.slice(1).map((point, i) => [route.waypoints[i], point])), ...env.battlefieldLayout.corridors.filter(item => item.from === sector.id || item.to === sector.id).map(item => [sector.center, item.center])];
+  const roads = [...env.battlefieldLayout.strategicRoutes.flatMap(route => route.waypoints.slice(1).map((point, i) => [route.waypoints[i], point])), ...env.battlefieldLayout.corridors.filter(item => (item.from === sector.id || item.to === sector.id) && enters(item, sector)).map(item => [sector.center, item.center])];
   const wing = GATE.wall + GATE.tower + .1, offset = GATE.opening + wing;
   // Not where something already narrows the road.
   const opening = (x, z, turn) => [-1, 0, 1].every(side => [-3, 0, 3].every(across => { const px = x + side * 4.6 * Math.cos(turn) + across * Math.sin(turn), pz = z - side * 4.6 * Math.sin(turn) + across * Math.cos(turn); return env.colliders.every(shape => clearance(px, pz, shape) > 1); }));
@@ -167,7 +170,7 @@ function placeGates(env, sector) {
     const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz); if (length < 1) break;
     const px = a[0] - cx, pz = a[1] - cz, half = (px * dx + pz * dz) / length, root = half * half - px * px - pz * pz + radius * radius; if (root < 0) break;
     const spots = [-half - Math.sqrt(root), -half + Math.sqrt(root)].filter(t => t >= 0 && t <= length).map(t => { const x = a[0] + dx / length * t, z = a[1] + dz / length * t, out = Math.atan2(x - cx, z - cz); return { x, z, out, turn: Math.atan2(dx, dz) }; })
-      .filter(({ out, turn, x, z }) => Math.abs(Math.sin(out - turn)) < .5 && opening(x, z, turn) && !gates.some(gate => Math.hypot(gate.x - x, gate.z - z) < 34) && [-1, 1].every(side => freeRectangle(env, sector, x + side * offset * Math.cos(turn), z - side * offset * Math.sin(turn), wing, 1.5, turn, { margin: 1.4, route: 5.2 })));
+      .filter(({ out, turn, x, z }) => Math.abs(Math.sin(out - turn)) < .5 && opening(x, z, turn) && !gates.some(gate => Math.hypot(gate.x - x, gate.z - z) < 34) && [-1, 1].every(side => freeRectangle(env, sector, x + side * offset * Math.cos(turn), z - side * offset * Math.sin(turn), wing, 1.5, turn, { margin: 1.4, route: 5.2, onlyEntering: true })));
     if (spots.length) { gates.push(...spots.slice(0, 1)); break; }
   }
   return gates.slice(0, 4);
@@ -201,6 +204,12 @@ export function poseDoor(doors, gate, index, { sunk = 0, fallen = 0, shake = 0 }
   for (const mesh of doors) { mesh.setMatrixAt(index * 2, DOOR.body); mesh.setMatrixAt(index * 2 + 1, DOOR.part.multiplyMatrices(DOOR.body, DOOR.flip)); mesh.instanceMatrix.needsUpdate = true; }
 }
 
+/** The low shelters of this map, for whoever needs more of them: variant -> { geometry, material }. Null off the battle maps. */
+export function frontCover(env) {
+  const [style, cap] = FRONT_SCENERY.maps[env.battlefieldLayout?.mapId] ?? []; if (!style) return null;
+  return variant => ({ geometry: env.geometry(`front-cover-${style}-${cap}-${variant}`, () => buildCover(style, variant, cap).body), material: painted(env, SURFACES[style].surface) });
+}
+
 export function buildFrontScenery(env) {
   const layout = env.battlefieldLayout, [style, cap, places] = layout?.strategicMode ? FRONT_SCENERY.maps[layout.mapId] ?? [] : [];
   if (!style) return null;
@@ -215,7 +224,7 @@ export function buildFrontScenery(env) {
     const spot = placeSetPiece(env, sector, places[index]), place = spot && buildPlace(env, sector, places[index], spot, parent, cap), covers = placeCovers(env, sector, highGround);
     for (const variant of [0, 1]) {
       const own = covers.filter((_, i) => i % 2 === variant); if (!own.length) continue;
-      const mesh = new THREE.InstancedMesh(env.geometry(`front-cover-${style}-${cap}-${variant}`, () => buildCover(style, variant, cap).body), painted(env, SURFACES[style].surface), own.length), pose = new THREE.Object3D();
+      const { geometry, material: coat } = frontCover(env)(variant), mesh = new THREE.InstancedMesh(geometry, coat, own.length), pose = new THREE.Object3D();
       own.forEach((cover, i) => { pose.position.set(cover.x, 0, cover.z); pose.rotation.y = cover.angle; pose.updateMatrix(); mesh.setMatrixAt(i, pose.matrix); env.addBoxCollider(cover.x, cover.z, 2.4, .75, FRONT_SCENERY.coverHeight, cover.angle); env.colliders.at(-1).owner = `front-cover-${sectorId}`; });
       mesh.name = `front-covers-${sectorId}-${variant}`; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); parent.add(mesh);
     }

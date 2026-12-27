@@ -738,3 +738,261 @@ def place_wreck(k):  # A transport broken in two: skin still on the tail half, b
         k.pipe([(1 + i * .2, 2.4 - i * .5, 1.9 - i * .5), (1.7 + i * .3, 1.7 - i * .35, 1.8 - i * .5), (1.9 + i * .5, .9 - i * .15, 2 - i * .6)], .045, C['dark'], sides=5)
     k.lamp(.16, .16, .16, .9, 3.3, 1.2, 'amber')
     k.lamp(.1, .5, .1, 1, 1.7, -1.1, 'red')
+
+
+# ---------------------------------------------------------------- galleries: the covered passage between two rooms
+# Drawn for a passage 20 wide (x), one module 8 long (z). Walls rise to 6.6, the vault leans in to 10.2 under a flat middle
+# 13.6 wide: js/entities/Galleries.js holds the same section as a solid roof, so nothing here hangs lower than it.
+def vault(k, section, long, push, color, across=40, along=8, thick=.5):
+    """A bent sheet that follows a section [(x, y)...] and runs along z; push(u, z) swells it towards the passage."""
+    total = [0]
+    for (ax, ay), (bx, by) in zip(section, section[1:]):
+        total.append(total[-1] + math.hypot(bx - ax, by - ay))
+
+    def at(u):
+        d = u * total[-1]
+        i = max(0, next((j for j, t in enumerate(total) if t >= d), len(total) - 1) - 1)
+        f = (d - total[i]) / max(1e-6, total[i + 1] - total[i])
+        return section[i][0] + (section[i + 1][0] - section[i][0]) * f, section[i][1] + (section[i + 1][1] - section[i][1]) * f
+    for side in (1, -1):
+        bm = bmesh.new()
+        grid = []
+        for i in range(across + 1):
+            u = i / across
+            (x0, y0), (x1, y1), (x, y) = at(max(0, u - .02)), at(min(1, u + .02)), at(u)
+            n = math.hypot(x1 - x0, y1 - y0)
+            nx, ny = (y1 - y0) / n, -(x1 - x0) / n  # Towards the passage when the section runs from left to right.
+            grid.append([])
+            for j in range(along + 1):
+                z = (j / along - .5) * long
+                m = push(u, z) if side > 0 else -thick
+                grid[-1].append(bm.verts.new((x + nx * m, y + ny * m, z)))
+        for i in range(across):
+            for j in range(along):
+                bm.faces.new((grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]))
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.normal_update()
+        middle = min(bm.faces, key=lambda f: abs(f.calc_center_median().x) + abs(f.calc_center_median().z))
+        if middle.normal.y * side > 0:  # The inner face looks down from the vault.
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+            bm.normal_update()
+        bm.verts.index_update()
+        k.parts.append(([v.co.copy() for v in bm.verts], [([v.index for v in f.verts], f.normal.copy(), [v.normal.copy() for v in f.verts]) for f in bm.faces], color))
+        bm.free()
+    return k
+
+
+SECTION = [(-10, -.1), (-10, 6.6), (-6.8, 10.2), (6.8, 10.2), (10, 6.6), (10, -.1)]
+ARCH = [(-10, -.2), (-10.05, 3), (-9.7, 6.4), (-8.4, 8.9), (-6, 10.3), (-3, 10.75), (0, 10.85), (3, 10.75), (6, 10.3), (8.4, 8.9), (9.7, 6.4), (10.05, 3), (10, -.2)]
+
+
+def rib(k, z, deep, wide, color, grow=0.):
+    """A frame that follows the section, `deep` into the passage."""
+    outer = [(x * (1.02 + grow), y + (.45 if y > 1 else 0)) for x, y in SECTION]
+    inner = [(-10 + deep, -.1), (-10 + deep, 6.6 - deep * .3), (-6.8 + deep * .35, 10.2 - deep * .55), (6.8 - deep * .35, 10.2 - deep * .55), (10 - deep, 6.6 - deep * .3), (10 - deep, -.1)]
+    for i in range(5):  # One convex block per side of the section.
+        k.slab([outer[i], outer[i + 1], inner[i + 1], inner[i]], wide, (0, 0, z), color, axis='z', bevel=.05)
+
+
+@piece('hull', 2.6)
+def gallery_station(k):
+    vault(k, SECTION, 8, lambda u, z: 0, C['grey'], 30, 6)
+    k.box(20.6, .3, 8, 0, 10.7, 0, C['steel'], .05)
+    k.mark()
+    for z in (-4, 0):
+        rib(k, z, .62, .46, C['dark'])
+    for s in SIDES:
+        for z in (-2, 2):
+            k.box(.24, 2.5, 3.2, s * 9.82, .55, z, C['white'], .08)  # Padded panels, then a dark band, then a service strip.
+            k.box(.2, 1.9, 3.2, s * 9.84, 4.3, z, C['white'], .08)
+            for i in range(2):
+                k.box(.1, .06, 2.9, s * 9.68, 1.3 + i * .85, z, C['grey'], 0)
+            k.box(.3, .8, 3.3, s * 9.86, 3.2, z, C['dark'], .05)
+            k.box(.12, .34, .5, s * 9.66, 3.42, z - 1, C['hazard'], .02)
+            k.lamp(.05, .07, .34, s * 9.6, 3.72, z + .9, 'green' if z < 0 else 'amber')
+            k.box(.5, .2, 3.3, s * 9.66, .06, z, C['rust'], .04)  # Kick rail.
+            k.box(.9, .03, 3.2, s * 8.95, .0, z, C['dark'], 0)  # Drain along the foot of the wall.
+            for i in range(9):
+                k.box(.8, .035, .07, s * 8.95, .01, z - 1.4 + i * .35, C['steel'], 0)
+        k.lamp(.08, .16, 6.9, s * 9.3, 6.5, 0, 'cold')
+        k.box(.34, .3, 7.4, s * 9.5, 6.5, 0, C['steel'], .05)
+        for x, y, r in ((8.7, 7.72, .2), (8.25, 8.2, .13), (7.95, 8.55, .1)):  # Pipes in the slope of the vault.
+            k.tube(r, r, 8, s * x, y, 0, C['rust'] if r > .15 else C['dark'], axis='z', sides=9, bevel=0)
+        k.box(1.5, .32, 8, s * 4.9, 9.82, 0, C['steel'], .05)  # Cable trays.
+        for i in range(4):
+            k.tube(.07, .07, 8, s * (4.45 + i * .3), 9.78, 0, C['rubber'] if i % 2 else C['red'], axis='z', sides=6, bevel=0)
+    k.box(3, .5, 7.2, 0, 9.76, 0, C['white'], .1)  # Air duct with its grilles and the long lamp.
+    for z in (-2, 2):
+        k.box(1.5, .1, 1.5, 0, 9.7, z, C['dark'], .03)
+        for i in range(5):
+            k.box(1.4, .05, .06, 0, 9.67, z - .5 + i * .25, C['steel'], 0)
+    for s in SIDES:
+        k.lamp(.34, .06, 5.6, s * 2.3, 9.92, 0, 'white')
+
+
+@piece('resin', 2.2)
+def gallery_hive(k):
+    def swell(u, z):
+        w = sin(z * pi / 4)
+        fold = abs(sin(u * 23 + .5 * sin(z * pi / 4 + u * 9))) ** .7
+        return .12 + .34 * fold * (.6 + .4 * w * sin(u * 11)) + .3 * (abs(z) / 4) ** 3 + .1 * sin(u * 61)
+    vault(k, ARCH, 8, swell, C['resin'], 72, 14, .6)
+    k.mark()
+    for i, z in enumerate((-4, -1.35, 1.35)):  # Ribs grown over the passage, thick at the foot, vertebrae along the crown.
+        size = (.62, .4, .46)[i]
+        line = [(x * (.965 - .012 * i), y * (.965 - .012 * i), z + (.45 * sin(j * 1.3 + i * 2) if z != -4 else 0)) for j, (x, y) in enumerate(ARCH)]
+        k.pipe(line, [size * (1.25 - .75 * sin(pi * j / 12)) for j in range(13)], C['resinDark'], sides=8)
+        for j in range(-3, 4):
+            a = j * .2
+            k.ball(.3 - .02 * abs(j), sin(a) * 10.2, 9.86 - (1 - cos(a)) * 9, z, C['bone'] if i == 0 else C['resinDark'], (1, .7, 1.35), 2, .1, j)
+    for s in SIDES:
+        for j in range(4):  # Tendons running along the walls.
+            y = 1 + j * 1.75
+            k.pipe([(s * (9.35 - .1 * j), y + .5 * sin(q * 1.6 + j), -4 + q) for q in range(9)], [.13 + .05 * sin(q * pi / 4 + j) for q in range(9)], C['resinDark'] if j % 2 else C['resin'], sides=6)
+        k.ring(1.2, .2, s * 9.25, 3.2, 2.7, C['bone'], axis='x', arc=pi * 1.55, start=-pi * .2, sides=14)  # A cell in the wall, one in two lit.
+        k.ring(.8, .15, s * 9.2, 3.2, 2.7, C['resinDark'], axis='x', arc=pi * 1.5, start=pi * .5, sides=12)
+        k.ball(.42, s * 9.55, 3.2, 2.7, L['hive'], (.4, 1.2, 1), glow=True)
+        k.ball(1.2, s * 9.6, .0, -.6, C['resin'], (.75, .55, 1.5), 3, .12, s)  # Resin that ran down and set.
+        k.ball(.8, s * 9.5, .0, -3, C['resinDark'], (.8, .6, 1.2), 3, .12, 4 + s)
+    for i in range(6):  # Drops drawn out from the crown.
+        x, z, far = -5 + i * 2 + hash01(i, 1), -3.4 + 6.6 * hash01(i, 7), .3 + .45 * hash01(i, 3)
+        k.pipe([(x, 10.5, z), (x + .05, 10.25 - far * .5, z), (x, 10.1 - far, z)], [.2, .09, .015], C['resin'], sides=6)
+    k.ball(.34, 3.1, 10.05, -2.6, L['hive'], (1, .6, 1.3), glow=True)
+
+
+@piece('hull', 2.6)
+def gallery_ship(k):
+    """A clan ship: dark cast bronze, ribs that lean like a keel turned over, writing that glows, the hunts on the walls."""
+    vault(k, SECTION, 8, lambda u, z: .1 * abs(sin(z * pi / 4)), C['clan'], 30, 8)
+    k.box(20.6, .3, 8, 0, 10.7, 0, C['clan'], .05)
+    k.mark()
+    rib(k, -4, .9, .95, C['bronze'])
+    rib(k, 0, .5, .4, C['dark'])
+    for s in SIDES:
+        k.slab([(s * 9.95, 0), (s * 8.95, 0), (s * 9.3, 2.6), (s * 9.2, 5.2), (s * 9.95, 5.6)], .7, (0, 0, -4), C['clan'], axis='z', bevel=.08)
+        for z in (-2, 2):
+            k.box(.3, 3.7, 2.9, s * 9.86, .7, z, C['bronze'], .1)
+            k.box(.18, 3.1, 2.3, s * 9.72, 1, z, C['dark'], .06)
+            for i in range(5):  # Marks of the clan, no two rows alike: strokes and points, not letters of a known script.
+                a = hash01(i, z, s)
+                k.lamp(.04, .07 + .12 * (a > .5), .16 + .3 * a, s * 9.6, 1.6 + i * .5, z - .5 + .5 * hash01(i, s), 'red')
+                k.lamp(.04, .07, .12, s * 9.6, 1.6 + i * .5, z + .55, 'red')
+        for z in (-2, 2):  # A trophy over each panel.
+            k.slab([(z + a, b) for a, b in ((-.8, 4.75), (.8, 4.75), (.5, 5.05), (-.5, 5.05))], .8, (s * 9.55, 0, 0), C['bronze'], axis='x', bevel=.04)
+            k.ball(.3, s * 9.45, 5.42, z, C['bone'], (1.1, 1, .85), 3, .04, z)
+            k.box(.24, .2, .3, s * 9.2, 5.08, z, C['bone'], .05)
+            for q in SIDES:
+                k.ball(.075, s * 9.16, 5.42, z + q * .11, C['dark'], (.6, 1, 1), 1)
+        k.pipe([(s * 8.6, 7.75, -4), (s * 8.45, 7.65, -2), (s * 8.6, 7.75, 0), (s * 8.45, 7.65, 2), (s * 8.6, 7.75, 4)], .17, C['dark'], sides=8)
+        k.lamp(.14, .1, 6.6, s * 9.4, 6.35, 0, 'amber')
+        k.box(.9, .06, 8, s * 9.1, -.02, 0, C['bronze'], .02)
+    k.slab([(-2.2, 10.2), (2.2, 10.2), (1.1, 9.55), (-1.1, 9.55)], 8, (0, 0, 0), C['bronze'], axis='z', bevel=.08)  # The keel.
+    k.lamp(.5, .06, 6.4, 0, 9.53, 0, 'amber')
+    for s in SIDES:
+        k.slab([(s * 3.2, 10.2), (s * 5.4, 10.2), (s * 5, 9.86), (s * 3.6, 9.86)], 8, (0, 0, 0), C['dark'], axis='z', bevel=.05)
+
+
+def mouth(k, body, edge, lamp):
+    """The end of a gallery seen from the room: a frame thick enough to close the walls and the vault."""
+    rib(k, 0, .75, 1.3, body, .04)
+    for z in SIDES:
+        rib(k, z * .62, 1, .24, edge, .02)
+    for s in SIDES:
+        k.lamp(.14, 4.4, .12, s * 9.02, 5.6, .76, lamp)
+        k.lamp(.14, 4.4, .12, s * 9.02, 5.6, -.76, lamp)
+
+
+@piece('hull', 2.6)
+def mouth_station(k):
+    mouth(k, C['steel'], C['dark'], 'amber')
+    for s in SIDES:
+        for i in range(5):
+            k.box(.1, .42, 1.2, s * 9.2, .5 + i * .85, 0, C['hazard'] if i % 2 == 0 else C['dark'], .02)
+    k.box(6, 1, 1.7, 0, 10.4, 0, C['white'], .1)
+
+
+@piece('hull', 2.6)
+def mouth_ship(k):
+    mouth(k, C['bronze'], C['clan'], 'red')
+    for s in SIDES:  # Two tusks above the opening.
+        k.pipe([(s * 6.4, 10.3, .7), (s * 7.4, 11.5, 1.5), (s * 7, 13, 1.9), (s * 5.9, 14, 1.6)], [.5, .42, .28, .04], C['bone'], sides=9)
+    k.slab([(-2.6, 10), (2.6, 10), (1.6, 12.4), (0, 13), (-1.6, 12.4)], 1.5, (0, 0, 0), C['bronze'], axis='z', bevel=.12)
+
+
+@piece('resin', 2.2)
+def mouth_hive(k):
+    for n, (z, size, grow) in enumerate(((0, 1.05, 1.0), (.75, .6, .965), (-.75, .6, .965), (.2, .5, 1.07))):
+        k.pipe([(x * grow, y * grow, z + .3 * sin(j * 1.9 + n)) for j, (x, y) in enumerate(ARCH)], [size * (1.2 - .55 * sin(pi * j / 12)) for j in range(13)], C['resinDark'] if n % 2 else C['resin'], sides=9)
+    for j in range(9):  # Teeth of resin round the opening.
+        a = -1.25 + j * .3125
+        x, y = sin(a) * 9.6, 10.35 - (1 - cos(a)) * 9.2
+        k.pipe([(x, y, .5), (x * .97, y - .35, .9), (x * .93, y - 1.1 - .4 * hash01(j), 1)], [.3, .2, .02], C['bone'], sides=6)
+    for s in SIDES:
+        k.ball(1.7, s * 10.2, 0, 0, C['resin'], (.9, .6, 1.1), 3, .12, s)
+
+
+def leaves(k, half, top):
+    """The frame of a leaf, from the middle (x 0) to the wall: the vault cuts its upper corner."""
+    return [(0, 0), (9.45, 0), (9.45, 6.4), (6.6, 9.75 if top is None else top), (0, 9.75 if top is None else top)]
+
+
+@piece('hull', 2.4)
+def leaf_station(k):  # Right-hand leaf, seen from both sides.
+    k.slab(leaves(k, 1, None), .5, (0, 0, 0), C['grey'], axis='z', bevel=.06)
+    k.mark()
+    for s in SIDES:
+        k.slab([(.35, .5), (9, .5), (9, 2.9), (.35, 4.3)], .16, (0, 0, s * .3), C['white'], axis='z', bevel=.06)
+        k.slab([(.35, 4.9), (9, 3.5), (9, 6.2), (6.3, 9.3), (.35, 9.3)], .16, (0, 0, s * .3), C['white'], axis='z', bevel=.06)
+        k.slab([(.2, 4.36), (9.2, 2.96), (9.2, 3.4), (.2, 4.84)], .2, (0, 0, s * .3), C['hazard'], axis='z', bevel=.03)
+        k.box(.3, 9.4, .3, .18, .15, s * .3, C['dark'], .05)
+        for y in (1.2, 5.9, 8.1):
+            k.box(1.3, .5, .3, .85, y, s * .38, C['steel'], .06)
+            k.tube(.16, .16, .2, 1.2, y + .25, s * .5, C['dark'], axis='z', sides=10)
+        k.lamp(.1, 1.5, .06, .55, 4.1, s * .44, 'red')
+        k.box(1.5, 1.1, .2, 5.6, 6, s * .36, C['dark'], .06)
+        for i in range(4):
+            k.box(1.3, .08, .1, 5.6, 6.2 + i * .22, s * .47, C['steel'], 0)
+
+
+@piece('hull', 2.4)
+def leaf_ship(k):
+    k.slab(leaves(k, 1, None), .6, (0, 0, 0), C['clan'], axis='z', bevel=.08)
+    k.mark()
+    for s in SIDES:
+        for i in range(4):  # Blades that fold over each other towards the middle.
+            k.slab([(.1, 1 + i * 2.1), (4.6, .2 + i * 2.1), (9.2, .9 + i * 1.6), (9.2, 1.5 + i * 1.6), (4.6, 1.5 + i * 2.1), (.1, 2.7 + i * 2.1)], .2 + .05 * i, (0, 0, s * .36), C['bronze'] if i % 2 else C['dark'], axis='z', bevel=.06)
+        for i in range(6):
+            k.lamp(.1 + .2 * hash01(i, s), .1, .05, .5, 1.8 + i * 1.2, s * .53, 'red')
+
+
+@piece('resin', 1.8)
+def leaf_hive(k):  # A torn skin of resin stretched between tendons.
+    for n in range(9):
+        y0, y1 = .15 + n * 1.12, .5 + n * 1.02
+        k.pipe([(0, y0 + .3 * sin(n * 2.1), .1 * sin(n)), (2.4, y0 + .5 * sin(n * 1.7), .3 * cos(n)), (5.4, (y0 + y1) / 2, .25 * sin(n * 1.3)), (8, y1 * .92, 0), (9.8, y1 * .72, 0)], [.13, .17, .22, .32, .5], C['resinDark'] if n % 2 else C['resin'], sides=7)
+    for n in range(4):
+        x = 1.1 + n * 2.1
+        k.pipe([(x, -.1, .1), (x + .4 * sin(n * 2), 3, .2 * cos(n)), (x - .3, 6, -.1), (x + .2, 9.4 - max(0, x - 6), 0)], [.3, .14, .13, .26], C['resin'], sides=7)
+    k.sheet(lambda u, v, face: (.12 * sin(u * 13 + v * 7) * sin(v * 11), 0), 9.2, 7, (4.7, 0, 0), C['resin'], 18, 12, .1, smooth=True)
+    k.sheet(lambda u, v, face: (.12 * sin(u * 9 + v * 5), 0), 6.6, 2.9, (3.3, 6.9, 0), C['resinDark'], 12, 6, .1, smooth=True)
+    k.mark()
+    for x, y in ((2.2, 2.4), (5.3, 4.6), (3.2, 7)):
+        k.ball(.42, x, y, 0, L['hive'], (1, 1.3, .5), glow=True)
+
+
+@piece('hull', 3)
+def wall_ship(k):  # 14 long, 7.2 high: the hull of a clan ship seen from inside.
+    outline = [(1.15, 0), (1.15, .9), (.7, 1.5), (.85, 4.6), (1.1, 5.6), (1.1, 6.6), (.6, 7.2)]
+    k.slab([*outline, *[(-z, y) for z, y in reversed(outline)]], 14, (0, 0, 0), C['clan'], bevel=.06)
+    k.mark()
+    for s in SIDES:
+        for x in (-7, -2.33, 2.33, 7):  # Ribs that lean out from the foot, a plate and its marks between two of them.
+            k.slab([(s * .5, 0), (s * 1.5, 0), (s * 1.12, 2.4), (s * 1.3, 5.4), (s * .5, 7.3)], .62 if abs(x) < 7 else .5, (x, 0, 0), C['bronze'], axis='x', bevel=.07)
+        for n, x in enumerate((-4.66, 0, 4.66)):
+            k.box(3.4, 3.2, .3, x, 1.35, s * .78, C['dark'], .1, top=(.86, 1))
+            k.box(2.5, 2.3, .16, x, 1.8, s * .95, C['bronze'], .07, top=(.86, 1))
+            for i in range(4):
+                a = hash01(i, n, s)
+                k.lamp(.16 + .5 * a, .08 + .1 * (a > .5), .04, x - .4 + .7 * hash01(i, n), 2.3 + i * .42, s * 1.05, 'red')
+        k.lamp(12.8, .07, .06, 0, 5.05, s * 1.0, 'amber')
+        k.pipe([(-7, 6.1, s * 1.14), (-3.5, 6.0, s * 1.2), (0, 6.1, s * 1.14), (3.5, 6.0, s * 1.2), (7, 6.1, s * 1.14)], .13, C['dark'], sides=7)

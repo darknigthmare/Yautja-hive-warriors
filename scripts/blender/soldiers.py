@@ -9,7 +9,7 @@ from bodylib import *  # noqa: F401,F403
 from bodylib import bpy, Matrix, Vector
 import numpy
 from mathutils import noise
-from faces import joe_head, synthetic_head
+from faces import TROOPERS, joe_head, synthetic_head, trooper_head
 
 SOURCE = os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'models')
 SIDES = ((1, 'Left'), (-1, 'Right'))
@@ -85,7 +85,7 @@ def paints(present=False):
         frame=material('frame', 0x33382c, .55, .2, vary=.3, scale=7, bump=.2, second=0x4a4f3e),
         steel=material('steel', 0x70767a, .34, .85, vary=.3, scale=9, bump=.15),
         rubber=material('rubber', 0x141516, .8, vary=.3, scale=12, bump=.4),
-        glass=material('glass', 0x123040, .12, .1, vary=.4, scale=3, bump=0, second=0x2f6f82),
+        glass=material('glass', 0x123040, .12, .1, vary=.4, scale=3, bump=0, second=0x1d434f),
         white=material('white', 0xb9b8ae, .7, vary=.2, scale=6, bump=.4),
         red=material('red', 0x8e2a20, .6, vary=.3, scale=6),
         flag=material('flag', 0xa87c26, .9, vary=.25, scale=5, bump=.6),
@@ -113,10 +113,38 @@ def cloth_tone(body, gain):
 
 # ---------------------------------------------------------------- headgear
 
-def bareheaded(body):
-    """Takes the peak of the officer's cap away; a helmet hides the rest."""
-    peak = cut(body, {v.index for v in body.data.vertices if v.co.z > 3.135 and v.co.y < -.17 or v.co.z > 3.21})
-    bpy.data.objects.remove(peak)
+def new_face(body, which):
+    """The painted head of the source body makes way for a sculpted one, under the helmet."""
+    old = cut(body, {v.index for v in body.data.vertices if v.co.z > 2.96})
+    bpy.data.objects.remove(old)
+    head = join(trooper_head(which))
+    place(head, (0, 0, 0), (0, -.005, 3.155), 1.13)
+    return carried([head], 'Head')
+
+
+def field_cap(p):
+    """What tells an officer from afar: a soft cap with a stiff peak."""
+    out = [shell_of('cap', p['cloth'], 3.475, (3.285, 3.24, 3.2), (.188, .222), flare=.0, thick=.016), limb('band', [(math.sin(a) * .19, -.02 - math.cos(a) * .226, 3.28 - .05 * max(0, -math.cos(a)), .007, .017) for a in [i / 30 * math.tau for i in range(31)]], p['cloth'], 8, 60)]
+    out.append(shape('peak', *peak_of(), p['cloth']))
+    return out + [block('badge', (0, -.246, 3.318), (.05, .012, .035), p['brass'], bevel=.3)]
+
+
+def peak_of(across=20, deep=6, thick=.012):
+    verts, faces = [], []
+    for low in (0, 1):
+        for j in range(deep + 1):
+            for i in range(across + 1):
+                a = (i / across - .5) * 1.9
+                k = j / deep
+                reach = 1 + k * .5 * math.cos(a * .82)
+                verts.append((math.sin(a) * .19 * (1 + .04 * k), -.02 - math.cos(a) * .226 * reach, 3.285 - .03 * k - .03 * (a / .95) ** 2 * k - thick * low))
+    n, at = (across + 1) * (deep + 1), lambda i, j, s: s * (across + 1) * (deep + 1) + j * (across + 1) + i
+    for j in range(deep):
+        for i in range(across):
+            faces += [(at(i, j, 0), at(i, j + 1, 0), at(i + 1, j + 1, 0), at(i + 1, j, 0)), (at(i, j, 1), at(i + 1, j, 1), at(i + 1, j + 1, 1), at(i, j + 1, 1))]
+    ring = [(i, 0) for i in range(across)] + [(across, j) for j in range(deep)] + [(i, deep) for i in range(across, 0, -1)] + [(0, j) for j in range(deep, 0, -1)]
+    faces += [(at(*a, 0), at(*b, 0), at(*b, 1), at(*a, 1)) for a, b in zip(ring, ring[1:] + ring[:1])]
+    return verts, faces
 
 
 def shell_of(name, mat, top, rims, radii, centre=-.02, flare=.02, thick=.022, ridge=.0):
@@ -142,8 +170,8 @@ def shell_of(name, mat, top, rims, radii, centre=-.02, flare=.02, thick=.022, ri
 
 def helmet_m10(p, dressed=0):
     """Colonial helmet: deep over the ears, ridge on the crown, sight arm and camera on the left."""
-    out = [shell_of('m10', p['shell'], 3.475, (3.195, 3.02, 2.985), (.205, .245), flare=.014, ridge=.05)]
-    rim = [(math.sin(a) * .217, -.02 - math.cos(a) * .257, (3.02 + .175 * max(0, math.cos(a)) ** 1.6 - .035 * max(0, -math.cos(a)) ** 1.6), .011) for a in [i / 40 * math.tau for i in range(41)]]
+    out = [shell_of('m10', p['shell'], 3.475, (3.262, 3.04, 2.985), (.205, .245), flare=.014, ridge=.05)]
+    rim = [(math.sin(a) * .217, -.02 - math.cos(a) * .257, (3.04 + .222 * max(0, math.cos(a)) ** 1.6 - .055 * max(0, -math.cos(a)) ** 1.6), .011) for a in [i / 40 * math.tau for i in range(41)]]
     out.append(limb('rim', rim, p['rubber'], 8, 90))
     for s in (-1, 1):
         out += [block('ear', (s * .218, -.01, 3.075), (.035, .15, .15), p['shell'], bevel=.35, taper=.8), rod('pivot', (s * .225, -.01, 3.075), (s * .246, -.01, 3.075), .03, p['gun'])]
@@ -152,18 +180,18 @@ def helmet_m10(p, dressed=0):
     # Camera and targeting eyepiece.
     out += [rod('camera', (.17, -.06, 3.40), (.17, -.21, 3.395), .022, p['gun']), rod('lens', (.17, -.21, 3.395), (.17, -.222, 3.395), .017, p['glass']), block('mount', (.18, -.04, 3.36), (.04, .09, .05), p['gun'])]
     if dressed == 1:  # Goggles pushed up.
-        out.append(limb('band', [(math.sin(a) * .206, -.02 - math.cos(a) * .246, 3.27, .018, .008) for a in [i / 30 * math.tau for i in range(31)]], p['rubber'], 8, 60))
+        out.append(limb('band', [(math.sin(a) * .206, -.02 - math.cos(a) * .246, 3.27, .008, .018) for a in [i / 30 * math.tau for i in range(31)]], p['rubber'], 8, 60))
         out += [ball('goggle', (s * .07, -.26, 3.285), (.055, .03, .036), p['glass'], detail=16) for s in (-1, 1)]
     if dressed == 2:  # A strip of cloth and a pack tucked in the band.
-        out.append(limb('band', [(math.sin(a) * .209, -.02 - math.cos(a) * .249, 3.235, .02, .007) for a in [i / 30 * math.tau for i in range(31)]], p['tan'], 8, 60))
+        out.append(limb('band', [(math.sin(a) * .209, -.02 - math.cos(a) * .249, 3.235, .007, .02) for a in [i / 30 * math.tau for i in range(31)]], p['tan'], 8, 60))
         out.append(block('packet', (-.14, -.2, 3.28), (.05, .018, .075), p['white'], turn=(0, 0, -.6)))
     return out
 
 
 def helmet_modern(p):
     """Present-day combat helmet: cloth cover, night-sight plate, side rails."""
-    out = [shell_of('ach', p['cloth'], 3.47, (3.18, 3.08, 3.0), (.2, .238), flare=.004)]
-    out += [block('plate', (0, -.25, 3.3), (.06, .02, .06), p['gun']), limb('band', [(math.sin(a) * .203, -.02 - math.cos(a) * .24, 3.235, .015, .006) for a in [i / 30 * math.tau for i in range(31)]], p['shell'], 8, 60)]
+    out = [shell_of('ach', p['cloth'], 3.47, (3.255, 3.09, 3.0), (.2, .238), flare=.004)]
+    out += [block('plate', (0, -.243, 3.335), (.06, .02, .06), p['gun']), limb('band', [(math.sin(a) * .203, -.02 - math.cos(a) * .24, 3.292, .006, .015) for a in [i / 30 * math.tau for i in range(31)]], p['shell'], 8, 60)]
     for s in (-1, 1):
         out += [block('rail', (s * .204, -.02, 3.2), (.015, .16, .03), p['gun']), limb('strap', [(s * .17, -.06, 3.08, .012, .005), (s * .13, -.13, 2.97, .012, .005), (0, -.175, 2.93, .015, .006)], p['cloth'], 8, 14)]
     out += [ball('goggle', (s * .065, -.235, 3.37), (.055, .03, .035), p['glass'], detail=16) for s in (-1, 1)]
@@ -417,15 +445,15 @@ TRADES = {  # weapon, what is carried, cue, pose
 def soldier(trade, face=0, present=False):
     gun, load_, far, pose = TRADES[trade]
     body = recruit(**pose)
-    if trade != 'commander':  # An officer is known by the cap.
-        bareheaded(body)
-    skin_tone(body, ((1, 1, 1), (.5, .44, .42), (.78, .7, .64))[face % 3])
+    tone = TROOPERS[face % len(TROOPERS)]['tone'][1]
+    skin_tone(body, [((tone >> s & 255) / k) ** 2.2 for s, k in zip((16, 8, 0), (0xb9, 0x90, 0x7a))])  # The hands take after the face.
+    head = new_face(body, face)
     if present:
         cloth_tone(body, (1.5, 1.28, 1.05))
     p = paints(present)
     if present and gun is pulse_rifle:
         gun = carbine
-    held, worn = gun(p), [] if trade == 'commander' else helmet_modern(p) if present else helmet_m10(p, face % 3)
+    held, worn = gun(p), field_cap(p) if trade == 'commander' else helmet_modern(p) if present else helmet_m10(p, face % 3)
     front = [o for o in held if sum(v.co.y for v in o.data.vertices) / len(o.data.vertices) < .02]
     if gun is launcher:  # The tube lies on the shoulder, half of it behind.
         front = held
@@ -435,7 +463,7 @@ def soldier(trade, face=0, present=False):
         front, back = front + back, []
     elif trade != 'exosuit':  # Its struts follow the limbs they brace.
         worn, back = worn + back, []
-    return join([body] + carried(front, 'LeftHand') + carried(worn, 'Spine') + back), dict(whole=True, counts=(22000, 8000, 3600, 1400, 520), far=[CUES[far]()] if far else None)
+    return join([body] + head + carried(front, 'LeftHand') + carried(worn, 'Spine') + back), dict(whole=True, counts=(26000, 9000, 3600, 1400, 520), face=2.92, far=[CUES[far]()] if far else None)
 
 
 # ---------------------------------------------------------------- androids
@@ -514,9 +542,11 @@ def working_joe():
 
 
 SOLDIERS = {'synthetic-combat': combat_synthetic, 'working-joe': working_joe}
+# One face per trade: a squad has six of them, and nobody is anybody.
+FACES = {'smartgunner': 4, 'flametrooper': 3, 'medic': 5, 'sniper': 2, 'sadar': 0, 'support': 3, 'commander': 0, 'commtech': 2, 'technician': 4, 'sapper': 1, 'breacher': 3, 'observer': 5, 'shield_guard': 1, 'capture': 4, 'liaison': 5, 'exosuit': 1}
 for trade in TRADES:
-    SOLDIERS[f'soldier-{trade}'] = lambda trade=trade: soldier(trade, {'smartgunner': 1, 'flametrooper': 2, 'medic': 1, 'sniper': 2, 'sadar': 0, 'support': 2}.get(trade, 0))
+    SOLDIERS[f'soldier-{trade}'] = lambda trade=trade: soldier(trade, FACES.get(trade, 0))
 SOLDIERS['soldier-marine-b'] = lambda: soldier('marine', 1)
 SOLDIERS['soldier-marine-c'] = lambda: soldier('marine', 2)
 for trade in ('marine', 'commander', 'support', 'sapper', 'breacher', 'observer', 'commtech', 'technician', 'shield_guard', 'capture', 'liaison', 'medic'):
-    SOLDIERS[f'guard-{trade}'] = lambda trade=trade: soldier(trade, 0, True)
+    SOLDIERS[f'guard-{trade}'] = lambda trade=trade: soldier(trade, (FACES.get(trade, 0) + 3) % 6, True)

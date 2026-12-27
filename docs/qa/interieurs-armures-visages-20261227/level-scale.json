@@ -1,0 +1,7815 @@
+{
+ "convention": {
+  "soldierMetres": 1.85,
+  "unitsPerMetre": 1.878
+ },
+ "pace": {
+  "slow": 14,
+  "usual": 17.8,
+  "fast": 20,
+  "skimmer": 32
+ },
+ "actors": [
+  {
+   "name": "Marine casqué",
+   "units": 3.47,
+   "metres": 1.85,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "convention de l’échelle : 1,85 m"
+  },
+  {
+   "name": "Officier humain",
+   "units": 4.85,
+   "metres": 2.58,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "exception : un chef doit se repérer dans la foule sans couleur (AUD-026)"
+  },
+  {
+   "name": "Synthétique de combat",
+   "units": 3.49,
+   "metres": 1.86,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": ""
+  },
+  {
+   "name": "Working Joe",
+   "units": 3.46,
+   "metres": 1.84,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": ""
+  },
+  {
+   "name": "Chasseur jouable",
+   "units": 4.31,
+   "metres": 2.29,
+   "reference": 2.18,
+   "gap": 5,
+   "from": "taille de Kevin Peter Hall, en.wikipedia.org/wiki/Kevin_Peter_Hall",
+   "note": "masque et dreadlocks compris"
+  },
+  {
+   "name": "Guerrier de clan",
+   "units": 4.12,
+   "metres": 2.19,
+   "reference": 2.18,
+   "gap": 1,
+   "from": "taille de Kevin Peter Hall, en.wikipedia.org/wiki/Kevin_Peter_Hall",
+   "note": ""
+  },
+  {
+   "name": "Officier de clan",
+   "units": 5.3,
+   "metres": 2.82,
+   "reference": 2.18,
+   "gap": 29,
+   "from": "taille de Kevin Peter Hall, en.wikipedia.org/wiki/Kevin_Peter_Hall",
+   "note": "exception : chef repérable sans couleur (AUD-026)"
+  },
+  {
+   "name": "Drone (1979)",
+   "units": 3.95,
+   "metres": 2.1,
+   "reference": 2.08,
+   "gap": 1,
+   "from": "taille de Bolaji Badejo, en.wikipedia.org/wiki/Bolaji_Badejo",
+   "note": ""
+  },
+  {
+   "name": "Guerrier (1986)",
+   "units": 3.61,
+   "metres": 1.92,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "posture fléchie"
+  },
+  {
+   "name": "Runner",
+   "units": 2.84,
+   "metres": 1.51,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "quadrupède, hauteur au dos"
+  },
+  {
+   "name": "Praetorian",
+   "units": 4.75,
+   "metres": 2.53,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "caste des jeux"
+  },
+  {
+   "name": "Reine sur le champ de bataille",
+   "units": 9.9,
+   "metres": 5.27,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "hauteur de crête ; aucune mesure de la marionnette n’a pu être citée"
+  },
+  {
+   "name": "Boss : Reine xénomorphe",
+   "units": 6.2,
+   "metres": 3.3,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "exception : taille de boss, adaptation de jeu"
+  },
+  {
+   "name": "Boss : Reine impériale",
+   "units": 8.2,
+   "metres": 4.37,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "exception : taille de boss, adaptation de jeu"
+  },
+  {
+   "name": "Boss : Offspring",
+   "units": 6,
+   "metres": 3.19,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "exception : taille de boss, adaptation de jeu"
+  },
+  {
+   "name": "Boss : Ingénieur éveillé",
+   "units": 5.8,
+   "metres": 3.09,
+   "reference": null,
+   "gap": null,
+   "from": null,
+   "note": "exception : taille de boss, adaptation de jeu"
+  },
+  {
+   "name": "Boss : Jungle Hunter",
+   "units": 4.6,
+   "metres": 2.45,
+   "reference": 2.18,
+   "gap": 12,
+   "from": "taille de Kevin Peter Hall, en.wikipedia.org/wiki/Kevin_Peter_Hall",
+   "note": "exception : taille de boss, adaptation de jeu"
+  },
+  {
+   "name": "Boss : Xénomorphe du Nostromo",
+   "units": 4.8,
+   "metres": 2.56,
+   "reference": 2.08,
+   "gap": 23,
+   "from": "taille de Bolaji Badejo, en.wikipedia.org/wiki/Bolaji_Badejo",
+   "note": "exception : taille de boss, adaptation de jeu"
+  }
+ ],
+ "maps": [
+  {
+   "mapId": "LD-11",
+   "stops": 125,
+   "bareBefore": 1652,
+   "bare": 112,
+   "type": "station",
+   "target": [
+    45,
+    90
+   ],
+   "corridorWidth": 18,
+   "abreast": 9,
+   "galleries": 17,
+   "steps": [
+    834,
+    834,
+    414,
+    834,
+    834,
+    414,
+    834,
+    834,
+    414,
+    834,
+    834,
+    414,
+    834,
+    834,
+    414,
+    834,
+    834
+   ],
+   "seconds": [
+    46.9,
+    46.9,
+    23.2,
+    46.9,
+    46.9,
+    23.2,
+    46.9,
+    46.9,
+    23.2,
+    46.9,
+    46.9,
+    23.2,
+    46.9,
+    46.9,
+    23.2,
+    46.9,
+    46.9
+   ],
+   "inTarget": 12,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Sas d’insertion",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 31,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais d’alimentation",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17760,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 27,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ateliers de maintenance",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Coursive blindée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Pont de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Baie de confinement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Nœud réacteur",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Laboratoire central",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Sas d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Relais d’alimentation",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 23616,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 25,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Ateliers de maintenance",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Coursive blindée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Pont de commandement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 14
+    },
+    {
+     "id": "area-15",
+     "name": "Baie de confinement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 15
+    },
+    {
+     "id": "area-16",
+     "name": "Nœud réacteur",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 16
+    },
+    {
+     "id": "nest",
+     "name": "Laboratoire central",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 19840,
+     "front": 3,
+     "landmarks": 6,
+     "solids": 33,
+     "index": 17
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-08",
+     "total": 800,
+     "crowd": [
+      160,
+      388,
+      128,
+      124
+     ],
+     "densest": 36.7,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1668,
+       "onFoot": 94,
+       "skimmer": 52
+      },
+      {
+       "units": 6245,
+       "onFoot": 351,
+       "skimmer": 195
+      },
+      {
+       "units": 4163,
+       "onFoot": 234,
+       "skimmer": 130
+      },
+      {
+       "units": 1900,
+       "onFoot": 107,
+       "skimmer": 59
+      },
+      {
+       "units": 3984,
+       "onFoot": 224,
+       "skimmer": 125
+      }
+     ]
+    },
+    {
+     "id": "AFF-11",
+     "total": 416,
+     "crowd": [
+      72,
+      168,
+      104,
+      72
+     ],
+     "densest": 15.9,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1668,
+       "onFoot": 94,
+       "skimmer": 52
+      },
+      {
+       "units": 6245,
+       "onFoot": 351,
+       "skimmer": 195
+      },
+      {
+       "units": 4163,
+       "onFoot": 234,
+       "skimmer": 130
+      },
+      {
+       "units": 1900,
+       "onFoot": 107,
+       "skimmer": 59
+      },
+      {
+       "units": 3984,
+       "onFoot": 224,
+       "skimmer": 125
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-12",
+   "stops": 72,
+   "bareBefore": 1650,
+   "bare": 68,
+   "type": "temple",
+   "target": [
+    45,
+    90
+   ],
+   "corridorWidth": 20,
+   "abreast": 11,
+   "galleries": 0,
+   "steps": [
+    489,
+    489,
+    489,
+    556,
+    489,
+    489,
+    489,
+    556,
+    489,
+    489,
+    489,
+    556,
+    489
+   ],
+   "seconds": [
+    27.5,
+    27.5,
+    27.5,
+    31.2,
+    27.5,
+    27.5,
+    27.5,
+    31.2,
+    27.5,
+    27.5,
+    27.5,
+    31.2,
+    27.5
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Parvis glaciaire de l’île Bouvet",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 18,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Galerie des statues Yautja",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Chambre des glyphes coulissants",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 26240,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 44,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Dédale sacrificiel",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Vestibule des Plasma Casters",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Chambre glacée de la Reine",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Parvis sacré",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Voûte gravée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Sanctuaire de la reine",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Cour des chasseurs",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 20128,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 35,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Porte des gardiens",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Autel des glyphes",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Galerie des épreuves",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 12
+    },
+    {
+     "id": "nest",
+     "name": "Chambre glacée de la Reine",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 20128,
+     "front": 3,
+     "landmarks": 6,
+     "solids": 30,
+     "index": 13
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-02",
+     "total": 192,
+     "crowd": [
+      56,
+      68,
+      36,
+      32
+     ],
+     "densest": 6.4,
+     "squad": 4,
+     "squadLength": 3,
+     "roads": [
+      {
+       "units": 979,
+       "onFoot": 55,
+       "skimmer": 31
+      },
+      {
+       "units": 3559,
+       "onFoot": 200,
+       "skimmer": 111
+      },
+      {
+       "units": 2024,
+       "onFoot": 114,
+       "skimmer": 63
+      },
+      {
+       "units": 1223,
+       "onFoot": 69,
+       "skimmer": 38
+      },
+      {
+       "units": 2867,
+       "onFoot": 161,
+       "skimmer": 90
+      }
+     ]
+    },
+    {
+     "id": "AFF-12",
+     "total": 416,
+     "crowd": [
+      96,
+      104,
+      160,
+      56
+     ],
+     "densest": 15.1,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 979,
+       "onFoot": 55,
+       "skimmer": 31
+      },
+      {
+       "units": 3559,
+       "onFoot": 200,
+       "skimmer": 111
+      },
+      {
+       "units": 2024,
+       "onFoot": 114,
+       "skimmer": 63
+      },
+      {
+       "units": 1223,
+       "onFoot": 69,
+       "skimmer": 38
+      },
+      {
+       "units": 2867,
+       "onFoot": 161,
+       "skimmer": 90
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-14",
+   "stops": 34,
+   "bareBefore": 690,
+   "bare": 96,
+   "type": "station",
+   "target": [
+    45,
+    90
+   ],
+   "corridorWidth": 24,
+   "abreast": 13,
+   "galleries": 9,
+   "steps": [
+    356,
+    356,
+    356,
+    634,
+    356,
+    356,
+    356,
+    634,
+    356
+   ],
+   "seconds": [
+    20,
+    20,
+    20,
+    35.6,
+    20,
+    20,
+    20,
+    35.6,
+    20
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Sas d’insertion",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 27,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais d’alimentation",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17856,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 23,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ateliers de maintenance",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Coursive blindée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Pont de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Baie de confinement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Nœud réacteur",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Laboratoire central",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "nest",
+     "name": "Laboratoire central",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 16320,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 33,
+     "index": 9
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-01",
+     "total": 84,
+     "crowd": [
+      24,
+      40,
+      20
+     ],
+     "densest": 3.8,
+     "squad": 4,
+     "squadLength": 3,
+     "roads": [
+      {
+       "units": 712,
+       "onFoot": 40,
+       "skimmer": 22
+      },
+      {
+       "units": 3048,
+       "onFoot": 171,
+       "skimmer": 95
+      },
+      {
+       "units": 944,
+       "onFoot": 53,
+       "skimmer": 30
+      },
+      {
+       "units": 1872,
+       "onFoot": 105,
+       "skimmer": 59
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-15",
+   "stops": 91,
+   "bareBefore": 744,
+   "bare": 70,
+   "type": "jungle",
+   "target": [
+    45,
+    90
+   ],
+   "corridorWidth": 26,
+   "abreast": 15,
+   "galleries": 0,
+   "steps": [
+    384,
+    384,
+    723,
+    384,
+    384,
+    723,
+    384,
+    384,
+    723,
+    384
+   ],
+   "seconds": [
+    21.6,
+    21.6,
+    40.6,
+    21.6,
+    21.6,
+    40.6,
+    21.6,
+    21.6,
+    40.6,
+    21.6
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Plage côtière de Val Verde",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 19,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Clairière de l’hélico d’Hopper",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Camp des guérilleros & Relais",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17760,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 39,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ruines enfouies de la vallée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Gué & Cascade de la rivière",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Clairière des pièges de Dutch",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 14,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Cratère du duel final",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Autel caché de la vallée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Sanctuaire du prédateur",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Lisière d’insertion",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 9
+    },
+    {
+     "id": "nest",
+     "name": "Cratère du duel final",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 31,
+     "index": 10
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-03",
+     "total": 84,
+     "crowd": [
+      28,
+      32,
+      24
+     ],
+     "densest": 3,
+     "squad": 4,
+     "squadLength": 3,
+     "roads": [
+      {
+       "units": 768,
+       "onFoot": 43,
+       "skimmer": 24
+      },
+      {
+       "units": 4088,
+       "onFoot": 230,
+       "skimmer": 128
+      },
+      {
+       "units": 5336,
+       "onFoot": 300,
+       "skimmer": 167
+      },
+      {
+       "units": 2784,
+       "onFoot": 156,
+       "skimmer": 87
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-16",
+   "stops": 70,
+   "bareBefore": 1152,
+   "bare": 62,
+   "type": "temple",
+   "target": [
+    45,
+    90
+   ],
+   "corridorWidth": 18,
+   "abreast": 9,
+   "galleries": 0,
+   "steps": [
+    523,
+    523,
+    523,
+    584,
+    523,
+    523,
+    523,
+    584,
+    523,
+    523,
+    523
+   ],
+   "seconds": [
+    29.4,
+    29.4,
+    29.4,
+    32.8,
+    29.4,
+    29.4,
+    29.4,
+    32.8,
+    29.4,
+    29.4,
+    29.4
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Parvis glaciaire de l’île Bouvet",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 16,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Galerie des statues Yautja",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Chambre des glyphes coulissants",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 26240,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 36,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Dédale sacrificiel",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Vestibule des Plasma Casters",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Chambre glacée de la Reine",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Parvis sacré",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Voûte gravée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Sanctuaire de la reine",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Cour des chasseurs",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Porte des gardiens",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 10
+    },
+    {
+     "id": "nest",
+     "name": "Chambre glacée de la Reine",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 16320,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 29,
+     "index": 11
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-04",
+     "total": 84,
+     "crowd": [
+      32,
+      36,
+      16
+     ],
+     "densest": 3.4,
+     "squad": 4,
+     "squadLength": 3,
+     "roads": [
+      {
+       "units": 1045,
+       "onFoot": 59,
+       "skimmer": 33
+      },
+      {
+       "units": 4827,
+       "onFoot": 271,
+       "skimmer": 151
+      },
+      {
+       "units": 1289,
+       "onFoot": 72,
+       "skimmer": 40
+      },
+      {
+       "units": 1911,
+       "onFoot": 107,
+       "skimmer": 60
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-17",
+   "stops": 57,
+   "bareBefore": 1050,
+   "bare": 74,
+   "type": "jungle",
+   "target": [
+    45,
+    90
+   ],
+   "corridorWidth": 20,
+   "abreast": 11,
+   "galleries": 0,
+   "steps": [
+    434,
+    434,
+    534,
+    434,
+    434,
+    534,
+    434,
+    434
+   ],
+   "seconds": [
+    24.4,
+    24.4,
+    30,
+    24.4,
+    24.4,
+    30,
+    24.4,
+    24.4
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Clairière de largage en chute libre",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 15,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Piste des Hell-Hounds & Cages",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais de la falaise alien",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 18496,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 43,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ravin de la cascade étrangère",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Savane des hautes herbes",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Refuge de la foreuse de Noland",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Colline des trophées",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Camp aux totems Super Predators",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 7
+    },
+    {
+     "id": "nest",
+     "name": "Camp aux totems Super Predators",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 29,
+     "index": 8
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-05",
+     "total": 84,
+     "crowd": [
+      20,
+      40,
+      24
+     ],
+     "densest": 3.8,
+     "squad": 4,
+     "squadLength": 3,
+     "roads": [
+      {
+       "units": 868,
+       "onFoot": 49,
+       "skimmer": 27
+      },
+      {
+       "units": 2804,
+       "onFoot": 158,
+       "skimmer": 88
+      },
+      {
+       "units": 3236,
+       "onFoot": 182,
+       "skimmer": 101
+      },
+      {
+       "units": 3032,
+       "onFoot": 170,
+       "skimmer": 95
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-18",
+   "stops": 79,
+   "bareBefore": 1448,
+   "bare": 72,
+   "type": "rooftop",
+   "target": [
+    30,
+    75
+   ],
+   "corridorWidth": 22,
+   "abreast": 12,
+   "galleries": 0,
+   "steps": [
+    356,
+    356,
+    356,
+    734,
+    356,
+    356,
+    356,
+    734,
+    356,
+    356,
+    356
+   ],
+   "seconds": [
+    20,
+    20,
+    20,
+    41.2,
+    20,
+    20,
+    20,
+    41.2,
+    20,
+    20,
+    20
+   ],
+   "inTarget": 2,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Héliport d’Eastern Columbia",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 27,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Terrasse des néons & Climatiseurs",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais de la tour radio",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17856,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 23,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Passerelle des gratte-ciels",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Flèche du duel du City Hunter",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Poste de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Corniche nord",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Tour d’observation",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Toit du dernier combat",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Héliport d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Terrasse de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "nest",
+     "name": "Flèche du duel du City Hunter",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 20128,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 35,
+     "index": 11
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-06",
+     "total": 264,
+     "crowd": [
+      68,
+      130,
+      66
+     ],
+     "densest": 12.3,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 712,
+       "onFoot": 40,
+       "skimmer": 22
+      },
+      {
+       "units": 3960,
+       "onFoot": 222,
+       "skimmer": 124
+      },
+      {
+       "units": 3892,
+       "onFoot": 219,
+       "skimmer": 122
+      },
+      {
+       "units": 2072,
+       "onFoot": 116,
+       "skimmer": 65
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-19",
+   "stops": 76,
+   "bareBefore": 1246,
+   "bare": 66,
+   "type": "station",
+   "target": [
+    35,
+    80
+   ],
+   "corridorWidth": 24,
+   "abreast": 13,
+   "galleries": 13,
+   "steps": [
+    634,
+    634,
+    442,
+    634,
+    634,
+    442,
+    634,
+    634,
+    442,
+    634,
+    634,
+    442,
+    634
+   ],
+   "seconds": [
+    35.6,
+    35.6,
+    24.8,
+    35.6,
+    35.6,
+    24.8,
+    35.6,
+    35.6,
+    24.8,
+    35.6,
+    35.6,
+    24.8,
+    35.6
+   ],
+   "inTarget": 9,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Sas d’insertion",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 35,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais d’alimentation",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17760,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 27,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ateliers de maintenance",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Coursive blindée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Pont de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Baie de confinement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Nœud réacteur",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Laboratoire central",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Sas d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Relais d’alimentation",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Ateliers de maintenance",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 12
+    },
+    {
+     "id": "nest",
+     "name": "Laboratoire central",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 19840,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 34,
+     "index": 13
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-07",
+     "total": 264,
+     "crowd": [
+      68,
+      130,
+      66
+     ],
+     "densest": 12.3,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1268,
+       "onFoot": 71,
+       "skimmer": 40
+      },
+      {
+       "units": 6206,
+       "onFoot": 349,
+       "skimmer": 194
+      },
+      {
+       "units": 1500,
+       "onFoot": 84,
+       "skimmer": 47
+      },
+      {
+       "units": 2622,
+       "onFoot": 147,
+       "skimmer": 82
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-20",
+   "stops": 40,
+   "bareBefore": 1644,
+   "bare": 102,
+   "type": "station",
+   "target": [
+    30,
+    70
+   ],
+   "corridorWidth": 26,
+   "abreast": 15,
+   "galleries": 13,
+   "steps": [
+    289,
+    289,
+    289,
+    556,
+    289,
+    289,
+    289,
+    556,
+    289,
+    289,
+    289,
+    556,
+    289
+   ],
+   "seconds": [
+    16.3,
+    16.3,
+    16.3,
+    31.2,
+    16.3,
+    16.3,
+    16.3,
+    31.2,
+    16.3,
+    16.3,
+    16.3,
+    31.2,
+    16.3
+   ],
+   "inTarget": 3,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Sas d’insertion",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 27,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais d’alimentation",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 26240,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 26,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ateliers de maintenance",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Coursive blindée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Pont de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Baie de confinement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Nœud réacteur",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Laboratoire central",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Sas d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 20128,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 22,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Relais d’alimentation",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Ateliers de maintenance",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 12
+    },
+    {
+     "id": "nest",
+     "name": "Laboratoire central",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 20128,
+     "front": 3,
+     "landmarks": 6,
+     "solids": 33,
+     "index": 13
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-09",
+     "total": 800,
+     "crowd": [
+      160,
+      388,
+      128,
+      124
+     ],
+     "densest": 36.7,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 579,
+       "onFoot": 33,
+       "skimmer": 18
+      },
+      {
+       "units": 2559,
+       "onFoot": 144,
+       "skimmer": 80
+      },
+      {
+       "units": 1424,
+       "onFoot": 80,
+       "skimmer": 45
+      },
+      {
+       "units": 827,
+       "onFoot": 46,
+       "skimmer": 26
+      },
+      {
+       "units": 3053,
+       "onFoot": 172,
+       "skimmer": 95
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-21",
+   "stops": 175,
+   "bareBefore": 2252,
+   "bare": 74,
+   "type": "rooftop",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 18,
+   "abreast": 9,
+   "galleries": 0,
+   "steps": [
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834
+   ],
+   "seconds": [
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9
+   ],
+   "inTarget": 12,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Héliport d’Eastern Columbia",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 19,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Terrasse des néons & Climatiseurs",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais de la tour radio",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 18496,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 23,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Passerelle des gratte-ciels",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Flèche du duel du City Hunter",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Poste de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Corniche nord",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Tour d’observation",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Toit du dernier combat",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Héliport d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Terrasse de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Relais des toits",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 19840,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 23,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Cour industrielle",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Passerelle haute",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Poste de commandement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 14
+    },
+    {
+     "id": "area-15",
+     "name": "Corniche nord",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 15
+    },
+    {
+     "id": "area-16",
+     "name": "Tour d’observation",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 16
+    },
+    {
+     "id": "nest",
+     "name": "Flèche du duel du City Hunter",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 23616,
+     "front": 3,
+     "landmarks": 6,
+     "solids": 36,
+     "index": 17
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-10",
+     "total": 800,
+     "crowd": [
+      160,
+      388,
+      128,
+      124
+     ],
+     "densest": 36.7,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1668,
+       "onFoot": 94,
+       "skimmer": 52
+      },
+      {
+       "units": 6365,
+       "onFoot": 358,
+       "skimmer": 199
+      },
+      {
+       "units": 4243,
+       "onFoot": 238,
+       "skimmer": 133
+      },
+      {
+       "units": 6448,
+       "onFoot": 362,
+       "skimmer": 202
+      },
+      {
+       "units": 4184,
+       "onFoot": 235,
+       "skimmer": 131
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-22",
+   "stops": 20,
+   "bareBefore": 426,
+   "bare": 84,
+   "type": "station",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 20,
+   "abreast": 11,
+   "galleries": 11,
+   "steps": [
+    223,
+    223,
+    223,
+    534,
+    223,
+    223,
+    223,
+    534,
+    223,
+    223,
+    223
+   ],
+   "seconds": [
+    12.5,
+    12.5,
+    12.5,
+    30,
+    12.5,
+    12.5,
+    12.5,
+    30,
+    12.5,
+    12.5,
+    12.5
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Sas d’insertion",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 26,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais d’alimentation",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17856,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 23,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ateliers de maintenance",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Coursive blindée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Pont de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Baie de confinement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Nœud réacteur",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Laboratoire central",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Sas d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "nest",
+     "name": "Laboratoire central",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 20128,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 32,
+     "index": 11
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-13",
+     "total": 44,
+     "crowd": [
+      11,
+      20,
+      13
+     ],
+     "densest": 1.9,
+     "squad": 2,
+     "squadLength": 3,
+     "roads": [
+      {
+       "units": 445,
+       "onFoot": 25,
+       "skimmer": 14
+      },
+      {
+       "units": 2627,
+       "onFoot": 148,
+       "skimmer": 82
+      },
+      {
+       "units": 677,
+       "onFoot": 38,
+       "skimmer": 21
+      },
+      {
+       "units": 1539,
+       "onFoot": 86,
+       "skimmer": 48
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-23",
+   "stops": 132,
+   "bareBefore": 1648,
+   "bare": 86,
+   "type": "hive",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 22,
+   "abreast": 12,
+   "galleries": 17,
+   "steps": [
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834
+   ],
+   "seconds": [
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9
+   ],
+   "inTarget": 12,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Brèche extérieure de la ruche",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 32,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Couvoir des éclaireurs",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Nœud synaptique de résine",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Galerie des cocons",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Fosse acide des prétoriens",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Bastion de la garde royale",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Alvéole profonde de la reine",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Trône de la Matriarche",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Chambre de la matriarche",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Brèche extérieure",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 19840,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 31,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Couvoir avancé",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Nœud synaptique",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Fonderie de résine",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Galerie chitineuse",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Garde royale",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 14
+    },
+    {
+     "id": "area-15",
+     "name": "Alvéole profonde",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 15
+    },
+    {
+     "id": "area-16",
+     "name": "Cœur bio-mécanique",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 16
+    },
+    {
+     "id": "nest",
+     "name": "Trône de la Matriarche",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 19840,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 32,
+     "index": 17
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-14",
+     "total": 1048,
+     "crowd": [
+      264,
+      572,
+      212
+     ],
+     "densest": 54.1,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 6365,
+       "onFoot": 358,
+       "skimmer": 199
+      },
+      {
+       "units": 5911,
+       "onFoot": 332,
+       "skimmer": 185
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-24",
+   "stops": 121,
+   "bareBefore": 2446,
+   "bare": 64,
+   "type": "temple",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 24,
+   "abreast": 13,
+   "galleries": 0,
+   "steps": [
+    623,
+    623,
+    623,
+    617,
+    623,
+    623,
+    623,
+    617,
+    623,
+    623,
+    623,
+    617,
+    623,
+    623,
+    623,
+    617,
+    623,
+    623,
+    623
+   ],
+   "seconds": [
+    35,
+    35,
+    35,
+    34.7,
+    35,
+    35,
+    35,
+    34.7,
+    35,
+    35,
+    35,
+    34.7,
+    35,
+    35,
+    35,
+    34.7,
+    35,
+    35,
+    35
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Parvis glaciaire de l’île Bouvet",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 26,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Galerie des statues Yautja",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Chambre des glyphes coulissants",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 26240,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 39,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Dédale sacrificiel",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Vestibule des Plasma Casters",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Chambre glacée de la Reine",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Parvis sacré",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Voûte gravée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Sanctuaire de la reine",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Cour des chasseurs",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Porte des gardiens",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Autel des glyphes",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Galerie des épreuves",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Terrasse monolithique",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 20128,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 37,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Bastion rituel",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 14
+    },
+    {
+     "id": "area-15",
+     "name": "Parvis sacré",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 15
+    },
+    {
+     "id": "area-16",
+     "name": "Voûte gravée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 16
+    },
+    {
+     "id": "area-17",
+     "name": "Sanctuaire de la reine",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 17
+    },
+    {
+     "id": "area-18",
+     "name": "Cour des chasseurs",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 18
+    },
+    {
+     "id": "nest",
+     "name": "Chambre glacée de la Reine",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 16320,
+     "front": 3,
+     "landmarks": 6,
+     "solids": 30,
+     "index": 19
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-15",
+     "total": 952,
+     "crowd": [
+      172,
+      220,
+      412,
+      148
+     ],
+     "densest": 39,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1245,
+       "onFoot": 70,
+       "skimmer": 39
+      },
+      {
+       "units": 6832,
+       "onFoot": 384,
+       "skimmer": 214
+      },
+      {
+       "units": 3730,
+       "onFoot": 210,
+       "skimmer": 117
+      },
+      {
+       "units": 1489,
+       "onFoot": 84,
+       "skimmer": 47
+      },
+      {
+       "units": 3311,
+       "onFoot": 186,
+       "skimmer": 103
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-25",
+   "stops": 168,
+   "bareBefore": 2044,
+   "bare": 94,
+   "type": "station",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 26,
+   "abreast": 15,
+   "galleries": 19,
+   "steps": [
+    1034,
+    1034,
+    445,
+    1034,
+    1034,
+    445,
+    1034,
+    1034,
+    445,
+    1034,
+    1034,
+    445,
+    1034,
+    1034,
+    445,
+    1034,
+    1034,
+    445,
+    1034
+   ],
+   "seconds": [
+    58.1,
+    58.1,
+    25,
+    58.1,
+    58.1,
+    25,
+    58.1,
+    58.1,
+    25,
+    58.1,
+    58.1,
+    25,
+    58.1,
+    58.1,
+    25,
+    58.1,
+    58.1,
+    25,
+    58.1
+   ],
+   "inTarget": 13,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Sas d’insertion",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 31,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais d’alimentation",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 18496,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 24,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ateliers de maintenance",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Coursive blindée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Pont de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Baie de confinement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Nœud réacteur",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Laboratoire central",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Sas d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Relais d’alimentation",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Ateliers de maintenance",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Coursive blindée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 23616,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 26,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Pont de commandement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 14
+    },
+    {
+     "id": "area-15",
+     "name": "Baie de confinement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 15
+    },
+    {
+     "id": "area-16",
+     "name": "Nœud réacteur",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 16
+    },
+    {
+     "id": "area-17",
+     "name": "Laboratoire central",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 17
+    },
+    {
+     "id": "area-18",
+     "name": "Sas d’insertion",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 18
+    },
+    {
+     "id": "nest",
+     "name": "Laboratoire central",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 19840,
+     "front": 3,
+     "landmarks": 6,
+     "solids": 35,
+     "index": 19
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-16",
+     "total": 952,
+     "crowd": [
+      172,
+      220,
+      412,
+      148
+     ],
+     "densest": 39,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 2068,
+       "onFoot": 116,
+       "skimmer": 65
+      },
+      {
+       "units": 9017,
+       "onFoot": 507,
+       "skimmer": 282
+      },
+      {
+       "units": 5025,
+       "onFoot": 282,
+       "skimmer": 157
+      },
+      {
+       "units": 2316,
+       "onFoot": 130,
+       "skimmer": 72
+      },
+      {
+       "units": 3922,
+       "onFoot": 220,
+       "skimmer": 123
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-26",
+   "stops": 120,
+   "bareBefore": 1852,
+   "bare": 74,
+   "type": "rooftop",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 18,
+   "abreast": 9,
+   "galleries": 0,
+   "steps": [
+    489,
+    489,
+    489,
+    623,
+    489,
+    489,
+    489,
+    623,
+    489,
+    489,
+    489,
+    623,
+    489,
+    489,
+    489
+   ],
+   "seconds": [
+    27.5,
+    27.5,
+    27.5,
+    35,
+    27.5,
+    27.5,
+    27.5,
+    35,
+    27.5,
+    27.5,
+    27.5,
+    35,
+    27.5,
+    27.5,
+    27.5
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Héliport d’Eastern Columbia",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 19,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Terrasse des néons & Climatiseurs",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais de la tour radio",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17856,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 25,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Passerelle des gratte-ciels",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Flèche du duel du City Hunter",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Poste de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Corniche nord",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Tour d’observation",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Toit du dernier combat",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Héliport d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Terrasse de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 23,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Relais des toits",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Cour industrielle",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Passerelle haute",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Poste de commandement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 14
+    },
+    {
+     "id": "nest",
+     "name": "Flèche du duel du City Hunter",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 20128,
+     "front": 3,
+     "landmarks": 6,
+     "solids": 30,
+     "index": 15
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-17",
+     "total": 952,
+     "crowd": [
+      172,
+      220,
+      412,
+      148
+     ],
+     "densest": 39,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 979,
+       "onFoot": 55,
+       "skimmer": 31
+      },
+      {
+       "units": 4181,
+       "onFoot": 235,
+       "skimmer": 131
+      },
+      {
+       "units": 2580,
+       "onFoot": 145,
+       "skimmer": 81
+      },
+      {
+       "units": 4959,
+       "onFoot": 279,
+       "skimmer": 155
+      },
+      {
+       "units": 4073,
+       "onFoot": 229,
+       "skimmer": 127
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-27",
+   "stops": 132,
+   "bareBefore": 1650,
+   "bare": 86,
+   "type": "station",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 20,
+   "abreast": 11,
+   "galleries": 17,
+   "steps": [
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834,
+    454,
+    834,
+    834
+   ],
+   "seconds": [
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9,
+    25.5,
+    46.9,
+    46.9
+   ],
+   "inTarget": 12,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Sas d’insertion",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 27,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais d’alimentation",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17760,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 27,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ateliers de maintenance",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Coursive blindée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Pont de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Baie de confinement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Nœud réacteur",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Laboratoire central",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Sas d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Relais d’alimentation",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Ateliers de maintenance",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Coursive blindée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Pont de commandement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 14
+    },
+    {
+     "id": "area-15",
+     "name": "Baie de confinement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 15
+    },
+    {
+     "id": "area-16",
+     "name": "Nœud réacteur",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 16
+    },
+    {
+     "id": "nest",
+     "name": "Laboratoire central",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 19840,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 38,
+     "index": 17
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-18",
+     "total": 1048,
+     "crowd": [
+      264,
+      572,
+      212
+     ],
+     "densest": 54.1,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1668,
+       "onFoot": 94,
+       "skimmer": 52
+      },
+      {
+       "units": 10608,
+       "onFoot": 596,
+       "skimmer": 332
+      },
+      {
+       "units": 1900,
+       "onFoot": 107,
+       "skimmer": 59
+      },
+      {
+       "units": 4184,
+       "onFoot": 235,
+       "skimmer": 131
+      }
+     ]
+    },
+    {
+     "id": "ADP-01",
+     "total": 1120,
+     "crowd": [
+      358,
+      562,
+      200
+     ],
+     "densest": 53.2,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1668,
+       "onFoot": 94,
+       "skimmer": 52
+      },
+      {
+       "units": 10608,
+       "onFoot": 596,
+       "skimmer": 332
+      },
+      {
+       "units": 1900,
+       "onFoot": 107,
+       "skimmer": 59
+      },
+      {
+       "units": 4184,
+       "onFoot": 235,
+       "skimmer": 131
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-28",
+   "stops": 28,
+   "bareBefore": 492,
+   "bare": 76,
+   "type": "station",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 22,
+   "abreast": 12,
+   "galleries": 11,
+   "steps": [
+    256,
+    256,
+    256,
+    634,
+    256,
+    256,
+    256,
+    634,
+    256,
+    256,
+    256
+   ],
+   "seconds": [
+    14.4,
+    14.4,
+    14.4,
+    35.6,
+    14.4,
+    14.4,
+    14.4,
+    35.6,
+    14.4,
+    14.4,
+    14.4
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Sas d’insertion",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 31,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais d’alimentation",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 26240,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 22,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ateliers de maintenance",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Coursive blindée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Pont de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Baie de confinement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Nœud réacteur",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Laboratoire central",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Sas d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Hangar de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "nest",
+     "name": "Laboratoire central",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 16320,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 33,
+     "index": 11
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-19",
+     "total": 44,
+     "crowd": [
+      11,
+      20,
+      13
+     ],
+     "densest": 1.9,
+     "squad": 6,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 512,
+       "onFoot": 29,
+       "skimmer": 16
+      },
+      {
+       "units": 3060,
+       "onFoot": 172,
+       "skimmer": 96
+      },
+      {
+       "units": 760,
+       "onFoot": 43,
+       "skimmer": 24
+      },
+      {
+       "units": 1772,
+       "onFoot": 100,
+       "skimmer": 55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-29",
+   "stops": 250,
+   "bareBefore": 2846,
+   "bare": 70,
+   "type": "rooftop",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 24,
+   "abreast": 13,
+   "galleries": 0,
+   "steps": [
+    1134,
+    1134,
+    478,
+    1134,
+    1134,
+    478,
+    1134,
+    1134,
+    478,
+    1134,
+    1134,
+    478,
+    1134,
+    1134,
+    478,
+    1134,
+    1134,
+    478,
+    1134
+   ],
+   "seconds": [
+    63.7,
+    63.7,
+    26.9,
+    63.7,
+    63.7,
+    26.9,
+    63.7,
+    63.7,
+    26.9,
+    63.7,
+    63.7,
+    26.9,
+    63.7,
+    63.7,
+    26.9,
+    63.7,
+    63.7,
+    26.9,
+    63.7
+   ],
+   "inTarget": 13,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Héliport d’Eastern Columbia",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 39,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Terrasse des néons & Climatiseurs",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais de la tour radio",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 18496,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 23,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Passerelle des gratte-ciels",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Flèche du duel du City Hunter",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 10,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Poste de commandement",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Corniche nord",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Tour d’observation",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Toit du dernier combat",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Héliport d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Terrasse de sécurité",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Relais des toits",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Cour industrielle",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Passerelle haute",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 23616,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 24,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Poste de commandement",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 14
+    },
+    {
+     "id": "area-15",
+     "name": "Corniche nord",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 15
+    },
+    {
+     "id": "area-16",
+     "name": "Tour d’observation",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 16
+    },
+    {
+     "id": "area-17",
+     "name": "Toit du dernier combat",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 17
+    },
+    {
+     "id": "area-18",
+     "name": "Héliport d’insertion",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 8,
+     "index": 18
+    },
+    {
+     "id": "nest",
+     "name": "Flèche du duel du City Hunter",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 19840,
+     "front": 3,
+     "landmarks": 6,
+     "solids": 34,
+     "index": 19
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-20",
+     "total": 800,
+     "crowd": [
+      160,
+      388,
+      128,
+      124
+     ],
+     "densest": 36.7,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 2268,
+       "onFoot": 127,
+       "skimmer": 71
+      },
+      {
+       "units": 9850,
+       "onFoot": 553,
+       "skimmer": 308
+      },
+      {
+       "units": 5492,
+       "onFoot": 309,
+       "skimmer": 172
+      },
+      {
+       "units": 8248,
+       "onFoot": 463,
+       "skimmer": 258
+      },
+      {
+       "units": 6518,
+       "onFoot": 366,
+       "skimmer": 204
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-30",
+   "stops": 192,
+   "bareBefore": 1620,
+   "bare": 72,
+   "type": "jungle",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 26,
+   "abreast": 15,
+   "galleries": 0,
+   "steps": [
+    823,
+    823,
+    823,
+    689,
+    823,
+    823,
+    823,
+    689,
+    823,
+    823,
+    823,
+    689,
+    823,
+    823
+   ],
+   "seconds": [
+    46.2,
+    46.2,
+    46.2,
+    38.7,
+    46.2,
+    46.2,
+    46.2,
+    38.7,
+    46.2,
+    46.2,
+    46.2,
+    38.7,
+    46.2,
+    46.2
+   ],
+   "inTarget": 11,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Clairière de largage en chute libre",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 18,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Piste des Hell-Hounds & Cages",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais de la falaise alien",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17856,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 39,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ravin de la cascade étrangère",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Savane des hautes herbes",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Refuge de la foreuse de Noland",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Colline des trophées",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Camp aux totems Super Predators",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Sanctuaire du prédateur",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Lisière d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Clairière de l’épave en canopée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Camp de terrain & Relais radio",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 20,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Ruines envahies par la jungle",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Gué de la rivière haute",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 13
+    },
+    {
+     "id": "nest",
+     "name": "Camp aux totems Super Predators",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 35,
+     "index": 14
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-21",
+     "total": 84,
+     "crowd": [
+      24,
+      40,
+      20
+     ],
+     "densest": 3.8,
+     "squad": 4,
+     "squadLength": 3,
+     "roads": [
+      {
+       "units": 1645,
+       "onFoot": 92,
+       "skimmer": 51
+      },
+      {
+       "units": 9472,
+       "onFoot": 532,
+       "skimmer": 296
+      },
+      {
+       "units": 6029,
+       "onFoot": 339,
+       "skimmer": 188
+      },
+      {
+       "units": 3123,
+       "onFoot": 175,
+       "skimmer": 98
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-31",
+   "stops": 163,
+   "bareBefore": 2052,
+   "bare": 76,
+   "type": "jungle",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 18,
+   "abreast": 9,
+   "galleries": 0,
+   "steps": [
+    1034,
+    1034,
+    417,
+    1034,
+    1034,
+    417,
+    1034,
+    1034,
+    417,
+    1034,
+    1034,
+    417,
+    1034
+   ],
+   "seconds": [
+    58.1,
+    58.1,
+    23.4,
+    58.1,
+    58.1,
+    23.4,
+    58.1,
+    58.1,
+    23.4,
+    58.1,
+    58.1,
+    23.4,
+    58.1
+   ],
+   "inTarget": 9,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Plage côtière de Val Verde",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 18,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Clairière de l’hélico d’Hopper",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Camp des guérilleros & Relais",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17760,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 43,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ruines enfouies de la vallée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Gué & Cascade de la rivière",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Clairière des pièges de Dutch",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 14,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Cratère du duel final",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Autel caché de la vallée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Sanctuaire du prédateur",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Lisière d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Clairière de l’épave en canopée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Camp de terrain & Relais radio",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 20,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Ruines envahies par la jungle",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 12
+    },
+    {
+     "id": "nest",
+     "name": "Cratère du duel final",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 19840,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 30,
+     "index": 13
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-22",
+     "total": 84,
+     "crowd": [
+      32,
+      40,
+      12
+     ],
+     "densest": 3.8,
+     "squad": 4,
+     "squadLength": 3,
+     "roads": [
+      {
+       "units": 2068,
+       "onFoot": 116,
+       "skimmer": 65
+      },
+      {
+       "units": 8906,
+       "onFoot": 500,
+       "skimmer": 278
+      },
+      {
+       "units": 5624,
+       "onFoot": 316,
+       "skimmer": 176
+      },
+      {
+       "units": 2934,
+       "onFoot": 165,
+       "skimmer": 92
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-32",
+   "stops": 101,
+   "bareBefore": 2250,
+   "bare": 68,
+   "type": "temple",
+   "target": [
+    60,
+    120
+   ],
+   "corridorWidth": 20,
+   "abreast": 11,
+   "galleries": 0,
+   "steps": [
+    556,
+    556,
+    556,
+    1134,
+    556,
+    556,
+    556,
+    1134,
+    556,
+    556,
+    556
+   ],
+   "seconds": [
+    31.2,
+    31.2,
+    31.2,
+    63.7,
+    31.2,
+    31.2,
+    31.2,
+    63.7,
+    31.2,
+    31.2,
+    31.2
+   ],
+   "inTarget": 2,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Parvis glaciaire de l’île Bouvet",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 19,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Galerie des statues Yautja",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Chambre des glyphes coulissants",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 26240,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 42,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Dédale sacrificiel",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Vestibule des Plasma Casters",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Chambre glacée de la Reine",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Parvis sacré",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Voûte gravée",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Sanctuaire de la reine",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Cour des chasseurs",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Porte des gardiens",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 18,
+     "index": 10
+    },
+    {
+     "id": "nest",
+     "name": "Chambre glacée de la Reine",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 16320,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 30,
+     "index": 11
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-23",
+     "total": 12,
+     "crowd": [
+      4,
+      4,
+      4
+     ],
+     "densest": 0.4,
+     "squad": 2,
+     "squadLength": 3,
+     "roads": [
+      {
+       "units": 1112,
+       "onFoot": 62,
+       "skimmer": 35
+      },
+      {
+       "units": 6160,
+       "onFoot": 346,
+       "skimmer": 193
+      },
+      {
+       "units": 1356,
+       "onFoot": 76,
+       "skimmer": 42
+      },
+      {
+       "units": 3044,
+       "onFoot": 171,
+       "skimmer": 95
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-33",
+   "stops": 184,
+   "bareBefore": 1848,
+   "bare": 70,
+   "type": "jungle",
+   "target": [
+    40,
+    90
+   ],
+   "corridorWidth": 22,
+   "abreast": 12,
+   "galleries": 0,
+   "steps": [
+    934,
+    934,
+    494,
+    934,
+    934,
+    494,
+    934,
+    934,
+    494,
+    934,
+    934,
+    494,
+    934,
+    934,
+    494,
+    934,
+    934
+   ],
+   "seconds": [
+    52.5,
+    52.5,
+    27.7,
+    52.5,
+    52.5,
+    27.7,
+    52.5,
+    52.5,
+    27.7,
+    52.5,
+    52.5,
+    27.7,
+    52.5,
+    52.5,
+    27.7,
+    52.5,
+    52.5
+   ],
+   "inTarget": 12,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Clairière de largage en chute libre",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 15,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Piste des Hell-Hounds & Cages",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Relais de la falaise alien",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 18496,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 39,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Ravin de la cascade étrangère",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Savane des hautes herbes",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Refuge de la foreuse de Noland",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Colline des trophées",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Camp aux totems Super Predators",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Sanctuaire du prédateur",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Lisière d’insertion",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Clairière de l’épave en canopée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Camp de terrain & Relais radio",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 20,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Ruines envahies par la jungle",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Gué de la rivière haute",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 23616,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Clairière des pièges",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 18496,
+     "front": null,
+     "landmarks": 4,
+     "solids": 14,
+     "index": 14
+    },
+    {
+     "id": "area-15",
+     "name": "Gorge des totems",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 19840,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 15
+    },
+    {
+     "id": "area-16",
+     "name": "Autel caché de la vallée",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17760,
+     "front": null,
+     "landmarks": 4,
+     "solids": 16,
+     "index": 16
+    },
+    {
+     "id": "nest",
+     "name": "Camp aux totems Super Predators",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 23616,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 31,
+     "index": 17
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-24",
+     "total": 1048,
+     "crowd": [
+      264,
+      572,
+      212
+     ],
+     "densest": 54.1,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1868,
+       "onFoot": 105,
+       "skimmer": 58
+      },
+      {
+       "units": 11808,
+       "onFoot": 663,
+       "skimmer": 369
+      },
+      {
+       "units": 7052,
+       "onFoot": 396,
+       "skimmer": 220
+      },
+      {
+       "units": 4584,
+       "onFoot": 258,
+       "skimmer": 143
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mapId": "LD-34",
+   "stops": 70,
+   "bareBefore": 1090,
+   "bare": 102,
+   "type": "hive",
+   "target": [
+    45,
+    90
+   ],
+   "corridorWidth": 24,
+   "abreast": 13,
+   "galleries": 15,
+   "steps": [
+    556,
+    556,
+    556,
+    489,
+    556,
+    556,
+    556,
+    489,
+    556,
+    556,
+    556,
+    489,
+    556,
+    556,
+    556
+   ],
+   "seconds": [
+    31.2,
+    31.2,
+    31.2,
+    27.5,
+    31.2,
+    31.2,
+    31.2,
+    27.5,
+    31.2,
+    31.2,
+    31.2,
+    27.5,
+    31.2,
+    31.2,
+    31.2
+   ],
+   "inTarget": 0,
+   "zones": [
+    {
+     "id": "insertion",
+     "name": "Brèche extérieure de la ruche",
+     "role": "staging",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 18,
+     "area": 17424,
+     "front": 0,
+     "landmarks": 2,
+     "solids": 57,
+     "index": 0
+    },
+    {
+     "id": "approach",
+     "name": "Couvoir des éclaireurs",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 22,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 1
+    },
+    {
+     "id": "relay",
+     "name": "Nœud synaptique de résine",
+     "role": "decision",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 16,
+     "area": 17856,
+     "front": 1,
+     "landmarks": 6,
+     "solids": 30,
+     "index": 2
+    },
+    {
+     "id": "foundry",
+     "name": "Galerie des cocons",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 34,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 3
+    },
+    {
+     "id": "command",
+     "name": "Fosse acide des prétoriens",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 26,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 4
+    },
+    {
+     "id": "overlook",
+     "name": "Bastion de la garde royale",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 28,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 5
+    },
+    {
+     "id": "citadel",
+     "name": "Alvéole profonde de la reine",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 6
+    },
+    {
+     "id": "breach",
+     "name": "Trône de la Matriarche",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 24,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 7
+    },
+    {
+     "id": "area-8",
+     "name": "Chambre de la matriarche",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 8
+    },
+    {
+     "id": "area-9",
+     "name": "Brèche extérieure",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 30,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 9
+    },
+    {
+     "id": "area-10",
+     "name": "Couvoir avancé",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": 2,
+     "landmarks": 6,
+     "solids": 31,
+     "index": 10
+    },
+    {
+     "id": "area-11",
+     "name": "Nœud synaptique",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 42,
+     "area": 20128,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 11
+    },
+    {
+     "id": "area-12",
+     "name": "Fonderie de résine",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 26240,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 12
+    },
+    {
+     "id": "area-13",
+     "name": "Galerie chitineuse",
+     "role": "assault",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 36,
+     "area": 16320,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 13
+    },
+    {
+     "id": "area-14",
+     "name": "Garde royale",
+     "role": "strongpoint",
+     "kinds": [
+      "quiet",
+      "decision",
+      "dense"
+     ],
+     "capacity": 20,
+     "area": 17856,
+     "front": null,
+     "landmarks": 4,
+     "solids": 12,
+     "index": 14
+    },
+    {
+     "id": "nest",
+     "name": "Trône de la Matriarche",
+     "role": "duel",
+     "kinds": [
+      "quiet",
+      "decision",
+      "duel"
+     ],
+     "capacity": 20,
+     "area": 20128,
+     "front": 3,
+     "landmarks": 6,
+     "solids": 31,
+     "index": 15
+    }
+   ],
+   "battles": [
+    {
+     "id": "AFF-27",
+     "total": 952,
+     "crowd": [
+      416,
+      240,
+      176,
+      120
+     ],
+     "densest": 39.4,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1112,
+       "onFoot": 62,
+       "skimmer": 35
+      },
+      {
+       "units": 4315,
+       "onFoot": 242,
+       "skimmer": 135
+      },
+      {
+       "units": 2713,
+       "onFoot": 152,
+       "skimmer": 85
+      },
+      {
+       "units": 1344,
+       "onFoot": 76,
+       "skimmer": 42
+      },
+      {
+       "units": 2828,
+       "onFoot": 159,
+       "skimmer": 88
+      }
+     ]
+    },
+    {
+     "id": "ADP-02",
+     "total": 952,
+     "crowd": [
+      416,
+      240,
+      176,
+      120
+     ],
+     "densest": 39.4,
+     "squad": 8,
+     "squadLength": 6,
+     "roads": [
+      {
+       "units": 1112,
+       "onFoot": 62,
+       "skimmer": 35
+      },
+      {
+       "units": 4315,
+       "onFoot": 242,
+       "skimmer": 135
+      },
+      {
+       "units": 2713,
+       "onFoot": 152,
+       "skimmer": 85
+      },
+      {
+       "units": 1344,
+       "onFoot": 76,
+       "skimmer": 42
+      },
+      {
+       "units": 2828,
+       "onFoot": 159,
+       "skimmer": 88
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

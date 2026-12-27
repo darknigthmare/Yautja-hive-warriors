@@ -6,6 +6,7 @@ import { hasDecor, placePerimeter } from './DecorKit.js';
 import { leafClusters } from './LeafClusters.js';
 import { HORIZON_VARIANTS, horizonGeometry, lightWindows } from './HorizonLandscape.js';
 import * as THREE from 'three';
+import { galleryStyle, planGalleries, wallSpans } from '../entities/Galleries.js';
 import { createWaterMaterial, waterPlaneGeometry } from './WaterSurface.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { battlefieldUnionBoundary } from '../data/BattlefieldTopology.js';
@@ -265,7 +266,7 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
   const baseHeight = isOrganic ? 1.25 : isDesert ? 6.8 : isHive ? 7.8 : isUrban ? 2.4 : isStation ? 7.2 : 6.6;
   const wallPieces = [];
   // Sculpted modules close the field when they are loaded; the shapes drawn here stay the fallback.
-  const sculpted = !hasDecor('wall_city') || isOrganic ? null : isStation ? 'wall_station' : isHive ? 'wall_hive' : isDesert ? 'wall_desert' : isUrban ? 'wall_city' : 'wall_temple', modules = [];
+  const sculpted = !hasDecor('wall_city') || isOrganic ? null : isStation ? galleryStyle(env.type, levelConfig.id) === 'ship' && hasDecor('wall_ship') ? 'wall_ship' : 'wall_station' : isHive ? 'wall_hive' : isDesert ? 'wall_desert' : isUrban ? 'wall_city' : 'wall_temple', modules = [], galleries = sculpted ? planGalleries(layout, env.type, levelConfig.id) : [];
   const trimPieces = [];
   const propEntries = [];
   const secondaryPropEntries = [];
@@ -323,10 +324,13 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
     }
 
     if (sculpted) {
-      const yaw = Math.atan2(-outX, -outZ), along = alongX ? [1, 0] : [0, 1], street = env.type === 'city' && length > 9, wide = street ? 15 : sculpted === 'wall_desert' ? 15 : 14, count = Math.max(1, Math.round(length / wide));
-      for (let i = 0; i < count; i++) {
-        const at = (i + .5) * length / count - length / 2, back = street ? 1.7 : 0;
-        modules.push({ piece: street ? ['facade_a', 'facade_c', 'facade_b', 'facade_c'][(edgeIdx * 3 + i) % 4] : sculpted, position: [cx + along[0] * at + outX * back, 0, cz + along[1] * at + outZ * back], yaw, scale: [length / count / wide, 1, 1] });
+      const yaw = Math.atan2(-outX, -outZ), along = alongX ? [1, 0] : [0, 1], street = env.type === 'city' && length > 9, wide = street ? 15 : sculpted === 'wall_desert' ? 15 : 14;
+      for (const [from, to] of galleries.length ? wallSpans(galleries, alongX ? 'x' : 'z', edge.at, edge.start, edge.end) : [[edge.start, edge.end]]) {
+        const span = to - from, count = Math.max(1, Math.round(span / wide));
+        for (let i = 0; i < count; i++) {
+          const at = from + (i + .5) * span / count - middle, back = street ? 1.7 : 0;
+          modules.push({ piece: street ? ['facade_a', 'facade_c', 'facade_b', 'facade_c'][(edgeIdx * 3 + i) % 4] : sculpted, position: [cx + along[0] * at + outX * back, 0, cz + along[1] * at + outZ * back], yaw, scale: [span / count / wide, 1, 1] });
+        }
       }
       if (!isVolcanic) continue;
     }

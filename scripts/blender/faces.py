@@ -95,8 +95,8 @@ class Clay:
         return shape(name, points.tolist(), np.concatenate(quads).tolist(), mat)
 
 
-def human(skin, cranium=0., gaunt=0., grin=0., brow=1., smooth=False, iris=0x3a2a1c, white=0xc9c4ba, glow=False, lids=1., neck=True):
-    """The parts of a head: one skin, two eyes behind real lids. smooth: moulded rubber, no pores and shallow lines."""
+def human(skin, cranium=0., gaunt=0., grin=0., brow=1., smooth=False, iris=0x3a2a1c, white=0xc9c4ba, glow=False, lids=1., neck=True, plain=False):
+    """The parts of a head: one skin, two eyes behind real lids. smooth: moulded rubber, no pores and shallow lines. plain: an ordinary mouth and jaw, closer to life than the carved ones."""
     eye = [Vector((s * .053, -.122 + gaunt * .006, .0)) for s in BOTH]
     c = Clay()
     c.egg((0, .025 + cranium * .4, .075), (.146, .19 + cranium, .172 + cranium * .15)).egg((0, -.065, .075), (.118, .09, .1), .05)
@@ -120,6 +120,11 @@ def human(skin, cranium=0., gaunt=0., grin=0., brow=1., smooth=False, iris=0x3a2
         c.tube([(0, .055, -.37, .1), (0, .05, -.24, .094), (0, .035, -.1, .1)], .04)
         for s in BOTH:
             c.tube([(s * .108, .035, -.12, .014), (s * .08, -.02, -.25, .014 + gaunt * .004), (s * .03, -.045, -.36, .014 + gaunt * .004)], .025)
+    if plain:  # Flesh above and below the lips, a chin that follows them, wings to the nose, heavier upper lids.
+        c.egg((0, -.138, -.112), (.04, .03, .026), .02).egg((0, -.139, -.176), (.04, .025, .026), .022).egg((0, -.127, -.212), (.034, .031, .028), .03)
+        for s in BOTH:
+            c.egg((s * .019, -.155, -.078), (.011, .017, .011), .01).egg((s * .052, -.112, -.15), (.03, .03, .04), .03)
+            c.tube([(s * .03, -.142, .0165, .006), (s * .055, -.151, .0205, .0068), (s * .082, -.132, .013, .006)], .008)
     for s in BOTH:  # Ear: the rolled rim, the inner fold, the bowl.
         c.egg((s * .143, .022, -.012), (.009, .03, .04), .012)
         c.tube([(s * .14, -.008, -.018, .006), (s * .152, .002, .022, .007), (s * .16, .03, .034, .0075), (s * .164, .05, .008, .0075), (s * .157, .04, -.032, .0068), (s * .147, .014, -.058, .009), (s * .142, -.002, -.052, .007)], .006)
@@ -167,7 +172,76 @@ def human(skin, cranium=0., gaunt=0., grin=0., brow=1., smooth=False, iris=0x3a2
     parts = [head]
     for s, e in zip(BOTH, eye):
         aim = Vector((-s * .04, -1, -.02)).normalized()
-        parts += [ball('eyeball', e, (.0232, .0232, .0232), ball_, detail=32), ball('iris', e + aim * .0168, (.0098, .0072, .0098), ring, detail=24), ball('pupil', e + aim * (.0207 if not glow else .0212), (.0046, .0036, .0046), dark, detail=16)]
+        parts += [ball('eyeball', e, (.0232, .0232, .0232), ball_, detail=32), ball('iris', e + aim * .0168, (.0098 + .0022 * plain, .0072, .0098 + .0022 * plain), ring, detail=24), ball('pupil', e + aim * (.0207 if not glow else .0212), (.0046, .0036, .0046), dark, detail=16)]
+    return parts
+
+
+def painted_skin(name, colour, second):
+    """Skin whose tone is multiplied, point by point, by the 'Tint' written on the head."""
+    mat = material(name, colour, .58, vary=.14, scale=7, bump=.2, fine=90, second=second)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    shader = next(x for x in n if x.type == 'BSDF_PRINCIPLED')
+    before = shader.inputs['Base Color'].links[0].from_socket
+    tint, mix = n.new('ShaderNodeVertexColor'), n.new('ShaderNodeVectorMath')
+    tint.layer_name, mix.operation = 'Tint', 'MULTIPLY'
+    l.new(before, mix.inputs[0])
+    l.new(tint.outputs[0], mix.inputs[1])
+    l.new(mix.outputs[0], shader.inputs['Base Color'])
+    return mat
+
+
+# Six invented faces for the troops. tone: skin and its lighter spots. hair: colour of brows and beard. beard 0..1.
+# jaw, wide: how broad the lower and the whole face are. nose: its breadth. lips: how full. age: folds and hollows.
+TROOPERS = (
+    dict(tone=(0x9a7259, 0xab846a), hair=0x2c1f16, beard=.6, jaw=.97, wide=1., nose=1.1, lips=.8, brow=1.15, gaunt=.1, iris=0x333c36, frown=.6),
+    dict(tone=(0x4b3126, 0x5d3f31), hair=0x0e0a08, beard=.4, jaw=.96, wide=1.03, nose=1.4, lips=1.4, brow=1.05, gaunt=.0, iris=0x20140d, frown=.3),
+    dict(tone=(0x8a6347, 0x9c7557), hair=0x120d0a, beard=.0, jaw=.84, wide=.95, nose=1., lips=1.2, brow=.7, gaunt=.0, iris=0x2c1c14, frown=.1),
+    dict(tone=(0xa88270, 0xb89582), hair=0x4d3521, beard=.35, jaw=1.02, wide=1.04, nose=1.2, lips=.8, brow=1.35, gaunt=.0, iris=0x36454d, frown=.9),
+    dict(tone=(0x6d4b38, 0x815c46), hair=0x120d0a, beard=.9, jaw=.95, wide=.98, nose=1.25, lips=1., brow=1.2, gaunt=.2, iris=0x26180f, frown=.5),
+    dict(tone=(0xa3806e, 0xb39180), hair=0x231812, beard=.0, jaw=.82, wide=.94, nose=.95, lips=1.1, brow=.62, gaunt=.08, iris=0x2c3a30, frown=.2))
+
+
+def trooper_head(which=0):
+    """A face under a helmet: skin, brows, stubble, a tired look. Nobody in particular."""
+    f = TROOPERS[which % len(TROOPERS)]
+    parts = human(painted_skin('trooper-skin', *f['tone']), gaunt=f['gaunt'], brow=f['brow'], iris=f['iris'], white=0x9a938a, lids=.66, plain=True)
+    head = parts[0]
+
+    def fold(q, n):
+        x = abs(q.x)
+        full = (f['lips'] - 1) * .009 * bump(q.z + .142, .016) * (x < .05) * (q.y < -.12)
+        return full - .003 * bump(q.x - .0004 * math.sin(q.z * 90), .02) * bump(q.z - .035, .006) * (q.y < -.1)
+    carve(head, fold)
+    for o in parts:
+        for v in o.data.vertices:
+            x, y, z = v.co
+            low, mid = min(1, max(0, (-.05 - z) / .1)), bump(z + .07, .035) * (y < -.13) * bump(x, .045)
+            v.co.x = x * f['wide'] * (1 + (f['jaw'] - 1) * low) * (1 + (f['nose'] - 1) * mid)
+    tint = head.data.color_attributes.new('Tint', 'FLOAT_COLOR', 'POINT')
+    hair = [((f['hair'] >> s & 255) / 255) ** 2.2 for s in (16, 8, 0)]
+    skin = [((f['tone'][0] >> s & 255) / 255) ** 2.2 for s in (16, 8, 0)]
+    to_hair = [min(1, h / k) for h, k in zip(hair, skin)]
+    for v, out in zip(head.data.vertices, tint.data):
+        x, y, z = abs(v.co.x) / f['wide'], v.co.y, v.co.z
+        front = 1 / (1 + math.exp(min(60, (y + .075) * 60)))
+        c = [1., 1., 1.]
+
+        def lay(colour, k):
+            for i in range(3):
+                c[i] *= 1 + (colour[i] - 1) * max(0, min(1, k))
+        speck = .5 + .5 * noise.noise(v.co * 160)
+        lay((1.06, .86, .82), .5 * bump(math.hypot((x - .07) / 1.3, z + .055), .04) * front + .6 * bump(math.hypot(x, z + .068), .026) * front)  # Blood under the cheeks and the nose.
+        lay((.92, .66, .62), .9 * front * bump(z + .1425, .0125) * (x < .043) * (y < -.135))
+        lay((.6, .55, .56), .75 * front * bump(math.hypot((x - .053) / 1.35, z + .002), .024))  # The hollow of the eye, tired.
+        lay((.8, .76, .74), .55 * front * bump(math.hypot(x - .053, z + .026), .014))
+        jaw = max(0, min(1, (-.092 - z) / .02)) * max(0, min(1, (z + .275) / .04)) * max(0, min(1, (.03 - y) / .04))
+        lips = bump(z + .1425, .014) * (x < .05)
+        lay([.35 + .65 * h for h in to_hair], f['beard'] * jaw * (1 - lips) * (.45 + .75 * speck))
+        arch = z - (.0365 - .004 * f['frown'] * (1 - min(1, x / .05)) + .0035 * math.sin(min(1, max(0, (x - .02) / .075)) * math.pi) - .18 * max(0, x - .075))
+        lay(to_hair, 1.3 * front * bump(arch, .0072 + .005 * (f['brow'] - 1)) * (.018 < x < .1) * min(1, (x - .014) / .012) * (.7 + .5 * speck))  # Brows.
+        temple = max(0, min(1, (y + .035) / .03)) * max(0, min(1, (z - .01) / .02))
+        lay(to_hair, .85 * temple * (.6 + .6 * speck))  # Cropped hair, what a helmet leaves in sight.
+        out.color = (*c, 1)
     return parts
 
 
@@ -215,7 +289,7 @@ def synthetic_head():
     return parts
 
 
-HEADS = {'engineer': engineer_head, 'offspring': offspring_head, 'joe': joe_head, 'synthetic': synthetic_head}
+HEADS = {'engineer': engineer_head, 'offspring': offspring_head, 'joe': joe_head, 'synthetic': synthetic_head, **{f'trooper{i}': (lambda i=i: trooper_head(i)) for i in range(6)}}
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or HEADS:

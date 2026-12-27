@@ -63,7 +63,7 @@ test('a hunter weighs little enough to be ready behind the loading screen', () =
 });
 
 test('eight known hunters wear armour made for them, one mesh per bone, and it follows the bones', () => {
-  const ids = Object.keys(SUITS); assert.equal(new Set(Object.values(SUITS)).size, 8);
+  const ids = Object.keys(SUITS); assert.equal(new Set(Object.values(SUITS)).size, 16);
   for (const id of ids) {
     const { body, suit } = hunterOutfit(`${id}_predator`), gltf = read(`hunters/suit-${suit}.glb`), bones = new Set(read(`hunters/body-${body}.glb`).nodes.map(node => node.name));
     assert.ok(PLAYABLE_HUNTERS_DATA.some(profile => profile.id === `${id}_predator`), id);

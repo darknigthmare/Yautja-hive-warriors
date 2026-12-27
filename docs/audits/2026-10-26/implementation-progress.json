@@ -1225,8 +1225,15 @@
       "item": "Agrandir le terrain par des zones à fonctions distinctes",
       "acceptance": "Chaque zone a rôle, capacité, au moins deux repères et passages dimensionnés; les dimensions sont exprimées en unités tant que l’échelle n’est pas calibrée.",
       "acceptanceVerified": false,
-      "evidence": [],
-      "notes": "Secteurs, capacités, objectifs, repères et dimensions en unités sont construits. Rôle perceptible et deuxrepères utiles dans chaque zone n’ont pas tous été recensés visuellement."
+      "evidence": [
+        {
+          "kind": "measurement",
+          "path": "docs/qa/interieurs-armures-visages-20261227/level-scale.json",
+          "sha256": "65f462ac47c2f185fe1abd6e459736751064cc9a8e0db019203ff1ca8f482eab",
+          "scope": "Les 23 cartes de bataille construites : rôle, capacité, repères et largeur de passage de chaque salle ; deux repères au moins partout."
+        }
+      ],
+      "notes": "Secteurs, capacités, objectifs, repères et dimensions en unités sont construits. Rôle perceptible et deuxrepères utiles dans chaque zone n’ont pas tous été recensés visuellement. Reprise du 27/12/2026 : mesuré sur les 23 cartes jouées ; LD-01 à LD-10 et LD-13, sans opération, non couvertes."
     },
     "AUD-056": {
       "status": "Terminé",
@@ -1252,14 +1259,21 @@
       "notes": "Les34tracés physiques sont distincts, avec9–20secteurs,3–5fronts et contournements orthogonaux réellement construits. Les chasses ordinaires conservent leur topologie à sixsecteurs ; aucune carte n’est présentée comme scan1:1."
     },
     "AUD-057": {
-      "status": "En cours",
+      "status": "À valider",
       "priority": "P1",
       "domain": "Level design",
       "item": "Définir des échelles de bataille compatibles avec le lieu",
       "acceptance": "Les grandes cartes possèdent distance, densité et temps de déplacement justifiés; aucun couloir de station n’accueille une armée impossible.",
       "acceptanceVerified": false,
-      "evidence": [],
-      "notes": "Distances/populations/corridors sont explicites ; justification et validation de densité/temps de déplacement pour chaque lieu restent partielles."
+      "evidence": [
+        {
+          "kind": "measurement",
+          "path": "docs/qa/interieurs-armures-visages-20261227/level-scale.json",
+          "sha256": "65f462ac47c2f185fe1abd6e459736751064cc9a8e0db019203ff1ca8f482eab",
+          "scope": "27 batailles : distance et temps de trajet de salle à salle et entre fronts, à pied et en skimmer, comparés à la cible du catalogue ; effectif et densité par front ; largeur de passage en hommes de front et taille des escouades."
+        }
+      ],
+      "notes": "Distances/populations/corridors sont explicites ; justification et validation de densité/temps de déplacement pour chaque lieu restent partielles. Reprise du 27/12/2026 : tableau docs/LEVEL-SCALE.md. Une escouade de 8 tient dans tous les passages (9 à 15 de front). Beaucoup de trajets de salle à salle sont plus courts que la cible : ressenti à juger en jeu par l’auteur."
     },
     "AUD-058": {
       "status": "Terminé",
@@ -1406,6 +1420,12 @@
           "path": "docs/qa/counterflow-stress-20261115/steering-cpu.json",
           "sha256": "8a24cad4e9e36171fc570bfa1cfa92d99a1485572e4a2862e7183f89a9e1013b",
           "scope": "CPU de pilotage de 32 escouades entre salles, avant/après sur le même conteneur : Val Verde ≈47,5 → ≈8,7 ms par pas, Romulus inchangé ≈4,9 ms. Hors navigateur ; ni temps d’image ni GPU."
+        },
+        {
+          "kind": "test",
+          "path": "tests/galleries.test.js",
+          "sha256": "561d82bd72e51bca0f74e62de8c2ea854cf8fdb849d9037abe64ea6ac23d64c9",
+          "scope": "Galeries couvertes de cinq cartes : passage libre sur toute sa largeur, tirs et vue d’une salle à l’autre, saut et caméra arrêtés par la voûte."
         }
       ],
       "notes": "Détours, formations et navigation évitent les blocages structurels ; aucun stress test exhaustif d’assaut/évacuation opposés aux goulets n’est fourni. Reprise du 1/11/2026 (gel a80070c) : Stress32capsules sur11contextes et routes réelles vérifié ; pasde collisions inter-acteurs ni stress exhaustif pontétroit/counterflow. Le correctif navigationa800 atteint les destinations proches sans rejouer les détours, mais le critère global resteÀvalider. Reprise du 15/11/2026 : stress test assaut/évacuation opposés sur la première porte de quatre cartes. Il a révélé trois blocages de navigation sur les toits de LA (approche verticale visée depuis une autre salle, centre de salle bâti, projection de couloir périmée), corrigés dans adbdc9f. Reste À valider : ponts, autres portes et recette navigateur. Suite du 15/11/2026 : balayage de toutes les portes et routes stratégiques (79 cas, 0 échec sur a1a03e8) après correction de quatre défauts de routage entre salles en mode fronts. Reste À valider : collisions entre acteurs absentes du jeu, recette navigateur avec combat."
@@ -1524,24 +1544,44 @@
       "notes": "Le skimmer réel embarque puis suit physiquement les corridors et deux angles, avec durée et vitesse mesurées. Contact ennemi, perte de route ou commande manuelle interrompent le transport à sa position ; aucun saut entre fronts."
     },
     "AUD-069": {
-      "status": "En cours",
+      "status": "À valider",
       "priority": "P1",
       "domain": "Level design",
       "item": "Calibrer les dimensions des acteurs et des lieux",
       "acceptance": "Un tableau de mesures prouve les rapports d’échelle; chaque exception artistique est documentée.",
       "acceptanceVerified": false,
-      "evidence": [],
-      "notes": "Hauteurs de boss et dimensions de terrain sont mesurées en unités de jeu. Rapports d’échelle source/costume/acteur1:1 nonétablis."
+      "evidence": [
+        {
+          "kind": "measurement",
+          "path": "docs/qa/interieurs-armures-visages-20261227/level-scale.json",
+          "sha256": "65f462ac47c2f185fe1abd6e459736751064cc9a8e0db019203ff1ca8f482eab",
+          "scope": "Hauteur de 18 acteurs en unités et en mètres, écart aux tailles publiques des interprètes, passages et hauteurs libres ; exceptions nommées."
+        }
+      ],
+      "notes": "Hauteurs de boss et dimensions de terrain sont mesurées en unités de jeu. Rapports d’échelle source/costume/acteur1:1 nonétablis. Reprise du 27/12/2026 : tableau docs/LEVEL-SCALE.md, une seule convention (Marine casqué 1,85 m). Aucun plan de film ni mesure de costume : proportions des lieux non certifiées."
     },
     "AUD-070": {
-      "status": "En cours",
+      "status": "À valider",
       "priority": "P2",
       "domain": "Level design",
       "item": "Valider la densité utile de chaque grande zone",
       "acceptance": "La mesure distingue zones calmes, fronts denses et points de décision; aucune grande extension ne reste vide sans fonction.",
       "acceptanceVerified": false,
-      "evidence": [],
-      "notes": "Les fonctions de fronts existent ; mesure de densité utile et zones calmes pour chaque grande extension nonréalisée. Reprise du 1/11/2026 (gel a80070c) : Zonescalmes/front/décision ont fonctions spatiales construites et exclusions de spawn ; les densités sont souhaitées et calculées paraire, sans mesure de présence/temps réels parzone. MaintienEncours."
+      "evidence": [
+        {
+          "kind": "test",
+          "path": "tests/road-stops.test.js",
+          "sha256": "f19b7e1cc98c13ee6e0a9d4ba72f56bc1f055f62c0cbb102996e86c5bc0e2301",
+          "scope": "23 cartes : aucune route sans rien sur plus de 130 unités ; milieu libre pour un corps, un APC et une colonne ; les abris arrêtent un tir bas."
+        },
+        {
+          "kind": "measurement",
+          "path": "docs/qa/interieurs-armures-visages-20261227/level-scale.json",
+          "sha256": "65f462ac47c2f185fe1abd6e459736751064cc9a8e0db019203ff1ca8f482eab",
+          "scope": "Zones calme, décision et dense par salle ; plus longue route vide avec et sans les haltes : 2 846 unités avant, 112 après."
+        }
+      ],
+      "notes": "Les fonctions de fronts existent ; mesure de densité utile et zones calmes pour chaque grande extension nonréalisée. Reprise du 1/11/2026 (gel a80070c) : Zonescalmes/front/décision ont fonctions spatiales construites et exclusions de spawn ; les densités sont souhaitées et calculées paraire, sans mesure de présence/temps réels parzone. MaintienEncours. Reprise du 27/12/2026 : routes meublées de haltes utiles. Présence réelle des combattants par zone pendant une partie non mesurée."
     },
     "AUD-071": {
       "status": "Terminé",

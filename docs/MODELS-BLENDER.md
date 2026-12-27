@@ -7,19 +7,19 @@ Tous les combattants visibles viennent de fichiers préparés par les scripts de
 | `bodies.py` | Castes de la ruche, chasseurs de clan ; point d'entrée de tous les corps d'armée (`python bodies.py <nom…>`) |
 | `soldiers.py` | Soldats, gardes, androïdes |
 | `beasts.py` | Molosse, faune, grandes proies, Kalisk, Vy'drach, loup, grizzly |
-| `faces.py` | Visages glabres sculptés par masses fondues : Ingénieur, Offspring, Working Joe, synthétique de combat (`python faces.py` dessine les quatre) |
+| `faces.py` | Visages glabres sculptés par masses fondues : Ingénieur, Offspring, Working Joe, synthétique de combat ; six visages de soldats (`TROOPERS`), répartis par métier dans `soldiers.py` |
 | `oddities.py` | Ingénieur, Offspring, Trilobite, chestburster |
 | `egg.py` | Œuf : coque et quatre lèvres que le jeu ouvre |
 | `hunters.py` | Garde-robe des chasseurs : onze corps animés, masques, cape, trophées |
-| `suits.py` | Armures propres à huit chasseurs, moulées sur leur corps ; une pièce par os (`python suits.py scar …`) |
-| `decor.py` (`decorlib.py`, `decor_pieces.py`) | Kit de trente pièces de décor et de véhicules : `public/assets/decor/kit.bin` et `kit.json` |
+| `suits.py` | Armures propres à seize chasseurs, moulées sur leur corps ; une pièce par os (`python suits.py scar …`) |
+| `decor.py` (`decorlib.py`, `decor_pieces.py`) | Kit de quarante pièces de décor, de galeries et de véhicules : `public/assets/decor/kit.bin` et `kit.json` |
 
 ## Règles
 
 - Un corps d'armée : cinq niveaux de détail dans un GLB, textures WebP, sommets marqués bras/jambe/tronc (`_LIMB`). La marche vient de `js/graphics/Gait.js`, la même de près et dans la foule.
 - `js/data/battleBodies.js` relie chaque type à son fichier, sa taille et sa teinte. `RARE_BODIES` n'est chargé que par les missions concernées.
 - `js/data/hunterWardrobe.js` donne à chaque chasseur son corps, son masque, son dos et ses couleurs.
-- `SUITS` (même fichier) nomme les huit armures : Scar, Celtic, Chopper, Berserker, Tracker, Falconer, Greyback, Dek. `hangSuit` les attache aux os ; leurs couleurs sont peintes dans l'atelier et une tenue spéciale peut les recouvrir.
+- `SUITS` (même fichier) nomme les seize armures : Scar, Celtic, Chopper, Berserker, Tracker, Falconer, Greyback, Dek, Ahab, Broken Tusk, Bad Blood, Big Mama, Enforcer, Kwei, Njohrr, l'Ancien d'AVP. `hangSuit` les attache aux os ; leurs couleurs sont peintes dans l'atelier et une tenue spéciale peut les recouvrir.
 - Le décor sculpté garde les collisions et les routes : seule la forme visible change (`js/graphics/DecorKit.js`, `FramedBlocks.js`).
 - Fichier absent, ou Node : le modèle écrit en code reste. Identité, collisions et combat ne lisent jamais ces modèles.
 - Contrôle : `node --test tests/sculpted-models.test.js`.

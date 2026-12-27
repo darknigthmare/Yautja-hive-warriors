@@ -40,7 +40,7 @@ for (const [order, mapId] of Object.keys(FRONT_SCENERY.maps).entries()) if (orde
     const cover = covers[0], n = new THREE.Vector3(Math.sin(cover.angle), 0, Math.cos(cover.angle)), at = (side, y) => new THREE.Vector3(cover.x, y, cover.z).addScaledVector(n, side * 2);
     assert.equal(env.hasLineOfSight(at(-1, .8), at(1, .8)), false); assert.equal(env.hasLineOfSight(at(-1, 2.7), at(1, 1.6)), true);
   }
-  assert.ok(fronts.filter(front => front.gates.length).length >= fronts.length - 1, `${mapId}: fronts are entered through gates`);
+  assert.ok(fronts.every(front => front.gates.length), `${mapId}: every front is entered through a gate`);
   for (const { gates: doors } of fronts) for (const { x, z, turn } of doors) {
     const c = Math.cos(turn), s = Math.sin(turn), at = (along, across) => new THREE.Vector3(x + along * c + across * s, 0, z - along * s + across * c);
     for (const along of [-3.5, 0, 3.5]) assert.equal(env.hasLineOfSight(at(along, -2.5).setY(1.5), at(along, 2.5).setY(1.5)), true, `${mapId}: the opening is open`);

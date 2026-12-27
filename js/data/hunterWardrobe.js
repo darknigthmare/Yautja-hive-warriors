@@ -74,7 +74,8 @@ const ROWS = {
 const PLAIN_BODIES = ['jungle', 'wolf', 'harek', 'saar', 'tov', 'viking'], PLAIN_MASKS = ['classic', 'scar', 'celtic', 'chopper', 'tracker', 'falconer', 'berserker', 'none'];
 
 /** Hunters whose armour was sculpted for them alone, on the body their row names (scripts/blender/suits.py). */
-export const SUITS = Object.freeze({ scar: 'scar', celtic: 'celtic', chopper: 'chopper', berserker: 'berserker', tracker: 'tracker', falconer: 'falconer', greyback_elder: 'greyback', dek: 'dek' });
+export const SUITS = Object.freeze({ scar: 'scar', celtic: 'celtic', chopper: 'chopper', berserker: 'berserker', tracker: 'tracker', falconer: 'falconer', greyback_elder: 'greyback', dek: 'dek',
+  ahab: 'ahab', broken_tusk: 'broken_tusk', bad_blood: 'bad_blood', big_mama: 'big_mama', enforcer: 'enforcer', kwei: 'kwei', njohrr_badlands: 'njohrr', elder_avp: 'elder_avp' });
 
 export function hunterOutfit(id) {
   const key = String(id).replace(/_predator$/, ''), row = ROWS[key] ?? ROWS[id];

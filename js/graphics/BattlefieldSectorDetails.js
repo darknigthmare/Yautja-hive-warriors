@@ -3,6 +3,7 @@
  * EnvironmentManager and cull with their sector. These are local set designs,
  * not measured scans of film locations. */
 import * as THREE from 'three';
+import { galleryModules, galleryStyle } from '../entities/Galleries.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { beveledBlockGeometry } from './EnvironmentDetails.js';
 
@@ -557,14 +558,16 @@ export function buildBattlefieldCorridorDetails(env, corridor, parent) {
   if (env.type === 'station') m.dark = m.structure;
   const isOrganicTrail = env.type === 'jungle' || env.type === 'forest';
   const isDesertPass = env.type === 'desert';
+  // Under a gallery the posts stand in its walls, whatever the width of the passage.
+  const post = galleryStyle(env.type) && galleryModules(corridor) ? (env.battlefieldLayout?.corridorWidth ?? 20) / 2 - .65 : env.type === 'hive' ? 9.25 : 9.35;
 
   // The barrier occupies local Z0. Details frame the two approaches and leave
   // both the barrier's motion and the central sixteen-unit aisle untouched.
   for (const z of [-13, 13]) {
     if (env.type === 'hive') {
       for (const side of [-1, 1]) {
-        if (reservedPost(side * 9.25, z)) continue;
-        b.solidBox(m.resin, [side * 9.25, 3, z], [0.65, 6, 1.1]);
+        if (reservedPost(side * post, z)) continue;
+        b.solidBox(m.resin, [side * post, 3, z], [0.65, 6, 1.1]);
         b.pipe(m.resin, [[side * 9.1, 0.1, z], [side * 8.8, 4.8, z], [side * 6.1, 8.9, z], [side * 1.7, 10.2, z]], 0.28, 14);
       }
     } else if (isOrganicTrail) {
@@ -597,12 +600,12 @@ export function buildBattlefieldCorridorDetails(env, corridor, parent) {
       }
     } else {
       for (const side of [-1, 1]) {
-        if (reservedPost(side * 9.35, z)) continue;
+        if (reservedPost(side * post, z)) continue;
         const height = env.type === 'temple' ? 8.6 : 7.1;
-        b.solidBox(m.structure, [side * 9.35, height / 2, z], [0.65, height, 1]);
-        b.box(m.edge, [side * 9.35, height, z], [1.4, 0.3, 1.4]);
-        for (let panel = 0; panel < 3; panel++) b.box(m.dark, [side * 8.99, 1.2 + panel * 1.65, z], [0.1, 0.55, 0.65], [0, 0, 0], true);
-        b.box(m.signal, [side * 8.98, 4.1, z], [0.12, 0.24, 0.68], [0, 0, 0], true);
+        b.solidBox(m.structure, [side * post, height / 2, z], [0.65, height, 1]);
+        b.box(m.edge, [side * post, height, z], [1.4, 0.3, 1.4]);
+        for (let panel = 0; panel < 3; panel++) b.box(m.dark, [side * (post - .36), 1.2 + panel * 1.65, z], [0.1, 0.55, 0.65], [0, 0, 0], true);
+        b.box(m.signal, [side * (post - .37), 4.1, z], [0.12, 0.24, 0.68], [0, 0, 0], true);
       }
       if (env.type !== 'rooftop' && env.type !== 'city') b.box(m.structure, [0, 8.8, z], [18.8, 0.5, 1], [0, 0, 0], true);
     }

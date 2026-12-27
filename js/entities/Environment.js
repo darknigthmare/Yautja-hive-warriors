@@ -27,6 +27,8 @@ import { buildBattlefieldRelay } from '../graphics/BattlefieldRelay.js';
 import { buildBattlefieldSectorDetails, buildBattlefieldCorridorDetails } from '../graphics/BattlefieldSectorDetails.js';
 import { HORIZON_VARIANTS, horizonGeometry, lightWindows } from '../graphics/HorizonLandscape.js';
 import { buildFrontScenery, FRONT_SCENERY } from './FrontScenery.js';
+import { buildGalleries, updateGalleries, updateGalleryDetail } from './Galleries.js';
+import { buildRoadStops, updateRoadStops } from './RoadStops.js';
 import { buildBattlefieldWayfinding } from '../graphics/BattlefieldWayfinding.js';
 import { buildPolygonalSectorFloorGeometry, buildDiegeticBattlefieldWalls } from '../graphics/DiegeticPerimeterBuilder.js';
 
@@ -47,7 +49,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.geometries = new Map();
     this.materials = new Map();
     this.battlefieldLayout = null; this.battlefieldOuterBounds = null; this.openGates = new Set(); this.completedSectors = new Set();
-    this.gateVisuals = new Map(); this.sectorVisuals = new Map(); this.objectiveMarkers = new Map();
+    this.gateVisuals = new Map(); this.sectorVisuals = new Map(); this.objectiveMarkers = new Map(); this.galleries = []; this.roadStops = [];
     this.relayVisuals = new Map();
     this.corridorVisuals = new Map();
     this.tacticalBridges = new Map();
@@ -84,7 +86,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.geometries.clear(); this.materials.clear();
     this.root = null; this.referenceRoot = null; this.skylineBuildings = [];
     this.battlefieldLayout = null; this.battlefieldOuterBounds = null; this.openGates = new Set(); this.completedSectors = new Set();
-    this.gateVisuals = new Map(); this.sectorVisuals = new Map(); this.objectiveMarkers = new Map();
+    this.gateVisuals = new Map(); this.sectorVisuals = new Map(); this.objectiveMarkers = new Map(); this.galleries = []; this.roadStops = [];
     this.relayVisuals = new Map(); this.corridorVisuals = new Map();
     this.activeSectorId = null; this._battlefieldRectsCache = null;
     this.navigation = new BattlefieldNavigation(this);
@@ -128,6 +130,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     this.environmentCombatEffects.update(delta);
     this.referenceTime += delta;
     for (const bridge of this.tacticalBridges.values()) bridge.update(delta);
+    updateGalleries(this, delta);
     for (const timer of [...this.referenceTimers]) {
       if (timer.cancelled) continue;
       timer.remaining -= delta;
@@ -309,6 +312,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     (this.sectorVisuals.get('insertion') ?? this.root).add(this.referenceRoot);
     buildReferenceLevelMechanisms(this, levelConfig);
     this.frontScenery = buildFrontScenery(this); // Last: it only takes the room everything else left.
+    this.roadStops = buildRoadStops(this, levelConfig);
     this.routeCues = buildBattlefieldWayfinding(this);
     dressConstruction(this.root, this.type);
     for (const object of this.referenceOwnedRoots.keys()) this.trackReferenceObject(object);
@@ -448,6 +452,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       this.buildDiegeticGate(gate, this.battlefieldLayout.corridorWidth / 2, sealMat);
     }
     for (const spec of this.battlefieldLayout.tacticalBridges) this.tacticalBridges.set(spec.id, new TacticalBridge(this, spec));
+    this.galleries = buildGalleries(this, levelConfig);
     this.setActiveSector(this.battlefieldLayout.entrySectorId);
   }
 
@@ -996,7 +1001,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     if (!this.battlefieldLayout) return;
     const positions = (Array.isArray(players) ? players : [players]).map(player => player?.position ?? player).filter(position => Number.isFinite(position?.x) && Number.isFinite(position?.z));
     if (!positions.length) return;
-    updatePerimeter(this, positions); updateReferenceInterest(this, positions); synchronizeReferenceLandmarks(this); updateReferenceContacts(this);
+    updatePerimeter(this, positions); updateGalleryDetail(this, positions); updateRoadStops(this, positions); updateReferenceInterest(this, positions); synchronizeReferenceLandmarks(this); updateReferenceContacts(this);
     for (const sector of this.battlefieldLayout.sectors) {
       const group = this.sectorVisuals.get(sector.id);
       if (group) group.visible = positions.some(position => Math.hypot(position.x - sector.center[0], position.z - sector.center[1]) < 116);

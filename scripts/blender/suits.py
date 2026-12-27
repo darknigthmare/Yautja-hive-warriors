@@ -455,7 +455,170 @@ def dek():
     return s.put('Hips', skull(s.bone, p, .16))
 
 
-SUITS = {f.__name__: f for f in (scar, celtic, chopper, berserker, tracker, falconer, greyback, dek)}
+def metal(name, colour, rough=.36, worn=.32):
+    return material(name, colour, rough, .92, vary=worn, scale=8, bump=.3, fine=60)
+
+
+def ahab():
+    """Fire and Stone: the one-eyed veteran. Old patched bronze, one great shoulder for the cape, giants' teeth down the chest."""
+    s = Suit('saar')
+    old = metal('old-bronze', 0x4d4132, .52, .5)
+    s.breast(old, lambda u, v: pectorals(.02, .02, .03)(u, v) - .016 * gauss(u - .34 - .3 * (v - .5), .012) * (.3 < v < .85) - .012 * gauss(u - .66 + .5 * (v - .6), .01) * (.45 < v < .8), .5, .96, 70, .04)
+    s.back(old, half=54).abdomen(s.leather, 3, half=50).belt(s.leather, s.bone)
+    c, pole, r = s.dome(1, old, reach=88, drop=32, lift=.075, relief=lambda a, t: .02 * ((t * 3) % 1) * (t > .25), tall=1.12)
+    for i in range(5):  # Studs of the clasp that holds the cape.
+        a = i / 5 * TAU
+        s.put('LeftArm', ball('stud', c + (pole + Vector((math.cos(a) * .35, math.sin(a) * .35, 0))).normalized() * (r + .005), (.032, .032, .032), s.bone, detail=12))
+    s.lames(1, old, 3, lift=.06).dome(-1, s.leather, reach=64, drop=20, relief=lambda a, t: .012 * gauss(t - .6, .05))
+    s.lames(-1, s.leather, 2)
+    s.strap('Spine', [(-66, .97), (-34, .8), (4, .6), (40, .4), (80, .22)], s.leather, .06, .085)
+    for i in range(5):  # Teeth of things far larger than he is, one per hunt.
+        p, d = s.on(-46 + i * 21, .84 - i * .1, .1)
+        s.horn('Spine', [(*p, .03), (*(p + d * .035 + Vector((0, 0, -.11))), .024), (*(p + d * .01 + Vector((0, 0, -.23))), .003)])
+    for side in BOTH:
+        s.gauntlet(side, old, ribs=2, trim=s.leather).greave(side, old, trim=s.bone, lift=.06).cuisse(side, s.leather, high=.62)
+        s.tasset(s.leather, side * 46, .36, .7, relief=lambda u, v: .01 * math.sin(v * 30)).tasset(s.cloth, side * 108, .4, .9, relief=lambda u, v: .014 * math.sin(u * 12))
+    return s
+
+
+def broken_tusk():
+    """Ryushi, 1989: the hunt leader of the first comic. Plain steel, open flanks, square shoulders, a sash of small skulls."""
+    s = Suit('jungle')
+    s.breast(s.steel, lambda u, v: .03 * gauss(math.hypot((abs(u - .5) * 2 - .45) / .4, (v - .55) / .4), 1) - .022 * gauss(u - .5, .02) + .016 * (gauss(v - .97, .03) + gauss(v - .03, .03)), .56, .97, 62, .045)
+    s.back(s.steel, half=46).abdomen(s.leather, 2, half=40).belt(s.steel, s.steel)
+    for side in BOTH:
+        s.dome(side, s.steel, reach=80, drop=16, lift=.065, relief=lambda a, t: .026 * (t > .55) - .014 * gauss(t - .55, .03), tall=1.1)
+        s.lames(side, s.steel, 2, lift=.05).gauntlet(side, s.steel, ribs=1, fin=.03, trim=s.black).greave(side, s.steel, trim=s.black, lift=.08)
+        s.cuisse(side, s.steel, low=.28, high=.6, half=58)
+        s.tasset(s.steel, side * 40, .26, .36).tasset(s.steel, side * 74, .26, .36).tasset(s.leather, side * 112, .3, .5)
+    for i, (a, t) in enumerate(((-52, .82), (-24, .66), (6, .5), (34, .34))):
+        p, d = s.on(a, t, .1)
+        s.put('Spine', skull(s.bone, p, .1 + .012 * i))
+    return s.strap('Spine', [(-72, .95), (-52, .85), (-24, .69), (6, .53), (34, .37), (72, .2)], s.leather, .05, .07).tasset(s.leather, 0, .26, .8).tasset(s.leather, 180, .4, .8)
+
+
+def bad_blood():
+    """The outlaw of the comic: blackened iron driven with spikes, and the skulls of its own kind worn as ornaments."""
+    s = Suit('alpha')
+    iron, rust = metal('iron', 0x3a3430, .5, .6), metal('rust', 0x553224, .66, .6)
+    s.breast(iron, lambda u, v: .026 * max(0, math.sin(v * 21 - abs(u - .5) * 14)) * (abs(u - .5) > .05) + .02 * noise.noise(Vector((u * 7, v * 6, 2))), .48, .95, 70, .045)
+    s.back(iron, half=52).belt(s.leather, rust).abdomen(s.leather, 2, half=44)
+    for side in BOTH:
+        arm, leg = ('Left', 'Left') if side > 0 else ('Right', 'Right')
+        c, pole, r = s.dome(side, iron, reach=76, drop=26, lift=.06, relief=lambda a, t: .02 * noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, t * 3 + side))))
+        for i in range(5):  # Spikes round the shoulder, none of the same length.
+            a = i / 5 * TAU + .3 * side
+            way = (pole + Vector((math.cos(a) * .75, math.sin(a) * .75, .1))).normalized()
+            root, far = c + way * (r - .01), .15 + .05 * ((i * 2 + (side > 0)) % 3)
+            s.horn(arm + 'Arm', [(*root, .038), (*(root + way * far * .5), .026), (*(root + way * far + Vector((0, 0, .04))), .002)], iron if i % 2 else rust)
+        s.put(arm + 'Arm', skull(s.bone, c + pole * (r + .02) + Vector((side * .02, -.17, -.02)), .25))
+        s.lames(side, rust, 2).gauntlet(side, iron, ribs=0, fin=.07, trim=rust).greave(side, iron, trim=rust).cuisse(side, s.leather, high=.55)
+        elbow, hand = s.joint[arm + 'ForeArm'], s.joint[arm + 'Hand']
+        for i in range(3):
+            p = elbow.lerp(hand, .22 + i * .2) + Vector((side * .12, .06, 0))
+            s.horn(arm + 'ForeArm', [(*p, .028), (*(p + Vector((side * .1, .06, .05))), .018), (*(p + Vector((side * .17, .1, .13))), .002)], iron)
+        s.tasset(s.leather, side * 44, .3, .55, points=.3, relief=lambda u, v: .014 * noise.noise(Vector((u * 4, v * 6, side)))).tasset(s.cloth, side * 100, .4, .75, points=-.1)
+    p, d = s.on(0, .06, .16)
+    s.put('Hips', skull(s.bone, p, .22))
+    return s.necklace(.8, 9, .15)
+
+
+def big_mama():
+    """Deadliest of the Species: a giant among hunters. Purple bronze in broad rolled bands, a girdle, shoulders like shields."""
+    s = Suit('yena')
+    purple, edge = metal('purple-bronze', 0x4a3542, .46, .45), metal('edge', 0x7d6340, .42, .4)
+
+    def bands(u, v):
+        x = abs(u - .5) * 2
+        return .034 * gauss(math.hypot((x - .4) / .4, (v - .66) / .26), 1) + .024 * max(0, math.sin((v + .12 * x) * 24)) * (v < .42) + .02 * (gauss(v - .97, .03) + gauss(x - .97, .05))
+    s.breast(purple, bands, .3, .97, 86, .055, cells=(52, 44)).back(purple, lambda u, v: .04 * gauss(u - .5, .06) + .018 * max(0, math.sin(v * 22)), .3, half=72)
+    s.shell('Spine', 'Hips', 'neck', TORSO, lambda u: .8 - .05 * gauss(u - .5, .3), lambda u: .87 - .05 * gauss(u - .5, .3), -84, 84, edge, .085, .03, lambda u, v: .014 * math.sin(math.pi * v), 1, (44, 5))
+    s.shell('Hips', 'Hips', 'neck', TORSO, .04, .26, -180, 180, purple, .06, .04, lambda u, v: .02 * abs(math.sin(v * math.pi * 3)), 1, (56, 14)).belt(edge, edge, lift=.07)
+    for side in BOTH:
+        s.dome(side, purple, reach=96, drop=30, lift=.1, relief=lambda a, t: .03 * abs(math.sin(t * math.pi * 2.5)) + .03 * gauss(t - .97, .05), tall=1.12)
+        s.lames(side, purple, 4, .22, .15, lift=.09).gauntlet(side, purple, ribs=3, lift=.055, trim=edge).greave(side, purple, trim=edge, lift=.06).cuisse(side, purple, high=.78, half=95)
+        s.tasset(purple, side * 36, .36, .55, points=.25, relief=lambda u, v: .02 * abs(math.sin(v * 9))).tasset(purple, side * 78, .38, .6, points=.25, relief=lambda u, v: .02 * abs(math.sin(v * 9))).tasset(purple, side * 122, .38, .5, points=.25)
+        s.shell('Spine', 'Hips', 'neck', TORSO, .95, lambda u: 1.08 + .04 * math.sin(math.pi * u), 70, 175, edge, .06, .04, lambda u, v: .015 * gauss(v - .9, .1), side, (18, 8))
+    return s.tasset(s.leather, 0, .3, 1.0).tasset(s.leather, 180, .5, 1.0)
+
+
+def enforcer():
+    """Sent after Bad Blood: pale steel cut in clean planes, a high collar, nothing worn as a trophy."""
+    s = Suit('viking')
+    white = metal('white-steel', 0xb9bfc4, .26, .16)
+    planes = lambda u, v: .045 * max(0, 1 - abs(u - .5) * 3.4) * (1 - abs(v - .55)) - .014 * gauss(abs(u - .5) * 2 - (.75 - .5 * v), .02) - .012 * gauss(v - .32, .014)
+    s.breast(white, planes, .4, .98, 76, .085, cells=(52, 40)).back(white, lambda u, v: .05 * max(0, 1 - abs(u - .5) * 5) - .012 * gauss(v - .5, .015), lift=.1).abdomen(s.black, 4, half=54, lift=.05).belt(s.black, white)
+    for side in BOTH:
+        arm = 'Left' if side > 0 else 'Right'
+        s.dome(side, white, reach=82, drop=30, lift=.07, relief=lambda a, t: .03 * abs(math.cos(a * 2)) ** 3 * t - .014 * gauss(t - .45, .025), tall=1.14)
+        s.lames(side, white, 3, lift=.055).gauntlet(side, white, fin=.06, lift=.04, trim=s.black)
+        s.greave(side, white, trim=s.black, lift=.085, relief=lambda u, v: .05 * max(0, 1 - abs(u - .5) * 5) * (1 - .6 * v) - .012 * gauss(v - .4, .015))
+        s.cuisse(side, white, lift=.055, relief=lambda u, v: .04 * max(0, 1 - abs(u - .5) * 4) - .012 * gauss(v - .6, .015))
+        s.shell('Spine', 'Hips', 'neck', TORSO, .94, lambda u: 1.12 + .06 * math.sin(math.pi * u), 58, 176, white, .11, .035, lambda u, v: -.01 * gauss(v - .7, .04), side, (20, 9))
+        s.tasset(white, side * 34, .24, .5, points=.5, relief=lambda u, v: .03 * max(0, 1 - abs(u) * 1.6)).tasset(white, side * 72, .28, .5, points=.5, relief=lambda u, v: .03 * max(0, 1 - abs(u) * 1.6))
+    return s.tasset(s.black, 0, .2, .95, points=.3).tasset(s.cloth, 180, .5, 1.05, points=.2, relief=lambda u, v: .014 * math.sin(u * 12))
+
+
+def kwei():
+    """The elder brother, 2025: the gear Dek does not have yet. The same clan's cut, whole, worn and without ornament."""
+    s = Suit('harek')
+    field = metal('field-steel', 0x54585a, .5, .45)
+    s.breast(field, lambda u, v: .03 * gauss(math.hypot((abs(u - .5) * 2 - .4) / .4, (v - .55) / .36), 1) - .012 * gauss(abs(u - .5) - .28, .02) - .012 * gauss(v - .25, .02), .5, .96, 66, .045)
+    s.back(field, half=50).abdomen(s.leather, 3, half=48).belt(s.leather, field)
+    s.strap('Spine', [(-62, .98), (-34, .8), (-2, .58), (34, .38), (76, .22)], s.leather, .06, .085)
+    for side in BOTH:
+        s.dome(side, field, reach=84 if side < 0 else 72, drop=28, lift=.06, relief=lambda a, t: -.014 * gauss(math.sin(a * 2.5), .1) * t + .01 * gauss(t - .5, .05), tall=1.08)
+        s.lames(side, field, 4 if side < 0 else 2, .2, .15).gauntlet(side, field, ribs=2, fin=.03, trim=s.leather)
+        s.greave(side, field, trim=s.leather, relief=lambda u, v: .012 * max(0, math.sin(v * 34)) + .02 * gauss(u - .5, .1)).cuisse(side, s.leather, high=.62)
+    for a in range(-150, 181, 30):
+        s.tasset(s.leather, a, .24, .56 + .1 * ((a // 30) % 2), points=.35, lean=.1, relief=lambda u, v: .01 * gauss(v - .85, .05))
+    return s
+
+
+def njohrr():
+    """The father, 2025: head of the clan. Dark plate under rows of horn, a crescent on the chest, long panels to the shins."""
+    s = Suit('viking')
+    dark, ember = metal('dark-plate', 0x3b352f, .42, .4), metal('ember', 0x75522f, .42, .4)
+
+    def crest(u, v):
+        x = abs(u - .5) * 2
+        return pectorals(.02, .01, .035)(u, v) + .03 * gauss(math.hypot(x * 1.1, v - .86) - .42, .035) * (v < .86)
+    s.breast(dark, crest, .38, .98, 80, .08, cells=(52, 42)).back(dark, half=64, lift=.1).abdomen(dark, 3).belt(ember, ember, lift=.055)
+    for side in BOTH:
+        arm = 'Left' if side > 0 else 'Right'
+        c, pole, r = s.dome(side, dark, reach=90, drop=30, lift=.08, relief=lambda a, t: .028 * ((t * 3) % 1) * (t > .1), tall=1.12)
+        for i in range(4):  # A row of horns along the ridge of each shoulder, the longest outside.
+            way = (pole + Vector((side * (.05 + .16 * i), -.5 + .34 * i, .1))).normalized()
+            root, k = c + way * (r - .01), .7 + .12 * i
+            s.horn(arm + 'Arm', [(*root, .05 * k), (*(root + way * .12 * k + Vector((side * .03, 0, .06))), .038 * k), (*(root + way * .2 * k + Vector((side * .06, 0, .2 * k))), .003)])
+        s.lames(side, dark, 3, lift=.07).gauntlet(side, dark, ribs=4, lift=.045, trim=ember).greave(side, dark, trim=ember, lift=.085).cuisse(side, dark)
+        s.shell('Spine', 'Hips', 'neck', TORSO, .94, lambda u: 1.07 + .05 * math.sin(math.pi * u), 74, 174, ember, .11, .04, lambda u, v: .014 * abs(math.sin(u * 22)), side, (26, 8))
+        s.tasset(dark, side * 44, .32, .85, points=.2, relief=lambda u, v: .016 * abs(math.sin(v * 12))).tasset(dark, side * 92, .34, .7, points=.2, relief=lambda u, v: .016 * abs(math.sin(v * 12)))
+    return s.tasset(s.cloth, 0, .28, 1.25, relief=lambda u, v: .01 * math.sin(u * 9)).tasset(s.cloth, 180, .56, 1.25, relief=lambda u, v: .016 * math.sin(u * 14))
+
+
+def elder_avp():
+    """The ship above the ice, 2004: the Ancient who gives the spear. Engraved silver and gold, a tall collar over the red cape."""
+    s = Suit('saar')
+    silver = metal('old-silver', 0x8d8a80, .3, .3)
+
+    def engraved(u, v):
+        x = abs(u - .5) * 2
+        return pectorals(.025, .014, .035)(u, v) + .009 * max(0, math.sin(math.hypot(x - .42, (v - .62) * 1.2) * 62)) * (math.hypot(x - .42, (v - .62) * 1.2) < .34)
+    s.breast(silver, engraved, .4, .98, 80, .045, cells=(64, 52)).back(silver, half=64).abdomen(silver, 5, half=60).belt(s.gold, s.gold)
+    s.shell('Spine', 'Hips', 'neck', TORSO, lambda u: .9 - .09 * gauss(u - .5, .25), lambda u: .99 - .07 * gauss(u - .5, .25), -80, 80, s.gold, .08, .025, lambda u, v: .012 * abs(math.sin(u * 44)) * (.2 < v < .8), 1, (54, 7))
+    for side in BOTH:
+        s.dome(side, silver, reach=88, drop=28, lift=.07, relief=lambda a, t: .022 * ((t * 4) % 1) * (t > .12) + .009 * math.sin(a * 20) * t, tall=1.12)
+        s.lames(side, silver, 4, .2, .15, lift=.065).gauntlet(side, silver, ribs=3, trim=s.gold).greave(side, silver, trim=s.gold, lift=.06).cuisse(side, silver)
+        s.shell('Spine', 'Hips', 'neck', TORSO, .95, lambda u: 1.13 + .06 * math.sin(math.pi * u), 72, 172, s.gold, .065, .035, lambda u, v: .012 * abs(math.sin(u * 18)), side, (30, 9))
+        s.tasset(silver, side * 40, .32, .62, points=.3, relief=lambda u, v: .012 * math.sin(v * 26)).tasset(silver, side * 82, .34, .55, points=.3, relief=lambda u, v: .012 * math.sin(v * 26))
+    p, d = s.on(0, .62, .1)
+    s.put('Spine', ball('medal', p, (.075, .03, .075), s.gold, detail=18))
+    return s.tasset(s.cloth, 0, .28, 1.2, relief=lambda u, v: .01 * math.sin(u * 9))
+
+
+SUITS = {f.__name__: f for f in (scar, celtic, chopper, berserker, tracker, falconer, greyback, dek,
+                                 ahab, broken_tusk, bad_blood, big_mama, enforcer, kwei, njohrr, elder_avp)}
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
