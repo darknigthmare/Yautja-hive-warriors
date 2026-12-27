@@ -27,6 +27,7 @@ Les nuages de points sans image (lucioles, cendres, poussière du menu) étaient
 
 - `chasseurs-huit.jpg` : les huit, chargés par le jeu, lumière neutre.
 - `chasseurs-mission.jpg` : trois d'entre eux dans AFF-05, AFF-14 et AFF-15, figés à l'arrivée.
+- `decors-en-jeu.jpg` : quatre missions (AFF-01, 10, 14, 17), figées à l’arrivée.
 - `visages.jpg` : les quatre fichiers livrés, vus de près (rendu Blender).
 
 ## Limites
@@ -35,3 +36,8 @@ Les nuages de points sans image (lucioles, cendres, poussière du menu) étaient
 - Le corps sous l'armure reste partagé entre plusieurs chasseurs ; seule l'armure est propre.
 - Les plaques sont rigides : elles suivent un os et peuvent traverser la peau dans une pose extrême.
 - Fluidité et temps GPU non mesurés.
+
+## Contrôles exécutés
+
+- Suite Node en trois voies sur une copie sans Git : 2 445 réussis, 13 échecs. Douze sont des recettes qui demandent le dépôt Git : relancées dans le dépôt, vertes (74 réussis). Le treizième, la tempête de cendres, isolait une fonction qui utilise maintenant le point rond : test adapté, vert.
+- Tests navigateur (`gameplay`, `browser`, `render-browser`), build, catalogue et suivi d'audit : verts.
