@@ -6,11 +6,12 @@
  * Original level design from each map's written brief: no measured film location or prop. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { CAPS } from '../graphics/SceneryCaps.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const C = { steel: 0x79868c, dark: 0x333a3d, white: 0xb4b9b5, rust: 0x8f573c, hazard: 0xc79a34, olive: 0x68714e, blue: 0x46687e, red: 0x8f3c33, concrete: 0x92928a, pad: 0x565a58, stone: 0x92937f, stoneDark: 0x65675a, wood: 0x7a5d3e, canvas: 0x8b8160, resin: 0x5a4552, resinDark: 0x33272f, bone: 0xb9ad93, bronze: 0x6e5a3c };
 const L = { cold: 0xbfe6ff, warm: 0xffd59a, amber: 0xffb03a, red: 0xff4a38, green: 0x7dffb0, hive: 0xc8ff6a };
-export const CAPS = Object.freeze({ snow: [0xe4ecef, .82], moss: [0x55702f, .6], resin: [0x6a4d5e, .5], dust: [0x8d8474, .35] });
+export { CAPS };
 
 /** Collects parts, then paints, ages and merges them. */
 export class SceneryKit {

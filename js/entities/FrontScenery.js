@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { frontSectorIndices } from '../battlefield/BattlefieldOperation.js';
 import { buildBattlefieldRelief } from './BattlefieldRelief.js';
 import { receiveBakedLight } from '../graphics/HorizonLandscape.js';
+import { decorGeometry, decorInfo, decorLamps, decorMaterial, hasDecor, placeDecor } from '../graphics/DecorKit.js';
 import { walkRampGeometry } from './ReferenceWalkSurfaces.js';
 import { buildCover, buildDoor, buildGate, buildSetPiece, dressHighGround, GATE, SET_PIECES } from './FrontSetPieces.js';
 
@@ -34,6 +35,10 @@ export const FRONT_SCENERY = Object.freeze({
 });
 const SURFACES = { hive: { color: 0x57434f, roughness: .55, surface: 'chitin' }, station: { color: 0x59666b, roughness: .6, metalness: .35, surface: 'metal' }, temple: { color: 0x858874, roughness: .92, surface: 'stone' }, jungle: { color: 0x5b5138, roughness: .95, surface: 'bark' },
   city: { color: 0x7d7d76, roughness: .9, surface: 'stone' }, industrial: { color: 0x6b655c, roughness: .7, metalness: .3, surface: 'metal' }, tundra: { color: 0x9fb0b6, roughness: .85, surface: 'stone' } };
+/** Sculpted high ground of each style: the deck and its ramps. */
+const STANDS = { hive: 'hive', station: 'station', industrial: 'station', temple: 'temple', tundra: 'city', city: 'city', jungle: 'jungle' };
+/** Physical shapes stay in the scene for feet, sight and shots; the sculpted ones are what one sees. */
+const unseen = env => { if (!env.materials.has('front-unseen')) env.materials.set('front-unseen', new THREE.MeshBasicMaterial({ visible: false })); return env.materials.get('front-unseen'); };
 /** Painted parts share one material per surface; their own colours live in the geometry. */
 const PAINTED = { armor: { finish: 'painted', roughness: .7, metalness: .12 }, metal: { finish: 'painted', roughness: .7, metalness: .15 }, stone: { roughness: .92 }, chitin: { roughness: .5 }, bark: { roughness: .95 }, wood: { roughness: .9 }, fabric: { roughness: .95 } };
 const painted = (env, surface) => env.materials.get(`front-painted-${surface}`) ?? receiveBakedLight(env.material(`front-painted-${surface}`, { ...PAINTED[surface], color: 0xffffff, vertexColors: true, surface }));
@@ -76,7 +81,8 @@ function placeHighGround(env, sector) {
   return null;
 }
 
-function buildHighGround(env, sector, site, parent, material, trim, index) {
+function buildHighGround(env, sector, site, parent, material, trim, index, style, cap) {
+  const sculpted = hasDecor(`stand_${STANDS[style]}`); if (sculpted) material = unseen(env);
   const { deck, height, rampRun, rampWidth } = FRONT_SCENERY, half = deck / 2, { x, z, turn, ramps } = site, alongX = Math.abs(Math.cos(turn)) > .5, id = `front-high-ground-${sector.id}`;
   const world = (along, across = 0) => alongX ? [x + along, z + across] : [x + across, z - along];
   const box = (from, to, side) => { const a = world(from, -side), b = world(to, side); return { minX: Math.min(a[0], b[0]), maxX: Math.max(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxZ: Math.max(a[1], b[1]) }; };
@@ -88,6 +94,10 @@ function buildHighGround(env, sector, site, parent, material, trim, index) {
     const heightAt = (px, pz) => { const along = (alongX ? px - x : z - pz) * way; return height * Math.max(0, Math.min(1, (half + rampRun - along) / rampRun)); };
     return { mesh, bounds: box(way * half, way * (half + rampRun), rampWidth / 2), heightAt, access: { bottom: [foot[0], 0, foot[1]], top: [top[0], height, top[1]] } };
   });
+  if (sculpted) {
+    placeDecor(env, `stand_${STANDS[style]}`, [{ position: [x, 0, z], yaw: turn }], parent, { cap, label: `${id}-dress` });
+    placeDecor(env, `ramp_${STANDS[style]}`, slopes.map(({ mesh }) => ({ position: mesh.position.toArray(), yaw: mesh.rotation.y })), parent, { cap, label: `${id}-ramps` });
+  }
   const onSlope = p => slopes.some(({ bounds: b, heightAt }) => p.x >= b.minX - .3 && p.x <= b.maxX + .3 && p.z >= b.minZ - .3 && p.z <= b.maxZ + .3 && p.y >= heightAt(p.x, p.z) - .7);
   const solid = (bounds, top) => (position, radius) => { // A mound: pushed back to its nearest face unless one stands on it or on a slope.
     if (position.y >= top - .1 || onSlope(position)) return;
@@ -125,7 +135,8 @@ function placeSetPiece(env, sector, kind) {
 }
 function buildPlace(env, sector, kind, site, parent, cap) {
   const { surface, label } = SET_PIECES[kind], { x, z, turn } = site, meshes = {}, { body, lamps, blocks } = buildSetPiece(kind, cap), c = Math.cos(turn), s = Math.sin(turn);
-  for (const [geometry, material, name] of [[body, painted(env, surface), 'body'], [lamps, lampMaterial(env), 'lamps']]) if (geometry) {
+  const piece = `place_${kind}`, parts = hasDecor(piece) ? decorGeometry(piece, cap) : null; if (parts) { body?.dispose(); lamps?.dispose(); }
+  for (const [geometry, material, name] of parts ? [[parts.body, decorMaterial(env, decorInfo(piece).surface, env.wallMat.color), 'body'], [parts.lamps, decorLamps(env), 'lamps']] : [[body, painted(env, surface), 'body'], [lamps, lampMaterial(env), 'lamps']]) if (geometry) {
     const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, 0, z); mesh.rotation.y = turn; mesh.name = `front-place-${sector.id}-${name}`; mesh.castShadow = mesh.receiveShadow = name === 'body'; parent.add(mesh); meshes[name] = mesh;
   }
   for (const b of blocks) { env.addBoxCollider(x + b.x * c + b.z * s, z - b.x * s + b.z * c, b.halfWidth, b.halfDepth, b.height, turn); env.colliders.at(-1).owner = `front-place-${sector.id}`; }
@@ -196,8 +207,8 @@ export function buildFrontScenery(env) {
   const material = env.material(`front-scenery-${style}`, SURFACES[style]), trim = env.material(`front-scenery-trim-${style}`, { ...SURFACES[style], color: new THREE.Color(SURFACES[style].color).multiplyScalar(1.45).getHex() });
   const fronts = frontSectorIndices(layout, places.length).map((at, index) => {
     const sector = layout.sectors[at], sectorId = sector.id, parent = env.sectorVisuals.get(sectorId) ?? env.root, site = placeHighGround(env, sector);
-    const highGround = site ? buildHighGround(env, sector, site, parent, material, trim, index) : null;
-    if (site) {
+    const highGround = site ? buildHighGround(env, sector, site, parent, material, trim, index, style, cap) : null;
+    if (site && !hasDecor(`stand_${STANDS[style]}`)) {
       const { body, lamps } = dressHighGround(style, cap, FRONT_SCENERY), group = new THREE.Group(); group.position.set(site.x, 0, site.z); group.rotation.y = site.turn; group.name = `front-high-ground-dress-${sectorId}`; parent.add(group);
       for (const [geometry, look] of [[body, painted(env, SURFACES[style].surface)], [lamps, lampMaterial(env)]]) if (geometry) { const mesh = new THREE.Mesh(geometry, look); mesh.castShadow = mesh.receiveShadow = look !== lampMaterial(env); group.add(mesh); }
     }

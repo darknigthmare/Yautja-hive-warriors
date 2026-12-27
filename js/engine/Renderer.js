@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { getRenderQualityProfile, normalizeRenderQuality, isSoftwareGraphicsRenderer } from '../graphics/renderQuality.js';
 import { setTextureAnisotropy } from '../graphics/SurfaceLibrary.js';
+import { setConstructionAnisotropy } from '../graphics/ConstructionSurface.js';
 import { updateCreatureDetail } from '../graphics/CreatureModels.js';
 import { FrameTelemetry } from './FrameTelemetry.js';
 import { createPhysicalSkyMaterial } from '../graphics/PhysicalSky.js';
@@ -318,7 +319,8 @@ export class EngineRenderer {
     // Changing mapSize must invalidate a previously allocated shadow render target.
     if (this.dirLight.shadow.map) { this.dirLight.shadow.map.dispose(); this.dirLight.shadow.map = null; }
     this.renderer.shadowMap.needsUpdate = true;
-    setTextureAnisotropy(Math.min(this.renderer.capabilities.getMaxAnisotropy(), this.qualityProfile.anisotropy));
+    const anisotropy = Math.min(this.renderer.capabilities.getMaxAnisotropy(), this.qualityProfile.anisotropy);
+    setTextureAnisotropy(anisotropy); setConstructionAnisotropy(anisotropy);
     if (persist) { try { localStorage.setItem('yautja_graphics_quality', this.quality); } catch { /* Optional persistence. */ } }
     this.rebuildPostprocessing();
     this.onWindowResize();

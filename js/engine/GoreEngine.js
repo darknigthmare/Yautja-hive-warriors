@@ -1,6 +1,7 @@
 /* Bounded gameplay gore effects; anatomical and physical adaptations. */
 
 import * as THREE from 'three';
+import { splatMask } from '../graphics/SprayBatch.js';
 import { disposeObject } from './SceneResources.js';
 
 export const GORE_RESOURCE_LIMITS = Object.freeze({ severedParts: 90, acidGibs: 100, acidSlagDecals: 24 });
@@ -30,7 +31,8 @@ export class GoreEngine {
       transparent: true,
       opacity: 0.9
     });
-    this.sharedResources = new Set([this.xenoFleshMat, this.acidGlowMat, this.yautjaBloodMat]);
+    this.splashMat = this.acidGlowMat.clone(); this.splashMat.alphaMap = splatMask(); this.splashMat.depthWrite = false;
+    this.sharedResources = new Set([this.splashMat, this.xenoFleshMat, this.acidGlowMat, this.yautjaBloodMat]);
   }
 
   spawnDismemberment(pos, weaponType = 'wristblades') {
@@ -151,8 +153,8 @@ export class GoreEngine {
   spawnAcidSplatter(pos) {
     if (!validPoint(pos)) return false;
     while (this.acidGibs.length >= GORE_RESOURCE_LIMITS.acidGibs) disposeObject(this.acidGibs.shift().mesh, this.sharedResources);
-    const splashGeo = new THREE.CylinderGeometry(1.2 + Math.random() * 0.8, 1.2 + Math.random() * 0.8, 0.03, 10);
-    const splash = new THREE.Mesh(splashGeo, this.acidGlowMat);
+    const splashGeo = new THREE.CircleGeometry(1.4 + Math.random() * 0.9, 16).rotateX(-Math.PI / 2).rotateY(Math.random() * 6);
+    const splash = new THREE.Mesh(splashGeo, this.splashMat);
     splash.position.set(pos.x + (Math.random() - 0.5) * 2, pos.y + 0.02, pos.z + (Math.random() - 0.5) * 2);
     this.scene.add(splash);
 
@@ -233,7 +235,7 @@ export class GoreEngine {
     veinGeo.rotateX(-Math.PI / 2);
     // Each fading decal owns its opacity. It must not fade a newer impact or
     // blood spray by mutating the manager's shared acid material.
-    const vein = new THREE.Mesh(veinGeo, this.acidGlowMat.clone());
+    const vein = new THREE.Mesh(veinGeo, this.splashMat.clone());
     vein.position.y = 0.01;
     group.add(vein);
 

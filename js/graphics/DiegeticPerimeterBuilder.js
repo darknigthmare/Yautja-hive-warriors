@@ -2,6 +2,7 @@
  * Natural outdoor biomes replace prototype room walls with low mossy root-banks,
  * dense multi-depth living treelines, coastal ocean vistas, and boulder groves
  * while preserving watertight physical union colliders and single disposal. */
+import { hasDecor, placePerimeter } from './DecorKit.js';
 import { leafClusters } from './LeafClusters.js';
 import { HORIZON_VARIANTS, horizonGeometry, lightWindows } from './HorizonLandscape.js';
 import * as THREE from 'three';
@@ -263,6 +264,8 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
   // walls so clearings and forest trails NEVER look like walled rooms or tunnels.
   const baseHeight = isOrganic ? 1.25 : isDesert ? 6.8 : isHive ? 7.8 : isUrban ? 2.4 : isStation ? 7.2 : 6.6;
   const wallPieces = [];
+  // Sculpted modules close the field when they are loaded; the shapes drawn here stay the fallback.
+  const sculpted = !hasDecor('wall_city') || isOrganic ? null : isStation ? 'wall_station' : isHive ? 'wall_hive' : isDesert ? 'wall_desert' : isUrban ? 'wall_city' : 'wall_temple', modules = [];
   const trimPieces = [];
   const propEntries = [];
   const secondaryPropEntries = [];
@@ -319,6 +322,15 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
       coastalShoreBuilt = true;
     }
 
+    if (sculpted) {
+      const yaw = Math.atan2(-outX, -outZ), along = alongX ? [1, 0] : [0, 1], street = env.type === 'city' && length > 9, wide = street ? 15 : sculpted === 'wall_desert' ? 15 : 14, count = Math.max(1, Math.round(length / wide));
+      for (let i = 0; i < count; i++) {
+        const at = (i + .5) * length / count - length / 2, back = street ? 1.7 : 0;
+        modules.push({ piece: street ? ['facade_a', 'facade_c', 'facade_b', 'facade_c'][(edgeIdx * 3 + i) % 4] : sculpted, position: [cx + along[0] * at + outX * back, 0, cz + along[1] * at + outZ * back], yaw, scale: [length / count / wide, 1, 1] });
+      }
+      if (!isVolcanic) continue;
+    }
+
     // Sculpted biome edge geometry (coastal shoreline stays flat beach sand)
     const segHeight = isCoastalEdge ? 0.24 : baseHeight;
     const bottomHalf = isOrganic ? (isCoastalEdge ? 2.8 : 3.2) : isDesert ? 2.5 : isHive ? 1.85 : isTemple ? 1.95 : isUrban ? 0.9 : 1.15;
@@ -332,7 +344,7 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
     const outwardShift = isOrganic ? 1.35 : 0;
     seg.translate(cx + outX * outwardShift, segHeight * 0.5 - 0.16, cz + outZ * outwardShift);
     applyTriplanarUV(seg, 5);
-    wallPieces.push(seg);
+    if (!sculpted) wallPieces.push(seg);
 
     if (isDesert) {
       const midLedge = buildSculptedWallSegment(length, baseHeight * 0.42, 2.95, 1.95, 0.4, segs);
@@ -358,7 +370,7 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
     const organicStep = layout.sectors.length >= 7 ? 19.5 : 16;
     const step = isOrganic ? (isCoastalEdge ? 34 : organicStep) : isUrban ? 18 : isDesert ? 15 : isHive ? 14 : 14;
     const count = Math.max(isOrganic && !isCoastalEdge && length >= 12 ? 1 : 0, Math.floor(length / step));
-    for (let k = 0; k < count; k++) {
+    for (let k = 0; k < count && !sculpted; k++) {
       const offset = -length * 0.5 + (k + 0.5) * (length / count);
       const jitterAlong = isOrganic ? Math.sin(edgeIdx * 5.7 + k * 2.9) * Math.min(3.4, step * 0.24) : 0;
       const basePx = alongX ? cx + offset + jitterAlong : cx;
@@ -464,6 +476,13 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
             rotation: [0.08, rot + t * 0.6, -0.06]
           });
         }
+      } else if (sculpted) {
+        // The slab across the corner, seen from the middle of the sector.
+        const inX = sector.center[0] - kx, inZ = sector.center[1] - kz, face = Math.sin(rot) * inX + Math.cos(rot) * inZ > 0 ? 1 : -1, forward = diagThick * .45 - 1.1, count = Math.max(1, Math.round(diagLen * .9 / 14));
+        for (let i = 0; i < count; i++) {
+          const at = ((i + .5) / count - .5) * diagLen * .9;
+          modules.push({ piece: sculpted, position: [kx + Math.cos(rot) * at + Math.sin(rot) * face * forward, 0, kz - Math.sin(rot) * at + Math.cos(rot) * face * forward], yaw: rot + (face < 0 ? Math.PI : 0), scale: [diagLen * .9 / count / 14, 1, 1] });
+        }
       } else {
         const cornerGeo = buildSculptedWallSegment(diagLen, h, diagThick * 0.55, diagThick * 0.32, crestWaveOf(isOrganic, isDesert, isHive, isVolcanic), 2);
         cornerGeo.rotateY(rot);
@@ -474,6 +493,8 @@ export function buildDiegeticBattlefieldWalls(env, levelConfig = {}) {
       env.addBoxCollider(kx, kz, diagLen * 0.45, diagThick * 0.45, h, rot);
     }
   }
+
+  if (modules.length) placePerimeter(env, modules, isSnow ? 'snow' : isVolcanic ? 'dust' : null);
 
   const boundaryMaterial = env.material('battlefield-boundary', {
     color: isSnow ? 0x8ea4b8 : isVolcanic ? 0x332422 : isOrganic ? new THREE.Color(levelConfig.floorColor ?? env.floorMat.color.getHex()).multiplyScalar(0.86).getHex() : env.wallMat.color.getHex(),

@@ -1,4 +1,5 @@
 /* GLB character adapter. This module does not load assets or replace Player's model. */
+import { letLightIn } from './SubsurfaceLight.js';
 import { advanceGait, createBoneGait, createGaitState } from './Gait.js';
 import * as THREE from 'three';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
@@ -215,7 +216,7 @@ export function createImportedCharacter(owner, gltf, options = {}) {
     };
     const ownMaterial = material => {
       if (!material?.isMaterial) fail('mesh has no valid material');
-      if (!materialCache.has(material)) { const copy = material.clone(); materialCache.set(material, copy); materialSet.add(copy); }
+      if (!materialCache.has(material)) { const copy = letLightIn(material.clone(), 'hunter'); materialCache.set(material, copy); materialSet.add(copy); }
       return materialCache.get(material);
     };
     for (const mesh of meshes) {

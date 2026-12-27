@@ -1,3 +1,6 @@
+import { letLightIn } from '../graphics/SubsurfaceLight.js';
+import { placeDecor, updatePerimeter } from '../graphics/DecorKit.js';
+import { buildWith, dressConstruction, GROUND_SETS } from '../graphics/ConstructionSurface.js';
 import { enrichGround, GroundCover, groundLook } from '../graphics/GroundSurface.js';
 import { leafClusters } from '../graphics/LeafClusters.js';
 import { ColliderBroadphase } from '../engine/ColliderBroadphase.js';
@@ -55,6 +58,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
   }
 
   clearEnvironment() {
+    this.perimeterModules = [];
     for (const cover of this.groundCovers ?? []) cover.dispose(); this.groundCovers = [];
     this._referenceClearing = true;
     this.worldStreaming?.dispose(); this.worldStreaming = null;
@@ -204,6 +208,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       const made = createSurfaceMaterial(surface || fallback, options);
       // One sun lights each world: without the light the sky and ground send back, every face in the shade went black.
       if (made.emissive && !options.emissive && !made.transparent && !made.vertexColors && name !== 'floor' && name !== 'path') { made.emissive.copy(made.color).multiplyScalar(SHADE_BOUNCE * (this.type === 'hive' || this.type === 'station' ? 2.6 : .8)); made.emissiveMap = made.map ?? null; }
+      if ((surface || fallback) === 'leaf') letLightIn(made, 'leaf');
       this.materials.set(name, made);
     }
     return this.materials.get(name);
@@ -286,6 +291,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
 
     const look = groundLook(this.type, FRONT_SCENERY.maps[levelConfig.mapId]?.[1]); this.groundLook = look;
     enrichGround(this.floorMat, look); enrichGround(this.pathMat, look, this.floorMat);
+    if (GROUND_SETS[look]) for (const material of [this.floorMat, this.pathMat]) buildWith(material, GROUND_SETS[look]);
     this.buildGround();
     this.buildRoutes();
     if (!levelConfig.battlefield) this.buildBoundary();
@@ -304,6 +310,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     buildReferenceLevelMechanisms(this, levelConfig);
     this.frontScenery = buildFrontScenery(this); // Last: it only takes the room everything else left.
     this.routeCues = buildBattlefieldWayfinding(this);
+    dressConstruction(this.root, this.type);
     for (const object of this.referenceOwnedRoots.keys()) this.trackReferenceObject(object);
     this.updateBattlefieldVisibility([{ x: 0, z: 0 }]);
     // Reference builders may register their roots as well; only the owned arena
@@ -396,7 +403,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
         this.relayVisuals.set(sector.id, buildBattlefieldRelay(this, sector, marker));
       } else if (sector.objective.type !== 'boss') {
         // A boss stands on its own objective; posts there would cut through its body (AUD-066).
-        for (const side of [-1, 1]) this.box(this.trimMat, [side * 2.9, 1.8, 0], [0.16, 3.6, 0.16], marker);
+        if (!placeDecor(this, 'beacon', [-1, 1].map(side => ({ position: [side * 2.9, 0, 0] })), marker, { lampColor: this.trimMat.color })) for (const side of [-1, 1]) this.box(this.trimMat, [side * 2.9, 1.8, 0], [0.16, 3.6, 0.16], marker);
       }
       this.root.add(marker); this.objectiveMarkers.set(sector.id, marker);
     }
@@ -515,8 +522,11 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
         if (this.type !== 'desert') accents.push({ position: [cx + x, height + 0.08, cz + z], scale: [7, 0.15, 0.25] });
         this.addBoxCollider(cx + x, cz + z, this.type === 'temple' ? 2.5 : this.type === 'desert' ? 3.75 : 4.5, this.type === 'desert' ? 3.5 : 3, height);
       }
+      const sculpted = { temple: 'bunker_temple', hive: 'bunker_hive', desert: 'bunker_desert', city: 'bunker_city', rooftop: 'bunker_city', station: 'bunker_station' }[this.type];
+      if (!placeDecor(this, sculpted, blocks.map(({ position: [x, , z], yaw }) => ({ position: [x, 0, z], yaw })), parent, { cap: this.groundLook === 'snow' ? 'snow' : null, label: `battlefield-${sector.id}-bunkers` })) {
       addBatch('fortified-cover', this.geometry('beveled-box', beveledBlockGeometry), this.wallMat, blocks);
       if (accents.length) addBatch('cover-trim', this.geometry('beveled-box', beveledBlockGeometry), this.trimMat, accents, false);
+      }
       const landmarkGeometry = this.type === 'temple' ? this.geometry('obelisk', () => erodedObeliskGeometry()) : this.type === 'hive' ? this.geometry('hive-column', () => resinColumnGeometry()) : this.type === 'desert' ? this.geometry('desert-spire', () => new THREE.CylinderGeometry(1.1, 2.2, 6.4, 7)) : null;
       if (landmarkGeometry) {
         const pillars = [[-48, -40], [48, 40], [-48, 40], [48, -40]]
@@ -986,7 +996,7 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     if (!this.battlefieldLayout) return;
     const positions = (Array.isArray(players) ? players : [players]).map(player => player?.position ?? player).filter(position => Number.isFinite(position?.x) && Number.isFinite(position?.z));
     if (!positions.length) return;
-    updateReferenceInterest(this, positions); synchronizeReferenceLandmarks(this); updateReferenceContacts(this);
+    updatePerimeter(this, positions); updateReferenceInterest(this, positions); synchronizeReferenceLandmarks(this); updateReferenceContacts(this);
     for (const sector of this.battlefieldLayout.sectors) {
       const group = this.sectorVisuals.get(sector.id);
       if (group) group.visible = positions.some(position => Math.hypot(position.x - sector.center[0], position.z - sector.center[1]) < 116);
@@ -1318,9 +1328,11 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
     for (let quadrant = 0; quadrant < 4; quadrant++) {
       const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
       const x = sx * 38, z = sz * 38;
-      this.box(metal, [x, 1.8, z], [9, 3.6, 6]);
-      for (let i = -2; i <= 2; i++) this.box(this.darkMat, [x + i * 1.4, 3.66, z], [0.65, 0.08, 4.8]);
-      this.box(this.trimMat, [x, 1.7, z + (sz < 0 ? 3.04 : -3.04)], [7.7, 0.15, 0.08]);
+      if (!placeDecor(this, 'bunker_city', [{ position: [x, 0, z], scale: [1, .86, 1] }], this.root)) {
+        this.box(metal, [x, 1.8, z], [9, 3.6, 6]);
+        for (let i = -2; i <= 2; i++) this.box(this.darkMat, [x + i * 1.4, 3.66, z], [0.65, 0.08, 4.8]);
+        this.box(this.trimMat, [x, 1.7, z + (sz < 0 ? 3.04 : -3.04)], [7.7, 0.15, 0.08]);
+      }
       this.addBoxCollider(x, z, 4.5, 3, 3.6);
       for (let i = 0; i < 3; i++) this.box(this.pathMat, [sx * (47 + i * 3), 0.075, sz * 15], [0.9, 0.04, 7]);
     }
@@ -1351,10 +1363,12 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
       const x = sx * 38, z = sz * 38;
       // Stepped urban building corner & street barricade
-      this.box(concrete, [x, 2.6, z], [9.6, 5.2, 7.2]);
-      this.box(facadeDark, [x, 2.8, z + (sz < 0 ? 3.64 : -3.64)], [7.8, 2.2, 0.12]);
-      this.box(this.trimMat, [x, 4.95, z + (sz < 0 ? 3.66 : -3.66)], [8.6, 0.22, 0.14]);
-      this.box(this.darkMat, [x, 5.3, z], [10.0, 0.22, 7.6]);
+      if (!placeDecor(this, 'bunker_city', [{ position: [x, 0, z], scale: [1.06, 1.22, 1.2] }], this.root)) {
+        this.box(concrete, [x, 2.6, z], [9.6, 5.2, 7.2]);
+        this.box(facadeDark, [x, 2.8, z + (sz < 0 ? 3.64 : -3.64)], [7.8, 2.2, 0.12]);
+        this.box(this.trimMat, [x, 4.95, z + (sz < 0 ? 3.66 : -3.66)], [8.6, 0.22, 0.14]);
+        this.box(this.darkMat, [x, 5.3, z], [10.0, 0.22, 7.6]);
+      }
       this.addBoxCollider(x, z, 4.8, 3.6, 5.2);
       // Street Jersey barriers along urban crosswalk approach
       const bx = sx * 48, bz = sz * 18;
@@ -1414,10 +1428,12 @@ export class EnvironmentManager extends ReferenceEnvironmentMechanisms {
       for (let quadrant = 0; quadrant < 4; quadrant++) {
         const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
         const x = sx * 38, z = sz * 38;
-        this.box(shell, [x, 1.5, z], [9, 3, 8]);
-        this.box(this.darkMat, [x, 3.05, z], [9.5, 0.18, 8.5]);
-        this.box(glass, [x, 1.8, z + (sz < 0 ? 4.05 : -4.05)], [7.8, 1.4, 0.08]);
-        this.box(this.trimMat, [x, 3.15, z], [9.4, 0.12, 0.16]);
+        if (!placeDecor(this, 'bunker_station', [{ position: [x, 0, z], scale: [1.05, 1.08, 1.4] }], this.root)) {
+          this.box(shell, [x, 1.5, z], [9, 3, 8]);
+          this.box(this.darkMat, [x, 3.05, z], [9.5, 0.18, 8.5]);
+          this.box(glass, [x, 1.8, z + (sz < 0 ? 4.05 : -4.05)], [7.8, 1.4, 0.08]);
+          this.box(this.trimMat, [x, 3.15, z], [9.4, 0.12, 0.16]);
+        }
         this.addBoxCollider(x, z, 4.75, 4.25, 3.3);
         for (let i = 0; i < 3; i++) {
           const cx = sx * (50 + i * 3.2), cz = sz * 19;

@@ -1,5 +1,6 @@
 /* PREDATOR: HIVE WARRIORS - Main Game Router (v12.0 Apex Transcendent Edition) */
 
+import { loadDecorKit } from './graphics/DecorKit.js';
 import * as THREE from 'three';
 import { GamepadGameBridge } from './engine/GamepadGameBridge.js';
 import { cameraNearPlaneRadius, resolveThirdPersonCamera } from './engine/CameraCollision.js';
@@ -400,7 +401,7 @@ class GameApp {
     return [first, second].filter(Boolean);
   }
 
-  prepareBodies(mode = this.missionMode) { return Promise.race([Promise.all([loadBattleBodies(this.bodiesOfMission(mode)), loadSculptedEgg(), ...this.chosenHunters().map(prepareHunter)]), new Promise(resolve => setTimeout(resolve, 30000))]); }
+  prepareBodies(mode = this.missionMode) { return Promise.race([Promise.all([loadBattleBodies(this.bodiesOfMission(mode)), loadSculptedEgg(), loadDecorKit(), ...this.chosenHunters().map(prepareHunter)]), new Promise(resolve => setTimeout(resolve, 30000))]); }
 
   /** An operation names its fighters in advance; elsewhere waves and reinforcements may bring any of them but the field squads. */
   bodiesOfMission(mode) {

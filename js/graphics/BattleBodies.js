@@ -3,6 +3,7 @@
  *
  * They are loaded behind the loading screen. Until then, in Node, or when a file is missing, battleBody() answers null
  * and every builder falls back on the model written in code. A visual only: identity, collision and combat never read it. */
+import { letLightIn, livingMatter } from './SubsurfaceLight.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { registerLevels } from './ModelDetail.js';
@@ -66,7 +67,7 @@ export function createBattleBody(kind, { name = kind, scale = battleBody(kind)?.
     body.scaled.set(scale, registerLevels([full, mid, mid]));
   }
   const group = new THREE.Group(); group.name = name; group.scale.setScalar(scale);
-  const mesh = new THREE.Mesh(body.scaled.get(scale)[0], body.full.clone()); mesh.name = `${name}-body`; mesh.castShadow = mesh.receiveShadow = true;
+  const mesh = new THREE.Mesh(body.scaled.get(scale)[0], letLightIn(body.full.clone(), livingMatter(kind))); mesh.name = `${name}-body`; mesh.castShadow = mesh.receiveShadow = true;
   if (color !== null) mesh.material.color.set(color);
   group.add(mesh); group.userData.modelDetail = true; group.userData.detailLevel = 0; group.userData.battleBody = kind; group.userData.battleGait = { kind: body.gait, size: body.size / scale };
   group.userData.visualSource = 'sculpted-battle-body'; group.userData.visualFidelity1to1Verified = false;
@@ -97,7 +98,7 @@ export function createSeverableBody(kind, name, waist, pivot) {
   }
   const group = new THREE.Group(); group.name = name;
   for (const side of ['torso', 'legs']) {
-    const part = new THREE.Group(), mesh = new THREE.Mesh(halves.get(kind)[side][0], body.full.clone()); part.name = side; mesh.name = `${name}-${side}`; mesh.castShadow = mesh.receiveShadow = true;
+    const part = new THREE.Group(), mesh = new THREE.Mesh(halves.get(kind)[side][0], letLightIn(body.full.clone(), livingMatter(kind))); part.name = side; mesh.name = `${name}-${side}`; mesh.castShadow = mesh.receiveShadow = true;
     if (side === 'torso') { part.position.y = pivot; mesh.position.y = -pivot; } // It falls and crawls around the waist.
     part.add(mesh); group.add(part);
   }

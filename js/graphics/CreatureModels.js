@@ -1,4 +1,5 @@
 /* Cached, continuously sculpted anatomy with independently animated actors. */
+import { letLightIn } from './SubsurfaceLight.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createSurfaceMaterial } from './SurfaceLibrary.js';
@@ -214,7 +215,7 @@ export function loadSculptedEgg(loader = new GLTFLoader(), base = import.meta.en
       const mesh = gltf.scene.getObjectByName(`${name}-${level}`); if (!mesh?.isMesh) throw new Error(`egg piece missing: ${name}-${level}`);
       mesh.geometry.applyMatrix4(mesh.matrixWorld); mesh.geometry.computeBoundingBox(); mesh.geometry.computeBoundingSphere(); return mesh.geometry;
     });
-    const material = gltf.scene.getObjectByName('carapace-0').material, count = geometry => geometry.index.count / 3;
+    const material = letLightIn(gltf.scene.getObjectByName('carapace-0').material, 'egg'), count = geometry => geometry.index.count / 3;
     const parts = ['petal-0', 'petal-1', 'petal-2', 'petal-3', 'carapace'].map(name => {
       const detailGeometries = levels(name), at = Number(name.slice(6)) * Math.PI / 2;
       return { name, pivot: name === 'carapace' ? [0, 0, 0] : [Math.cos(at) * .4, 1.53, Math.sin(at) * .4], geometry: detailGeometries[0], detailGeometries, material };

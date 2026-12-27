@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { framedBlock } from '../graphics/FramedBlocks.js';
+import { buildWith } from '../graphics/ConstructionSurface.js';
 import { disposeObject } from '../engine/SceneResources.js';
 
 /** Visible, mission-owned projections of objective identities; positions come
@@ -8,12 +10,12 @@ export class OperationWorld {
   node(id, kind, color) {
     if(this.nodes.has(id)) return this.nodes.get(id);
     const group=new THREE.Group();group.name=id;
-    const material=new THREE.MeshStandardMaterial({color,metalness:.65,roughness:.45});
+    const material=new THREE.MeshStandardMaterial({color,metalness:.65,roughness:.45});if(kind!=='person'){material.metalness=.3;buildWith(material,'hull');}
     if(kind==='person') {
       const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.8,4,8),material);torso.position.y=1;group.add(torso);
       const head=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),material);head.position.y=1.8;group.add(head);
     } else {
-      const body=new THREE.Mesh(new THREE.BoxGeometry(kind==='convoy'?3.2:1.1,kind==='convoy'?1.8:1.4,kind==='convoy'?5:1),material);body.position.y=.8;group.add(body);
+      const body=new THREE.Mesh(framedBlock(...(kind==='convoy'?[3.2,1.8,5]:[1.1,1.4,1])),material);body.position.y=.8;group.add(body);
       if(kind==='task') {const screen=new THREE.Mesh(new THREE.BoxGeometry(.8,.55,.06),new THREE.MeshStandardMaterial({color:0x8af9cf,emissive:0x32b889,emissiveIntensity:1}));screen.position.set(0,1.1,.55);group.add(screen);}
     }
     const ring=new THREE.Mesh(new THREE.TorusGeometry(kind==='convoy'?3:1.3,.055,6,24),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;ring.position.y=.08;group.add(ring);

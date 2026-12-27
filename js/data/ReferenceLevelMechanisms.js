@@ -2,6 +2,8 @@
  * Alien/USCM/Engineer interaction in every historical Predator location.
  * These sets preserve implementations, not a certificate of screen accuracy. */
 import { buildReferenceContacts, buildReferenceInterest } from '../graphics/ReferenceWorldContacts.js';
+import { decorReady } from '../graphics/DecorKit.js';
+import { frameBlocks } from '../graphics/FramedBlocks.js';
 import { batchReferenceLandmarks, instanceIdenticalDetails } from '../graphics/ReferenceLandmarkBatching.js';
 import { ASCENSION_TERRAINS } from './AscensionWorlds.js';
 
@@ -200,6 +202,7 @@ export function buildReferenceLevelMechanisms(environment, level) {
   }
   const contactCount = buildReferenceContacts(environment);
   const interestCells = buildReferenceInterest(environment);
+  if (decorReady()) frameBlocks(environment, environment.referenceRoot);
   const batching = batchReferenceLandmarks(environment);
   batching.identicalDetails = instanceIdenticalDetails(environment);
   environment.referenceRoot.userData.referenceContent = { id: level.id,

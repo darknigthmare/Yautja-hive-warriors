@@ -1,5 +1,6 @@
 /* Owned, instanced environment detail. No downloads or DOM dependencies. */
 import * as THREE from 'three';
+import { decorReady } from './DecorKit.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createEggBatchParts } from './CreatureModels.js';
@@ -187,7 +188,7 @@ function addIndustrialDetails(environment, station) {
   const yellow = environment.material('warning-detail', { color: 0xc7a254, roughness: 0.65, metalness: 0.3, surface: 'armor' });
   const slats = [], trim = [], warnings = [], conduits = [];
   const fanRings = [], fanBlades = [];
-  for (let quadrant = 0; quadrant < 4; quadrant++) {
+  if (!decorReady()) for (let quadrant = 0; quadrant < 4; quadrant++) { // The sculpted buildings carry their own vents, fans and pipes.
     const sx = quadrant % 2 ? 1 : -1, sz = quadrant < 2 ? -1 : 1;
     const x = sx * 38, z = sz * 38;
     const front = z - sz * (station ? 4.1 : 3.1);
@@ -214,12 +215,14 @@ function addIndustrialDetails(environment, station) {
     }
   }
   const box = environment.geometry('detail-block', beveledBlockGeometry);
+  if (slats.length) {
   batch(environment, 'vent-slats', box, dark, slats);
   batch(environment, 'panel-frames', box, metal, trim);
   batch(environment, 'hazard-markings', box, yellow, warnings, false);
   batch(environment, 'ventilation-fan-rings', environment.geometry('fan-ring', () => new THREE.TorusGeometry(1.02, 0.1, 8, 28)), metal, fanRings);
   batch(environment, 'ventilation-fan-blades', box, dark, fanBlades);
   environment.mesh(mergeOwned(environment, 'service-pipes', conduits), metal).name = 'detail-service-pipework';
+  }
   const grates = [], puddles = [];
   for (let i = 0; i < 12; i++) {
     const angle = i / 12 * Math.PI * 2;
