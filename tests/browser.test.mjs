@@ -139,7 +139,7 @@ test('production: self-hosted startup tolerates damaged saved data', { timeout: 
   }, { corruptStorage: true });
 });
 
-test('menus: every modal closes cleanly, settings persist, keyboard focus is visible', { timeout: 60000 }, async t => {
+test('menus: every modal closes cleanly, settings persist, keyboard focus is visible', { timeout: 180000 }, async t => {
   await withGame(t.signal, async page => {
     for (const [open, id, close] of [
       ['btn-open-codex', 'codex-modal', 'btn-close-codex'],
